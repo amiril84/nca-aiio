@@ -1,0 +1,12 @@
+{
+  // Static site: NCA-AIIO Master Study Hub, served by Cloudflare Workers static assets.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nca-aiio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    { "pattern": "nca-aiio.masaril.dev", "custom_domain": true }
+  ]
+}

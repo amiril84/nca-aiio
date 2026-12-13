@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO Practice Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Shared study-mode engine for every practice exam in the hub. Opened as quiz.html#<bank-id>.
+   Follows the NCA-AIIO Study Page Design System: white ground, green = correct/subject, red = wrong, amber = added context. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);--rsoft:light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}
+h3{font-size:20px;margin:24px 0 10px}
+a{color:var(--gt)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.top a.back{font-weight:600;text-decoration:none;font-size:15px}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:10px 0 18px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.quiet{background:transparent;color:var(--mute);border-color:var(--line)}
+.btn.warn{border-color:var(--r);color:var(--r);background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn:focus-visible,.opt:focus-within,.nav button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--gsoft);color:var(--gt);white-space:nowrap}
+.chip.light{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.chip.blue{background:var(--bsoft);color:var(--b)}
+.chip.amber{background:var(--asoft);color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+/* intro */
+.intro{padding:30px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:18px 0}
+.fact{background:var(--panel);border-radius:12px;padding:14px 16px}
+.fact .big{font:800 clamp(28px,4vw,38px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.fact div:last-child{font-size:14px;color:var(--mute);margin-top:6px}
+.resume{border:1.5px solid var(--g);background:var(--gsoft);border-radius:12px;padding:14px 18px;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.resume p{margin:0}
+.dbar{display:grid;grid-template-columns:minmax(9em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;font-size:15px;margin:12px 0}
+.dbar .bar{height:14px;border-radius:6px;background:var(--line);overflow:hidden}
+.dbar .bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.dbar .bar i.lo{background:var(--r)}
+.dbar .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+/* quiz */
+.qhead{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.qhead .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--g);border-radius:5px;transition:width .25s}
+.count{font:700 15px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:26px;align-items:start;margin-top:20px}
+.card{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.qno{font:800 24px/1 "Inter Tight",sans-serif;margin-right:6px}
+.stem{font-size:17.5px;font-weight:500;margin:6px 0 14px;line-height:1.55}
+.multi-note{font-size:14px;color:var(--b);font-weight:600;margin:-6px 0 10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:11px 14px;margin:8px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font:15.5px/1.45 Inter,sans-serif;color:var(--ink)}
+.opt:hover{border-color:var(--mute)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .k{flex:none;width:28px;height:28px;border:2px solid var(--mute);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+.opt.radio .k{border-radius:50%}
+.opt.check .k{border-radius:7px}
+.opt.sel{border-color:var(--ink)}
+.opt.sel .k{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.right .k{background:var(--g);border-color:var(--g);color:#0b1400}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.opt.wrong .k{background:var(--r);border-color:var(--r);color:#fff}
+.opt.locked{cursor:default}
+.opt .t{flex:1}
+.opt .why{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
+.opt .tag{font-size:13px;font-weight:700;margin-left:6px;white-space:nowrap}
+.opt.right .tag{color:var(--gt)}
+.opt.wrong .tag{color:var(--r)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.actions .sp{flex:1}
+.flag[aria-pressed=true]{border-color:var(--a);color:var(--a);background:var(--asoft)}
+.exp{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.verdict{font:700 19px "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.verdict.ok{color:var(--gt)}
+.verdict.no{color:var(--r)}
+.exp p{margin:0 0 8px}
+.srcs{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.srcs a{overflow-wrap:anywhere}
+aside{position:sticky;top:110px}
+.nav{background:var(--panel);border-radius:14px;padding:16px}
+.nav h4{font-size:16px;margin-bottom:4px}
+.navg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.nav button{min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;position:relative;font-variant-numeric:tabular-nums}
+.nav button.ans{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button.ok{background:var(--g);border-color:var(--g);color:#0b1400}
+.nav button.bad{background:var(--r);border-color:var(--r);color:#fff}
+.nav button.cur{outline:3px solid var(--g);outline-offset:1px}
+.nav button.fl::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--a);border:2px solid var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.nav .btn{width:100%;margin-top:12px}
+.nav .navf .btn{width:auto;margin-top:0;min-height:36px;padding:4px 12px;font-size:14px}
+/* review + results */
+.list{display:grid;gap:8px;margin:12px 0}
+.li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--panel);border-radius:12px;padding:12px 14px}
+.li p{margin:0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center;padding:26px 0 8px}
+.score{font:800 clamp(64px,12vw,120px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;color:var(--gt)}
+.score span{font-size:.36em;color:var(--mute)}
+.score.lo{color:var(--r)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.lo{color:var(--r);font-weight:600}
+.weak{display:grid;gap:10px;margin:12px 0}
+.wk{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}
+.wk .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.wk ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+details.qr{background:var(--panel);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.qr summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+details.qr summary::-webkit-details-marker{display:none}
+details.qr summary .st{flex:none;font-weight:700;font-size:14px;min-width:6.5em}
+details.qr summary .st.ok{color:var(--gt)}
+details.qr summary .st.no{color:var(--r)}
+details.qr summary .sx{flex:1;font-size:15px}
+details.qr .body{font-size:15px;margin-top:8px}
+details.qr .body p{margin:6px 0}
+.mark{font-weight:700}
+.mark.ok{color:var(--gt)}
+.mark.no{color:var(--r)}
+.empty{padding:40px 0}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}.navg{grid-template-columns:repeat(10,minmax(0,1fr))}.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.navg{grid-template-columns:repeat(5,minmax(0,1fr))}.dbar{grid-template-columns:minmax(0,1fr) max-content}.dbar .bar{grid-column:1/-1;order:3}table{font-size:13px}.qhead{position:static}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html#practice">← Back to hub</a><span class="small" id="topinfo">NCA-AIIO practice exam · study mode</span></div>
+  <main id="app"><p class="empty small">Loading the question bank…</p></main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BANKS=['mock-1','mock-2','mock-3','drill-eak','drill-infra','drill-ops'];
+const DOM={EAK:['Essential AI Knowledge',38],INF:['AI Infrastructure',40],OPS:['AI Operations',22]};
+const OBJ={
+ 'EAK-1':'Describe the NVIDIA software stack used in an AI environment.',
+ 'EAK-2':'Compare and contrast training and inference architecture requirements and considerations.',
+ 'EAK-3':'Differentiate the concepts of AI, machine learning, and deep learning.',
+ 'EAK-4':'Explain the factors contributing to recent rapid improvements and adoption of AI.',
+ 'EAK-5':'Explain the key AI use cases and industries.',
+ 'EAK-6':'Explain the purpose and use case of various NVIDIA solutions.',
+ 'EAK-7':'Describe the software components related to the life cycle of AI development and deployment.',
+ 'EAK-8':'Compare and contrast GPU and CPU architectures.',
+ 'INF-1':'Identify hardware requirements for specific AI training task use cases.',
+ 'INF-2':'Scale a GPU infrastructure for different use cases.',
+ 'INF-3':'Identify key concepts and high-level specifications related to power and cooling requirements within a data center.',
+ 'INF-4':'Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.',
+ 'INF-5':'Identify key components and considerations of a cluster of an accelerated infrastructure.',
+ 'INF-6':'Identify facility requirements.',
+ 'INF-7':'Determine networking requirements for AI workloads.',
+ 'INF-8':'Identify and describe data center networking protocols and key concepts.',
+ 'INF-9':'Identify high-speed data center network options and their use cases.',
+ 'INF-10':'Explain the purpose and benefits of a DPU in a data center.',
+ 'OPS-1':'Describe AI data center management and monitoring essentials.',
+ 'OPS-2':'Describe AI cluster orchestration and job scheduling essentials.',
+ 'OPS-3':'Articulate the key measures and criteria related to monitoring GPUs.',
+ 'OPS-4':'Identify the key considerations for virtualizing accelerated infrastructure.'};
+const TYPE={scenario:'Scenario',tradeoff:'Best choice',trap:'Exam trap',compare:'Compare',multi:'Select all'};
+const objOrder=Object.keys(OBJ);
+const hubObj=o=>{const [d,n]=o.split('-');return ({EAK:1,INF:2,OPS:3})[d]+'-'+n};
+const LET='ABCDE';
+const lessonHref=l=>l?'../'+l:null;
+
+/* storage (browser only) */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const HASH=location.hash.slice(1).toLowerCase(),WANT_RESUME=/-resume$/.test(HASH);
+let bankId=HASH.replace(/-resume$/,'');
+let B=null,Q={},S=null,view='intro',navFilter='all';
+const KS=()=>`nca-quiz:${bankId}:session`, KH=()=>`nca-quiz:${bankId}:history`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const same=(a,b)=>a.length===b.length&&[...a].sort().join()===[...b].sort().join();
+const answered=id=>(S.ans[id]||[]).length>0;
+const correct=id=>answered(id)&&!S.peek[id]&&same(S.ans[id],Q[id].answer);
+const revealed=id=>!!S.shown[id];
+const save=()=>{if(S){S.updated=Date.now();store.set(KS(),S)}};
+const hist=()=>store.get(KH(),[]);
+
+function newSession(mode,ids){
+  const order=shuffle(ids||B.questions.map(q=>q.id));
+  const optOrder={};order.forEach(id=>{optOrder[id]=shuffle(Q[id].options.map((_,i)=>i))});
+  S={bank:bankId,built:B.built,mode,order,optOrder,ans:{},flags:{},shown:{},peek:{},cur:0,started:Date.now(),updated:Date.now()};
+  save();
+}
+
+/* ---------- intro ---------- */
+function intro(){
+  view='intro';
+  const qs=B.questions,saved=store.get(KS(),null),h=hist(),last=h[h.length-1];
+  const doms=Object.keys(DOM).map(d=>[d,qs.filter(q=>q.domain===d).length]).filter(x=>x[1]);
+  const multi=qs.filter(q=>q.type==='multi').length;
+  const okSaved=saved&&saved.order&&saved.order.every(id=>Q[id]);
+  $('#app').innerHTML=`<section class="intro">
+   <div class="kick">NVIDIA NCA-AIIO prep · Practice exams</div>
+   <h1>${esc(B.title)}</h1>
+   <p class="lead">${esc(B.description)} Study mode: no timer, check any answer as you go, and pause whenever you like.</p>
+   ${okSaved?`<div class="resume"><p><b>Paused session:</b> ${saved.order.filter(id=>(saved.ans[id]||[]).length).length} of ${saved.order.length} answered${saved.mode!=='all'?` (${saved.mode==='wrong'?'wrong answers only':'flagged only'})`:''} · last saved ${esc(new Date(saved.updated).toLocaleString())}</p><button class="btn" id="resume">Resume</button></div>`:''}
+   <div class="facts">
+    <div class="fact"><div class="big">${qs.length}</div><div>questions</div></div>
+    <div class="fact"><div class="big">No</div><div>time limit (the real exam allows 60 minutes for 50)</div></div>
+    <div class="fact"><div class="big">${multi}</div><div>select-all questions, scored all or nothing</div></div>
+    <div class="fact"><div class="big">${last?last.pct+'%':'–'}</div><div>${last?'last score, '+esc(new Date(last.at).toLocaleDateString()):'no attempts yet'}</div></div>
+   </div>
+   <h3>Questions by exam domain</h3>
+   <div class="dbar">${doms.map(([d,n])=>`<div>${esc(DOM[d][0])} <span class="small">(${DOM[d][1]}% of exam)</span></div><div class="bar"><i style="width:${n/qs.length*100}%"></i></div><div class="v">${n}</div>`).join('')}</div>
+   <div class="btns" style="margin-top:18px">
+     <button class="btn" id="start">${okSaved?'Start a new attempt':'Start the exam'}</button>
+     ${last?'<button class="btn ghost" id="lastres">See last results</button>':''}
+   </div>
+   ${okSaved?'<p class="small" id="startnote">Starting a new attempt discards the paused session.</p>':''}
+   <div class="tip"><b>How this works:</b> questions and options are shuffled on every attempt. Pick an answer, then use <b>Show answer</b> to see why it is right or wrong, with a link back to the lesson. If you open the answer before choosing, that question is not counted as correct. <b>Pause</b> saves your place in this browser; <b>Cancel</b> throws the attempt away. Select-all questions are a practice format: the real exam may not use them.</div>
+   <p class="small">Unofficial practice material written for this study hub, not affiliated with or endorsed by NVIDIA. Facts and product names checked on NVIDIA's websites on ${esc(B.built)}.</p>
+  </section>`;
+  $('#resume')?.addEventListener('click',()=>{S=saved;quiz()});
+  $('#start').addEventListener('click',e=>{if(okSaved)confirmTap(e.currentTarget,'Tap again to discard the paused session',()=>{newSession('all');quiz()});else{newSession('all');quiz()}});
+  $('#lastres')?.addEventListener('click',()=>results(last,false));
+  window.scrollTo(0,0);
+}
+
+/* two-tap confirmation (no browser dialogs) */
+const armed=new WeakMap();
+function confirmTap(btn,msg,fn){
+  if(armed.get(btn)){armed.delete(btn);fn();return}
+  const old=btn.textContent;armed.set(btn,1);btn.textContent=msg;btn.classList.add('warn');
+  setTimeout(()=>{if(armed.get(btn)){armed.delete(btn);btn.textContent=old;btn.classList.remove('warn')}},4500);
+}
+
+/* ---------- question screen ---------- */
+function quiz(){
+  view='quiz';
+  $('#app').innerHTML=`<div class="qhead"><div class="row"><span class="count" id="cnt"></span><div class="btns">
+    <button class="btn ghost" id="pause">Pause</button><button class="btn quiet" id="cancel">Cancel attempt</button><button class="btn" id="finish">Finish</button></div></div>
+    <div class="prog" aria-hidden="true"><i id="pbar"></i></div></div>
+   <div class="grid"><article class="card" id="card" aria-live="polite"></article>
+    <aside><div class="nav"><h4>Question navigator</h4><div class="small">Select a number to jump to it.</div>
+     <div class="navf" role="group" aria-label="Show" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px" id="nf"></div>
+     <div class="navg" id="navg"></div>
+     <div class="legend"><span><i></i>Unanswered</span><span><i style="background:var(--ink);border-color:var(--ink)"></i>Answered</span><span><i style="background:var(--g);border-color:var(--g)"></i>Checked: right</span><span><i style="background:var(--r);border-color:var(--r)"></i>Checked: wrong</span><span><i style="background:var(--a);border-color:var(--a);border-radius:50%"></i>Flagged</span></div>
+     <button class="btn ghost" id="review">Review flagged and unanswered</button></div></aside></div>`;
+  $('#pause').addEventListener('click',()=>{save();location.href='../index.html#practice'});
+  $('#cancel').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again to discard',()=>{store.del(KS());S=null;intro()}));
+  $('#finish').addEventListener('click',review);
+  $('#review').addEventListener('click',review);
+  $('#nf').innerHTML=[['all','All'],['open','Unanswered'],['flag','Flagged']].map(([k,l])=>`<button class="btn ${navFilter===k?'':'ghost'}" data-f="${k}">${l}</button>`).join('');
+  $('#nf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;navFilter=b.dataset.f;$('#nf').querySelectorAll('button').forEach(x=>x.classList.toggle('ghost',x!==b));drawNav()});
+  $('#navg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)});
+  $('#card').addEventListener('change',onPick);
+  $('#card').addEventListener('click',onCardClick);
+  draw();
+}
+function go(i){S.cur=Math.max(0,Math.min(S.order.length-1,i));save();draw();
+  const c=$('#card');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+function draw(){drawCard();drawNav();drawHead()}
+function drawHead(){const n=S.order.length,a=S.order.filter(answered).length;
+  $('#cnt').textContent=`Question ${S.cur+1} of ${n} · ${a} answered · ${S.order.filter(id=>S.flags[id]).length} flagged`;
+  $('#pbar').style.width=(a/n*100)+'%'}
+function drawNav(){
+  $('#navg').innerHTML=S.order.map((id,i)=>{let c='';
+    if(revealed(id)&&answered(id))c=correct(id)?'ok':'bad';else if(answered(id))c='ans';
+    if(S.flags[id])c+=' fl';if(i===S.cur)c+=' cur';
+    const hide=(navFilter==='open'&&answered(id))||(navFilter==='flag'&&!S.flags[id]);
+    return `<button class="${c}" data-i="${i}" ${hide?'hidden':''} aria-label="Question ${i+1}${answered(id)?', answered':', unanswered'}${S.flags[id]?', flagged':''}">${i+1}</button>`}).join('')}
+function drawCard(){
+  const id=S.order[S.cur],q=Q[id],multi=q.type==='multi',sel=S.ans[id]||[],shown=revealed(id),perm=S.optOrder[id];
+  let h=`<div class="meta"><span class="qno">${S.cur+1}.</span><span class="chip">${esc(DOM[q.domain][0])}</span><span class="chip light">${esc(q.objective)}</span>${(q.secondary||[]).map(s=>`<span class="chip light">also ${esc(s)}</span>`).join('')}<span class="chip ${q.type==='trap'?'amber':multi?'blue':'light'}">${esc(TYPE[q.type])}</span><span class="chip light">${q.difficulty==='hard'?'Hard':'Medium'}</span></div>
+   <p class="stem">${esc(q.stem).replace(/\b(BEST|MOST|LEAST|NOT|SCALING OUT|RESOURCE|MORE)\b/g,'<b>$1</b>')}</p>
+   ${multi?'<p class="multi-note">Choose every correct option. Practice format, scored all or nothing.</p>':''}
+   <div role="${multi?'group':'radiogroup'}" aria-label="Options">`;
+  h+=perm.map((oi,k)=>{const on=sel.includes(oi),good=q.answer.includes(oi);let c='opt '+(multi?'check':'radio');
+    if(shown){c+=' locked';if(good)c+=' right';else if(on)c+=' wrong'}else if(on)c+=' sel';
+    let tag='';if(shown&&good)tag=`<span class="tag">✓ Correct${on?', your choice':''}</span>`;else if(shown&&on)tag='<span class="tag">✗ Your choice</span>';
+    const why=shown&&!good?`<span class="why">${esc(q.whyWrong[String(oi)])}</span>`:'';
+    return `<label class="${c}"><input type="${multi?'checkbox':'radio'}" name="o" value="${oi}" ${on?'checked':''} ${shown?'disabled':''}><span class="k">${LET[k]}</span><span class="t">${esc(q.options[oi])}${tag}${why}</span></label>`}).join('');
+  h+=`</div><div class="actions"><button class="btn ghost" data-act="prev" ${S.cur===0?'disabled':''}>Previous</button>
+   <button class="btn ghost flag" data-act="flag" aria-pressed="${!!S.flags[id]}">${S.flags[id]?'Flagged':'Flag for review'}</button>
+   ${shown?'':`<button class="btn ghost" data-act="show">Show answer</button>`}
+   <span class="sp"></span>
+   <button class="btn" data-act="next">${S.cur===S.order.length-1?'Review and finish':'Next'}</button></div>`;
+  if(shown){const ok=correct(id);
+    const v=!answered(id)?['no','Answer shown before choosing']:S.peek[id]?['no','Answer viewed first, not counted']:ok?['ok','Correct']:['no',multi?'Not quite: every correct option is needed':'Not quite'];
+    const correctLetters=perm.map((oi,k)=>q.answer.includes(oi)?LET[k]:null).filter(Boolean).join(', ');
+    h+=`<div class="exp"><p class="verdict ${v[0]}">${v[1]} · answer ${correctLetters}</p><p>${esc(q.explanation)}</p>
+     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">Re-read the lesson section →</a>`:'<span>Not covered by a lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)}</span></div></div>`}
+  $('#card').innerHTML=h;
+}
+function onPick(e){const t=e.target;if(t.name!=='o')return;const id=S.order[S.cur];if(revealed(id))return;
+  const v=+t.value,q=Q[id];let a=S.ans[id]?[...S.ans[id]]:[];
+  if(q.type==='multi')a=t.checked?[...new Set([...a,v])]:a.filter(x=>x!==v);else a=[v];
+  if(a.length)S.ans[id]=a;else delete S.ans[id];save();drawCard();drawNav();drawHead();
+  const inp=$(`#card input[value="${v}"]`);if(inp)inp.focus({preventScroll:true})}
+function onCardClick(e){const b=e.target.closest('[data-act]');if(!b)return;const id=S.order[S.cur],act=b.dataset.act;
+  if(act==='prev')go(S.cur-1);
+  if(act==='next'){if(S.cur===S.order.length-1)review();else go(S.cur+1)}
+  if(act==='flag'){if(S.flags[id])delete S.flags[id];else S.flags[id]=true;save();drawCard();drawNav();drawHead()}
+  if(act==='show'){if(!answered(id))S.peek[id]=true;S.shown[id]=true;save();drawCard();drawNav()}}
+
+/* ---------- review before submit ---------- */
+function review(){
+  view='review';
+  const fl=S.order.map((id,i)=>[id,i]).filter(([id])=>S.flags[id]),un=S.order.map((id,i)=>[id,i]).filter(([id])=>!answered(id));
+  const row=([id,i])=>`<div class="li"><p><b>Question ${i+1}</b> · ${esc(Q[id].stem.slice(0,120))}${Q[id].stem.length>120?'…':''}</p><button class="btn ghost" data-i="${i}">Open</button></div>`;
+  $('#app').innerHTML=`<section class="intro"><div class="kick">${esc(B.title)}</div><h2>Before you submit</h2>
+   <p class="lead">${un.length?`${un.length} question${un.length===1?' is':'s are'} unanswered and will count as wrong.`:'Every question has an answer.'} ${fl.length?`${fl.length} flagged for review.`:'Nothing is flagged.'}</p>
+   <h3>Flagged (${fl.length})</h3><div class="list">${fl.map(row).join('')||'<p class="small">No flagged questions.</p>'}</div>
+   <h3>Unanswered (${un.length})</h3><div class="list">${un.map(row).join('')||'<p class="small">No unanswered questions.</p>'}</div>
+   <div class="btns" style="margin-top:18px"><button class="btn" id="submit">Submit and see results</button><button class="btn ghost" id="backq">Back to the questions</button></div></section>`;
+  $('#app').addEventListener('click',reviewClick);
+  window.scrollTo(0,0);
+}
+function reviewClick(e){if(view!=='review')return;const b=e.target.closest('[data-i]');
+  if(b){$('#app').removeEventListener('click',reviewClick);quiz();go(+b.dataset.i);return}
+  if(e.target.id==='backq'){$('#app').removeEventListener('click',reviewClick);quiz()}
+  if(e.target.id==='submit'){$('#app').removeEventListener('click',reviewClick);submit()}}
+function submit(){
+  const ids=S.order,ok=ids.filter(correct);
+  const rec={at:Date.now(),mode:S.mode,total:ids.length,correct:ok.length,pct:Math.round(ok.length/ids.length*100),
+    order:ids,ans:S.ans,peek:Object.keys(S.peek),flagged:ids.filter(id=>S.flags[id]),wrong:ids.filter(id=>!correct(id))};
+  const h=hist();h.push(rec);store.set(KH(),h.slice(-10));store.del(KS());S=null;results(rec,true);
+}
+
+/* ---------- results ---------- */
+function results(rec,fresh){
+  view='results';
+  const ids=rec.order.filter(id=>Q[id]),isOk=id=>!rec.peek.includes(id)&&same(rec.ans[id]||[],Q[id].answer)&&(rec.ans[id]||[]).length>0;
+  const grp=key=>{const m={};ids.forEach(id=>{const k=Q[id][key];(m[k]=m[k]||{n:0,r:0,ids:[]});m[k].n++;m[k].ids.push(id);if(isOk(id))m[k].r++});return m};
+  const byD=grp('domain'),byO=grp('objective');
+  const pct=(r,n)=>Math.round(r/n*100);
+  const weak=Object.entries(byO).filter(([,g])=>g.r<g.n).sort((a,b)=>pct(a[1].r,a[1].n)-pct(b[1].r,b[1].n)||b[1].n-a[1].n);
+  const lo=rec.pct<70;
+  const verdict=rec.pct>=80?'At or above an 80% comfort level. Review the misses below, then try another exam.':rec.pct>=70?'Close. Re-study the weakest objectives below before the next attempt.':'Below 70%. Work through the weakest objectives and their lessons, then retry the wrong answers.';
+  const optText=(id,arr)=>arr.length?arr.map(i=>Q[id].options[i]).map(esc).join('<br>'):'<i>No answer</i>';
+  $('#app').innerHTML=`<section>
+   <div class="hero"><div><div class="kick">${esc(B.title)} · ${rec.mode==='all'?'full attempt':rec.mode==='wrong'?'retry of wrong answers':'retry of flagged questions'}</div><div class="score ${lo?'lo':''}">${rec.correct}<span>/${rec.total}</span></div></div>
+    <div><h2>${rec.pct}% correct</h2><p>${verdict}</p><p class="small">Finished ${esc(new Date(rec.at).toLocaleString())}${rec.peek.length?` · ${rec.peek.length} answer${rec.peek.length===1?'':'s'} viewed before choosing (not counted)`:''}. The real exam's passing score is not published, so treat these thresholds as study guides only.</p>
+     <div class="btns"><button class="btn" data-retry="all">Retry all</button><button class="btn ghost" data-retry="wrong" ${rec.wrong.length?'':'disabled'}>Retry wrong only (${rec.wrong.length})</button><button class="btn ghost" data-retry="flagged" ${rec.flagged.length?'':'disabled'}>Retry flagged only (${rec.flagged.length})</button><a class="btn ghost" href="../index.html#practice">Back to hub</a></div></div></div>
+   <div class="two"><div><h3>By domain</h3><div class="dbar">${Object.keys(DOM).filter(d=>byD[d]).map(d=>{const g=byD[d],p=pct(g.r,g.n);return `<div>${esc(DOM[d][0])}</div><div class="bar"><i class="${p<70?'lo':''}" style="width:${Math.max(2,p)}%"></i></div><div class="v">${g.r}/${g.n} · ${p}%</div>`}).join('')}</div>
+     <h3>Weakest objectives</h3><div class="weak">${weak.length?weak.slice(0,6).map(([o,g])=>{const missed=g.ids.filter(id=>!isOk(id));const ls=[...new Set(missed.map(id=>Q[id].lesson).filter(Boolean))];
+       return `<div class="wk"><div class="h"><span>${esc(o)}</span><span style="color:var(--r)">${g.r}/${g.n}</span></div><div class="small">${esc(OBJ[o])}</div><ul>${ls.map(l=>`<li><a href="${esc(lessonHref(l))}">${esc(l.replace('lessons/','').replace('.html','').replace('-','.').replace('#',' · '))}</a></li>`).join('')}<li><a href="../index.html#obj-${hubObj(o)}">Coverage map row</a></li></ul></div>`}).join(''):'<p>No misses: every objective is at 100%.</p>'}</div></div>
+    <div><h3>By objective</h3><div class="scroll"><table><thead><tr><th>Objective</th><th class="n">Score</th></tr></thead><tbody>${objOrder.filter(o=>byO[o]).map(o=>{const g=byO[o],p=pct(g.r,g.n);const sec=[...new Set(g.ids.flatMap(id=>Q[id].secondary||[]))];
+      return `<tr><td><b>${esc(o)}</b> ${esc(OBJ[o])}${sec.length?`<div class="chips" style="margin-top:4px">${sec.map(s=>`<span class="chip light">also tests ${esc(s)}</span>`).join('')}</div>`:''}</td><td class="n ${p<70?'lo':''}">${g.r}/${g.n}</td></tr>`}).join('')}</tbody></table></div></div></div>
+   <h3>Every question and your answer</h3><p class="small">Open a row to see the correct answer, the explanation and the lesson link.</p>
+   ${ids.map((id,i)=>{const q=Q[id],ok=isOk(id),a=rec.ans[id]||[];return `<details class="qr"><summary><span class="st ${ok?'ok':'no'}">${ok?'✓ Right':a.length?'✗ Wrong':'✗ Unanswered'}</span><span class="sx"><b>${i+1}.</b> ${esc(q.stem)}</span></summary>
+     <div class="body"><p><span class="mark ${ok?'ok':'no'}">Your answer:</span><br>${optText(id,a)}${rec.peek.includes(id)?' <span class="small">(answer viewed first)</span>':''}</p><p><span class="mark ok">Correct answer:</span><br>${optText(id,q.answer)}</p><p>${esc(q.explanation)}</p>
+     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">Lesson section →</a>`:'<span>No lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)} · ${esc(q.objective)} · ${esc(TYPE[q.type])}</span></div></div></details>`}).join('')}
+  </section>`;
+  $('#app').querySelectorAll('[data-retry]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.retry;
+    newSession(m,m==="all"?null:(m==="wrong"?rec.wrong:rec.flagged).filter(id=>Q[id]));quiz()}));
+  window.scrollTo(0,0);
+}
+
+/* keyboard: arrows move, 1-5 pick */
+document.addEventListener('keydown',e=>{if(view!=='quiz'||!S||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.closest('textarea,select'))return;
+  if(e.key==='ArrowRight'&&S.cur<S.order.length-1)go(S.cur+1);
+  else if(e.key==='ArrowLeft'&&S.cur>0)go(S.cur-1);
+  else if(/^[1-5]$/.test(e.key)){const ins=[...document.querySelectorAll('#card input[name=o]')];const i=ins[+e.key-1];if(i&&!i.disabled){i.click()}}});
+
+/* boot: load the bank with a script tag so it works from the shared link */
+function fail(msg){$('#app').innerHTML=`<section class="intro"><h2>This practice exam is not available</h2><p class="lead">${esc(msg)}</p><a class="btn" href="../index.html#practice">Back to the hub</a></section>`}
+if(!BANKS.includes(bankId)){fail('Open a practice exam from the hub so the link includes its name, for example quiz.html#mock-1.')}
+else{
+  const s=document.createElement('script');s.src=`bank/${bankId}.js`;
+  s.onload=()=>{B=window.QUIZ_BANK;if(!B||!B.questions){fail('The question bank did not load.');return}
+    B.questions.forEach(q=>Q[q.id]=q);document.title=`${B.title} · NCA-AIIO`;$('#topinfo').textContent=`${B.title} · study mode`;
+    const saved=store.get(KS(),null);
+    if(saved&&WANT_RESUME&&saved.order&&saved.order.every(id=>Q[id])){S=saved;quiz()}else intro()};
+  s.onerror=()=>fail('This exam has not been built yet. Check the Practice exams section of the hub for the exams that are ready.');
+  document.body.appendChild(s);
+}
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L12.2 · Introduction to AI in the Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: building AI infrastructure yourself is slow and hard; the cloud lets you rent capacity that follows demand
+   PICTURE: elasticity simulator in the hero; clickable benefit hub; synergy hub; deployment-model and cloud-service tabs; break-even calculator; NVIDIA-in-the-cloud stack
+   COLOUR: green = cloud / AI in the cloud (the subject), blue = owned on-prem / build-it-yourself baseline, amber = Added context, red = waste and risk
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.box:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.panel p:last-child{margin-bottom:0}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:10px}
+.calc .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.b{color:var(--b)}
+/* hero elasticity simulator */
+.sim{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.sim .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:12px}
+.sim .top .f{flex:1 1 220px}
+.sim .top .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;height:200px;border-bottom:1.5px solid var(--line);position:relative}
+.day{display:flex;flex-direction:column-reverse;height:100%}
+.day i{display:block;width:100%;flex:none}
+.day .ob{background:var(--b)}
+.day .cl{background:var(--g)}
+.day .idle{background:light-dark(#f6caca,#4a1d1d)}
+.day .wait{background:repeating-linear-gradient(45deg,var(--r) 0 2px,transparent 2px 6px);border:1px solid var(--r);border-bottom:0}
+.daxis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.stats small{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.stats .v{font:800 clamp(24px,3.4vw,34px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.stats .v.good{color:var(--gt)}.stats .v.bad{color:var(--r)}
+.simsay{margin:12px 0 0;font-size:15px}
+/* concept maps / hubs */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.map.m4{grid-template-areas:"a c b" "d c e"}
+.map.m5{grid-template-areas:"a c b" "d c e" ". f ."}
+.map.m6{grid-template-areas:"a c d" "b c e" "x c f"}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+.grouplab{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 -6px}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* challenge cards */
+.chal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;min-height:64px;position:relative}
+.box svg{width:38px;height:38px;stroke:var(--b);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px}
+.box b{display:block;font:700 17px/1.25 "Inter Tight",sans-serif}
+.box span{font-size:14px;color:var(--mute)}
+.box .n{position:absolute;top:10px;right:12px;font:800 15px "Inter Tight",sans-serif;color:var(--b)}
+.box.hot{border-color:var(--b);background:var(--bsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 22%,transparent)}
+.box.hot b{color:var(--b)}
+/* build flow */
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 6px}
+.fs{border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;text-align:center;background:var(--panel);border:1.5px solid var(--line);position:relative}
+.fs small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.fs.c1{border-color:var(--b)}
+.fs.c2{border-color:var(--b);border-style:dashed}
+.fs.c3{border-color:var(--b);border-style:dotted;border-width:2.5px}
+.fs .k{display:block;font:800 15px "Inter Tight",sans-serif;color:var(--b)}
+/* tabs */
+.tabs{margin:16px 0}
+.tabs .seg{margin-bottom:12px}
+.tabpane{background:var(--panel);border-radius:14px;padding:18px}
+.tabpane h4{margin:0 0 6px;font-size:18px}
+.tabpane p:last-child{margin-bottom:0}
+.mini{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:14px}
+.mini span{border-radius:8px;padding:5px 10px;font-weight:600}
+.mini .gB{background:var(--gsoft);color:var(--gt)}
+.mini .bB{background:var(--bsoft);color:var(--b)}
+.mini .nB{background:var(--bg);border:1px solid var(--line)}
+.mini .ar{color:var(--mute);font-weight:800;padding:0}
+/* layer stack */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.layer.nv .chips span{border-color:var(--a)}
+/* scenario reveal */
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:16px 0}
+.scen details{margin:0;background:var(--panel)}
+.scen details summary{font-weight:600;font-size:15px}
+.scen details p{font-size:15px;margin:0}
+.verdict{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.verdict.g{background:var(--gsoft);color:var(--gt)}.verdict.b{background:var(--bsoft);color:var(--b)}.verdict.h{background:var(--bg);border:1px solid var(--line)}
+/* break-even bars */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:8px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media (prefers-reduced-motion:no-preference){.hb .bar i,.day i{transition:height .25s,width .25s}}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+.trap table{font-size:14px;margin-top:4px}
+.trap th,.trap td{padding:5px 8px}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map.m4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .map.m5{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e" "f f"}
+  .map.m6{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a d" "b e" "x f"}
+  .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chal{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap .row,.stats{grid-template-columns:minmax(0,1fr)}
+  .map.m4,.map.m5,.map.m6{grid-template-columns:minmax(0,1fr);grid-template-areas:none}
+  .map .core,.map .node{grid-area:auto !important}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .days{height:160px}
+  .score{border-radius:16px;font-size:14px;gap:8px;padding:8px 8px 8px 14px}
+  .layer{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l12-2" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L12-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L12.1</a><a href="L12-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L12.3 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 12.2 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 12 study guide · Lesson 12.2</div>
+  <h1>AI in the cloud: rent the power instead of building it</h1>
+  <p class="lead">Building your own AI infrastructure is slow, complex and never finished. This lesson answers two questions: what makes the do-it-yourself route hard, and how running AI in the cloud eases those problems.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 12 · AI in the cloud</span>
+    <span class="chip">Video: "Introduction to AI in the Cloud", 5 min 28 s</span>
+    <span class="chip">Reading time: about 18 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures · Scale a GPU infrastructure for different use cases · Describe AI cluster orchestration and job scheduling essentials · Explain the purpose and use case of various NVIDIA solutions · Explain the factors contributing to recent rapid improvements and adoption of AI. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>As AI moves into everyday business, building and running the infrastructure behind it becomes a deciding factor for success. The course names three hard parts of doing it yourself: <b>design complexity</b> (getting performance that is predictable and scales), <b>lengthy deployment</b> (buying, installing and wiring together many technologies) and <b>on-going operations</b> (training models and ramping them into daily production, again and again). <b>AI in the cloud</b> combines AI with cloud computing, so a business can rent scalable compute and use ready-made machine learning services instead of owning everything. The course lists five benefits of that, then six ways AI and the cloud strengthen each other.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Given a company's situation (spiky demand, no ML team, data that must stay in-house), which cloud benefit or deployment model fits best?</li>
+      <li>Which three challenges of building AI infrastructure does the cloud help with, and how?</li>
+      <li>When is owning on-prem GPUs the better choice than renting them, and when is a hybrid approach best?</li>
+    </ul>
+  </div>
+
+  <h3>Try it: own a fixed cluster, or let capacity follow demand?</h3>
+  <p class="small">A made-up month of GPU demand for one AI team: quieter weekends and a big project in the middle of the month. Pick a model and move the slider.</p>
+  <div class="sim" id="sim">
+    <div class="top">
+      <div><label>Where the GPUs come from</label>
+        <div class="seg" id="simMode" role="group" aria-label="Capacity model">
+          <button data-m="own" class="on">Owned on-prem only</button><button data-m="cloud">Cloud only</button><button data-m="hyb">Hybrid: owned + cloud burst</button>
+        </div>
+      </div>
+      <div class="f" id="capWrap"><label for="simCap">Owned cluster size <span id="simCapV"></span></label><input id="simCap" type="range" min="16" max="160" step="8" value="64"></div>
+    </div>
+    <div class="days" id="simDays" aria-hidden="true"></div>
+    <div class="daxis"><span>Day 1</span><span>Day 15</span><span>Day 30</span></div>
+    <div class="legend"><span><i style="background:var(--b)"></i>Work on owned GPUs</span><span><i style="background:var(--g)"></i>Work on rented cloud GPUs</span><span><i style="background:light-dark(#f6caca,#4a1d1d)"></i>Owned GPUs paid for but idle</span><span><i style="background:repeating-linear-gradient(45deg,var(--r) 0 2px,transparent 2px 6px);border:1px solid var(--r)"></i>Work waiting, no GPU free</span></div>
+    <div class="stats" aria-live="polite">
+      <div><small>Owned GPUs busy</small><div class="v" id="stU"></div></div>
+      <div><small>Idle owned GPU-days</small><div class="v" id="stI"></div></div>
+      <div><small>Work left waiting (GPU-days)</small><div class="v" id="stW"></div></div>
+    </div>
+    <p class="simsay" id="simSay"></p>
+  </div>
+  <p class="small">Conceptual model with invented demand numbers. It shows the idea the course calls "scalability and flexibility", not real prices or real workloads.</p>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map m4" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>AI in the cloud</b><span>Rent scalable compute and ready-made ML services instead of building it all</span></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>Why DIY is hard</b><span>Design complexity · lengthy deployment · on-going operations</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>What the cloud offers</b><span>Five benefits: power, scale, ML services, data, cost</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>AI + cloud together</b><span>HPC, automation, cloud services, insights, reach, innovation</span></button>
+    <button class="node" data-k="3" style="grid-area:e"><b>Beyond the video</b><span>On-prem vs cloud vs hybrid · NVIDIA's stack in the cloud</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <div class="tip"><b>Exam angle:</b> this lesson feeds <b>AI Infrastructure (40%)</b> objective "Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures". Expect scenario questions such as "a company needs X, which approach fits best?" rather than definitions alone. The video itself is short and high-level; the added sections fill in the trade-offs the exam likes to test.</div>
+  <p class="small"><b>How to read this page:</b> green = the cloud, the lesson's subject · blue = owned on-prem / build-it-yourself, the baseline it is compared with · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · grey <span class="src" style="margin:0">From the video</span> = content from the course · red = waste or risk.</p>
+</section>
+
+<!-- ================= CHALLENGES ================= -->
+<section id="challenges" data-nav="Why DIY is hard">
+  <h2>Building AI infrastructure yourself is hard in three ways</h2>
+  <p class="why"><b>Why this matters:</b> the cloud's benefits only make sense once you see what problem they solve. Exam questions often describe one of these pains and ask for the fix.</p>
+  <p><span class="src">From the video · 0:00–1:16</span></p>
+  <p>AI is no longer a side project; it is becoming part of how companies run. The course's point is that <b>enterprise AI needs time, expertise and the right approach to architecture</b>. Owning the whole stack means owning three problems.</p>
+  <p>Think of opening a restaurant. You can design and build your own kitchen (choose every oven, wire the gas, hire and train the staff), or you can rent a fully fitted commercial kitchen by the hour. Owning gives control; renting gets you cooking next week.</p>
+
+  <h3>Click each challenge</h3>
+  <div class="chal" id="chal">
+    <button class="box hot" data-c="0"><span class="n">1</span>
+      <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="8" cy="8" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="30" cy="8" r="2"/><circle cx="8" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="30" cy="19" r="2"/><circle cx="8" cy="30" r="2"/><circle cx="19" cy="30" r="2"/><circle cx="30" cy="30" r="2"/><path d="M8 8 19 19 30 8M8 30 19 19 30 30"/></svg>
+      <b>Design complexity</b><span>Ensuring predictable performance that scales</span></button>
+    <button class="box" data-c="1"><span class="n">2</span>
+      <svg viewBox="0 0 38 38" aria-hidden="true"><rect x="5" y="4" width="12" height="28" rx="1"/><rect x="21" y="10" width="12" height="22" rx="1"/><path d="M8 9h6M8 14h6M8 19h6M24 15h6M24 20h6M3 35h32"/></svg>
+      <b>Lengthy deployment</b><span>Procuring, installing and integrating multiple technologies</span></button>
+    <button class="box" data-c="2"><span class="n">3</span>
+      <svg viewBox="0 0 38 38" aria-hidden="true"><rect x="9" y="4" width="26" height="20" rx="2"/><path d="M18 11l-3 3 3 3M26 11l3 3-3 3M23 10l-2 8"/><circle cx="8" cy="25" r="3"/><path d="M3 35c0-4 2-6 5-6s5 2 5 6"/></svg>
+      <b>On-going operations</b><span>Training and ramping up day-to-day production</span></button>
+  </div>
+  <div class="panel" id="chalOut" aria-live="polite"></div>
+  <figure style="margin-top:6px"><figcaption>Redrawn from the course slide "The Challenge of AI Infrastructure" (0:20–1:16).</figcaption></figure>
+
+  <h3>Where the three challenges hit a do-it-yourself build</h3>
+  <p>Put the challenges on a timeline and you can see why the course calls deployment "lengthy". Every step must finish before the next one starts, and the last steps never really end.</p>
+  <div class="flow" aria-label="Steps of building your own AI infrastructure">
+    <div class="fs c1"><span class="k">1</span>Design<small>size compute, storage, network</small></div>
+    <div class="fs c2"><span class="k">2</span>Procure<small>order hardware and software</small></div>
+    <div class="fs c2"><span class="k">3</span>Install<small>racks, power, cabling</small></div>
+    <div class="fs c2"><span class="k">4</span>Integrate<small>hardware + software + network</small></div>
+    <div class="fs c1"><span class="k">5</span>Tune<small>reach predictable performance</small></div>
+    <div class="fs c3"><span class="k">6</span>Train<small>models on lots of data</small></div>
+    <div class="fs c3"><span class="k">7</span>Ramp &amp; update<small>production, then retrain</small></div>
+  </div>
+  <div class="legend"><span><i style="border:1.5px solid var(--b)"></i>Design complexity</span><span><i style="border:1.5px dashed var(--b)"></i>Lengthy deployment</span><span><i style="border:2.5px dotted var(--b)"></i>On-going operations</span></div>
+  <p class="small" style="margin-top:6px">Conceptual sequence built from the speaker's explanation; the course does not give durations.</p>
+
+  <div class="card" style="margin-top:16px"><h4>Example: a bank builds a fraud-detection model in-house</h4><p>The team designs a GPU cluster, then waits for hardware to arrive. Installing and integrating servers, storage and the network takes more weeks. Once training starts, they find the storage can't keep the GPUs busy (a design problem). After launch, fraud patterns change, so the model must be retrained and redeployed every few weeks (an operations problem). Each delay costs money, which is exactly the "delays and increased costs" the speaker warns about.</p></div>
+  <div class="tip"><b>Remember:</b> the course's three challenges are <b>design complexity</b>, <b>lengthy deployment</b> and <b>on-going operations</b>. "Power and cooling" are real issues too, but they are not this slide's list.</div>
+</section>
+
+<!-- ================= WHAT IS AI IN THE CLOUD ================= -->
+<section id="what-is" data-nav="What the cloud offers">
+  <h2>AI in the cloud means renting compute and ready-made ML services</h2>
+  <p class="why"><b>Why this matters:</b> these five benefits are the vocabulary the exam uses when it asks why a company would run AI in the cloud.</p>
+  <p><span class="src">From the video · 1:17–3:06</span></p>
+  <div class="def"><b>Definition: AI in the cloud</b>The integration of artificial intelligence technologies with cloud computing infrastructure, so businesses can use <b>scalable computational power</b> and <b>innovative machine learning services</b> without owning all the hardware.</div>
+  <p>The course draws it as a simple sum: <b>scalable compute + machine learning = AI in the cloud</b>. A <b>cloud</b> here means computing resources (servers, GPUs, storage, software) that a provider runs in its data centers and you use over the network, paying for what you use.</p>
+  <p>The analogy is electricity. Few companies build their own power station; they plug into the grid and pay per kilowatt-hour. AI in the cloud lets you plug into GPU power the same way.</p>
+
+  <h3>The five benefits: click a circle</h3>
+  <div class="map m5" id="hub" aria-label="Five benefits of AI in the cloud">
+    <div class="core"><b>AI in the cloud</b><span>Unleash intelligent solutions through cloud-powered innovation</span></div>
+    <button class="node on" data-h="0" style="grid-area:a"><b>Harness computational power</b><span>Big compute without big hardware</span></button>
+    <button class="node" data-h="1" style="grid-area:b"><b>Scalable and flexible</b><span>Resources follow demand</span></button>
+    <button class="node" data-h="2" style="grid-area:d"><b>Accessible ML services</b><span>Pre-built AI you can call</span></button>
+    <button class="node" data-h="3" style="grid-area:e"><b>Data management and integration</b><span>Store, manage, process data</span></button>
+    <button class="node" data-h="4" style="grid-area:f"><b>Cost-effectiveness and collaboration</b><span>Pay as you go, share easily</span></button>
+  </div>
+  <div class="panel" id="hubOut" aria-live="polite"></div>
+  <figure style="margin-top:6px"><figcaption>Redrawn from the course slide "AI in the Cloud" (1:17–3:00). The slide reveals the five benefits one by one around the cloud-and-brain icon.</figcaption></figure>
+
+  <div class="tip"><b>Don't mix these up:</b> "Scalable and flexible" is about <b>adjusting how much</b> compute you use. "Harness computational power" is about <b>getting access</b> to big compute at all. A question about a sudden spike in demand points to scalability; a question about a small company that can't afford a GPU cluster points to computational power (and cost).</div>
+</section>
+
+<!-- ================= UNIFICATION ================= -->
+<section id="unification" data-nav="AI + cloud together">
+  <h2>AI and the cloud make each other stronger in six ways</h2>
+  <p class="why"><b>Why this matters:</b> this slide introduces terms the exam can use as distractors or answers: public, private and hybrid clouds, serverless computing, batch processing and container orchestration.</p>
+  <p><span class="src">From the video · 3:07–5:03</span></p>
+  <p>The course calls the combination of AI and cloud computing a <b>synergy</b>: together they improve efficiency and security, speed up innovation and make global collaboration easier. The slide shows six points around a cloud. Click each one.</p>
+  <p class="grouplab">Left: what the cloud brings · Right: what the business gets</p>
+  <div class="map m6" id="syn" aria-label="Six points of AI and cloud computing working together">
+    <div class="core"><b>AI + cloud computing</b><span>The power of combination</span></div>
+    <button class="node on" data-s="0" style="grid-area:a"><b>High-performance computing</b><span>CPUs + GPUs on public, private or hybrid clouds</span></button>
+    <button class="node" data-s="1" style="grid-area:b"><b>Advanced cloud services</b><span>Serverless · batch · container orchestration</span></button>
+    <button class="node" data-s="2" style="grid-area:x"><b>Global accessibility</b><span>AI from anywhere with internet</span></button>
+    <button class="node" data-s="3" style="grid-area:d"><b>Automating processes</b><span>Analysis, management, security, decisions</span></button>
+    <button class="node" data-s="4" style="grid-area:e"><b>Data-driven insights</b><span>Structured, unstructured or raw data</span></button>
+    <button class="node" data-s="5" style="grid-area:f"><b>Accelerated innovation</b><span>Build, test, deploy models faster</span></button>
+  </div>
+  <div class="panel" id="synOut" aria-live="polite"></div>
+  <figure style="margin-top:6px"><figcaption>Redrawn from the course slide "The Unification of AI &amp; Cloud Computing" (3:07–5:03). The left/right labels are this page's reading of the slide's layout.</figcaption></figure>
+
+  <h3>Public, private or hybrid: the three kinds of cloud the speaker names <span class="tag">Added context</span></h3>
+  <p>The speaker says the right compute can come from a <b>public, private or hybrid</b> cloud, chosen "based on security and compliance needs", but doesn't define them. Here are NVIDIA's own descriptions.</p>
+  <div class="tabs" id="dep">
+    <div class="seg" role="tablist" aria-label="Cloud deployment models"><button class="on" data-t="0">Public cloud</button><button data-t="1">Private cloud</button><button data-t="2">Hybrid cloud</button></div>
+    <div class="tabpane" id="depOut" aria-live="polite"></div>
+  </div>
+
+  <h3>Three "advanced cloud services" that ML relies on</h3>
+  <p>The course lists <b>serverless computing, batch processing and container orchestration</b> as cloud services that help ML applications integrate and scale. The names sound alike, but each solves a different problem.</p>
+  <div class="tabs" id="svc">
+    <div class="seg" role="tablist" aria-label="Cloud service types"><button class="on" data-t="0">Serverless computing</button><button data-t="1">Batch processing</button><button data-t="2">Container orchestration</button></div>
+    <div class="tabpane" id="svcOut" aria-live="polite"></div>
+  </div>
+
+  <div class="extra"><b>Added context: "impartial" needs a caveat</b><p>The video says AI's machine learning gives "impartial" interpretations of data. Read that as "consistent and data-driven", not "free of bias". A model learns patterns from its training data, including any bias in it. NVIDIA's Trustworthy AI principles commit to <b>avoiding unwanted bias</b> and to tools that curate and validate datasets, which only makes sense because bias can get in. <a href="https://www.nvidia.com/en-us/ai-trust-center/trustworthy-ai/">NVIDIA Trustworthy AI</a></p></div>
+
+  <div class="card"><h4>Example: a global logistics firm</h4><p>Drivers in 12 countries use a route-planning app (global accessibility). Overnight, a batch job retrains the delay-prediction model on the day's raw GPS and weather data (batch processing, data-driven insights). The prediction service runs in containers that Kubernetes scales up at morning rush hour (container orchestration). Data scientists in three offices share one dataset and test new models in days instead of months (accelerated innovation).</p></div>
+</section>
+
+<!-- ================= ON-PREM VS CLOUD ================= -->
+<section id="onprem-cloud" data-nav="On-prem, cloud or hybrid">
+  <h2>Cloud, on-prem or both: let the workload decide <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the exam objective asks for the <b>advantages, challenges and considerations</b> of on-prem vs cloud. The video gives only the cloud's advantages, so this section adds the other side from NVIDIA's own guidance.</p>
+  <p>NVIDIA's guidance does not say "cloud always wins". It names the cloud's strengths (low cost of entry, provider support, quick scaling up or down) and the reasons to keep GPUs on-premises: hardware you own can run as many projects as it can handle, and some sensitive data, such as financial or healthcare records, may need to stay behind the company firewall. <a href="https://blogs.nvidia.com/blog/whats-difference-between-ai-on-premises-in-the-cloud/">NVIDIA blog</a></p>
+
+  <div class="vs">
+    <div class="side c"><h4>Owned, on-premises</h4>
+      <h5>Advantages</h5><ul><li>Lowest cost per training run when GPUs stay busy</li><li>Full control: data stays behind your firewall</li><li>Freedom to iterate without watching an hourly bill</li></ul>
+      <h5>Challenges</h5><ul><li>Big upfront purchase (capex)</li><li>The three challenges from the video: design, deployment, operations</li><li>Idle GPUs still cost money; peaks can't exceed what you own</li></ul></div>
+    <div class="side g2"><h4>Cloud</h4>
+      <h5>Advantages</h5><ul><li>No upfront purchase; pay as you go (opex)</li><li>Scale up or down quickly; start in days</li><li>Pre-built AI services and provider support</li></ul>
+      <h5>Challenges</h5><ul><li>Running costs add up when usage is high and steady</li><li>Moving large datasets in or out takes time and money</li><li>Regulated data may not be allowed to leave the company</li></ul></div>
+  </div>
+
+  <div class="def"><b>Definition: data gravity</b>Large datasets are hard to move, so compute tends to move to where the data already is. NVIDIA's rule of thumb is to "train where your data lands": if data is created and stored in the cloud, train there; if it lives on-premises, train there. <a href="https://blogs.nvidia.com/blog/2020/11/30/dgx-hybrid-cloud-infrastructure-google-anthos/">NVIDIA blog on hybrid cloud</a></div>
+  <div class="def"><b>Definition: cloud bursting (hybrid)</b>Owning enough on-prem capacity for the steady, everyday workload and "bursting" into the cloud only when extra capacity is needed. NVIDIA describes exactly this pattern for DGX systems in a hybrid cloud. Try the "Hybrid" option in the hero simulator to see it.</div>
+
+  <h3>Try it: when does owning beat renting?</h3>
+  <p>The answer depends mostly on <b>utilisation</b>: how much of the time your GPUs are actually busy. Owned GPUs cost about the same whether busy or idle. Rented GPUs cost only while you use them, but each hour costs more.</p>
+  <div class="calc" id="be">
+    <div>
+      <div class="f"><label for="beU">GPU utilisation over the year <span id="beUV"></span></label><input id="beU" type="range" min="5" max="100" step="5" value="30"></div>
+      <div class="f"><label for="beP">Cloud hour price vs owned hour at full use <span id="bePV"></span></label><input id="beP" type="range" min="1.5" max="5" step="0.5" value="2.5"></div>
+      <div class="hb" id="beBars"></div>
+    </div>
+    <div aria-live="polite"><div class="small">Cheaper for this workload</div><div class="big" id="beOut"></div><p class="small" id="beTxt" style="margin-top:10px"></p></div>
+  </div>
+  <p class="small">Illustrative cost units, not real prices. It shows the shape of the trade-off NVIDIA describes: fixed costs favour high, steady utilisation; pay-as-you-go favours low or spiky use.</p>
+
+  <h3>Scenarios: click to see the usual best fit</h3>
+  <div class="scen">
+    <details><summary>A start-up wants to test an LLM idea next week and has no hardware.</summary><span class="verdict g">Cloud</span><p>Low cost of entry, no procurement wait, and they can stop paying if the idea fails.</p></details>
+    <details><summary>A research lab keeps 64 GPUs busy around the clock, all year.</summary><span class="verdict b">On-prem</span><p>Near-constant utilisation gives owned hardware the lowest cost per training run.</p></details>
+    <details><summary>A bank trains on customer records that must stay in its own data center, but sometimes needs extra GPUs for public-data experiments.</summary><span class="verdict h">Hybrid</span><p>Sensitive work stays on-prem; the extra, less sensitive work bursts to the cloud.</p></details>
+    <details><summary>A streaming company already stores 2 PB of viewing logs in one cloud provider.</summary><span class="verdict g">Cloud (same provider)</span><p>Data gravity: train where the data lands instead of moving petabytes.</p></details>
+  </div>
+  <div class="tip"><b>Exam angle:</b> look for the clue in the scenario. "Unpredictable or short-term demand", "no upfront budget" or "need to start quickly" → cloud. "Steady, high utilisation", "strict data control" → on-prem. "Both" → hybrid.</div>
+</section>
+
+<!-- ================= NVIDIA IN THE CLOUD ================= -->
+<section id="nvidia-cloud" data-nav="NVIDIA in the cloud">
+  <h2>NVIDIA's software stack follows you into the cloud <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the exam asks about NVIDIA solutions. The same NVIDIA software you would run on-prem is offered on the major clouds, which is what makes hybrid setups practical.</p>
+  <p>NVIDIA data center GPUs are available through all major cloud platforms. On top of rented GPU instances, NVIDIA offers its software so the stack looks the same wherever it runs. <a href="https://www.nvidia.com/en-us/data-center/gpu-cloud-computing/">NVIDIA cloud computing</a></p>
+  <div class="layers" aria-label="NVIDIA AI stack running in a cloud">
+    <div class="layer"><b>Your AI application</b><div class="chips"><span>Chatbot</span><span>Fraud detection</span><span>Speech app</span></div></div>
+    <div class="layer nv"><b>Models and AI software</b><div class="chips"><span>NVIDIA NIM microservices</span><span>NVIDIA AI Enterprise</span><span>NGC catalog containers</span></div></div>
+    <div class="layer nv"><b>Orchestration and scheduling</b><div class="chips"><span>Kubernetes</span><span>NVIDIA GPU Operator</span><span>NVIDIA Run:ai</span></div></div>
+    <div class="layer"><b>Rented compute</b><div class="chips"><span>GPU virtual machines</span><span>Bare-metal GPU servers</span></div></div>
+    <div class="layer hw"><b>Provider's data center</b><div class="chips"><span>Cloud service providers (CSPs)</span><span>NVIDIA Cloud Partners (NCPs)</span></div></div>
+  </div>
+  <figcaption>Conceptual stack drawn for this page from NVIDIA product pages; amber-outlined items are NVIDIA software.</figcaption>
+
+  <div class="cols">
+    <div class="card"><h4>NGC catalog</h4><p>NVIDIA's hub of GPU-optimised software: containers, pretrained models, SDKs and Helm charts, for cloud, data center or edge. <a href="https://catalog.ngc.nvidia.com/">NGC</a></p></div>
+    <div class="card"><h4>NVIDIA AI Enterprise</h4><p>NVIDIA's supported AI software suite. In the cloud it is sold on the AWS, Google Cloud, Microsoft Azure and Oracle Cloud marketplaces, priced per GPU per hour on a pay-as-you-go basis. <a href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/licensing.html">Licensing guide</a></p></div>
+    <div class="card"><h4>NVIDIA NIM</h4><p>Prebuilt, optimised inference microservices that run on NVIDIA-accelerated infrastructure in the cloud, data center or workstation and scale on Kubernetes. <a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">NIM</a></p></div>
+    <div class="card"><h4>NVIDIA GPU Operator</h4><p>Automates installing and managing the NVIDIA software a Kubernetes node needs to use GPUs (drivers, container toolkit, device plugin, DCGM-based monitoring). <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">GPU Operator docs</a></p></div>
+    <div class="card"><h4>NVIDIA Run:ai</h4><p>Kubernetes-native AI orchestration that schedules GPU resources across teams and can manage workloads across on-premises data centers and a cloud such as Azure. <a href="https://developer.nvidia.com/blog/streamline-ai-infrastructure-with-nvidia-runai-on-microsoft-azure/">NVIDIA blog</a></p></div>
+    <div class="card"><h4>NVIDIA Cloud Partners (NCPs)</h4><p>Cloud providers in the NVIDIA Partner Network that build AI clouds on NVIDIA's full-stack reference architecture. <a href="https://blogs.nvidia.com/blog/ai-cloud-providers-reference-architecture/">NVIDIA blog</a></p></div>
+  </div>
+
+  <div class="extra"><b>Added context: what "DGX Cloud" means today</b>
+    <p>DGX Cloud launched in March 2023 as a service to rent DGX AI supercomputing clusters, paired with NVIDIA AI software, by the month. <a href="https://nvidianews.nvidia.com/news/nvidia-launches-dgx-cloud-giving-every-enterprise-instant-access-to-ai-supercomputer-from-a-browser">NVIDIA newsroom</a></p>
+    <p>NVIDIA's DGX Cloud page now describes DGX Cloud as NVIDIA's <b>internal</b> cloud environment for building AI, running across CSPs and NVIDIA Cloud Partners. For customers it lists <b>DGX Cloud on CSPs</b> (a turnkey, full-stack platform co-engineered with cloud providers for building and fine-tuning models) and <b>DGX Cloud Lepton</b> (a platform that connects developers to GPU compute from many cloud providers). <a href="https://www.nvidia.com/en-us/data-center/dgx-cloud/">DGX Cloud</a> · <a href="https://www.nvidia.com/en-in/data-center/dgx-cloud-on-csps/">DGX Cloud on CSPs</a> · <a href="https://www.nvidia.com/en-us/data-center/dgx-cloud-lepton/">DGX Cloud Lepton</a></p>
+    <p><b>Exam note:</b> older study material describes DGX Cloud as "NVIDIA's AI supercomputer as a cloud service". If a question mentions DGX Cloud, think "NVIDIA's full-stack AI platform delivered through cloud providers". Lepton and the CSP split are recent; treat them as nice to know.</p>
+  </div>
+  <div class="tip"><b>Remember:</b> running in the cloud does not change the NVIDIA stack's layers. GPUs at the bottom, drivers and CUDA, then containers and orchestration, then frameworks, models and apps. Only who owns the bottom layers changes.</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch</h2>
+  <p>No naming changes found in this lesson. The video names no NVIDIA products. All NVIDIA names used in the added sections (NGC catalog, NVIDIA AI Enterprise, NVIDIA NIM, NVIDIA GPU Operator, NVIDIA Run:ai, NVIDIA Cloud Partners, DGX Cloud, DGX Cloud on CSPs, DGX Cloud Lepton) were checked on nvidia.com on 3 Dec 2026. See the DGX Cloud note above for how that offering has been repositioned.</p>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>Building AI infrastructure yourself brings three challenges: <b>design complexity</b>, <b>lengthy deployment</b> and <b>on-going operations</b>.</div></div>
+    <div class="take"><div><b>AI in the cloud</b> combines AI with cloud computing infrastructure: scalable compute plus ready-made machine learning services.</div></div>
+    <div class="take"><div>The five cloud benefits: <b>computational power</b>, <b>scalability and flexibility</b>, <b>accessible ML services</b>, <b>data management and integration</b>, <b>cost-effectiveness and collaboration</b>.</div></div>
+    <div class="take"><div><b>Scalability</b> means capacity follows demand, so you avoid both idle owned hardware and work stuck waiting for GPUs.</div></div>
+    <div class="take"><div><b>Pay-as-you-go</b> removes the upfront purchase, but at steady, high utilisation owned on-prem GPUs can cost less per training run.</div></div>
+    <div class="take"><div>Clouds can be <b>public</b> (shared, provider-run), <b>private</b> (dedicated to one organisation) or <b>hybrid</b> (both); security and compliance needs drive the choice.</div></div>
+    <div class="take"><div><b>Serverless</b> runs code on demand and can scale to zero; <b>batch</b> runs large jobs in bulk; <b>container orchestration</b> (Kubernetes) deploys and scales containers.</div></div>
+    <div class="take"><div><b>Data gravity:</b> train where the data lands. <b>Hybrid bursting:</b> own the steady load, rent the peaks.</div></div>
+    <div class="take"><div>NVIDIA's stack (NGC, NVIDIA AI Enterprise, NIM, GPU Operator, Run:ai) runs on the major clouds, so the same software works on-prem and in the cloud.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into exam points</h2>
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Exam objective (domain · weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures (AI Infrastructure · 40%)</td><td><a href="#challenges">Why DIY is hard</a>, <a href="#what-is">What the cloud offers</a>, <a href="#onprem-cloud">On-prem, cloud or hybrid</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Scale a GPU infrastructure for different use cases (AI Infrastructure · 40%)</td><td><a href="#overview">Hero simulator</a>, <a href="#what-is">Scalable and flexible</a>, <a href="#onprem-cloud">Cloud bursting</a></td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials (AI Operations · 22%)</td><td><a href="#unification">Advanced cloud services</a>, <a href="#nvidia-cloud">NVIDIA in the cloud</a></td><td>Recognize</td><td>Low</td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions (Essential AI Knowledge · 38%)</td><td><a href="#nvidia-cloud">NVIDIA in the cloud</a></td><td>Recognize</td><td>Medium</td></tr>
+      <tr><td>Explain the factors contributing to recent rapid improvements and adoption of AI (Essential AI Knowledge · 38%)</td><td><a href="#what-is">Cloud lowers the cost of entry</a></td><td>Recognize</td><td>Low</td></tr>
+    </tbody></table></div>
+
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a company's demand pattern, budget and data rules, can you pick <b>cloud, on-prem or hybrid</b>?</li>
+    <li>Given a pain point (spiky demand, no ML expertise, long procurement), can you identify the <b>cloud benefit</b> that fixes it?</li>
+    <li>Given a description of a cloud service (runs on demand, runs in bulk, manages containers), can you name it?</li>
+    <li>Given an NVIDIA software name, can you say it also runs in the cloud and what it does?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the exact wording of the six "unification" points, the order of the slide's reveals, marketplace pricing models, DGX Cloud Lepton details.</p>
+
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>Demand that spikes, seasonal peaks, "adjust resources dynamically"</td><td>Cloud scalability and flexibility</td></tr>
+      <tr><td>No upfront budget, avoid capital expense, "pay only for what you use"</td><td>Cloud, pay-as-you-go</td></tr>
+      <tr><td>Add speech recognition or NLP quickly, no ML team</td><td>Pre-built cloud AI services (accessible ML services)</td></tr>
+      <tr><td>Procuring, installing, integrating hardware, software, networking</td><td>Lengthy deployment challenge</td></tr>
+      <tr><td>Predictable performance that scales</td><td>Design complexity challenge</td></tr>
+      <tr><td>Retraining and ramping models into daily production</td><td>On-going operations challenge</td></tr>
+      <tr><td>Data must stay on-site but occasional extra capacity is needed</td><td>Hybrid cloud, cloud bursting</td></tr>
+      <tr><td>Steady, near-100% GPU use for years</td><td>On-prem (lowest cost per run)</td></tr>
+      <tr><td>Scale to zero when idle, code runs per request</td><td>Serverless computing</td></tr>
+      <tr><td>Deploy and scale containers across nodes</td><td>Container orchestration (Kubernetes)</td></tr>
+    </tbody></table></div>
+
+  <h3>d. Likely question patterns</h3>
+  <ol>
+    <li><b>Scenario choice:</b> "A retailer's GPU needs triple for six weeks each year. Which approach minimises idle cost?"</li>
+    <li><b>Which is responsible for…:</b> "Which cloud service type automatically deploys, scales and restarts containerised ML services?"</li>
+    <li><b>Compare and contrast:</b> "Which is an advantage of on-prem over cloud for AI training?"</li>
+    <li><b>Best practice:</b> "Training data already lives in a cloud object store. Where should training run?"</li>
+    <li><b>Recall:</b> "Which is NOT one of the challenges of building AI infrastructure described in the course?"</li>
+  </ol>
+
+  <h3>e. Memorize vs understand</h3>
+  <div class="vs">
+    <div class="side c"><h4>Memorize</h4><ul><li>The three challenges: design complexity, lengthy deployment, on-going operations</li><li>The five benefits of AI in the cloud</li><li>Public / private / hybrid definitions</li><li>Serverless vs batch vs container orchestration</li></ul></div>
+    <div class="side g2"><h4>Understand</h4><ul><li>Why utilisation decides cloud vs on-prem cost</li><li>Why data gravity favours training next to the data</li><li>Why hybrid bursting combines the strengths of both</li><li>Why the same NVIDIA stack on both sides makes hybrid practical</li></ul></div>
+  </div>
+
+  <h3>f. Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> L06.1 "Data Center and Cloud" (data center basics and cloud models), L05.1 "AI Software Ecosystem" (NGC, NVIDIA AI Enterprise).</li>
+    <li><b>Next:</b> L12.3 "AI use cases in the cloud", which the speaker introduces at the end.</li>
+    <li><b>Reappears under:</b> AI Operations (orchestration and job scheduling: Kubernetes, Run:ai) and AI Infrastructure (scaling GPU infrastructure).</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p>Each card shows a tempting wrong answer, why it tempts, and a one-line way to tell the options apart. Open the quick check to test yourself.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Eight questions in the style of the exam. Pick an answer to see why it is right or wrong. Use Shuffle to change the order and try again.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 8 answered</span><button class="btn" id="qReset">Retry</button><button class="btn" id="qShuf">Shuffle</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. hybrid" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course content comes from the NVIDIA course video "Introduction to AI in the Cloud" (Unit 12.2). Every Added context item comes from these NVIDIA pages, checked on 3 Dec 2026:</p>
+  <ul class="src-list">
+    <li><a href="https://blogs.nvidia.com/blog/whats-difference-between-ai-on-premises-in-the-cloud/">What's the Difference Between Developing AI on Premises and in the Cloud?</a> (NVIDIA blog)</li>
+    <li><a href="https://blogs.nvidia.com/blog/2020/11/30/dgx-hybrid-cloud-infrastructure-google-anthos/">How to Avoid Speed Bumps and Stay in the AI Fast Lane with Hybrid Cloud Infrastructure</a> (NVIDIA blog)</li>
+    <li><a href="https://images.nvidia.com/aem-dam/Solutions/documents/bus-leader-industry-brief-evolving-for-ai-3150350.pdf">Evolving Your Infrastructure for AI: Top Considerations for IT Leaders</a> (NVIDIA brief, PDF)</li>
+    <li><a href="https://www.nvidia.com/en-us/networking/education/private-cloud-vs-public-cloud/">Comparing Private Cloud and Public Cloud in the Data Center</a> (nvidia.com)</li>
+    <li><a href="https://blogs.nvidia.com/blog/difference-between-cloud-and-edge-computing/">What's the Difference Between Edge Computing and Cloud Computing?</a> (NVIDIA blog, hybrid cloud definition)</li>
+    <li><a href="https://www.nvidia.com/en-us/glossary/kubernetes/">What Is Kubernetes?</a> (NVIDIA glossary)</li>
+    <li><a href="https://developer.nvidia.com/blog/serverless-distributed-data-processing-with-apache-spark-and-nvidia-ai-on-azure/">Serverless Distributed Data Processing with Apache Spark and NVIDIA AI on Azure</a> (NVIDIA Technical Blog)</li>
+    <li><a href="https://www.nvidia.com/en-us/ai-trust-center/trustworthy-ai/">Trustworthy AI</a> (NVIDIA AI Trust Center)</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/gpu-cloud-computing/">Cloud Computing Solutions</a> (nvidia.com)</li>
+    <li><a href="https://catalog.ngc.nvidia.com/">NGC Catalog</a> and <a href="https://docs.nvidia.com/ngc/index.html">NVIDIA NGC docs</a></li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/licensing.html">NVIDIA AI Enterprise Licensing</a> (NVIDIA docs)</li>
+    <li><a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">NVIDIA NIM Microservices</a> (nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">About the NVIDIA GPU Operator</a> (NVIDIA docs)</li>
+    <li><a href="https://developer.nvidia.com/blog/streamline-ai-infrastructure-with-nvidia-runai-on-microsoft-azure/">Streamline AI Infrastructure with NVIDIA Run:ai on Microsoft Azure</a> (NVIDIA Technical Blog)</li>
+    <li><a href="https://blogs.nvidia.com/blog/ai-cloud-providers-reference-architecture/">NVIDIA Unveils Reference Architecture for AI Cloud Providers</a> (NVIDIA blog)</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-cloud/">NVIDIA DGX Cloud</a>, <a href="https://www.nvidia.com/en-in/data-center/dgx-cloud-on-csps/">DGX Cloud on CSPs</a>, <a href="https://www.nvidia.com/en-us/data-center/dgx-cloud-lepton/">DGX Cloud Lepton</a> (nvidia.com)</li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-launches-dgx-cloud-giving-every-enterprise-instant-access-to-ai-supercomputer-from-a-browser">NVIDIA Launches DGX Cloud</a> (NVIDIA newsroom, March 2023)</li>
+  </ul>
+  <p class="small">Batch processing is defined on this page in general IT terms; NVIDIA's sites mention batch workloads but give no stand-alone definition.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- hero elasticity simulator ---------- */
+const demand=[];
+for(let d=0;d<30;d++){
+  const wk=d%7;let v=wk===5||wk===6?24:52;
+  if(d>=12&&d<=18)v+=70;
+  v+=[0,6,-4,8,-6,3,-2,5,-3,7][d%10];
+  demand.push(Math.max(8,v));
+}
+const DMAX=150;
+let simMode='own';
+const simDays=$('#simDays');
+const drawSim=()=>{
+  const cap=+$('#simCap').value;$('#simCapV').textContent=cap+' GPUs';
+  $('#capWrap').style.visibility=simMode==='cloud'?'hidden':'visible';
+  let paidOwn=0,usedOwn=0,idle=0,wait=0,cloud=0;
+  simDays.innerHTML=demand.map(dm=>{
+    let ob=0,cl=0,id=0,wt=0;
+    if(simMode==='own'){ob=Math.min(dm,cap);id=cap-ob;wt=Math.max(0,dm-cap)}
+    else if(simMode==='cloud'){cl=dm}
+    else{ob=Math.min(dm,cap);id=cap-ob;cl=Math.max(0,dm-cap)}
+    if(simMode!=='cloud')paidOwn+=cap;usedOwn+=ob;idle+=id;wait+=wt;cloud+=cl;
+    const h=v=>(v/DMAX*100).toFixed(2)+'%';
+    return `<div class="day"><i class="ob" style="height:${h(ob)}"></i><i class="cl" style="height:${h(cl)}"></i><i class="idle" style="height:${h(id)}"></i><i class="wait" style="height:${h(wt)}"></i></div>`;
+  }).join('');
+  const U=paidOwn?Math.round(usedOwn/paidOwn*100):null;
+  const stU=$('#stU'),stI=$('#stI'),stW=$('#stW');
+  stU.textContent=U===null?'n/a':U+'%';stU.className='v '+(U===null?'':U>=75?'good':'bad');
+  stI.textContent=idle;stI.className='v '+(idle>0?'bad':'good');
+  stW.textContent=wait;stW.className='v '+(wait>0?'bad':'good');
+  let say;
+  if(simMode==='own')say=wait>0&&idle>0?`A fixed ${cap}-GPU cluster is both too big and too small: it sits idle on quiet days and leaves ${wait} GPU-days of work waiting during the project peak.`:wait>0?`The cluster is busy, but ${wait} GPU-days of work wait in line during the peak. Bigger means more idle days.`:`Nothing waits, but you pay for ${idle} idle GPU-days. Owned capacity must be sized for the peak.`;
+  else if(simMode==='cloud')say=`Rented capacity follows demand: no idle GPUs and nothing waiting. You pay for ${cloud} GPU-days of use, at the cloud's higher hourly rate.`;
+  else say=`Owned GPUs cover the steady load; ${cloud} GPU-days of peak work burst to the cloud, so nothing waits. Owned utilisation is ${U}%.`;
+  $('#simSay').textContent=say;
+};
+$('#simMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;simMode=b.dataset.m;$('#simMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawSim()});
+$('#simCap').addEventListener('input',drawSim);
+drawSim();
+
+/* ---------- concept map ---------- */
+const MAP=[
+  ['Why DIY is hard','Owning AI infrastructure means three problems: designing for predictable, scalable performance; a long buy-install-integrate deployment; and on-going training and ramp-up of models in production.','challenges'],
+  ['What the cloud offers','AI in the cloud joins AI with cloud infrastructure. Five benefits: computational power, scalability and flexibility, accessible ML services, data management and integration, cost-effectiveness and collaboration.','what-is'],
+  ['AI + cloud together','Six ways they reinforce each other: high-performance computing (public, private or hybrid), automated processes, advanced cloud services (serverless, batch, container orchestration), data-driven insights, global accessibility and faster innovation.','unification'],
+  ['Beyond the video','The cloud is not always cheaper: utilisation, data gravity and data-control rules decide between cloud, on-prem and hybrid. NVIDIA’s software stack runs the same way on the major clouds.','onprem-cloud']
+];
+const showMap=k=>{document.querySelectorAll('#map .node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));const m=MAP[k];$('#mapOut').innerHTML=`<h4>${esc(m[0])}</h4><p>${esc(m[1])} <a href="#${m[2]}">Go to section</a></p>`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showMap(+n.dataset.k)});
+showMap(0);
+
+/* ---------- challenges ---------- */
+const CH=[
+  ['Design complexity','As models get more sophisticated they need more powerful hardware and specialised software to train and run. Fitting all of that together so performance is <b>predictable and scales</b> is hard; get it wrong and you see unpredictable performance and scalability problems.','A cluster that trains well on 8 GPUs slows down on 64 because the network between servers becomes the bottleneck.'],
+  ['Lengthy deployment','Deployment means <b>procuring, installing and integrating</b> many technologies: hardware, software and networking. Each step can slip, which leads to delays and higher costs.','GPU servers arrive, but the high-speed switches are back-ordered, so the whole cluster waits.'],
+  ['On-going operations','Getting models trained and <b>ramped up into day-to-day production</b> needs lots of data, compute and expertise. Models keep being improved and updated, so ramping production to meet business demand is a repeating job, not a one-off.','A recommendation model must be retrained every week on fresh data, and each new version must be tested and rolled out without downtime.']
+];
+const showCh=k=>{document.querySelectorAll('#chal .box').forEach(b=>b.classList.toggle('hot',+b.dataset.c===k));const c=CH[k];$('#chalOut').innerHTML=`<h4>${c[0]}</h4><p>${c[1]}</p><p class="small"><b>Example:</b> ${esc(c[2])}</p>`};
+$('#chal').addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showCh(+b.dataset.c)});
+showCh(0);
+
+/* ---------- benefit hub ---------- */
+const HUB=[
+  ['Harness computational power','The cloud lets a business run complex AI tasks on the provider’s computing resources, getting <b>immense computational power without buying excessive on-premises hardware</b>.','A five-person start-up trains a vision model on 32 rented GPUs for two days, something it could never afford to buy.'],
+  ['Scalable and flexible','Users can <b>adjust resources dynamically</b> based on what their applications need right now, so computing capacity is used efficiently instead of sitting idle.','An e-commerce site adds inference capacity for a holiday sale and releases it the following week.'],
+  ['Accessible machine learning services','Cloud providers offer <b>pre-built AI services</b> that developers can plug into their applications, such as <b>speech recognition</b> (turning speech into text) and <b>natural language processing</b> (NLP: helping computers understand human language).','A clinic adds voice dictation to its records app by calling a cloud speech-to-text service instead of training its own model.'],
+  ['Data management and integration','Cloud-based AI comes with <b>tools for managing, storing and processing data</b>, which help organisations get meaningful insights and make better decisions.','A retailer loads sales, web clicks and weather data into one cloud data platform and trains a demand forecast on all of it.'],
+  ['Cost-effectiveness and collaboration','AI in the cloud <b>removes the upfront investment</b>: you pay for resources as you use them. Teams can also <b>share models and datasets in real time</b>, which speeds up innovation.','Two data-science teams in different countries work on the same dataset and model registry without copying files around.']
+];
+const showHub=k=>{document.querySelectorAll('#hub .node').forEach(n=>n.classList.toggle('on',+n.dataset.h===k));const h=HUB[k];$('#hubOut').innerHTML=`<h4>${h[0]}</h4><p>${h[1]}</p><p class="small"><b>Example:</b> ${esc(h[2])}</p>`};
+$('#hub').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showHub(+n.dataset.h)});
+showHub(0);
+
+/* ---------- synergy hub ---------- */
+const SYN=[
+  ['High-performance computing','ML models need powerful <b>CPUs and GPUs</b> to process large datasets. Cloud systems (<b>public, private or hybrid</b>) supply that compute, and which kind you pick depends on security and compliance needs. See the tabs below.'],
+  ['Advanced cloud services','The cloud provides services that ML depends on: <b>serverless computing</b>, <b>batch processing</b> and <b>container orchestration</b>. They make it easier to integrate and scale ML applications. See the tabs below.'],
+  ['Global accessibility','Cloud-based AI services and applications can be reached <b>from anywhere with an internet connection</b>, which supports collaboration, innovation and user engagement worldwide.'],
+  ['Automating processes','AI and cloud computing together <b>automate tasks</b> such as data analysis, management, security and decision-making, which improves efficiency and cuts costs.'],
+  ['Data-driven insights','Machine learning analyses large sets of <b>structured</b> (tables), <b>unstructured</b> (text, images, audio) or raw data to find patterns, which drives efficiency and savings. (See the note below on the word "impartial".)'],
+  ['Accelerated innovation','Because resources are ready on demand, teams can <b>develop, test and deploy</b> ML models and applications quickly. That agility encourages experimentation and helps businesses stay competitive.']
+];
+const showSyn=k=>{document.querySelectorAll('#syn .node').forEach(n=>n.classList.toggle('on',+n.dataset.s===k));const s=SYN[k];$('#synOut').innerHTML=`<h4>${s[0]}</h4><p>${s[1]}</p>`};
+$('#syn').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showSyn(+n.dataset.s)});
+showSyn(0);
+
+/* ---------- tabs ---------- */
+const DEP=[
+  ['Public cloud','Hosted and maintained by an <b>external provider</b> (for example Microsoft Azure or Amazon AWS). The provider owns the infrastructure and leases a share of it to many tenants.','<span class="gB">Provider’s data center</span><span class="ar">→</span><span class="nB">Many customers share it</span>','Best for: fast start, spiky demand, no upfront budget.','https://www.nvidia.com/en-us/networking/education/private-cloud-vs-public-cloud/'],
+  ['Private cloud','Cloud-style infrastructure <b>dedicated to one organisation</b>, often in its own data center. NVIDIA notes it can be configured for any application, like traditional on-premises systems, and gives more control in house.','<span class="bB">Your own data center</span><span class="ar">→</span><span class="nB">Only your teams use it</span>','Best for: strict compliance, sensitive data, steady high use.','https://www.nvidia.com/en-us/networking/education/private-cloud-vs-public-cloud/'],
+  ['Hybrid cloud','A <b>combination of public and private clouds</b>, often from several providers. It keeps the security and manageability of on-premises systems while also using public cloud resources.','<span class="bB">Private / on-prem</span><span class="ar">⇄</span><span class="gB">Public cloud</span>','Best for: sensitive data stays home, extra capacity bursts out.','https://blogs.nvidia.com/blog/difference-between-cloud-and-edge-computing/']
+];
+const SVC=[
+  ['Serverless computing','You give the cloud your code or model; the provider runs it only when requests arrive and handles the servers. It can <b>scale from zero to many GPU instances and back to zero</b>, so you don’t pay for idle resources.','<span class="nB">Request</span><span class="ar">→</span><span class="gB">Instance starts</span><span class="ar">→</span><span class="nB">Answer</span><span class="ar">→</span><span class="nB">Scale to zero</span>','Fits: an inference API with unpredictable traffic.','https://developer.nvidia.com/blog/serverless-distributed-data-processing-with-apache-spark-and-nvidia-ai-on-azure/'],
+  ['Batch processing','Large amounts of work are collected and <b>run together as jobs</b>, usually on a schedule, rather than answering requests one at a time. Speed of the whole job matters more than instant response.','<span class="nB">Collect data</span><span class="ar">→</span><span class="gB">Run job on many GPUs</span><span class="ar">→</span><span class="nB">Store results</span>','Fits: nightly retraining, scoring millions of records, preprocessing a dataset.',''],
+  ['Container orchestration','A <b>container</b> packages an application with everything it needs, so it runs the same anywhere. An <b>orchestrator</b> such as Kubernetes deploys, scales and restarts containers across many machines, and NVIDIA notes it works across on-site, public, private and hybrid deployments.','<span class="nB">Containers</span><span class="ar">→</span><span class="gB">Kubernetes schedules them</span><span class="ar">→</span><span class="nB">GPU nodes</span>','Fits: running and scaling ML services and training jobs across a cluster.','https://www.nvidia.com/en-us/glossary/kubernetes/']
+];
+const tabs=(id,data)=>{const root=$('#'+id),out=$('#'+id+'Out');const show=k=>{root.querySelectorAll('.seg button').forEach(b=>{const on=+b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const d=data[k];
+  out.innerHTML=`<h4>${d[0]}</h4><p>${d[1]}</p><div class="mini" aria-hidden="true">${d[2]}</div><p class="small"><b>${esc(d[3])}</b>${d[4]?` <span class="tag">Added context</span> <a href="${d[4]}">NVIDIA source</a>`:' <span class="small">(general IT definition; NVIDIA’s sites give no stand-alone one)</span>'}</p>`};
+  root.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.t)});show(0)};
+tabs('dep',DEP);tabs('svc',SVC);
+
+/* ---------- break-even calculator ---------- */
+const drawBE=()=>{const u=+$('#beU').value/100,p=+$('#beP').value;$('#beUV').textContent=Math.round(u*100)+'%';$('#bePV').textContent=p.toFixed(1)+'×';
+  const own=100,cloud=Math.round(100*u*p),m=Math.max(own,cloud,1);
+  $('#beBars').innerHTML=[['Owned (fixed)',own,'b'],['Cloud (per use)',cloud,'g']].map(r=>`<div>${r[0]}</div><div class="bar"><i class="${r[2]}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${r[1]} units</div>`).join('');
+  const be=Math.round(100/p);const o=$('#beOut');
+  if(cloud<own){o.textContent='Cloud';o.className='big'}else if(cloud>own){o.textContent='On-prem';o.className='big b'}else{o.textContent='Tie';o.className='big'}
+  $('#beTxt').textContent=`Break-even at about ${be}% utilisation. Below it, renting costs less; above it, owning costs less per unit of work.`};
+$('#beU').addEventListener('input',drawBE);$('#beP').addEventListener('input',drawBE);drawBE();
+
+/* ---------- traps ---------- */
+const TR=[
+  ['"The cloud is always cheaper"','Cloud is always cheaper because it removes upfront investment.','The video says AI in the cloud "eliminates upfront investments", and that sounds like "saves money".','Pay-as-you-go removes the big purchase and saves money on low or spiky use. At steady, high utilisation, owned GPUs usually cost less per training run.','Ask: how busy will the GPUs be? Low or spiky → cloud. High and steady → on-prem.','A lab runs 64 GPUs at near 100% for three years. Cheapest option?','Usually owned on-prem hardware: fixed cost spread over constant use beats paying a premium per hour.'],
+  ['Public, private and hybrid mixed up','"Private cloud" means a cloud provider gives you your own account.','Every cloud account feels private to the user.','Private cloud = infrastructure dedicated to one organisation, often in its own data center. Public = provider-run and shared. Hybrid = both, working together.','<table><tr><th>Model</th><th>Who runs it</th><th>Who shares it</th></tr><tr><td>Public</td><td>Provider</td><td>Many tenants</td></tr><tr><td>Private</td><td>You (or for you)</td><td>One organisation</td></tr><tr><td>Hybrid</td><td>Both</td><td>Mix</td></tr></table>','Sensitive data must stay on-site, but peaks need extra GPUs. Which model?','Hybrid: keep sensitive work private, burst the rest to public cloud.'],
+  ['"In the cloud you don’t need GPUs"','Cloud AI replaces specialised hardware with software services.','Cloud services hide the hardware, so it feels like it is gone.','The cloud changes who owns the GPUs, not whether you need them. The course says ML needs powerful CPUs and GPUs; the cloud supplies them.','Ownership layer vs compute layer: cloud = rented GPUs, still GPUs.','True or false: moving training to the cloud removes the need for GPU acceleration.','False. You rent GPU instances instead of buying them.'],
+  ['Serverless, batch and orchestration confused','Container orchestration is what makes a service scale to zero when idle.','All three "run and scale" workloads in the cloud.','Serverless = runs on demand and can scale to zero. Batch = big jobs run in bulk, often scheduled. Container orchestration = deploys, scales and restarts containers across a cluster (Kubernetes).','Per request → serverless. Per scheduled big job → batch. Managing many containers → orchestration.','Nightly job scores 50 million transactions. Which service type?','Batch processing.'],
+  ['Moving data to the cheapest GPUs','Always train wherever GPU hours are cheapest.','Compute price is the most visible number.','Data gravity: large datasets are slow and costly to move, so train where the data lands. NVIDIA’s hybrid guidance stresses keeping data close to compute.','Huge dataset already in a cloud → train in that cloud. Huge dataset on-prem → train on-prem.','2 PB of logs sit in one cloud’s object storage. Where should training run?','In that same cloud, next to the data.'],
+  ['The video’s "impartial" ML','Machine learning gives impartial, unbiased interpretations of data.','The video uses the word "impartial".','Models are consistent and data-driven, but they learn whatever bias is in the training data. NVIDIA’s trustworthy AI work exists to avoid unwanted bias.','"Data-driven" ≠ "unbiased".','A hiring model is trained on years of biased decisions. Will it be impartial?','No. It will likely repeat the bias unless the data and outputs are checked.']
+];
+$('#trapBox').innerHTML=TR.map(t=>`<div class="trap"><h4>${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it’s tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>How to tell apart</b><span>${t[4].startsWith('<table')?`<div class="scroll">${t[4]}</div>`:esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, options, correct, why-right, why-wrong per option, section id, objective tag, type]
+const OBJ1='AI Infrastructure · on-prem vs cloud',OBJ2='AI Operations · orchestration and scheduling',OBJ3='AI Infrastructure · scale GPU infrastructure';
+const QB=[
+  ['Which three challenges of building your own AI infrastructure does the course describe?',['Power, cooling and floor space','Design complexity, lengthy deployment and on-going operations','Training, inference and monitoring','Cost, vendor lock-in and latency'],1,'The course’s slide lists exactly these three: predictable scalable performance, procure-install-integrate, and training and ramping production.',['Real data center concerns, but not this lesson’s list.','','These are stages of the AI life cycle, not the course’s infrastructure challenges.','Plausible business worries, but not what the slide names.'],'challenges',OBJ1,'Recall'],
+  ['A retailer needs three times its normal GPU capacity for six weeks before the holidays, then returns to normal. Which benefit of AI in the cloud matters most?',['Data-driven insights','Global accessibility','Scalability and flexibility','Accessible machine learning services'],2,'Scalability and flexibility means adjusting resources dynamically to demand, then releasing them, so nothing sits idle after the peak.',['Insights are about analysing data, not handling a demand spike.','Reach from anywhere is not the problem here.','','Pre-built services help add features, not absorb a temporary capacity peak.'],'what-is',OBJ3,'Scenario'],
+  ['A small software company wants to add speech-to-text to its app within a week. It has no machine learning team. What is the best approach?',['Buy a GPU server and train a speech model in-house','Build a private cloud first, then train a model','Run a nightly batch job on CPUs to transcribe audio','Call a pre-built speech recognition service from a cloud provider'],3,'The course lists accessible ML services: providers offer pre-built AI such as speech recognition that developers can plug in without building models.',['Slow, costly, and needs exactly the expertise they lack.','Adds all three DIY challenges before any feature ships.','Batch on CPUs is slow and doesn’t give in-app, on-demand transcription.',''],'what-is',OBJ1,'Scenario'],
+  ['Which statement about the cost of AI in the cloud is the MOST accurate?',['Pay-as-you-go removes the upfront purchase, but for steady, high utilisation owned GPUs can cost less per training run','The cloud is always cheaper because it eliminates upfront investment','On-premises is always cheaper because you own the hardware','Cloud and on-prem always cost the same over three years'],0,'Cost depends on utilisation. Renting wins for low or spiky use; owning wins when GPUs are busy most of the time. Watch for absolute words like "always".',['','Trap: "eliminates upfront investment" is true, but "always cheaper" is not.','Trap: idle owned hardware still costs money.','No basis: the balance shifts with utilisation.'],'onprem-cloud',OBJ1,'Trap'],
+  ['A hospital must keep patient records inside its own data center, but a research project on de-identified public data occasionally needs far more GPUs than it owns. Which deployment model fits best?',['Public cloud only','Hybrid cloud','Private cloud only','Serverless computing'],1,'Hybrid keeps sensitive work on private, on-prem infrastructure and bursts the less sensitive peak work to the public cloud.',['Would move regulated patient records outside the hospital.','','Keeps data safe but can’t meet the occasional extra demand.','A service type, not a deployment model; it doesn’t address where data lives.'],'unification',OBJ1,'Scenario'],
+  ['Which cloud service type runs code only when requests arrive and can scale down to zero so you pay nothing while idle?',['Batch processing','Container orchestration','Serverless computing','High-performance computing'],2,'Serverless platforms start instances on demand and can scale back to zero, so idle time costs nothing.',['Runs large jobs in bulk, usually scheduled, not per request.','Deploys and scales containers, but scaling to zero per request is the serverless idea.','','A class of powerful compute, not an on-demand execution model.'],'unification',OBJ2,'Recall'],
+  ['400 TB of sensor data is already stored in a cloud provider’s object storage. Where should the team train its model?',['In the same cloud, next to the data','Copy it on-prem first, because on-prem is always faster','In whichever region has the cheapest GPU hours, wherever the data is','Split it across three clouds for global accessibility'],0,'Data gravity: large datasets are slow and expensive to move, so train where the data lands.',['','Moving 400 TB costs time and money; "always faster" is an absolute trap.','Ignores the cost and delay of moving the data.','Global accessibility is about users reaching services, not about splitting training data.'],'onprem-cloud',OBJ1,'Scenario'],
+  ['The video says machine learning provides "impartial" data interpretations. Which is the best correction?',['ML is impartial because it is based on maths','Running models in the cloud removes bias automatically','Models learn patterns from training data, including its biases, so data and outputs must be checked','Bias only matters for on-prem models'],2,'Models are data-driven, not automatically unbiased. NVIDIA’s trustworthy AI principles focus on avoiding unwanted bias, which is needed because bias can be learned.',['Maths applied to biased data still gives biased results.','Where a model runs has no effect on what it learned.','','Bias comes from data and design, not from location.'],'unification','Essential AI Knowledge · AI concepts','Trap']
+];
+let Q=QB.map((q,i)=>({q,i,order:[0,1,2,3]}));
+let answered=0,right=0;const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=Q.map((x,n)=>{const q=x.q;return `<div class="q" id="q${n}"><h4>${n+1}. ${esc(q[0])}</h4><div class="qt">${esc(q[7])} · ${esc(q[6])}</div>${x.order.map(o=>`<button class="opt" data-q="${n}" data-o="${o}">${esc(q[1][o])}</button>`).join('')}<div class="ans"></div></div>`}).join('');answered=0;right=0;upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const n=+b.dataset.q,o=+b.dataset.o,box=$('#q'+n),q=Q[n].q;
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach(x=>{const j=+x.dataset.o;if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  const wrongs=Q[n].order.filter(j=>j!==q[2]).map(j=>`<li><b>${esc(q[1][j])}:</b> ${esc(q[4][j])}</li>`).join('');
+  box.querySelector('.ans').innerHTML=`<p style="margin:0 0 6px"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</p><ul>${wrongs}</ul><p class="small" style="margin:6px 0 0"><a href="#${q[5]}">Review the section</a> · Objective: ${esc(q[6])}</p>`;upd()});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',renderQ);
+$('#qShuf').addEventListener('click',()=>{Q=shuffle(QB.map((q,i)=>({q,i,order:shuffle([0,1,2,3])})));renderQ()});
+renderQ();
+
+/* ---------- glossary ---------- */
+const GL=[
+  ['AI in the cloud','Combining AI technologies with cloud computing infrastructure so businesses can rent scalable compute and use ready-made ML services.','Industry concept','what-is'],
+  ['Batch processing','Running large amounts of work together as jobs, usually on a schedule, instead of one request at a time.','Industry concept','unification'],
+  ['Capex / opex (capital / operating expenditure)','Capex is a big upfront purchase such as buying servers; opex is ongoing spending such as paying for cloud use each month.','Industry concept','onprem-cloud'],
+  ['Cloud bursting','Running the steady workload on owned infrastructure and sending only the extra peak work to the cloud.','Industry concept','onprem-cloud'],
+  ['Cloud service provider (CSP)','A company that runs cloud data centers and rents computing to customers, such as AWS, Google Cloud, Microsoft Azure or Oracle Cloud.','Industry concept','nvidia-cloud'],
+  ['Container','A package that holds an application with everything it needs to run, so it behaves the same on any machine.','Industry concept','unification'],
+  ['Container orchestration','Software, such as Kubernetes, that deploys, scales and restarts containers across many machines.','Industry concept','unification'],
+  ['CPU (central processing unit)','The general-purpose processor in every server; the course says ML needs powerful CPUs as well as GPUs.','Hardware','unification'],
+  ['Data gravity','Large datasets are hard to move, so compute tends to move to where the data already lives ("train where your data lands").','Industry concept','onprem-cloud'],
+  ['Data-driven insights','Findings that come from analysing large sets of structured, unstructured or raw data with machine learning.','Industry concept','unification'],
+  ['Design complexity','The course’s first infrastructure challenge: making powerful hardware and specialised software work together with predictable, scalable performance.','Industry concept','challenges'],
+  ['DGX Cloud','NVIDIA’s AI platform in the cloud; NVIDIA now describes it as its internal AI cloud, offered to customers as DGX Cloud on CSPs and DGX Cloud Lepton.','NVIDIA product','nvidia-cloud'],
+  ['DGX Cloud Lepton','An NVIDIA platform that connects developers to GPU compute from a network of cloud providers through one experience.','NVIDIA product','nvidia-cloud'],
+  ['GPU (graphics processing unit)','A processor with thousands of cores that runs many calculations in parallel; the workhorse for AI training and inference.','Hardware','unification'],
+  ['High-performance computing (HPC)','Using very powerful computers, often many working together, to process large problems quickly.','Industry concept','unification'],
+  ['Hybrid cloud','A combination of public and private clouds working together, often from several providers.','Industry concept','unification'],
+  ['Kubernetes','An open-source container orchestration platform that runs the same way on-premises and in public, private or hybrid clouds.','Industry concept','unification'],
+  ['Lengthy deployment','The course’s second infrastructure challenge: procuring, installing and integrating hardware, software and networking takes time and adds cost.','Industry concept','challenges'],
+  ['Machine learning (ML)','A branch of AI where computers learn patterns from data instead of following hand-written rules.','Industry concept','what-is'],
+  ['Natural language processing (NLP)','AI that helps computers understand and generate human language.','Industry concept','what-is'],
+  ['NGC catalog','NVIDIA’s hub of GPU-optimised containers, pretrained models, SDKs and Helm charts for cloud, data center or edge.','NVIDIA product','nvidia-cloud'],
+  ['NVIDIA AI Enterprise','NVIDIA’s supported AI software suite; in the cloud it is sold on major CSP marketplaces, priced per GPU per hour.','NVIDIA product','nvidia-cloud'],
+  ['NVIDIA Cloud Partner (NCP)','A cloud provider in the NVIDIA Partner Network that builds AI clouds on NVIDIA’s full-stack reference architecture.','NVIDIA product','nvidia-cloud'],
+  ['NVIDIA GPU Operator','Software that automates installing and managing NVIDIA drivers and tools on Kubernetes nodes so they can use GPUs.','NVIDIA product','nvidia-cloud'],
+  ['NVIDIA NIM','Prebuilt, optimised inference microservices for running AI models on NVIDIA GPUs in the cloud, data center or workstation.','NVIDIA product','nvidia-cloud'],
+  ['NVIDIA Run:ai (formerly Run:ai)','Kubernetes-native AI orchestration that schedules GPU resources across teams, including across on-prem and cloud.','NVIDIA product','nvidia-cloud'],
+  ['On-going operations','The course’s third infrastructure challenge: training models and ramping them into day-to-day production, again with each update.','Industry concept','challenges'],
+  ['On-premises (on-prem)','Infrastructure that an organisation owns and runs in its own data center.','Industry concept','onprem-cloud'],
+  ['Pay-as-you-go','Paying only for the resources you use, when you use them, instead of buying them upfront.','Industry concept','what-is'],
+  ['Pre-built AI services','Ready-made AI features from cloud providers, such as speech recognition or NLP, that developers call from their apps.','Industry concept','what-is'],
+  ['Private cloud','Cloud-style infrastructure dedicated to one organisation, often in its own data center.','Industry concept','unification'],
+  ['Public cloud','Infrastructure hosted and maintained by an external provider and shared by many customers.','Industry concept','unification'],
+  ['Scalability and flexibility','Adjusting computing resources up or down as application demand changes.','Industry concept','what-is'],
+  ['Serverless computing','A cloud model where the provider runs your code on demand and can scale to zero, so you don’t manage servers or pay for idle time.','Industry concept','unification'],
+  ['Speech recognition','AI that converts spoken audio into text.','Industry concept','what-is'],
+  ['Structured / unstructured data','Structured data fits tables (rows and columns); unstructured data is text, images, audio or video.','Industry concept','unification'],
+  ['Utilisation','The share of time that GPUs are actually busy; the main factor in whether owning or renting costs less.','Industry concept','onprem-cloud']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const drawGl=f=>{const r=GL.filter(g=>!f||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().includes(f));
+  gl.innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="#${g[3]}" class="small">see section</a></dd>`).join('');
+  $('#glEmpty').style.display=r.length?'none':'block'};
+$('#gq').addEventListener('input',e=>drawGl(e.target.value.trim().toLowerCase()));drawGl('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={challenges:'The course',['onprem-cloud']:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

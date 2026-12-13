@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L08.1 · Networking for AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard, calm and precise
+   IDEA: a cabling plan for an AI cluster, showing which wire carries what and why
+   PICTURE: the slowest node holding up a training job (hero), four networks wired to one server, N-S vs E-W fabric
+   COLOUR and TYPE: NCA-AIIO design system; green = AI fabric / AI-optimised path, blue = traditional / legacy side
+   LAYOUT: sticky contents rail; pill row on narrow screens; sections max 900px */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);--rsoft:light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:6px 0 12px}
+h2{font-size:clamp(27px,3.4vw,36px);font-weight:700;line-height:1.1;margin:0 0 8px}
+h3{font-size:20px;font-weight:700;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;font-weight:700;line-height:1.2}
+p{margin:0 0 14px}
+a{color:var(--gt)}
+.kicker{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{font-size:15.5px;color:var(--mute);margin:0 0 6px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.srcrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.vid{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+a.tag:hover{text-decoration:underline}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--ink);color:var(--ink);vertical-align:middle;margin-left:6px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:10px 0 14px}
+.meta b{color:var(--ink)}
+.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.dchip{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.dchip.main{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:14px}
+.use svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.use h4{margin:6px 0 4px;font-size:16px}
+.use p{font-size:14px;margin:0;color:var(--mute)}
+.use .k{font-size:13px;font-weight:600;color:var(--gt)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0;padding-left:20px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.seg button:focus-visible,.nbtn:focus-visible,summary:focus-visible,.pick:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:12px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.bad{color:var(--r)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* hero race */
+.race{background:var(--panel);border-radius:16px;padding:18px;margin:18px 0}
+.race .ctl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:14px 20px;align-items:end;margin-bottom:14px}
+.lanes{display:grid;gap:6px;margin:10px 0}
+.lane{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.lane .tr{height:22px;border-radius:5px;background:var(--line);display:flex;overflow:hidden}
+.lane .tr i{display:block;height:100%;transition:width .9s ease}
+.lane i.w{background:var(--g)}.lane i.d{background:var(--mute)}.lane i.idle{background:repeating-linear-gradient(135deg,var(--rsoft) 0 6px,light-dark(#f5b8b8,#5a2626) 6px 9px)}
+.lane i.t{background:var(--b)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-top:12px}
+.res .small{margin-top:4px}
+/* four networks map */
+.netmap{display:grid;grid-template-columns:minmax(0,11em) 38px minmax(0,1fr);grid-template-rows:repeat(4,66px);gap:8px 0;margin:18px 0}
+.node{grid-column:1;grid-row:1/5;background:light-dark(#2b302d,#0a0c0b);border-radius:12px;padding:8px;display:grid;grid-template-rows:auto repeat(4,minmax(0,1fr));gap:6px;color:#e9eeea}
+.node>b{font:700 13px Inter,sans-serif;color:#c9d2cc;text-align:center}
+.port{display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-weight:600;background:#1d2a12;border:2px solid var(--g);border-radius:8px;padding:2px 8px;color:#e9eeea;text-align:right;line-height:1.2}
+.port.oob{border-color:#8f9893;background:#262b28}
+.wire{grid-column:2;align-self:center;height:3px;background:var(--line)}
+.wire.on{background:var(--g);height:4px}
+.nbtn{grid-column:3;text-align:left;font:600 15px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-height:44px}
+.nbtn span{font-weight:400;font-size:13.5px;color:var(--mute);line-height:1.3}
+.nbtn.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px light-dark(#76b90033,#76b90044)}
+.npanel{background:var(--panel);border-radius:14px;padding:18px;margin:6px 0 18px}
+.npanel h4{margin:0 0 8px;font-size:19px}
+.npanel dl{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr);margin:0}
+.npanel dt,.npanel dd{padding:8px 0;border-bottom:1px solid var(--line);margin:0;font-size:15px}
+.npanel dt{font-weight:700;padding-right:12px;color:var(--mute)}
+/* triad */
+.triad{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:8px;align-items:center;margin:18px 0}
+.triad .t{background:var(--panel);border-radius:12px;padding:14px;text-align:center;font-weight:600;font-size:15px}
+.triad .t.res2{background:var(--gsoft);color:var(--gt)}
+.triad .op{font:800 22px "Inter Tight",sans-serif;color:var(--mute);text-align:center}
+/* data path */
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14.5px;background:var(--bg);text-align:center;line-height:1.25}
+.box.gpu{border-color:var(--g)}
+.box.cpu{border-color:var(--b)}
+.box.hot{background:var(--gsoft);border-color:var(--g);box-shadow:0 0 0 4px light-dark(#76b90033,#76b90044)}
+.box.hotb{background:var(--bsoft);border-color:var(--b);box-shadow:0 0 0 4px light-dark(#1666c533,#5aa2f544)}
+.arr{color:var(--mute);font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.step{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepnote{font-size:15px;background:var(--panel);border-radius:12px;padding:12px 14px;min-height:3.2em}
+/* NS/EW diagram */
+.nsew{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.nstop{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sw{border:2.5px solid var(--b);border-radius:8px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--b);background:var(--bg);text-align:center}
+.bus{height:3px;background:var(--b);margin:10px 6% 0;position:relative}
+.drops{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:0 2%}
+.drops i{justify-self:center;width:3px;height:16px;background:var(--b)}
+.ewrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr) repeat(4,minmax(0,1fr));align-items:center;margin:6px 0;position:relative}
+.ewrow:before{content:"";position:absolute;left:4%;right:4%;top:50%;height:3px;background:var(--g);transform:translateY(-50%)}
+.ewrow .n{height:26px;border:1.5px solid var(--mute);border-radius:4px;background:var(--bg);margin:0 3px;position:relative;z-index:1}
+.ewrow .s{height:28px;border:2.5px solid var(--g);border-radius:6px;background:var(--gsoft);position:relative;z-index:1;margin:0 4px;font-size:13px;font-weight:700;color:var(--gt);display:flex;align-items:center;justify-content:center}
+.ewlab{text-align:center;color:var(--gt);font-weight:700;font-size:14px;margin-top:6px}
+/* pair rows */
+.pairs{margin:16px 0;display:grid;gap:8px}
+.pairs details{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pairs summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px;min-height:44px}
+.pairs summary::-webkit-details-marker{display:none}
+.pairs .l{color:var(--b);font-weight:600;font-size:15px;text-align:right}
+.pairs .r{color:var(--gt);font-weight:600;font-size:15px}
+.pairs .x{text-align:center;color:var(--mute);font-weight:700;transition:transform .2s}
+.pairs details[open] .x{transform:rotate(45deg)}
+.pairs .body{padding:0 14px 12px;font-size:15px}
+.pairhead{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:8px;padding:0 12px;font-size:14px;font-weight:700}
+.pairhead .l{color:var(--b);text-align:right}.pairhead .r{color:var(--gt)}
+/* sorter */
+.sorter{display:grid;gap:10px;margin:16px 0}
+.sc{background:var(--panel);border-radius:12px;padding:14px}
+.sc p{margin:0 0 8px;font-size:15px}
+.sc .btns .pick{font:600 14.5px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pick.right{border-color:var(--g);background:var(--gsoft)}
+.pick.wrong{border-color:var(--r);background:var(--rsoft)}
+.sc .fb{font-size:14.5px;margin-top:8px;display:none}
+.sc.done .fb{display:block}
+/* scale nesting */
+.nest{border-radius:16px;padding:14px;margin:18px 0}
+.nest .lv{border-radius:12px;padding:12px 12px 12px;border:1.5px solid var(--line);background:var(--bg)}
+.nest .lv>b{display:block;font:700 15px "Inter Tight",Inter,sans-serif}
+.nest .lv>span{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
+.lv.l1{background:var(--panel)}
+.lv.l3{border-color:var(--g);background:var(--gsoft)}
+.lv.l3>b{color:var(--gt)}
+.gpus{display:flex;flex-wrap:wrap;gap:5px}
+.gpus i{width:30px;height:22px;border-radius:4px;background:#1d2a12;border:2px solid var(--g)}
+.lvrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--g))}
+.ev{position:relative;margin:0 0 14px;font-size:15.5px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.ev.add:before{border-color:var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px;font-size:15.5px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 10px;font-size:18px}
+.trap .tg{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:6px 14px;font-size:15px}
+.trap .tg>b{color:var(--mute);font-size:14px}
+.trap .tg>b.bad{color:var(--r)}.trap .tg>b.good{color:var(--gt)}
+.trap details{margin-top:12px;background:var(--panel);border-radius:10px;padding:0 14px}
+.trap summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px}
+.trap details p{font-size:15px;padding-bottom:12px;margin:0}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.qmeta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.qwhy{display:none;font-size:15px;margin-top:10px}
+.qwhy ul{margin:6px 0;padding-left:20px}
+.q.done .qwhy{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:5}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+.final{display:none;background:var(--gsoft);border-radius:14px;padding:16px 18px;margin:14px 0}
+.final.show{display:block}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gtag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px}
+.srcs li{margin:6px 0;font-size:15px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-size:14.5px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.mini b{font-size:14px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail>b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.race .ctl,.mini{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl,.npanel dl,.trap .tg{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt,.npanel dt{border-bottom:0;padding-bottom:0}
+  .trap .tg>b{margin-top:6px}
+  .triad{grid-template-columns:minmax(0,1fr)}
+  .triad .op{transform:rotate(90deg);line-height:1}
+  .netmap{grid-template-columns:minmax(0,7.5em) 16px minmax(0,1fr);grid-template-rows:repeat(4,78px)}
+  .ewrow{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .ewrow .hx{display:none}
+  .drops{grid-template-columns:repeat(4,minmax(0,1fr))}.drops .hx{display:none}
+  .pairs summary,.pairhead{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lane .tr i,.pairs .x{transition:none}}
+/* SuperPOD logical design */
+.ldctl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px 18px;align-items:end;margin:14px 0 10px}
+.ldwrap{overflow-x:auto;background:var(--panel);border-radius:14px;padding:16px 14px 8px;margin:10px 0 6px}
+.ld{position:relative;min-width:720px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ibsp ibsp ethsp ethsp edge oedge" "ibleaf ibleaf cleaf sleaf mleaf oobsp" "rack rack rack stor mgmt oobleaf";row-gap:50px;column-gap:12px;padding-bottom:40px;align-items:start}
+.ldlinks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.ldlinks path{fill:none;stroke-width:2.5;stroke-linecap:round;transition:opacity .25s}
+.ldlinks .nvl{stroke:var(--g);stroke-width:6}
+.ldlinks .comp{stroke:var(--g)}
+.ldlinks .stor{stroke:var(--b)}
+.ldlinks .inb{stroke:var(--b);stroke-dasharray:7 5}
+.ldlinks .oob{stroke:var(--mute);stroke-dasharray:2 5;stroke-width:2}
+.ldn{position:relative;z-index:1;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:7px 9px;font-size:13.5px;line-height:1.3;font-weight:700;text-align:center;transition:opacity .25s,box-shadow .25s}
+.ldn>span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ldn.sw-ib{border-color:var(--g)}
+.ldn.sw-eth{border-color:var(--b)}
+.ldn.sw-oob{border-color:var(--mute);border-style:dashed}
+.ldn.cloud{border-radius:24px;border-style:dashed}
+.ldn.ep{background:var(--panel);border-color:var(--mute)}
+.ldrack{background:light-dark(#2b302d,#0a0c0b);border-color:light-dark(#2b302d,#3a413d);color:#e9eeea;display:grid;gap:8px;padding:8px;text-align:center}
+.ldrack>b{font-size:13.5px;color:#c9d2cc}
+.rkports{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.rkmid{display:grid;grid-template-columns:minmax(0,1.5fr) 64px minmax(0,1fr);align-items:center;gap:0}
+.rkp{border-radius:8px;padding:5px 7px;font-size:13px;font-weight:600;background:#262b28;border:2px solid #8f9893;color:#e9eeea;line-height:1.25;transition:opacity .25s,box-shadow .25s}
+.rkp.ib,.rkp.gpu{border-color:#76b900;background:#1d2a12}
+.rkp.eth{border-color:#5aa2f5;background:#14233a}
+.rkp.eth.inb{border-style:dashed}
+.rkp.oob{border-style:dashed}
+.rknvl{display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .25s}
+.rknvl i{display:block;width:100%;height:6px;background:#76b900;border-radius:3px}
+.rknvl small{font-size:13px;color:#b9e07a;font-weight:600}
+.ld.dim .ldlinks path{opacity:.1}
+.ld.dim .ldlinks path.on{opacity:1}
+.ld.dim .ldn:not(.ldrack),.ld.dim .rkp,.ld.dim .rknvl{opacity:.3}
+.ld.dim .on.ldn,.ld.dim .rkp.on,.ld.dim .rknvl.on{opacity:1}
+.ld.dim .ldn.on:not(.ldrack){box-shadow:0 0 0 4px light-dark(#1216141f,#e9eeea29)}
+.ld.dim .rkp.on{box-shadow:0 0 0 3px #e9eeea55}
+.ldlinks path.flow{stroke-dasharray:10 7;animation:ldflow .9s linear infinite}
+.ldlinks path.flow.rev{animation-direction:reverse}
+.rknvl.flow i{background:repeating-linear-gradient(90deg,#76b900 0 10px,#b9e07a 10px 16px);background-size:32px 6px;animation:ldbar .9s linear infinite}
+@keyframes ldflow{to{stroke-dashoffset:-17}}
+@keyframes ldbar{to{background-position:32px 0}}
+.ldhint{display:none;margin:4px 0 0}
+.ldnote{margin:10px 0 0}
+.ldnote b.fchip{display:inline-block;font-size:13px;padding:1px 9px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.fchip.nvl,.fchip.comp{background:var(--gsoft);color:var(--gt)}
+.fchip.stor,.fchip.inb{background:var(--bsoft);color:var(--b)}
+.fchip.oob{background:var(--line);color:var(--ink)}
+.ldsteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ldsteps .step{font-size:14px;padding:6px 12px}
+/* where fabrics meet */
+.meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:16px}
+.mcol{display:grid;gap:4px}
+.msw{border:2px solid var(--line);border-radius:10px;padding:8px;font-weight:700;font-size:14px;text-align:center;background:var(--bg)}
+.msw.ib{border-color:var(--g);color:var(--gt)}
+.msw.eth{border-color:var(--b);color:var(--b)}
+.msw.oob{border-color:var(--mute);border-style:dashed;margin-top:8px}
+.mlab{font-size:13px;color:var(--mute);text-align:center}
+.mwires{display:grid;gap:4px;text-align:center;font-size:13px;color:var(--mute)}
+.mwires i{display:block;height:4px;border-radius:2px}
+.mwires i.ib{background:var(--g)}.mwires i.eth{background:var(--b)}
+.mwires i.oob{background:repeating-linear-gradient(90deg,var(--mute) 0 3px,transparent 3px 7px);margin-top:10px}
+.mtray{background:light-dark(#2b302d,#0a0c0b);color:#e9eeea;border-radius:12px;padding:10px;display:grid;gap:6px;text-align:center}
+.mtray>b{font-size:14px;color:#c9d2cc}
+.mnic{border-radius:8px;padding:5px;font-size:13px;font-weight:600;border:2px solid #8f9893;background:#262b28}
+.mnic.ib{border-color:#76b900;background:#1d2a12}
+.mnic.eth{border-color:#5aa2f5;background:#14233a}
+.mnic.oob{border-style:dashed}
+.mos{font-size:13px;line-height:1.35;color:#c9d2cc;padding:2px 2px}
+.mnone{grid-column:1/-1;border:1.5px dashed var(--r);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--r);text-align:center}
+.mnone b{font-size:16px;margin-right:4px}
+.why-ol{padding-left:22px;margin:0 0 14px}
+.why-ol li{margin:0 0 8px}
+.sugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0 0 16px}
+.sugrid div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.sugrid b{display:block;font:800 26px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.sugrid b.ib{color:var(--gt)}.sugrid b.eth{color:var(--b)}
+.sugrid span{font-size:14px;color:var(--mute)}
+.sc .btns .pick{font-size:14px}
+@media(max-width:760px){.ldhint{display:block}}
+@media(max-width:640px){
+  .ldctl{grid-template-columns:minmax(0,1fr)}
+  .meet{grid-template-columns:minmax(0,1fr)}
+  .mwires i{height:14px;width:4px;margin:0 auto}
+  .mwires i.oob{background:repeating-linear-gradient(0deg,var(--mute) 0 3px,transparent 3px 7px);margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){.ldlinks path.flow,.rknvl.flow i{animation:none}.ldlinks path,.ldn,.rkp{transition:none}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l08-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L07-4.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L07.4</a><a href="L08-2.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L08.2 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>L08.1 contents</b></nav>
+<main>
+
+<!-- ============ HERO / HEADER ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kicker">NVIDIA NCA-AIIO prep · Unit 8 study guide</div>
+  <h1>L08.1 · Networking for AI</h1>
+  <p class="lead">Why does an AI cluster need different networks from an ordinary data centre? This page explains the four networks in an AI data centre, what AI workloads demand from the network, how an AI fabric differs from a traditional network, why AI factories and AI clouds are wired differently, and how NVIDIA wires five network segments in a real DGX SuperPOD.</p>
+  <div class="meta"><span>Module: <b>Unit 8 · AI networking</b></span><span>Part: <b>8.1 of Unit 8</b></span><span>Video: <b>7 min 13 s</b></span><span>Reading time: <b>about 35 min</b></span><span>Names verified on <b>3 Dec 2026</b> (SuperPOD section: <b>7 Dec 2026</b>)</span></div>
+  <div class="dchips">
+    <span class="dchip main">AI Infrastructure · 40%</span>
+    <span class="dchip">AI Operations · 22%</span>
+    <span class="dchip">Essential AI Knowledge · 38%</span>
+  </div>
+  <p class="small">Objectives covered: Determine networking requirements for AI workloads · Identify and describe data center networking protocols and key concepts · Identify high-speed data center network options and their use cases · Identify key components and considerations of a cluster of an accelerated infrastructure · Describe AI data center management and monitoring essentials. <a href="#exam-angle">Full objective map</a></p>
+
+  <div class="race" id="race">
+    <h3 style="margin-top:0">Try it: one slow node holds up the whole AI job</h3>
+    <p class="small" style="margin:0 0 12px">Eight servers each run one step of work. In a traditional cloud the apps are independent. In an AI training job they are tightly coupled, so every server waits for the slowest one before the next step can start.</p>
+    <div class="ctl">
+      <div><label id="modeL">Workload type</label><div class="seg" role="group" aria-labelledby="modeL" id="mode"><button data-m="cloud">Independent cloud apps</button><button data-m="ai" class="on">Tightly coupled AI job</button></div></div>
+      <div><label for="slow">Extra delay on node 6 (jitter or tail latency): <span id="slowV"></span></label><input type="range" id="slow" min="0" max="100" value="45"></div>
+    </div>
+    <div class="lanes" id="lanes" aria-live="polite"></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Useful work</span><span><i style="background:var(--mute)"></i>Extra delay on the slow node</span><span><i style="background:repeating-linear-gradient(135deg,var(--rsoft) 0 4px,#f5b8b8 4px 6px)"></i>Idle, waiting for the slowest node</span></div>
+    <div class="res">
+      <div><div class="big" id="rTime"></div><div class="small" id="rTimeL"></div></div>
+      <div><div class="big" id="rIdle"></div><div class="small">of all GPU time spent idle, waiting</div></div>
+    </div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="raceGo">Replay the step</button></div>
+    <p class="small" style="margin:10px 0 0">Conceptual model: each node needs 1.0 s of work per step plus small random jitter. Based on the lesson's point that "the slowest element in the fabric sets the speed" (≈5:05).</p>
+  </div>
+
+  <h3>What you will learn</h3>
+  <div class="cols">
+    <div class="card"><h4>The four networks</h4><p>Compute, storage, in-band management and out-of-band management, and what each one carries.</p></div>
+    <div class="card"><h4>What AI demands</h4><p>Why GPUs need high bandwidth and low latency, and why an idle GPU is wasted money.</p></div>
+    <div class="card"><h4>North-south vs east-west</h4><p>TCP and jitter-tolerant legacy networks vs lossless, low-jitter RDMA fabrics.</p></div>
+    <div class="card"><h4>Factories vs clouds</h4><p>Why AI factories use NVLink and InfiniBand, while AI clouds have used Ethernet.</p></div>
+    <div class="card"><h4>A real SuperPOD, wired</h4><p>Five segments on four fabrics, leaf and spine switches, and the training and inference traffic paths. <span class="tag" style="margin:0">Added context</span></p></div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> networking is a named part of the AI Infrastructure domain (40%, the biggest domain). Expect scenario questions: "which network carries this traffic?" and "which network option fits this cluster?"</div>
+  <p class="small">How to read this page: <b style="color:var(--gt)">green</b> = the AI fabric or AI-optimised option · <b style="color:var(--b)">blue</b> = the traditional or legacy option · <b style="color:var(--a)">amber</b> = added context from NVIDIA's websites, not in the video · <span class="vid">From the video</span> marks course content.</p>
+</section>
+
+<!-- ============ AT A GLANCE ============ -->
+<section id="glance" data-nav="Lesson at a glance">
+  <h2>The lesson in one picture</h2>
+  <div class="srcrow"><span class="vid">From the video</span></div>
+  <p>An AI data centre runs <b>four networks</b> so that different kinds of traffic don't get in each other's way. The most demanding one is the <b>compute network</b>, which connects GPU to GPU. GPUs are fast and work in parallel, so they need data at high bandwidth and low latency; otherwise they sit idle. Unlike a traditional north-south network built for independent apps over TCP, an <b>AI fabric</b> carries east-west traffic between tightly coupled servers using <b>RDMA</b> (remote direct memory access). It must be lossless and low-jitter, because the slowest element sets the pace for the whole job. Finally, <b>AI factories</b> (one tenant, huge training jobs) use NVLink and InfiniBand, while <b>AI clouds</b> (many tenants, smaller jobs) have used Ethernet, and generative AI is now pushing AI clouds past what traditional Ethernet can deliver.</p>
+  <h3>After this page you can answer…</h3>
+  <ul>
+    <li>Which of the four networks carries a given type of traffic (GPU-to-GPU, storage, SSH or job scheduling, or remote power control)?</li>
+    <li>Why does an AI fabric use RDMA, avoid jitter and measure success by job completion time?</li>
+    <li>When does an AI factory network (NVLink and InfiniBand) fit, and when does an AI cloud network (Ethernet) fit?</li>
+  </ul>
+  <figure>
+    <div class="layers" style="display:grid;gap:8px">
+      <div class="mini" style="grid-template-columns:minmax(0,1fr)"><b>1 · Why the network matters</b>GPUs must stay busy → data must arrive fast → performance = data management + GPU utilisation + network configuration</div>
+      <div class="mini"><div><b>2 · Four networks</b><br>Compute (GPU↔GPU) · Storage · In-band management · Out-of-band management</div><div><b>3 · Key network factors</b><br>Topology · bandwidth and latency · protocols · data transfer techniques · management</div></div>
+      <div class="vs" style="margin:0"><div class="side c"><h4>Traditional network (N-S)</h4><ul><li>TCP, tolerates jitter</li><li>Loosely coupled, independent apps</li><li>Oversubscribed topology</li></ul></div><div class="side g2"><h4>AI fabric (E-W)</h4><ul><li>RDMA, lossless, low jitter</li><li>Tightly coupled: slowest node sets the pace</li><li>Nonblocking topology · goal: shortest job time</li></ul></div></div>
+      <div class="vs" style="margin:0"><div class="side c"><h4>AI cloud</h4><p style="font-size:15px;margin:0">Many tenants, many smaller jobs → Ethernet (now strained by generative AI)</p></div><div class="side g2"><h4>AI factory</h4><p style="font-size:15px;margin:0">One tenant, one or a few huge jobs → NVLink + InfiniBand with in-network computing</p></div></div>
+    </div>
+    <figcaption>Concept map of the whole lesson part, built from the video's five slide sequences.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ S1 FOUR NETWORKS ============ -->
+<section id="networks" data-nav="Four networks">
+  <h2>An AI data centre runs four separate networks</h2>
+  <p class="why"><b>Why this matters:</b> exam questions often describe a piece of traffic and ask which network carries it.</p>
+  <div class="srcrow"><span class="vid">From the video · 0:19–1:45</span></div>
+  <p>Think of a hospital. Ambulances, delivery trucks, staff cars and the fire brigade's access road are kept apart, so that one kind of traffic can't block another. An AI data centre does the same. Each GPU server plugs into <b>four different networks</b>, and each one has a single job.</p>
+  <p>Click a network to see what it carries.</p>
+  <div class="netmap" id="netmap">
+    <div class="node" aria-hidden="true"><b>GPU server</b><div class="port">Compute ports</div><div class="port">Storage ports</div><div class="port">In-band port</div><div class="port oob">BMC (OOB) port</div></div>
+  </div>
+  <div class="npanel" id="npanel" aria-live="polite"></div>
+  <figcaption class="small" style="margin-top:-8px">Redrawn from the course slides "AI Data Center Networks" (0:19–1:45). Port names follow NVIDIA's DGX SuperPOD reference architecture. <a class="tag" href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/network-fabrics.html">Added context</a></figcaption>
+
+  <div class="def"><b>Definition: in-band vs out-of-band management</b><b style="display:inline;color:inherit;font-size:inherit">In-band</b> means management traffic travels over a normal, working network to a running operating system (for example SSH). <b style="display:inline;color:inherit;font-size:inherit">Out-of-band (OOB)</b> means a separate path that reaches the server's management controller, so it still works when the operating system has crashed or the main network is down.</div>
+  <div class="def"><b>Definition: BMC (baseboard management controller)</b>A small, independent computer on the server's motherboard. It powers the server on and off, provides a remote console and reports temperature and power sensors. The out-of-band network connects to it.</div>
+  <h3>Example: a hung GPU server at 2 a.m.</h3>
+  <p>A training job stalls. The administrator can't SSH into node 17, so the <b>in-band</b> path is dead because the OS is frozen. Through the <b>out-of-band</b> network they reach node 17's BMC, read its temperature sensors, open the remote serial console, and power-cycle it. Meanwhile, the other nodes' GPU traffic on the <b>compute</b> network and checkpoint writes on the <b>storage</b> network are untouched, because the networks are separate.</p>
+  <div class="tip"><b>Remember:</b> the video gives one reason for keeping management separate. It stops management traffic from interfering with other cluster services or user jobs.</div>
+  <div class="extra"><b>Added context: what NVIDIA's reference designs actually use</b><p>NVIDIA's DGX SuperPOD reference architectures list the same four fabrics. The compute fabric is typically InfiniBand. The storage fabric can be InfiniBand, or Ethernet using RoCE. In-band and out-of-band management run on Ethernet, and the OOB port is used for BMC access. Newer rack-scale designs (DGX GB200) add <b>NVLink</b> as a fifth network segment connecting GPUs across the rack. <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/network-fabrics.html">DGX SuperPOD B200 network fabrics</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html">DGX SuperPOD GB200 network fabrics</a> · <a href="#superpod">See how all five fit together in a DGX GB300 SuperPOD</a></p></div>
+</section>
+
+<!-- ============ S2 REQUIREMENTS ============ -->
+<section id="requirements" data-nav="What AI demands">
+  <h2>AI workloads need large, fast and constant data flow</h2>
+  <p class="why"><b>Why this matters:</b> "Determine networking requirements for AI workloads" is a named exam objective.</p>
+  <div class="srcrow"><span class="vid">From the video · 1:46–3:10</span></div>
+  <p>The video gives three reasons why AI puts pressure on the network:</p>
+  <div class="cols">
+    <div class="card"><h4>1. GPUs are fast and parallel</h4><p>To get value from expensive GPUs, <b>utilisation</b> (the share of time a GPU is doing useful work) must stay as high as possible. That requires high-bandwidth transfers.</p></div>
+    <div class="card"><h4>2. Models and datasets keep growing</h4><p>Large amounts of data must be stored and then moved to the compute systems.</p></div>
+    <div class="card"><h4>3. Many models span many nodes</h4><p>A model that runs across several GPU servers needs constant data transfer to and from GPUs on different machines.</p></div>
+  </div>
+  <p>The speaker's conclusion is that hardware alone doesn't decide performance. It comes from three things working together:</p>
+  <div class="triad" aria-label="Data management plus GPU utilisation plus network configuration equals AI performance">
+    <div class="t">Data management</div><div class="op">+</div><div class="t">GPU utilisation</div><div class="op">+</div><div class="t">Network configuration</div><div class="op">=</div><div class="t res2">AI performance</div>
+  </div>
+  <h3>Five networking factors that affect performance</h3>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="4"/><circle cx="7" cy="8" r="3"/><circle cx="31" cy="8" r="3"/><circle cx="7" cy="30" r="3"/><circle cx="31" cy="30" r="3"/><path d="M9 10l7 6M29 10l-7 6M9 28l7-6M29 28l-7-6"/></svg><div class="k">Shape</div><h4>Network topology</h4><p>How switches and nodes are wired together, for example nonblocking vs oversubscribed.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 28a14 14 0 0 1 26 0"/><path d="M19 28l7-9"/><path d="M11 28a8 8 0 0 1 16 0"/></svg><div class="k">Speed</div><h4>Bandwidth and latency</h4><p>How much data per second, and how long each message takes to arrive.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="13"/><path d="M6 19h26M19 6c5 5 5 21 0 26M19 6c-5 5-5 21 0 26"/></svg><div class="k">Rules</div><h4>Network protocols</h4><p>The rules for moving data, for example TCP vs RDMA (see the next sections).</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="5" y="7" width="12" height="10" rx="2"/><rect x="21" y="21" width="12" height="10" rx="2"/><path d="M17 12h8v6M25 18l-3-3M25 18l3-3"/></svg><div class="k">Movement</div><h4>Data transfer techniques</h4><p>How data is moved, for example directly into GPU memory without extra copies.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M10 6v26M19 6v26M28 6v26"/><rect x="7" y="11" width="6" height="5" rx="1"/><rect x="16" y="21" width="6" height="5" rx="1"/><rect x="25" y="14" width="6" height="5" rx="1"/></svg><div class="k">Control</div><h4>Management methods</h4><p>How the fabric is monitored, configured and kept healthy.</p></div>
+  </div>
+  <figcaption class="small">Redrawn from the course slide "Networking Requirements for AI Workloads" (≈2:55). The video notes that only some of these factors are covered in this unit.</figcaption>
+  <div class="def"><b>Definition: bandwidth vs latency</b><b style="display:inline;color:inherit;font-size:inherit">Bandwidth</b> is how much data a link moves per second (for example 400 Gb/s). <b style="display:inline;color:inherit;font-size:inherit">Latency</b> is how long a single message takes to cross the network (microseconds). A motorway analogy: bandwidth is the number of lanes, and latency is the travel time for one car.</div>
+  <h3>Example</h3>
+  <p>A team doubles its model size and spreads training from 1 server to 16. On one server, GPUs talk through fast internal links. Across 16 servers, every training step now needs GPUs on different machines to exchange results over the network. Even with no new GPUs, the network has become part of the critical path.</p>
+</section>
+
+<!-- ============ S3 GPU BUSY ============ -->
+<section id="gpu-busy" data-nav="Keep the GPU busy">
+  <h2>An idle GPU is wasted money, so the data path must keep up</h2>
+  <p class="why"><b>Why this matters:</b> low GPU utilisation is often a data movement problem, not a GPU problem.</p>
+  <div class="srcrow"><span class="vid">From the video · 3:10–4:04</span></div>
+  <p>The video calls moving input and output data to the GPU "a very expensive task in terms of time". A GPU has thousands of processing elements, and they need to be fed all the time. If data arrives late, they wait. The rule from the slide: <b>to maximise GPU acceleration, data must always be available for the GPU to work on.</b> Inside a server, that means the CPU, memory and storage must offer enough bandwidth and low enough latency that the GPU doesn't sit idle.</p>
+  <p>An analogy: a GPU is a team of 10,000 cooks. Hiring more cooks doesn't help if the ingredients come up from the storeroom one trolley at a time.</p>
+  <h3>Follow the data into the GPU</h3>
+  <div class="seg" role="group" aria-label="Data path" id="pathSeg"><button data-p="classic" class="on">Classic path (video)</button><button data-p="direct">Direct path (added context)</button></div>
+  <div class="flow" id="pathFlow" aria-hidden="true"></div>
+  <div class="steps" id="pathSteps"></div>
+  <div class="stepnote" id="pathNote" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slide "Importance of Keeping the GPU Busy: a typical single GPU system" (≈3:45). The parts are CPU, system memory, PCIe switch, storage and GPU. The direct path is added context.</figcaption>
+  <div class="def"><b>Definition: PCIe switch</b>A chip inside the server that connects the CPU, GPUs, network cards and storage over PCI Express (PCIe), the standard internal bus. Data moving between these devices passes through it.</div>
+  <div class="extra"><b>Added context: GPUDirect cuts out the detour</b><p>NVIDIA's <b>GPUDirect</b> technologies let network adapters and storage drives read and write GPU memory directly. This removes the extra copy through system memory, lowers CPU overhead and reduces latency. <b>GPUDirect RDMA</b> covers the network (GPU to GPU across servers), and <b>GPUDirect Storage</b> covers storage. <a href="https://developer.nvidia.com/gpudirect">NVIDIA GPUDirect</a></p></div>
+
+  <h3>Calculator: can the link keep the GPU fed?</h3>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="cLink">Network link speed</label><select id="cLink"><option value="25">25 Gb/s Ethernet</option><option value="100">100 Gb/s</option><option value="200">200 Gb/s</option><option value="400" selected>400 Gb/s (NDR InfiniBand class)</option><option value="800">800 Gb/s (XDR InfiniBand class)</option></select></div>
+      <div class="f"><label for="cData">Data the GPU needs per step: <span id="cDataV"></span></label><input type="range" id="cData" min="1" max="100" value="20"></div>
+      <div class="f"><label for="cComp">GPU compute time per step: <span id="cCompV"></span></label><input type="range" id="cComp" min="1" max="50" value="4"></div>
+    </div>
+    <div>
+      <div class="small">Transfer time per step</div>
+      <div class="big" id="cXfer"></div>
+      <div class="small" style="margin-top:14px">GPU busy share (transfer not overlapped)</div>
+      <div class="big" id="cUtil"></div>
+      <p class="small" style="margin:10px 0 0" id="cNote"></p>
+    </div>
+  </div>
+  <p class="small">Simplified model: it ignores protocol overhead and assumes the GPU waits for each transfer. Real systems overlap transfer with compute. Note the unit change: link speeds are in <b>gigabits</b> per second (Gb/s), data sizes in <b>gigabytes</b> (GB). 1 byte = 8 bits.</p>
+</section>
+
+<!-- ============ S4 AI FABRIC ============ -->
+<section id="fabric" data-nav="N-S vs E-W fabric">
+  <h2>AI workloads need an east-west AI fabric, not a legacy north-south network</h2>
+  <p class="why"><b>Why this matters:</b> this is the core concept of the lesson and the source of many look-alike exam distractors.</p>
+  <div class="srcrow"><span class="vid">From the video · 4:04–5:32</span></div>
+  <p>The speaker compares two kinds of network. <b style="color:var(--b)">North-south (N-S)</b> traffic flows in and out of the data centre, between users or the control plane and the servers. <b style="color:var(--gt)">East-west (E-W)</b> traffic flows sideways, server to server inside the cluster. An AI training job is mostly east-west: GPUs constantly exchange results with GPUs in other servers.</p>
+  <figure>
+    <div class="nsew" aria-hidden="true">
+      <div class="nstop"><div class="sw">Control / user access network (N-S)</div></div>
+      <div class="bus"></div>
+      <div class="drops"><i></i><i class="hx"></i><i class="hx"></i><i></i><i></i><i class="hx"></i><i class="hx"></i><i></i></div>
+      <div id="ewrows"></div>
+      <div class="ewlab">AI fabric (E-W): GPU-to-GPU traffic between servers</div>
+    </div>
+    <figcaption>Redrawn from the course slide "AI Workloads Require an AI Fabric" (≈4:05). Blue: the access network reaches each server from above. Green: the AI fabric links servers side to side.</figcaption>
+  </figure>
+  <h3>The two networks, row by row</h3>
+  <p class="small">Click a row to see what it means.</p>
+  <div class="pairhead"><span class="l">Control / user access (N-S)</span><span></span><span class="r">AI fabric (E-W)</span></div>
+  <div class="pairs" id="pairs"></div>
+  <figcaption>The first five rows are redrawn from the course slide "AI Workloads Require an AI Fabric" (≈5:00). The remaining rows come from the narration.</figcaption>
+
+  <div class="def"><b>Definition: RDMA (remote direct memory access)</b>A way for one computer to read or write another computer's memory directly through the network card, without involving either side's CPU or operating system for each transfer. The result is very low latency and high bandwidth.</div>
+  <div class="def cpudef"><b>Definition: TCP (Transmission Control Protocol)</b>The standard internet transport protocol. It is reliable because it re-sends lost packets, but the CPU and OS handle the processing, and retransmissions add delay and variability. That is fine for independent apps, and a poor fit for tightly coupled AI jobs.</div>
+  <div class="def"><b>Definition: jitter and tail latency</b><b style="display:inline;color:inherit;font-size:inherit">Jitter</b> is variation in latency from one message to the next. <b style="display:inline;color:inherit;font-size:inherit">Tail latency</b> is the latency of the slowest messages (for example the slowest 1%). Averages can look fine while the tail ruins a synchronised job.</div>
+  <h3>Why "the slowest element sets the speed"</h3>
+  <p>In a traditional cloud, thousands of apps run independently. If one is slow, only that app suffers. An AI data centre behaves like an <b>HPC (high-performance computing) cluster</b>. All the nodes depend on each other, so the slowest element sets the speed for the whole fabric and the whole cluster. The video names three possible culprits: <b>a slow CPU, high jitter, or high tail latency</b>. Try it in the <a href="#race">simulation at the top of the page</a>.</p>
+  <div class="tip"><b>Key takeaway:</b> the key measurement for an AI-optimised network is <b>how long an AI training job takes from start to finish</b> (job completion time), not peak link speed or average latency.</div>
+  <h3>Example</h3>
+  <p>A 64-server training job runs on a network with excellent average latency. But one leaf switch occasionally drops packets, and TCP re-sends them. Most steps finish in 1.0 s, but every few steps one server waits an extra 300 ms, and all 63 others wait with it. The fix is not more bandwidth. It is a lossless, low-jitter fabric.</p>
+  <div class="extra"><b>Added context: "lossless" in practice</b><p>InfiniBand includes the adaptive routing and congestion control that AI fabrics depend on. To make Ethernet suitable for RDMA, NVIDIA uses <b>RoCE (RDMA over Converged Ethernet)</b> together with congestion control and adaptive routing in its Spectrum-X platform. <a href="https://developer.nvidia.com/blog/networking-for-data-centers-and-the-era-of-ai/">NVIDIA Technical Blog: Networking for Data Centers and the Era of AI</a> · <a href="https://docs.nvidia.com/networking/display/kubernetes2640/spectrum-x/spectrum-x.html">Spectrum-X docs</a></p></div>
+</section>
+
+<!-- ============ S5 FACTORY vs CLOUD ============ -->
+<section id="factory-cloud" data-nav="AI factories vs clouds">
+  <h2>AI factories and AI clouds need different networks</h2>
+  <p class="why"><b>Why this matters:</b> "Identify high-speed data center network options and their use cases" means matching the network to the type of AI data centre.</p>
+  <div class="srcrow"><span class="vid">From the video · 5:32–7:05</span></div>
+  <p>NVIDIA AI supercomputers are used in two main settings. The video contrasts them like this:</p>
+  <div class="vs">
+    <div class="side c"><h4>AI cloud</h4>
+      <h5>What it is</h5><ul><li>Hyperscale system serving large numbers of users</li><li><b>Multi-tenant</b>: many customers share it</li><li>Many less complex, smaller, lower-scale jobs</li></ul>
+      <h5>Network</h5><ul><li><b>Ethernet</b>: enough for that lower demand, "until now"</li></ul>
+      <h5>New pressure</h5><ul><li>Still needs small jobs, multi-tenancy and security</li><li>Now also occasional large workloads such as generative AI</li><li>Traditional Ethernet is too slow for them</li></ul></div>
+    <div class="side g2"><h4>AI factory</h4>
+      <h5>What it is</h5><ul><li>Built for the largest AI training tasks</li><li>Trains and refines very large, complex foundation models at extreme scale</li><li>Typically <b>one tenant</b> and one or a few jobs at a time</li></ul>
+      <h5>Network</h5><ul><li>Specialised network of <b>NVLink</b> and <b>InfiniBand</b> with <b>in-network computing</b></li><li>The video says this is the only way to deliver that performance</li></ul></div>
+  </div>
+  <figcaption>Redrawn from the course slides "Networking for AI Data Centers" (≈5:35–6:45). Slide labels: AI Factories, "single or few workloads, extremely large AI models, NVLink and InfiniBand AI Fabric". AI Cloud, "multi-tenant, variety of workloads, Ethernet Network".</figcaption>
+  <div class="def"><b>Definition: in-network computing</b>The network switches themselves do part of the calculation, for example adding up results from many GPUs as the data passes through, so less data has to travel and GPUs wait less. On NVIDIA InfiniBand this is done by <b>SHARP</b> (Scalable Hierarchical Aggregation and Reduction Protocol). <a class="tag" href="https://developer.nvidia.com/blog/advancing-performance-with-nvidia-sharp-in-network-computing/">Added context</a></div>
+  <div class="def"><b>Definition: multi-tenant</b>Many separate customers or teams share the same infrastructure, isolated from each other. Isolation and security become network requirements, alongside speed.</div>
+  <h3>Practice: where does this workload belong?</h3>
+  <div class="sorter" id="sorter"></div>
+  <h3>How the story moves on</h3>
+  <div class="timeline">
+    <div class="ev"><b>Before</b>AI clouds run many small jobs, and standard Ethernet is good enough.</div>
+    <div class="ev"><b>Generative AI</b>AI clouds must now also run occasional large jobs, and traditional Ethernet is "just too slow" (video, ≈7:00).</div>
+    <div class="ev add"><b>2023 →</b>NVIDIA launches <b>Spectrum-X</b>, an Ethernet platform built for AI clouds, as the bridge between the two worlds. <a class="tag" href="https://www.nvidia.com/en-us/networking/spectrumx/">Added context</a></div>
+  </div>
+  <div class="extra"><b>Added context: the labels have blurred since the course was made</b><p>NVIDIA now uses "AI factory" more broadly, for any infrastructure that manages the whole AI life cycle, from data ingestion through training to high-volume inference. It also markets Spectrum-X Ethernet for "multi-tenant generative AI factories". For the exam, use the course's distinction (factory = single tenant, huge training jobs, NVLink and InfiniBand; cloud = multi-tenant, smaller jobs, Ethernet), and expect the newer, broader wording too. <a href="https://www.nvidia.com/en-us/glossary/ai-factory/">NVIDIA glossary: AI factory</a> · <a href="https://www.nvidia.com/en-us/networking/spectrumx/">Spectrum-X</a></p></div>
+</section>
+
+<!-- ============ S6 BEYOND ============ -->
+<section id="nvidia-stack" data-nav="NVIDIA's network toolkit">
+  <h2>NVIDIA's networking options, from inside the rack to across data centres</h2>
+  <p class="why"><b>Why this matters:</b> the video names NVLink, InfiniBand and Ethernet without placing them. This puts each one at its layer.</p>
+  <div class="srcrow"><span class="tag" style="margin:0">Added context: all of this section</span></div>
+  <p>NVIDIA describes its AI networking as layers of scale. <b>Scale-up</b> joins GPUs so tightly that they act like one big GPU. <b>Scale-out</b> joins many servers into a cluster. <b>Scale-across</b> joins whole data centres. <a href="https://www.nvidia.com/en-us/networking/">NVIDIA Networking</a></p>
+  <div class="nest lv l1" style="padding:14px">
+    <div class="lv l1" style="border:0;padding:0"><b>Scale-across · Spectrum-XGS Ethernet</b><span>Joins distributed data centres into one large AI factory</span>
+      <div class="lv"><b>Scale-out · NVIDIA Quantum InfiniBand or Spectrum-X Ethernet</b><span>The compute (east-west) fabric between servers and racks</span>
+        <div class="lvrow">
+          <div class="lv l3"><b>Scale-up · NVLink + NVLink Switch</b><span>GPU-to-GPU inside a server or rack (for example a 72-GPU NVL72 domain)</span><div class="gpus" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="lv l3"><b>Scale-up · NVLink + NVLink Switch</b><span>Another server or rack</span><div class="gpus" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Conceptual shape, redrawn after NVIDIA's networking overview and Spectrum-XGS announcement.</figcaption>
+  <h3>Pick a technology</h3>
+  <div class="seg" role="group" aria-label="Technology" id="techSeg"></div>
+  <div class="npanel" id="techPanel" aria-live="polite"></div>
+  <div class="tip"><b>Don't mix these up:</b> NVLink is for scale-up (GPUs inside a server or rack). InfiniBand and Spectrum-X are for scale-out (between servers). The BMC network is for management, not GPU traffic.</div>
+</section>
+
+
+<!-- ============ SUPERPOD: FIVE FABRICS ============ -->
+<section id="superpod" data-nav="SuperPOD: five fabrics">
+  <h2>A real AI factory wires five network segments onto four physical fabrics</h2>
+  <p class="why"><b>Why this matters:</b> this is what the "four networks" look like in a real NVIDIA design. It shows where every switch sits and which path each kind of traffic takes, for training and for inference.</p>
+  <div class="srcrow"><span class="tag" style="margin:0">Added context: all of this section</span><span class="vid">Main source: NVIDIA DGX SuperPOD with DGX GB300 reference architecture, pp. 18–28</span></div>
+
+  <p>The video describes four networks. NVIDIA's reference architecture (RA) for a <b>DGX SuperPOD with DGX GB300</b> systems lists <b>five network segments</b>: NVLink 5, compute, storage, in-band management and out-of-band management. NVLink is the extra one, because a GB300 rack joins 72 GPUs with NVLink. These five segments run on <b>four physical fabrics</b>, because storage and in-band share one Ethernet fabric as two separate segments. <a href="https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf">DGX SuperPOD GB300 RA (PDF)</a></p>
+  <p>Think of a city's transport. Lifts inside a building move people between floors (NVLink inside one rack). A metro moves huge crowds between districts with almost no delay (InfiniBand between racks). A highway has a freight lane and a passenger lane (one Ethernet fabric with a storage segment and an in-band segment). Service alleys let maintenance crews reach every building even when the roads are jammed (out-of-band).</p>
+
+  <div class="def"><b>Definition: network segment vs physical fabric</b>A <b style="display:inline;color:inherit;font-size:inherit">physical fabric</b> is a set of switches and cables. A <b style="display:inline;color:inherit;font-size:inherit">segment</b> is a logically separate network. One fabric can carry several segments that are kept apart in configuration, for example with VLANs, VRFs or VXLAN.</div>
+  <div class="def"><b>Definition: scalable unit (SU)</b>The building block of a DGX SuperPOD. In this RA, one SU is <b style="display:inline;color:inherit;font-size:inherit">8 DGX GB300 racks</b>, which is 576 GPUs. The fabrics are sized per SU, so the cluster grows one SU at a time.</div>
+
+  <h3>The five segments at a glance</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Segment</th><th>Physical fabric and switches</th><th>Port on each compute tray</th><th>Carries</th><th>Managed by</th></tr></thead>
+    <tbody>
+      <tr><td><b style="color:var(--gt)">NVLink 5</b></td><td>Multi-node NVLink (MN-NVL): 9 NVLink switch trays per rack, 2 switch chips each</td><td>NVLink on every GPU: 18 links, 1.8 TB/s per GPU</td><td>GPU-to-GPU inside one 72-GPU rack (scale-up)</td><td>NMX-M in the RA, now NetQ NvLink<span class="nu">Name update</span></td></tr>
+      <tr><td><b style="color:var(--gt)">Compute</b></td><td>InfiniBand: NVIDIA Quantum-X800 (Q3400 family, 144 × 800 Gb/s XDR ports), rail-optimised 2-tier fat tree</td><td>4 × ConnectX-8 SuperNIC, 800 Gb/s each</td><td>GPU-to-GPU between racks (scale-out, east-west)</td><td>NVIDIA UFM (Unified Fabric Manager)</td></tr>
+      <tr><td><b style="color:var(--b)">Storage</b></td><td>Ethernet: Spectrum-4 SN5600 / SN5600D, 2-tier leaf-spine</td><td>BlueField-3 B3240 DPU<span class="nu">Name update</span>, one dedicated 400 Gb/s port, RoCEv2</td><td>Datasets, checkpoints, model weights, KV-cache and RAG data</td><td>The RA names no separate manager</td></tr>
+      <tr><td><b style="color:var(--b)">In-band</b></td><td>The same Ethernet fabric, separate segment</td><td>BlueField-3 B3240, its other port (at least 200 Gb/s)</td><td>SSH, Slurm or Kubernetes, NFS home, NGC, user access, uplink</td><td>The RA names no separate manager</td></tr>
+      <tr><td><b style="color:var(--mute)">Out-of-band</b></td><td>Ethernet 1 GbE: SN2201 leaves, rolled up into a pair of OOB spines as a dedicated VXLAN</td><td>BMC port (1 GbE)</td><td>IPMI and BMC control, switch management, PDUs; also fabric management of InfiniBand and NVLink</td><td>Used by NVIDIA Mission Control for out-of-band management</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>From the RA's Table 1, the compute tray description (p. 8) and the Network Fabrics chapter (pp. 18–28). Switch model numbers are "nice to know"; the exam asks what each fabric does.</figcaption>
+
+  <h3>The logical design: who plugs into what</h3>
+  <p>Below is one SU, simplified: one rack stands in for all eight, and one box stands in for each group of switches. Use <b>Fabrics</b> to light up one fabric at a time. Use <b>Training flow</b> or <b>Inference flow</b> to step through where the traffic goes.</p>
+  <div class="ldctl">
+    <div><label id="ldModeL">Show</label><div class="seg" role="group" aria-labelledby="ldModeL" id="ldMode"><button data-m="fab" class="on">Fabrics</button><button data-m="train">Training flow</button><button data-m="inf">Inference flow</button></div></div>
+    <div id="ldSub"></div>
+  </div>
+  <div class="ldwrap" id="ldwrap">
+    <div class="ld" id="ld">
+      <div class="ldn sw-ib" id="n-ibsp" style="grid-area:ibsp" data-f="comp">Compute spines<span>Quantum-X800 InfiniBand</span></div>
+      <div class="ldn sw-eth" id="n-ethsp" style="grid-area:ethsp" data-f="stor inb">Ethernet spines<span>Spectrum-4 SN5600D · storage + in-band</span></div>
+      <div class="ldn cloud" id="n-edge" style="grid-area:edge" data-f="inb">Customer edge<span>Corporate network, internet, NGC</span></div>
+      <div class="ldn cloud" id="n-oedge" style="grid-area:oedge" data-f="oob">Customer OOB network<span>Optional uplink</span></div>
+      <div class="ldn sw-ib" id="n-ibleaf" style="grid-area:ibleaf" data-f="comp">Compute leaves · 4 rails × 2<span>Quantum-X800 InfiniBand, rail-optimised</span></div>
+      <div class="ldn sw-eth" id="n-cleaf" style="grid-area:cleaf" data-f="stor inb">Compute leaves<span>SN5600 · 4 per SU</span></div>
+      <div class="ldn sw-eth" id="n-sleaf" style="grid-area:sleaf" data-f="stor">Storage leaves<span>SN5600 · 2 or more</span></div>
+      <div class="ldn sw-eth" id="n-mleaf" style="grid-area:mleaf" data-f="inb">Management (border) leaves<span>SN5600 · 2</span></div>
+      <div class="ldn sw-oob" id="n-oobsp" style="grid-area:oobsp" data-f="oob">OOB spines<span>A pair, dedicated VXLAN</span></div>
+      <div class="ldn ldrack" id="n-rack" style="grid-area:rack" data-f="nvl comp stor inb oob">
+        <div class="rkports">
+          <div class="rkp ib" id="p-cx8" data-f="comp">4 × ConnectX-8 · 800G InfiniBand per tray</div>
+          <div class="rkp eth" id="p-bf3s" data-f="stor">BlueField-3 · storage port 400G</div>
+          <div class="rkp eth inb" id="p-bf3i" data-f="inb">BlueField-3 · in-band port</div>
+        </div>
+        <b>DGX GB300 NVL72 rack (8 per SU)</b>
+        <div class="rkmid">
+          <div class="rkp gpu" id="p-gpu" data-f="nvl">18 compute trays<br>72 Blackwell Ultra GPUs + 36 Grace CPUs</div>
+          <div class="rknvl" id="x-nvl" data-f="nvl"><i></i><small>NVLink 5</small></div>
+          <div class="rkp gpu" id="p-nvsw" data-f="nvl">9 NVLink switch trays<br>(18 switch chips)</div>
+        </div>
+        <div class="rkp oob" id="p-bmc" data-f="oob">BMCs and management ports · 1 GbE</div>
+      </div>
+      <div class="ldn ep" id="n-stor" style="grid-area:stor" data-f="stor oob">High-performance storage<span>File system with RDMA</span></div>
+      <div class="ldn ep" id="n-mgmt" style="grid-area:mgmt" data-f="inb oob">Management nodes<span>Mission Control, Slurm / Run:ai, NFS home, UFM</span></div>
+      <div class="ldn sw-oob" id="n-oobleaf" style="grid-area:oobleaf" data-f="oob">OOB leaves<span>SN2201 · 48 × 1 GbE per switch</span></div>
+      <svg class="ldlinks" id="ldsvg" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <p class="small ldhint">On a narrow screen, swipe the diagram sideways to see all of it.</p>
+  <div class="legend">
+    <span><i style="background:var(--g);height:6px"></i>NVLink 5 (inside the rack)</span>
+    <span><i style="background:var(--g);height:3px"></i>Compute · InfiniBand</span>
+    <span><i style="background:var(--b);height:3px"></i>Storage segment · Ethernet</span>
+    <span><i style="background:repeating-linear-gradient(90deg,var(--b) 0 5px,transparent 5px 8px);height:3px"></i>In-band segment · Ethernet</span>
+    <span><i style="background:repeating-linear-gradient(90deg,var(--mute) 0 2px,transparent 2px 5px);height:3px"></i>Out-of-band · 1 GbE</span>
+  </div>
+  <div class="stepnote ldnote" id="ldNote" aria-live="polite"></div>
+  <figcaption>Redrawn and simplified after Figures 7, 8, 12 and 16 of NVIDIA's DGX SuperPOD GB300 RA. Counts are per SU. The two blue lines between the Ethernet compute leaves and spines are one physical path carrying two segments. The traffic-flow steps combine the RA with NVIDIA's Dynamo and Mission Control documentation; the exact path of a user request depends on how a site deploys its services.</figcaption>
+
+  <h3>Training vs inference: which fabric works hardest</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Segment</th><th>During training</th><th>During inference</th></tr></thead>
+    <tbody>
+      <tr><td>NVLink 5</td><td><b>Very heavy.</b> Tensor and expert parallel traffic inside the rack, every step.</td><td><b>Heavy.</b> A large model split across GPUs exchanges activations for every token.</td></tr>
+      <tr><td>Compute (InfiniBand)</td><td><b>Very heavy.</b> Gradient all-reduce between racks; the job waits for the slowest message.</td><td><b>Moderate, bursty.</b> KV-cache hand-off between prefill and decode workers in different racks; multi-rack model replicas.</td></tr>
+      <tr><td>Storage (Ethernet, RoCEv2)</td><td><b>Heavy.</b> Dataset reads and large, bursty checkpoint writes.</td><td><b>Moderate.</b> Model-weight loads, KV-cache offload, RAG vector indexes. Low latency matters more than raw bandwidth.</td></tr>
+      <tr><td>In-band (Ethernet)</td><td><b>Light.</b> Job launch, logins, containers, NFS home.</td><td><b>Light to moderate.</b> User requests in and responses out (north-south) go through here, plus containers.</td></tr>
+      <tr><td>Out-of-band (1 GbE)</td><td><b>Light, always on.</b> Health, power and fabric management.</td><td><b>Light, always on.</b> The same.</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>Qualitative summary. Training versus inference load is a conclusion drawn from the RA's storage chapter (pp. 29–30) and NVIDIA's Dynamo documentation, not a table NVIDIA publishes.</figcaption>
+
+  <h3 id="mixq">Your question: can the compute fabric use InfiniBand while storage, in-band and OOB use Ethernet?</h3>
+  <div class="tip"><b>Short answer: yes.</b> That is exactly how the DGX SuperPOD with DGX GB300 is built. The fabrics never talk to each other switch-to-switch, and they don't need to. They meet at the <b>compute tray</b>, which has a separate network adapter for each fabric.</div>
+  <figure>
+    <div class="meet" aria-hidden="true">
+      <div class="mcol">
+        <div class="msw ib">Quantum-X800 InfiniBand leaves → spines</div>
+        <div class="mlab">Compute fabric</div>
+      </div>
+      <div class="mwires"><i class="ib"></i><span>800G XDR InfiniBand × 4</span></div>
+      <div class="mtray">
+        <b>One compute tray</b>
+        <div class="mnic ib">4 × ConnectX-8</div>
+        <div class="mos">One Linux OS: the communication library (NCCL) uses the InfiniBand ports for GPU traffic. The storage client uses the BlueField-3 storage port. Everything else follows the in-band route.</div>
+        <div class="mnic eth">BlueField-3 (2 ports)</div>
+        <div class="mnic oob">BMC</div>
+      </div>
+      <div class="mwires"><i class="eth"></i><span>400G Ethernet (storage) + in-band</span><i class="oob"></i><span>1 GbE OOB</span></div>
+      <div class="mcol">
+        <div class="msw eth">Spectrum-4 Ethernet leaves → spines</div>
+        <div class="mlab">Storage + in-band fabric</div>
+        <div class="msw oob">SN2201 → OOB spines</div>
+        <div class="mlab">Out-of-band fabric</div>
+      </div>
+      <div class="mnone"><b>✕</b> No cable from the InfiniBand switches to the Ethernet switches. None is needed.</div>
+    </div>
+    <figcaption>Conceptual shape. Adapter counts and speeds are from the RA's compute tray description (p. 8) and storage and in-band section (p. 24).</figcaption>
+  </figure>
+  <h4 style="margin:18px 0 6px">Why it works</h4>
+  <ol class="why-ol">
+    <li><b>Separate adapters, separate cables.</b> Each tray has 4 ConnectX-8 SuperNICs cabled only to InfiniBand switches, one dual-port BlueField-3 cabled only to Ethernet switches, and a BMC cabled only to the OOB switches.</li>
+    <li><b>Each kind of traffic has its own home.</b> GPU-to-GPU traffic starts and ends on NVLink or InfiniBand. Storage traffic starts and ends on Ethernet. No packet ever has to change from InfiniBand to Ethernet partway, so no bridge sits in the data path.</li>
+    <li><b>The operating system picks the adapter.</b> Each network has its own addresses. The GPU communication library is pointed at the InfiniBand adapters, the file system is mounted over the storage port, and the default route goes out of the in-band port.</li>
+    <li><b>Both data paths use RDMA.</b> InfiniBand has RDMA built in. The storage segment uses <b>RoCEv2</b> (RDMA over Converged Ethernet, version 2), so storage reads and writes also bypass the CPU.</li>
+    <li><b>They only meet in management.</b> Every switch's management port, including the InfiniBand switches', sits on the OOB network. NVIDIA UFM connects into the InfiniBand fabric to manage it and is also reachable from the management side. Mission Control sees all fabrics from the management nodes.</li>
+  </ol>
+  <div class="vs">
+    <div class="side c"><h4>Why not one fabric for everything?</h4><ul><li>A storage burst (a checkpoint) would compete with gradient traffic and add jitter to the training job.</li><li>InfiniBand and Ethernet are different link layers: they address and forward packets differently. You can't cable an InfiniBand switch into an Ethernet switch and expect it to forward traffic; that needs a gateway or router.</li><li>The data centre's storage, corporate network and internet are Ethernet, so in-band and storage are easier to integrate on Ethernet.</li></ul></div>
+    <div class="side g2"><h4>Why this mix?</h4><ul><li>InfiniBand for the most latency-sensitive east-west traffic: SHARP in-network computing, adaptive routing, non-blocking fat tree.</li><li>The RA says Ethernet is used for storage and in-band "to enhance cost-efficiency" while keeping storage performance.</li><li>It is a design choice, not a rule: older SuperPODs also ran storage on InfiniBand, and NVIDIA also publishes all-Ethernet designs with Spectrum-X for compute.</li></ul></div>
+  </div>
+  <div class="extra"><b>Added context: a small but useful detail</b><p>The ConnectX-8 SuperNIC itself supports both InfiniBand and Ethernet. In this design its ports run in InfiniBand mode because they plug into Quantum-X800 switches. The adapter is not what decides the fabric; the switches and the design are. <a href="https://docs.nvidia.com/networking/display/connectx8SuperNIC/Introduction">ConnectX-8 SuperNIC user manual</a></p></div>
+
+  <h3>Leaf and spine: what each fabric uses</h3>
+  <p>A <b>leaf</b> switch connects to the endpoints (servers, storage, management nodes). A <b>spine</b> switch connects only to leaves. Every leaf links to every spine, so any two endpoints are at most <b>leaf → spine → leaf</b> apart. That short, predictable path is why AI fabrics use this two-tier design.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Fabric</th><th>Leaf (endpoint tier)</th><th>Spine (aggregation tier)</th><th>Shape and ratio</th></tr></thead>
+    <tbody>
+      <tr><td>NVLink 5</td><td>None: no leaf/spine</td><td>9 NVLink switch trays per rack</td><td>Single tier. Every GPU has one link to each of the 18 switch chips: a full mesh inside the rack.</td></tr>
+      <tr><td>Compute (InfiniBand)</td><td>Quantum-X800 Q3400 family. 8 per SU: 4 rails × 2 leaves.<span class="nu">Name update</span></td><td>The same Quantum-X800 switch model. 8 spines for 2 SUs, up to 72 for 16 SUs.</td><td>Rail-optimised, <b>non-blocking</b> full fat tree. Two tiers reach 16 SUs (9,216 GPUs) because each switch has 144 ports.</td></tr>
+      <tr><td>Storage + in-band (Ethernet)</td><td>Spectrum-4 SN5600. Compute leaves (4 per SU), storage leaves (2 or more), a pair of management (border) leaves.</td><td>Spectrum-4 SN5600D. 4 spines for 2 SUs, up to 24 for 16 SUs.</td><td>Compute leaves: 24 × 400G uplinks, <b>1:3 blocking</b>. Storage leaves: 72 × 400G, <b>non-blocking</b>. Management leaves: 24 × 400G.</td></tr>
+      <tr><td>Out-of-band (Ethernet 1 GbE)</td><td>SN2201: 48 × 1 GbE copper ports, 4 × 100G uplinks</td><td>A pair of OOB spines</td><td>Rolled up as a dedicated VXLAN, so it stays a physically independent network for IPMI traffic.</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>From the RA, pp. 18–26 and Tables 3 and 4. The SN2201 port counts are from NVIDIA's SN2201 user manual.</figcaption>
+
+  <div class="def"><b>Definition: rail-optimised topology</b>Each compute tray has 4 InfiniBand ports, numbered as rails 1–4. Port 1 of every tray in the SU goes to the rail-1 leaves, port 2 to the rail-2 leaves, and so on. GPUs talking on the same rail stay one switch hop apart.</div>
+  <div class="def"><b>Definition: blocking ratio (oversubscription)</b>The ratio of uplink capacity to downlink capacity on a leaf. <b style="display:inline;color:inherit;font-size:inherit">Non-blocking (1:1)</b> means every port can send at full speed at once. <b style="display:inline;color:inherit;font-size:inherit">1:3</b> means the uplinks carry one third of what the ports below could send at once.</div>
+
+  <h4 style="margin:18px 0 6px">Try it: how many switch hops?</h4>
+  <div class="seg" role="group" aria-label="Path type" id="hopSeg"><button data-h="same" class="on">Same rail</button><button data-h="diff">Different rail</button></div>
+  <div class="flow" id="hopFlow" aria-live="polite"></div>
+  <p class="small" id="hopNote"></p>
+
+  <h3>Scale it: switch counts per SuperPOD size</h3>
+  <div class="calc">
+    <div>
+      <label for="suSel">Number of scalable units (SUs)</label>
+      <select id="suSel"><option value="0">2 SUs</option><option value="1">4 SUs</option><option value="2" selected>8 SUs</option><option value="3">16 SUs</option></select>
+      <p class="small" style="margin:10px 0 0">Each SU is 8 racks × 72 GPUs = 576 GPUs. Every row comes from the RA's Tables 3 and 4.</p>
+    </div>
+    <div><div class="big" id="suGpu"></div><div class="small">GPUs</div></div>
+  </div>
+  <div class="sugrid" id="suGrid"></div>
+
+  <h3>Example: one checkpoint, three fabrics</h3>
+  <p>A team trains a model on 2 SUs (1,152 GPUs). At step 10,000 the job saves a checkpoint. Each tray writes its share of the model state through its BlueField-3 storage port over the <b>Ethernet storage segment</b> (RoCEv2) to the storage leaves. Within each rack, <b>NVLink</b> keeps carrying the model-parallel traffic. Meanwhile the next step's gradient exchange keeps running on <b>InfiniBand</b>, undisturbed, because it uses different adapters, cables and switches. If one tray hangs during the write, Mission Control reaches its BMC over the <b>OOB</b> network and power-cycles it.</p>
+
+  <h3>Quick check: which segment carries it?</h3>
+  <div class="sorter" id="sorter2"></div>
+
+  <div class="tip"><b>Exam angle:</b> NCA-AIIO is associate level, so focus on roles, not part numbers. Know that the <b>compute</b> fabric (InfiniBand or Spectrum-X Ethernet) is the east-west GPU network, that <b>storage and in-band</b> often share an Ethernet fabric as separate segments, that <b>OOB</b> reaches the BMCs, and that <b>NVLink</b> stays inside the rack. Cues: "rail-optimised", "fat tree", "UFM" → compute InfiniBand · "RoCEv2", "BlueField-3", "checkpoint" → storage · "BMC", "IPMI", "1 GbE" → OOB · "KV cache between racks" → compute fabric (RDMA).</div>
+</section>
+
+<!-- ============ NAMING WATCH ============ -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: no renames in the video, but meanings and model names have moved</h2>
+  <p>Video names checked on NVIDIA's websites on 3 Dec 2026; names in the SuperPOD section checked on 7 Dec 2026. <b>Verified unchanged:</b> NVLink, InfiniBand (NVIDIA Quantum InfiniBand), NGC registry (NGC container registry, nvcr.io). The video names no product generations, so no generation updates apply.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed and when</th><th>Source</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>"InfiniBand within network computing" (≈6:10 transcript)</td><td>InfiniBand with <b>In-Network Computing</b> (NVIDIA SHARP)<span class="nu">Name update</span></td><td>A transcription slip, not a rename. The correct term is in-network computing. Current Quantum-X800 InfiniBand uses SHARP v4.</td><td><a href="https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/">Quantum-X800</a></td><td>Recognise "In-Network Computing" and "SHARP" as InfiniBand features.</td></tr>
+      <tr><td>"AI factory" = single tenant, largest training jobs</td><td>NVIDIA now uses <b>AI factory</b> for the whole AI life cycle, including high-volume inference<span class="nu">Name update</span></td><td>Meaning broadened in NVIDIA's messaging (2024–2026). Spectrum-X is marketed for "multi-tenant generative AI factories".</td><td><a href="https://www.nvidia.com/en-us/glossary/ai-factory/">NVIDIA glossary</a></td><td>Use the course's factory vs cloud split for scenario questions. If unsure which wording the exam uses, recognise both.</td></tr>
+      <tr><td>"Ethernet network" for AI clouds, "until now"</td><td><b>NVIDIA Spectrum-X Ethernet</b> (not named in the video)<span class="nu">Name update</span></td><td>Launched in 2023 as the Spectrum-4 switch plus the BlueField-3 DPU. The NIC side is now called the <b>SuperNIC</b> (BlueField-3 SuperNIC, ConnectX-8 SuperNIC). Spectrum-XGS was added for multi-site scale-across.</td><td><a href="https://www.nvidia.com/en-sg/news/nvidia-launches-accelerated-ethernet-platform-for-hyperscale-generative-ai/">Launch news</a> · <a href="https://docs.nvidia.com/networking/display/kubernetes2640/spectrum-x/spectrum-x.html">Spectrum-X docs</a></td><td>Know Spectrum-X as NVIDIA's AI-optimised Ethernet. Older material may say "BlueField-3 DPU" where newer material says "SuperNIC".</td></tr>
+          <tr><td>"NMX-M (NVIDIA Network Manager eXperience)" (SuperPOD GB300 RA, Table 1; not in the video)</td><td><b>NetQ NvLink</b> (previously NMX-M), part of NVIDIA's NVLink management software with NMX-Controller and NMX-Telemetry<span class="nu">Name update</span></td><td>NVIDIA's current Mission Control administration guide uses the new name. NMX-C and NMX-T keep their names.</td><td><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/latest/nvlink-management-software.html">Mission Control: NVLink management software</a></td><td>Low exam yield. Know that NVLink switches have their own manager (NMX / NetQ NvLink) and InfiniBand has UFM. Recognise both names.</td></tr>
+      <tr><td>"Q3400-RD Quantum-X800" (SuperPOD GB300 RA, p. 20; not in the video)</td><td>NVIDIA's switch manual lists <b>Q3400-RA</b> (air-cooled, AC) and <b>Q3401-RD</b> (DC busbar), both 144 × 800 Gb/s XDR<span class="nu">Name update</span></td><td>Not a rename. "Q3400-RD" could not be verified as a model name on NVIDIA's sites; it is probably the RA's shorthand. Stated here as "Q3400 family".</td><td><a href="https://docs.nvidia.com/networking/display/XDRSwitchesUM/Introduction">Q32xx/Q34xx XDR switch manual</a></td><td>Model numbers are low yield. Know "Quantum-X800 = NVIDIA's 800 Gb/s XDR InfiniBand platform".</td></tr>
+      <tr><td>"BlueField BF3240" (SuperPOD GB300 RA, p. 22; not in the video)</td><td><b>NVIDIA BlueField-3 B3240 DPU</b><span class="nu">Name update</span></td><td>A shorthand in the RA, not a rename. NVIDIA's NVL72 Enterprise RA names the same dual-port 400G card "BlueField-3 B3240 DPU".</td><td><a href="https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components">NVL72 Enterprise RA: components</a></td><td>Know BlueField-3 as the storage and in-band adapter here. In Spectrum-X material the same family is called a SuperNIC.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>A typical AI data centre has <b>four networks</b>: compute, storage, in-band management and out-of-band management.</div></div>
+    <div class="take"><div>The <b>compute network</b> connects GPU to GPU for job traffic. The <b>storage network</b> gives high-throughput access to shared storage.</div></div>
+    <div class="take"><div>The <b>in-band management network</b> carries everything else: SSH, DNS, job scheduling, the NFS home file system, and external services such as the NGC registry.</div></div>
+    <div class="take"><div>The <b>out-of-band network</b> gives remote power control, a serial console and temperature and power sensors, even when a server is offline. It is kept separate so management traffic doesn't interfere with jobs.</div></div>
+    <div class="take"><div>AI performance depends on <b>data management, GPU utilisation and network configuration</b> together. To maximise acceleration, <b>data must always be available</b> to the GPU: CPU, memory, storage and network must not leave it idle.</div></div>
+    <div class="take"><div>A traditional <b>north-south</b> network runs TCP, tolerates jitter and serves loosely coupled apps. An <b>east-west AI fabric</b> runs RDMA, is lossless and low-latency, and must avoid jitter.</div></div>
+    <div class="take"><div>AI clusters are <b>tightly coupled</b> like HPC: the slowest element (slow CPU, jitter, tail latency) sets the speed of the whole job.</div></div>
+    <div class="take"><div>The key measure of an AI-optimised network is <b>job completion time</b>: how long a training job takes from start to finish.</div></div>
+    <div class="take"><div><b>AI factories</b> (single tenant, huge training jobs) use NVLink and InfiniBand with in-network computing. <b>AI clouds</b> (multi-tenant, smaller jobs) have used Ethernet, which is too slow for new generative AI work.</div></div>
+    <div class="take"><div>In a <b>DGX SuperPOD with DGX GB300</b>, five segments run on four physical fabrics: <b>NVLink</b> inside the rack, <b>InfiniBand</b> (Quantum-X800) for compute, one <b>Ethernet</b> fabric (Spectrum-4) for storage and in-band, and a 1 GbE <b>OOB</b> network. InfiniBand and Ethernet never connect switch-to-switch; they meet at each compute tray's separate adapters.</div></div>
+  </div>
+</section>
+
+<!-- ============ EXAM ANGLE ============ -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective (domain · weight)</th><th>Covered in</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Determine networking requirements for AI workloads (AI Infrastructure · 40%)</td><td><a href="#requirements">What AI demands</a>, <a href="#gpu-busy">Keep the GPU busy</a>, <a href="#fabric">N-S vs E-W</a></td><td>Choose-for-a-scenario</td><td><b>High</b></td></tr>
+      <tr><td>Identify and describe data center networking protocols and key concepts (AI Infrastructure · 40%)</td><td><a href="#fabric">N-S vs E-W</a> (TCP vs RDMA, jitter, lossless, nonblocking)</td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Identify high-speed data center network options and their use cases (AI Infrastructure · 40%)</td><td><a href="#factory-cloud">Factories vs clouds</a>, <a href="#nvidia-stack">NVIDIA toolkit</a>, <a href="#superpod">SuperPOD</a></td><td>Choose-for-a-scenario</td><td><b>High</b></td></tr>
+      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure (AI Infrastructure · 40%)</td><td><a href="#networks">Four networks</a>, <a href="#superpod">SuperPOD: five fabrics</a></td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Describe AI data center management and monitoring essentials (AI Operations · 22%)</td><td><a href="#networks">Four networks</a> (in-band vs out-of-band, BMC), <a href="#superpod">SuperPOD</a> (OOB network, UFM, NVLink management)</td><td>Recognize</td><td>Medium</td></tr>
+      <tr><td>Explain the purpose and benefits of a DPU in a data center (AI Infrastructure · 40%)</td><td><a href="#nvidia-stack">NVIDIA toolkit</a> (BlueField, mentioned only), <a href="#superpod">SuperPOD</a> (BlueField-3 storage and in-band ports)</td><td>Recognize</td><td>Low</td></tr>
+      <tr><td>Compare and contrast training and inference architecture requirements and considerations (Essential AI Knowledge · 38%)</td><td><a href="#factory-cloud">Factories vs clouds</a> (large training vs many smaller jobs), <a href="#superpod">SuperPOD</a> (training vs inference traffic flows)</td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>Scale a GPU infrastructure for different use cases (AI Infrastructure · 40%)</td><td><a href="#superpod">SuperPOD</a> (scalable units, leaf and spine counts)</td><td>Recognize</td><td>Medium</td></tr>
+    </tbody>
+  </table></div>
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a type of traffic (GPU-to-GPU, shared storage, SSH or scheduler, remote power-cycle), can you <b>pick the network</b> that carries it?</li>
+    <li>Given a description of a network (RDMA, lossless, low jitter vs TCP, oversubscribed), can you <b>identify it</b> as an AI fabric or a traditional network?</li>
+    <li>Given a data centre profile (single tenant and huge models vs multi-tenant and many jobs), can you <b>choose</b> NVLink and InfiniBand or Ethernet?</li>
+    <li>Given slow training with idle GPUs, can you <b>identify the network or data path</b> (jitter, tail latency, feed rate) as the likely bottleneck?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> specific switch models (SN2201, SN5600, Q3400, QM9700), SuperPOD switch counts per SU, SHARP version numbers, exact NVLink bandwidth figures, and the calculator's arithmetic beyond knowing that 1 byte = 8 bits.</p>
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>…think</th></tr></thead>
+    <tbody>
+      <tr><td>GPU-to-GPU, inter-job communication, between nodes during training</td><td>Compute network · east-west AI fabric</td></tr>
+      <tr><td>High throughput to shared storage, datasets, checkpoints</td><td>Storage network</td></tr>
+      <tr><td>SSH, DNS, job scheduling, NFS home, NGC registry, code repos</td><td>In-band management network</td></tr>
+      <tr><td>Server offline or unreachable, power control, serial console, sensors, BMC</td><td>Out-of-band management network</td></tr>
+      <tr><td>RDMA, lossless, low jitter, nonblocking, tightly coupled</td><td>AI fabric (E-W)</td></tr>
+      <tr><td>TCP, jitter-tolerant, oversubscribed, loosely coupled, legacy</td><td>Traditional north-south network</td></tr>
+      <tr><td>Slowest element, tail latency, synchronised nodes, HPC-like</td><td>Tightly coupled cluster · measure job completion time</td></tr>
+      <tr><td>Single tenant, foundation model, extreme scale</td><td>AI factory · NVLink + InfiniBand with in-network computing</td></tr>
+      <tr><td>Multi-tenant, hyperscale, many smaller jobs</td><td>AI cloud · Ethernet (AI-optimised Ethernet when generative AI arrives)</td></tr>
+      <tr><td>GPU idle, low utilisation, data not arriving in time</td><td>Data path bandwidth and latency (CPU, memory, storage, network)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>d. Likely question patterns</h3>
+  <ol>
+    <li><b>Which network:</b> "An administrator needs to restart a server whose operating system no longer responds. Which network is used?"</li>
+    <li><b>Compare and contrast:</b> "Which characteristic distinguishes an AI fabric from a traditional data centre network?"</li>
+    <li><b>Scenario choice:</b> "A research lab trains one very large foundation model on a dedicated cluster. Which networking approach is most appropriate?"</li>
+    <li><b>Best practice:</b> "What is the best measure of an AI-optimised network's effectiveness?"</li>
+    <li><b>Troubleshooting:</b> "GPU utilisation is low across a multi-node job, and one node shows high tail latency. What is the most likely cause of the slowdown?"</li>
+  </ol>
+  <h3>e. Memorise vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorise</h4><ul><li>The four network names and one example of what each carries</li><li>OOB = power control, serial console, sensors (BMC)</li><li>N-S = TCP, jitter-tolerant · E-W = RDMA, lossless, low jitter</li><li>Factory = NVLink + InfiniBand · cloud = Ethernet</li><li>Key metric = job completion time</li></ul></div>
+    <div class="side c"><h4>Understand</h4><ul><li>Why separate networks (no interference, still reachable when down)</li><li>Why idle GPUs mean data movement problems</li><li>Why tight coupling makes the slowest node decisive</li><li>Why multi-tenancy changes what the network must do</li><li>Why generative AI pushes AI clouds beyond traditional Ethernet</li></ul></div>
+  </div>
+  <h3>f. Connections</h3>
+  <p><b>Builds on:</b> GPU architecture (thousands of parallel cores that must be fed) and multi-GPU, multi-node scaling. <b>Reappears in:</b> later parts of Unit 8 on high-speed network options and protocols (InfiniBand, Ethernet, RDMA); the DPU objective (BlueField); <b>AI Operations</b> under management and monitoring (BMC, in-band services) and orchestration and job scheduling (the scheduler runs on the in-band network); and storage topics (storage fabric). The <a href="#superpod">SuperPOD section</a> previews the reference architectures lesson (Unit 11).</p>
+</section>
+
+<!-- ============ TRAPS ============ -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions. Pick an answer to see why it's right and why each other option is wrong.</p>
+  <div id="quizBox"></div>
+  <div class="final" id="final" aria-live="polite"></div>
+  <div class="score"><span id="scoreTxt"></span><button class="btn" id="qReset">Retry</button><button class="btn" id="qShuf">Shuffle</button></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. RDMA" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course: NVIDIA, "Networking for AI", Unit 8.1 video and transcript (Coursera NCA-AIIO course). Added context, all from NVIDIA domains, checked on 3 Dec 2026:</p>
+  <ul class="srcs">
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/network-fabrics.html">DGX SuperPOD (DGX B200) reference architecture: Network Fabrics</a>. The four fabrics, BMC on the OOB port, in-band services.</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html">DGX SuperPOD (DGX GB200) reference architecture: Network Fabrics</a>. NVLink as a fifth segment.</li>
+    <li><a href="https://developer.nvidia.com/blog/networking-for-data-centers-and-the-era-of-ai/">NVIDIA Technical Blog: Networking for Data Centers and the Era of AI</a>. AI factories vs AI clouds, InfiniBand features.</li>
+    <li><a href="https://developer.nvidia.com/gpudirect">NVIDIA GPUDirect</a>. GPUDirect RDMA and GPUDirect Storage.</li>
+    <li><a href="https://www.nvidia.com/en-us/networking/spectrumx/">NVIDIA Spectrum-X Ethernet platform</a></li>
+    <li><a href="https://docs.nvidia.com/networking/display/kubernetes2640/spectrum-x/spectrum-x.html">NVIDIA Docs: Spectrum-X Ethernet networking platform</a>. SuperNICs, lossless RoCE for E-W.</li>
+    <li><a href="https://www.nvidia.com/en-sg/news/nvidia-launches-accelerated-ethernet-platform-for-hyperscale-generative-ai/">NVIDIA newsroom: Spectrum-X launch (Spectrum-4 + BlueField-3)</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-introduces-spectrum-xgs-ethernet-to-connect-distributed-data-centers-into-giga-scale-ai-super-factories">NVIDIA newsroom: Spectrum-XGS Ethernet (scale-across)</a></li>
+    <li><a href="https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/">NVIDIA Quantum-X800 InfiniBand platform</a>. In-Network Computing with SHARP v4.</li>
+    <li><a href="https://developer.nvidia.com/blog/advancing-performance-with-nvidia-sharp-in-network-computing/">NVIDIA Technical Blog: Advancing Performance with NVIDIA SHARP In-Network Computing</a></li>
+    <li><a href="https://developer.nvidia.com/blog/nvidia-nvlink-the-scale-up-network-for-ai-factories/">NVIDIA Technical Blog: NVLink, the scale-up network for AI factories</a></li>
+    <li><a href="https://www.nvidia.com/en-us/networking/">NVIDIA Networking overview</a>. Scale-up, scale-out and scale-across.</li>
+    <li><a href="https://www.nvidia.com/en-us/glossary/ai-factory/">NVIDIA glossary: What is an AI factory?</a></li>
+    <li><a href="https://docs.nvidia.com/ngc/latest/ngc-catalog-user-guide.html">NGC Catalog User Guide</a>. NGC container registry (nvcr.io).</li>
+      <li><a href="https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf">NVIDIA DGX SuperPOD reference architecture featuring DGX GB300 systems (PDF)</a>. Five segments, four fabrics, compute and Ethernet fabric design (pp. 18–28), switch counts (Tables 3–4), storage needs for training and inference (pp. 29–30). Checked 7 Dec 2026.</li>
+    <li><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.0.0/high-speed-fabric-management.html">Mission Control: high-speed fabric management</a>. InfiniBand between racks, NVLink within a rack.</li>
+    <li><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/latest/nvlink-management-software.html">Mission Control: NVLink management software</a>. NetQ NvLink (previously NMX-M).</li>
+    <li><a href="https://docs.nvidia.com/dynamo/dev/kubernetes/installation/rdma-setup/overview">NVIDIA Dynamo: RDMA setup overview</a>. KV-cache transfer with NIXL over RDMA; NVLink does not span nodes.</li>
+    <li><a href="https://docs.nvidia.com/dynamo/dev/kubernetes-deployment/deployment-guide/disagg-communication.md">NVIDIA Dynamo: disaggregated inference communication guide</a>. Impact of missing RDMA on time to first token.</li>
+    <li><a href="https://docs.nvidia.com/networking/display/XDRSwitchesUM/Introduction">NVIDIA Q32xx and Q34xx XDR InfiniBand switch manual</a>. Q3400-RA, Q3401-RD, 144 XDR ports.</li>
+    <li><a href="https://docs.nvidia.com/networking/display/sn5000">NVIDIA Spectrum-4 SN5000 switch manual</a>. SN5600 and SN5600D (DC busbar).</li>
+    <li><a href="https://docs.nvidia.com/networking/display/sn2201switchesum/introduction">NVIDIA SN2201 management switch manual</a>. 1 GbE OOB switch with 100G uplinks.</li>
+    <li><a href="https://docs.nvidia.com/networking/display/connectx8SuperNIC/Introduction">NVIDIA ConnectX-8 SuperNIC user manual</a>. InfiniBand and Ethernet support at 800 Gb/s.</li>
+    <li><a href="https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components">NVIDIA NVL72 Enterprise RA: components</a>. BlueField-3 B3240 DPU and ConnectX-8 in the GB300 compute tray.</li>
+  </ul>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero race ---------- */
+const jit=[0.03,0.06,0.01,0.05,0.02,0.04,0.07,0.02];
+let mode='ai';
+const raceDraw=(animate)=>{
+  const extra=+$('#slow').value/100;
+  $('#slowV').textContent='+'+extra.toFixed(2)+' s';
+  const t=jit.map((j,i)=>1+j+(i===5?extra:0));
+  const mx=Math.max(...t), scale=1.0/(2.0*1.1);
+  const lanes=t.map((v,i)=>{
+    const work=(1+jit[i])*scale*100, del=(i===5?extra:0)*scale*100, idle=mode==='ai'?(mx-v)*scale*100:0;
+    return `<div class="lane"><span>Node ${i+1}${i===5?' ⚠':''}</span><div class="tr"><i class="w" style="width:${animate?0:work}%" data-w="${work}"></i><i class="d" style="width:${animate?0:del}%" data-w="${del}"></i><i class="idle" style="width:${animate?0:idle}%" data-w="${idle}"></i></div></div>`}).join('');
+  $('#lanes').innerHTML=lanes;
+  if(animate){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#lanes i').forEach(x=>x.style.width=x.dataset.w+'%')))}
+  if(mode==='ai'){
+    const idle=t.reduce((s,v)=>s+(mx-v),0)/(t.length*mx);
+    $('#rTime').textContent=(mx*5).toFixed(1)+' s';$('#rTimeL').textContent='to finish 5 training steps (every step waits for node 6)';
+    $('#rIdle').textContent=Math.round(idle*100)+'%';$('#rIdle').classList.toggle('bad',idle>0.1);
+  }else{
+    const avg=t.reduce((s,v)=>s+v,0)/t.length;
+    $('#rTime').textContent=(avg*5).toFixed(1)+' s';$('#rTimeL').textContent='average time per app for 5 runs (only node 6 is slower)';
+    $('#rIdle').textContent='0%';$('#rIdle').classList.remove('bad');
+  }
+};
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));raceDraw(!reduce)});
+$('#slow').addEventListener('input',()=>raceDraw(false));
+$('#raceGo').addEventListener('click',()=>raceDraw(!reduce));
+raceDraw(false);
+
+/* ---------- four networks ---------- */
+const NETS=[
+ ['Compute network','GPU-to-GPU job traffic',{Purpose:'Connects GPUs in different servers so they can work on one job. Designed to minimise bottlenecks and maximise performance for varied AI workloads.',Carries:'Inter-job communication: GPUs exchanging results during distributed training.','Also gives':'Some redundancy if hardware fails, while keeping costs down.','Typical tech':'InfiniBand or AI-optimised Ethernet, RDMA (added context: DGX SuperPOD).','Exam cue':'"GPU-to-GPU", "between nodes", "east-west".'}],
+ ['Storage network','Shared storage at high throughput',{Purpose:'Gives high-throughput access to shared storage.',Carries:'Reading training datasets, writing checkpoints and results.','Also gives':'Benefits from high bandwidth and advanced fabric management features.','Typical tech':'InfiniBand, or Ethernet with RoCE, using RDMA (added context: DGX SuperPOD).','Exam cue':'"High throughput access to shared storage".'}],
+ ['In-band management','Everything else: SSH, DNS, jobs',{Purpose:'Connects to the management nodes. The primary network for everything that is not inter-job communication or high-speed storage access.',Carries:'Cluster management services (SSH, DNS, job scheduling), access to the NFS home file system, external services such as the NGC registry, code repositories and data sources.','Also gives':'The everyday admin and user access path to running systems.','Typical tech':'Ethernet (added context: DGX SuperPOD).','Exam cue':'"SSH", "DNS", "scheduler", "NFS home", "NGC".'}],
+ ['Out-of-band management','Reaches servers that are down',{Purpose:'Remote management even when servers are offline or unreachable on the in-band network.',Carries:'Remote power control, a remote serial console, temperature and power sensor readings.','Also gives':'Separation, so management traffic does not interfere with other cluster services or user jobs.','Typical tech':'Ethernet to each server’s BMC (added context: DGX SuperPOD).','Exam cue':'"Offline", "unreachable", "power cycle", "serial console", "BMC".'}]
+];
+const nm=$('#netmap');
+nm.insertAdjacentHTML('beforeend',NETS.map((n,i)=>`<div class="wire" style="grid-row:${i+1}" data-i="${i}"></div><button class="nbtn" style="grid-row:${i+1}" data-i="${i}">${esc(n[0])}<span>${esc(n[1])}</span></button>`).join(''));
+const netSel=i=>{document.querySelectorAll('.nbtn').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));document.querySelectorAll('.wire').forEach(w=>w.classList.toggle('on',+w.dataset.i===i));
+  const d=NETS[i][2];$('#npanel').innerHTML=`<h4>${esc(NETS[i][0])}</h4><dl>${Object.entries(d).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`};
+nm.addEventListener('click',e=>{const b=e.target.closest('.nbtn');if(b)netSel(+b.dataset.i)});
+netSel(0);
+
+/* ---------- data path ---------- */
+const PATHS={
+ classic:{boxes:[['Storage or NIC',''],['PCIe switch',''],['CPU + system memory','cpu'],['PCIe switch',''],['GPU','gpu']],
+   steps:[[[0,1],'Data leaves storage (or arrives from the network card) and enters the PCIe switch.'],[[1,2],'It is copied into system memory, with the CPU managing the transfer. This is the extra hop.'],[[2,3,4],'It is copied again from system memory through the PCIe switch into GPU memory. Only now can the GPU start.']]},
+ direct:{boxes:[['Storage or NIC',''],['PCIe switch',''],['GPU','gpu']],
+   steps:[[[0,1],'Data leaves storage or the network card and enters the PCIe switch.'],[[1,2],'With GPUDirect Storage or GPUDirect RDMA, it goes straight into GPU memory, with no detour through system memory and no extra CPU copy. (Added context)']]}
+};
+let pth='classic',pst=0;
+const pathDraw=()=>{const P=PATHS[pth],hot=P.steps[pst][0];
+  $('#pathFlow').innerHTML=P.boxes.map((b,i)=>(i?'<span class="arr">→</span>':'')+`<div class="box ${b[1]} ${hot.includes(i)?(b[1]==='cpu'?'hotb':'hot'):''}">${esc(b[0])}</div>`).join('');
+  $('#pathSteps').innerHTML=P.steps.map((s,i)=>`<button class="step ${i===pst?'on':''}" data-s="${i}">Step ${i+1}</button>`).join('');
+  $('#pathNote').textContent=P.steps[pst][1]};
+$('#pathSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pth=b.dataset.p;pst=0;document.querySelectorAll('#pathSeg button').forEach(x=>x.classList.toggle('on',x===b));pathDraw()});
+$('#pathSteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;pst=+b.dataset.s;pathDraw()});
+pathDraw();
+
+/* ---------- calculator ---------- */
+const calc=()=>{const gbps=+$('#cLink').value,gb=+$('#cData').value,comp=+$('#cComp').value/10;
+  $('#cDataV').textContent=gb+' GB';$('#cCompV').textContent=comp.toFixed(1)+' s';
+  const x=gb*8/gbps,u=comp/(comp+x);
+  $('#cXfer').textContent=(x<1?(x*1000).toFixed(0)+' ms':x.toFixed(2)+' s');
+  $('#cUtil').textContent=Math.round(u*100)+'%';$('#cUtil').classList.toggle('bad',u<0.7);
+  $('#cNote').textContent=`${gb} GB × 8 = ${gb*8} Gb, ÷ ${gbps} Gb/s = ${x.toFixed(2)} s. `+(u<0.7?'The GPU waits more than 30% of the time: the link, not the GPU, is the bottleneck.':'The link keeps up well enough for the GPU to stay mostly busy.')};
+['#cLink','#cData','#cComp'].forEach(s=>$(s).addEventListener('input',calc));calc();
+
+/* ---------- NS/EW rows ---------- */
+$('#ewrows').innerHTML=[0,1,2,3].map(()=>`<div class="ewrow"><div class="n"></div><div class="n hx"></div><div class="n hx"></div><div class="n"></div><div class="s">Switch</div><div class="n"></div><div class="n hx"></div><div class="n hx"></div><div class="n"></div></div>`).join('');
+const PAIRS=[
+ ['Loosely coupled applications','Tightly coupled processes','Cloud apps run independently, so one slow app hurts only itself. In AI training, every node depends on the others and they move forward together, step by step, like HPC.'],
+ ['TCP (low-bandwidth flows and utilisation)','RDMA (high-bandwidth flows and utilisation)','Legacy traffic is many small flows over TCP. AI traffic is a few very large flows that keep links nearly full, moved by RDMA directly between memories without CPU involvement.'],
+ ['High jitter tolerance','Low jitter tolerance','A web request that is 20 ms late is barely noticed. In a synchronised job, any late message delays every GPU, so the AI fabric must avoid jitter.'],
+ ['Oversubscribed topologies','Nonblocking topologies','Oversubscribed: more downstream bandwidth than uplink bandwidth, which works because traffic rarely peaks at once. Nonblocking: every node can send at full speed at the same time, which AI needs because all GPUs often talk at once.'],
+ ['Heterogeneous traffic, statistical multipathing','Bursty network capacity, predictable performance','Mixed traffic spread over paths "on average" works for a legacy network. AI sends synchronised bursts and needs predictable performance at every burst.'],
+ ['Runs storage and control traffic (legacy)','Connects GPU to GPU (may include high-speed storage)','From the narration: the N-S network is the legacy network for storage and control traffic. The AI-optimised network links GPUs directly.'],
+ ['Can drop packets (TCP re-sends them)','Lossless for RDMA operations','RDMA expects packets not to be dropped. A lossless fabric avoids drops instead of recovering from them later.'],
+ ['Latency is less critical','Low latency','GPUs exchange data every training step, so every microsecond is multiplied across thousands of steps.'],
+ ['Success = each app performs well','Success = job completion time','The key measure for the AI-optimised network is how long a training job takes from start to finish.']
+];
+$('#pairs').innerHTML=PAIRS.map(p=>`<details><summary><span class="l">${esc(p[0])}</span><span class="x" aria-hidden="true">+</span><span class="r">${esc(p[1])}</span></summary><div class="body">${esc(p[2])}</div></details>`).join('');
+
+/* ---------- sorter ---------- */
+const SORT=[
+ ['A national lab trains one trillion-parameter foundation model on a dedicated cluster for months.','f','AI factory: one tenant, one huge job, extreme scale. It needs NVLink and InfiniBand with in-network computing.'],
+ ['A GPU cloud provider rents small GPU slices to hundreds of startups for fine-tuning and inference.','c','AI cloud: multi-tenant, many smaller and less complex jobs. The video says Ethernet has served this well.'],
+ ['A hyperscale cloud must keep serving many tenants but now also needs to run occasional large generative AI training jobs.','c','Still an AI cloud (multi-tenant, security, small jobs), but with new large workloads. This is where traditional Ethernet becomes too slow.'],
+ ['A carmaker runs a single, dedicated supercomputer to train its own driving model continuously.','f','AI factory: a single tenant and a handful of very large training jobs.']
+];
+$('#sorter').innerHTML=SORT.map((s,i)=>`<div class="sc" id="sc${i}"><p>${esc(s[0])}</p><div class="btns"><button class="pick" data-i="${i}" data-v="f">AI factory</button><button class="pick" data-i="${i}" data-v="c">AI cloud</button></div><div class="fb"></div></div>`).join('');
+$('#sorter').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const i=+b.dataset.i,box=$('#sc'+i);if(box.classList.contains('done'))return;box.classList.add('done');const ok=b.dataset.v===SORT[i][1];
+  box.querySelectorAll('.pick').forEach(x=>{if(x.dataset.v===SORT[i][1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  box.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(SORT[i][2])}`});
+
+/* ---------- tech tabs ---------- */
+const TECH=[
+ ['NVLink',{'What it is':'NVIDIA’s high-speed GPU-to-GPU interconnect, with NVLink Switch chips that connect every GPU to every other GPU in a domain.','Layer':'Scale-up: inside a server, or across a rack such as the 72-GPU NVL72 domain that acts like one large GPU.','Choose it when':'GPUs must share data at the highest bandwidth and lowest latency, as one unit.','Source':'NVIDIA Technical Blog, NVLink scale-up network; Blackwell architecture page.'}],
+ ['Quantum InfiniBand',{'What it is':'NVIDIA’s InfiniBand platform (current generations: Quantum-2 at 400 Gb/s and Quantum-X800 at 800 Gb/s).','Layer':'Scale-out: the compute (east-west) fabric between servers.','Key features':'Ultra-low latency, In-Network Computing with SHARP, adaptive routing, congestion control. NVIDIA calls it the de facto network for AI factories.','Choose it when':'You need maximum performance for dedicated, very large AI or HPC training.'}],
+ ['Spectrum-X Ethernet',{'What it is':'NVIDIA’s AI-optimised Ethernet platform: Spectrum-X switches tightly coupled with SuperNICs (BlueField-3, ConnectX-8).','Layer':'Scale-out over Ethernet, with Spectrum-XGS extending it to scale-across between data centres.','Key features':'Lossless RoCE for GPU-to-GPU (east-west) traffic, adaptive routing, congestion control, performance isolation between tenants. NVIDIA cites about 1.6× AI network performance over off-the-shelf Ethernet.','Choose it when':'You are building an AI cloud or Ethernet-based AI factory that needs multi-tenancy and Ethernet operations, plus AI-grade performance.'}],
+ ['BlueField DPU and GPUDirect',{'BlueField DPU':'A data processing unit: a network card with its own processors that offloads networking, storage and security tasks from the host CPU. Covered in more depth under the DPU exam objective.','GPUDirect RDMA':'Lets a network adapter read and write GPU memory directly, so GPUs in different servers exchange data without CPU copies.','GPUDirect Storage':'A direct path between storage and GPU memory.','Why it matters here':'These are the "data transferring techniques" from the video’s list of five networking factors.'}]
+];
+$('#techSeg').innerHTML=TECH.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(t[0])}</button>`).join('');
+const techSel=i=>{document.querySelectorAll('#techSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('#techPanel').innerHTML=`<h4>${esc(TECH[i][0])}</h4><dl>${Object.entries(TECH[i][1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`};
+$('#techSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)techSel(+b.dataset.i)});
+techSel(0);
+
+
+/* ---------- SuperPOD logical design ---------- */
+const ld=$('#ld'),ldsvg=$('#ldsvg');
+// [id, class, from, fromSide, fromFx, to, toSide, toFx (null = straight down/up), kind]
+const LDL=[
+ ['ib2','comp','p-cx8','t',.5,'n-ibleaf','b',.5],
+ ['ib1a','comp','n-ibleaf','t',.25,'n-ibsp','b',.72,'s'],
+ ['ib1b','comp','n-ibleaf','t',.75,'n-ibsp','b',.28,'s'],
+ ['st1','stor','p-bf3s','t',.5,'n-cleaf','b',.3],
+ ['st2','stor','n-cleaf','t',.3,'n-ethsp','b',null],
+ ['st3','stor','n-ethsp','b',.75,'n-sleaf','t',.5],
+ ['st4','stor','n-sleaf','b',.5,'n-stor','t',.5],
+ ['in1','inb','p-bf3i','t',.5,'n-cleaf','b',.7],
+ ['in2','inb','n-cleaf','t',.7,'n-ethsp','b',null],
+ ['in3','inb','n-ethsp','b',.96,'n-mleaf','t',.3],
+ ['in4','inb','n-mleaf','b',.5,'n-mgmt','t',.5],
+ ['in5','inb','n-mleaf','t',.7,'n-edge','b',.5],
+ ['oob1','oob','p-bmc','b',.5,'n-oobleaf','b',.5,'bus'],
+ ['oob2','oob','n-stor','b',.5,null,null,null,'bus'],
+ ['oob3','oob','n-mgmt','b',.5,null,null,null,'bus'],
+ ['oob4','oob','n-oobleaf','t',.5,'n-oobsp','b',.5],
+ ['oob5','oob','n-oobsp','t',.5,'n-oedge','b',.5]
+];
+const FNAME={nvl:'NVLink 5',comp:'Compute · InfiniBand',stor:'Storage · Ethernet',inb:'In-band · Ethernet',oob:'Out-of-band'};
+const FABS=[['all','All'],['nvl','NVLink'],['comp','Compute'],['stor','Storage'],['inb','In-band'],['oob','OOB']];
+const FABTXT={
+ all:'All five segments. <b>Green</b> = the GPU fabrics: NVLink inside the rack and InfiniBand between racks. <b>Blue</b> = the Ethernet fabric, with a storage segment (solid) and an in-band segment (dashed). <b>Grey dotted</b> = out-of-band. Pick a fabric to see what it connects.',
+ nvl:'Inside each rack only. 18 compute trays (72 GPUs) connect to 9 NVLink switch trays. Each GPU has one NVLink 5 link to each of the 18 switch chips, for 1.8 TB/s per GPU. There is no leaf or spine, and NVLink never leaves the rack. NVIDIA’s NVLink management software manages it over the OOB network.',
+ comp:'Each compute tray’s 4 ConnectX-8 SuperNICs (800 Gb/s XDR InfiniBand each) go to rail-optimised Quantum-X800 leaves: 8 per SU, 4 rails × 2. Every leaf connects to every spine. This non-blocking, two-tier fat tree reaches 16 SUs. NVIDIA UFM manages it.',
+ stor:'The BlueField-3 storage port (400 Gb/s, RoCEv2) goes to an Ethernet compute leaf, up to the spines, and down to the storage leaves, which connect the high-performance storage. Storage leaves are non-blocking; compute leaves are 1:3 blocking.',
+ inb:'The BlueField-3 in-band port (at least 200 Gb/s) uses the same Ethernet leaves and spines as storage, but as a separate segment. A pair of management (border) leaves connects the management nodes, NFS home storage and UFM, and peers with the customer edge over eBGP (at least 2 × 100GbE) for logins, user access and NGC.',
+ oob:'Every BMC, switch management port and PDU plugs into 1 GbE SN2201 leaves. These roll up into a pair of OOB spines as a dedicated VXLAN: a physically independent network for IPMI traffic. NVIDIA says it also carries the fabric management of the InfiniBand and NVLink fabrics. It can uplink to the customer’s own OOB network.'
+};
+const NV=['p-gpu','x-nvl','p-nvsw'];
+const OOBSTEP={k:'Watch',t:'Watch and recover (always on)',f:['oob'],l:['oob1','oob2','oob3','oob4','oob5'],n:['p-bmc','n-oobleaf','n-oobsp','n-oedge','n-mgmt','n-stor'],x:'Throughout the job, BMCs, switch management ports and PDUs report health on the 1 GbE out-of-band network. The RA says this network also carries the fabric management of the InfiniBand and NVLink fabrics. If a tray hangs, Mission Control can reach its BMC and power-cycle it, even though the tray’s OS is frozen.'};
+const FLOWS={
+ train:[
+  {k:'Launch',t:'Launch the job',f:['inb'],l:['-in5','in4','-in3','-in2','-in1'],n:['n-edge','n-mleaf','n-mgmt','n-ethsp','n-cleaf','p-bf3i'],x:'An engineer logs in from the corporate network. The request enters through the customer edge and the border (management) leaves to the Slurm or Run:ai service on the management nodes. The scheduler then starts the job on the compute trays, and the trays pull containers from NGC. All of this uses the in-band segment.'},
+  {k:'Read data',t:'Stream the training data',f:['stor'],l:['-st4','-st3','-st2','-st1'],n:['n-stor','n-sleaf','n-ethsp','n-cleaf','p-bf3s'],x:'Each tray reads dataset shards from the high-performance storage through its dedicated 400 Gb/s BlueField-3 storage port, using RoCEv2 (RDMA over Ethernet). The traffic goes storage → storage leaf → Ethernet spine → compute leaf → tray.'},
+  {k:'NVLink',t:'GPUs in the same rack work as one',f:['nvl'],l:[],n:NV,x:'Model-parallel traffic (tensor and expert parallelism) stays inside the 72-GPU NVLink domain. Every Blackwell Ultra GPU talks to every other GPU in the rack through the NVLink switch trays at 1.8 TB/s. This is the scale-up fabric, and it never leaves the rack.'},
+  {k:'Gradients',t:'Racks exchange gradients over InfiniBand',f:['comp'],l:['ib2','ib1a','ib1b'],n:['p-gpu','p-cx8','n-ibleaf','n-ibsp'],x:'Data-parallel gradient all-reduce between racks leaves through the four ConnectX-8 SuperNICs into the rail-optimised Quantum-X800 leaves. Same-rail traffic is one switch hop; traffic to a different rail goes through the spines. This east-west traffic is the busiest in training, and the slowest message sets the step time.'},
+  {k:'Checkpoint',t:'Save a checkpoint',f:['stor'],l:['st1','st2','st3','st4'],n:['p-bf3s','n-cleaf','n-ethsp','n-sleaf','n-stor'],x:'Every so often the job writes a checkpoint back to storage over the same storage segment, in the other direction. These writes are large and bursty. Because they use the BlueField-3 port and Ethernet switches, they don’t add jitter to the gradient traffic on InfiniBand.'},
+  OOBSTEP
+ ],
+ inf:[
+  {k:'Deploy',t:'Deploy the model',f:['inb','stor'],l:['-in5','-in3','-in2','-in1','-st4','-st3','-st2','-st1'],n:['n-edge','n-mleaf','n-ethsp','n-cleaf','p-bf3i','n-stor','n-sleaf','p-bf3s'],x:'The serving software (for example an NVIDIA NIM or an NVIDIA Dynamo deployment) is pulled from NGC over the in-band segment. The model weights load from high-performance storage over the storage segment. The RA notes that inference needs very fast, consistent access to model weights.'},
+  {k:'Request in',t:'A user request arrives (north-south)',f:['inb'],l:['-in5','-in3','-in2','-in1'],n:['n-edge','n-mleaf','n-ethsp','n-cleaf','p-bf3i'],x:'Requests come from outside the cluster: customer edge → border leaves → Ethernet spine → compute leaf → the tray’s in-band port. There, a Kubernetes service routes them to a serving worker. The RA lists end-user access to Kubernetes services as an in-band function; the exact entry path depends on the site.'},
+  {k:'NVLink',t:'Run the model inside one rack',f:['nvl'],l:[],n:NV,x:'A large model is split across many GPUs (tensor or expert parallel). Inside one NVL72 rack, those GPUs exchange activations for every generated token over NVLink. Keeping this traffic on NVLink keeps the time per token low.'},
+  {k:'KV cache',t:'Hand off the KV cache between racks',f:['comp'],l:['ib2','ib1a','ib1b'],n:['p-gpu','p-cx8','n-ibleaf','n-ibsp'],x:'With disaggregated serving (NVIDIA Dynamo), prefill workers build the KV cache and decode workers generate the tokens. When they sit in different racks, Dynamo’s NIXL library moves the KV cache over RDMA, which here is the InfiniBand compute fabric. NVIDIA’s Dynamo docs warn that without RDMA, time to first token can be hundreds of times slower.'},
+  {k:'KV and RAG',t:'Read the KV cache and RAG data from storage',f:['stor'],l:['-st4','-st3','-st2','-st1'],n:['n-stor','n-sleaf','n-ethsp','n-cleaf','p-bf3s'],x:'The RA notes that KV-cache reuse and RAG (retrieval-augmented generation) vector indexes need low-latency, high-throughput storage. Those reads use the storage segment through the BlueField-3 storage port.'},
+  {k:'Answer out',t:'Send the answer back',f:['inb'],l:['in1','in2','in3','in5'],n:['p-bf3i','n-cleaf','n-ethsp','n-mleaf','n-edge'],x:'The generated tokens stream back to the user along the same north-south path in reverse: in-band port → compute leaf → spine → border leaves → customer edge.'},
+  OOBSTEP
+ ]
+};
+const ldState={mode:'fab',fab:'all',step:0};
+const ldPt=(id,side,fx)=>{const r=document.getElementById(id).getBoundingClientRect(),o=ld.getBoundingClientRect();return{x:r.left-o.left+r.width*fx,y:(side==='t'?r.top:r.bottom)-o.top}};
+const ldDraw=()=>{const busY=ld.offsetHeight-16;
+  ldsvg.innerHTML=LDL.map(([id,cls,f,fs,fx,t,ts,tx,kind])=>{const a=ldPt(f,fs,fx);let d;
+    if(kind==='bus'){if(t){const b=ldPt(t,ts,tx);d=`M${a.x} ${a.y}V${busY}H${b.x}V${b.y}`}else d=`M${a.x} ${a.y}V${busY}`}
+    else{const b=ldPt(t,ts,tx==null?.5:tx);if(tx==null)b.x=a.x;
+      d=kind==='s'?`M${a.x} ${a.y}L${b.x} ${b.y}`:`M${a.x} ${a.y}V${(a.y+b.y)/2}H${b.x}V${b.y}`}
+    return `<path id="lk-${id}" class="${cls}" d="${d}"/>`}).join('');
+  ldApply()};
+const ldApply=()=>{
+  const paths=[...ldsvg.querySelectorAll('path')],nodes=[...ld.querySelectorAll('[data-f]')];
+  paths.forEach(p=>p.classList.remove('on','flow','rev'));nodes.forEach(n=>n.classList.remove('on','flow'));
+  let note;
+  if(ldState.mode==='fab'){const f=ldState.fab;ld.classList.toggle('dim',f!=='all');
+    if(f!=='all'){paths.forEach(p=>{if(p.classList.contains(f))p.classList.add('on')});nodes.forEach(n=>{if(n.dataset.f.split(' ').includes(f))n.classList.add('on')})}
+    note=(f==='all'?'':`<b class="fchip ${f}">${esc(FNAME[f])}</b>`)+FABTXT[f];
+  }else{const fl=FLOWS[ldState.mode],st=fl[ldState.step];ld.classList.add('dim');
+    st.l.forEach(k=>{const rev=k[0]==='-',p=$('#lk-'+(rev?k.slice(1):k));if(!p)return;p.classList.add('on');if(!reduce){p.classList.add('flow');if(rev)p.classList.add('rev')}});
+    st.n.forEach(id=>{const n=document.getElementById(id);if(!n)return;n.classList.add('on');if(id==='x-nvl'&&!reduce)n.classList.add('flow')});
+    note=st.f.map(f=>`<b class="fchip ${f}">${esc(FNAME[f])}</b>`).join('')+`<b>Step ${ldState.step+1} of ${fl.length}: ${esc(st.t)}.</b> ${esc(st.x)}`;
+    document.querySelectorAll('#ldSteps .step').forEach(b=>b.classList.toggle('on',+b.dataset.s===ldState.step));
+    const nx=$('#ldNext');if(nx)nx.textContent=ldState.step<fl.length-1?'Next step →':'Start again';
+  }
+  $('#ldNote').innerHTML=note};
+const ldSub=()=>{
+  if(ldState.mode==='fab'){$('#ldSub').innerHTML=`<label id="ldFabL">Fabric</label><div class="seg" role="group" aria-labelledby="ldFabL" id="ldFab">${FABS.map(([k,n])=>`<button data-f="${k}" class="${k===ldState.fab?'on':''}">${esc(n)}</button>`).join('')}</div>`}
+  else{const fl=FLOWS[ldState.mode];$('#ldSub').innerHTML=`<label id="ldStepL">Step</label><div class="ldsteps" id="ldSteps" role="group" aria-labelledby="ldStepL">${fl.map((s,i)=>`<button class="step" data-s="${i}">${i+1} · ${esc(s.k)}</button>`).join('')}<button class="btn ghost" id="ldNext"></button></div>`}
+  ldApply()};
+$('#ldMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ldState.mode=b.dataset.m;ldState.step=0;document.querySelectorAll('#ldMode button').forEach(x=>x.classList.toggle('on',x===b));ldSub()});
+$('#ldSub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f){ldState.fab=b.dataset.f;document.querySelectorAll('#ldFab button').forEach(x=>x.classList.toggle('on',x===b));ldApply()}
+  else if(b.dataset.s){ldState.step=+b.dataset.s;ldApply()}
+  else if(b.id==='ldNext'){const n=FLOWS[ldState.mode].length;ldState.step=(ldState.step+1)%n;ldApply()}});
+const ldRO=new ResizeObserver(()=>ldDraw());ldRO.observe(ld);
+ldSub();ldDraw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ldDraw);
+
+/* ---------- rail hops ---------- */
+const HOPS={
+ same:[['GPU in rack 1 · rail-2 port','gpu'],['Rail-2 leaf','hot'],['GPU in rack 5 · rail-2 port','gpu'],'<b>1 switch hop.</b> The RA says each rail of a compute tray is always one hop away from the other compute trays in the same SU. That is why rail-optimised designs try to keep each GPU’s traffic on its own rail.'],
+ diff:[['GPU in rack 1 · rail-1 port','gpu'],['Rail-1 leaf','hot'],['Spine','hotb'],['Rail-3 leaf','hot'],['GPU in rack 5 · rail-3 port','gpu'],'<b>3 switch hops.</b> The RA says traffic between different rails traverses the spine layer, and so does traffic to another SU. Its wording about traffic between racks is brief; the rule to remember is <b>same rail = fewest hops, different rail = through the spine</b>.']
+};
+const hopDraw=k=>{const h=HOPS[k],boxes=h.slice(0,-1);
+  $('#hopFlow').innerHTML=boxes.map(([t,c])=>`<div class="box ${c}">${esc(t)}</div>`).join('<span class="arr" aria-hidden="true">→</span>');
+  $('#hopNote').innerHTML=h[h.length-1];
+  document.querySelectorAll('#hopSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===k))};
+$('#hopSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hopDraw(b.dataset.h)});
+hopDraw('same');
+
+/* ---------- SU counts ---------- */
+const SU=[[2,1152,16,8,4,8,2,'64 × 400GbE'],[4,2304,32,18,8,16,2,'128 × 400GbE'],[8,4608,64,36,12,32,4,'256 × 400GbE'],[16,9216,128,72,24,64,8,'1,024 × 400GbE']];
+const suDraw=()=>{const r=SU[+$('#suSel').value];
+  $('#suGpu').textContent=r[1].toLocaleString('en-US');
+  const tiles=[[r[0]*8,'DGX GB300 racks',''],[r[2],'InfiniBand leaf switches','ib'],[r[3],'InfiniBand spine switches','ib'],[r[5],'Ethernet compute leaves','eth'],[r[6],'Ethernet storage leaves','eth'],[r[4],'Ethernet spines','eth'],['2 + 2','Management leaves + OOB spines','eth'],[r[7],'Max. supported storage bandwidth','eth']];
+  $('#suGrid').innerHTML=tiles.map(([v,l,c])=>`<div><b class="${c}">${esc(typeof v==='number'?v.toLocaleString('en-US'):v)}</b><span>${esc(l)}</span></div>`).join('')};
+$('#suSel').addEventListener('input',suDraw);$('#suSel').addEventListener('change',suDraw);suDraw();
+
+/* ---------- which segment sorter ---------- */
+const SEGB=[['nvl','NVLink'],['comp','Compute'],['stor','Storage'],['inb','In-band'],['oob','Out-of-band']];
+const SORT2=[
+ ['GPU 3 and GPU 40 in the same GB300 rack exchange tensor-parallel activations.','nvl','NVLink: both GPUs are in the same 72-GPU NVLink domain, so the traffic never leaves the rack.'],
+ ['GPUs in rack 2 and rack 7 run a gradient all-reduce.','comp','Compute (InfiniBand): between racks, through the ConnectX-8 SuperNICs and the Quantum-X800 leaves and spines.'],
+ ['The training job writes a 2 TB checkpoint.','stor','Storage segment: the BlueField-3 storage port, RoCEv2, and the storage leaves.'],
+ ['An engineer logs in to the Slurm head node from the office.','inb','In-band: user access enters from the customer edge through the border (management) leaves.'],
+ ['Mission Control power-cycles a compute tray whose OS has frozen.','oob','Out-of-band: the command goes to the tray’s BMC, which works even when the OS is down.'],
+ ['A prefill worker in rack 1 sends its KV cache to a decode worker in rack 4.','comp','Compute fabric: the racks are different, so NVLink can’t reach. Dynamo’s NIXL moves the KV cache over RDMA on InfiniBand.'],
+ ['A compute tray pulls a container image from the NGC registry.','inb','In-band: external services such as NGC are reached through the in-band segment and the customer edge uplink.']
+];
+$('#sorter2').innerHTML=SORT2.map((s,i)=>`<div class="sc" id="sd${i}"><p>${esc(s[0])}</p><div class="btns">${SEGB.map(([k,n])=>`<button class="pick" data-i="${i}" data-v="${k}">${esc(n)}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+$('#sorter2').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const i=+b.dataset.i,box=$('#sd'+i);if(box.classList.contains('done'))return;box.classList.add('done');const ok=b.dataset.v===SORT2[i][1];
+  box.querySelectorAll('.pick').forEach(x=>{if(x.dataset.v===SORT2[i][1])x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+  box.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(SORT2[i][2])}`});
+
+/* ---------- traps ---------- */
+const TRAPS=[
+ ['North-south vs east-west','"GPU traffic between servers is north-south, because it goes up to a switch."','Packets do pass through switches above the servers, so the direction feels vertical.','Direction is about who talks to whom, not cable paths. Server-to-server inside the cluster is east-west. In and out of the cluster (users, control) is north-south.','Is it between servers inside the cluster? Then E-W. Is it to or from outside, or the control plane? Then N-S.','Training GPUs on node 3 send gradients to node 9. Which direction is that?','East-west, carried on the compute network (AI fabric).'],
+ ['In-band vs out-of-band','"Use the in-band management network to power-cycle a server that no longer responds."','Both are "management" networks, and in-band does carry SSH and admin tools.','In-band needs a working OS and network. Out-of-band reaches the BMC and works even when the server is offline: power control, serial console, sensors.','Does the server’s OS need to be alive? Yes → in-band (SSH, DNS, scheduler, NFS, NGC). No → out-of-band.','The job scheduler sends work to nodes. Which network?','In-band management. Job scheduling is one of the in-band services the video lists.'],
+ ['Bandwidth vs jitter and tail latency','"Training is slow, so buy higher-bandwidth links."','Bandwidth is the headline number on every network spec sheet.','In tightly coupled jobs, the slowest message decides the step time. High jitter or tail latency (or a slow CPU) can stall the job even when bandwidth is ample.','Bandwidth = how much per second. Latency = how long one message takes. Jitter = how much latency varies. Tail = the slowest messages.','Average latency is excellent, but one node shows rare long delays. Does it matter?','Yes. The slowest element sets the speed of the whole AI job.'],
+ ['Gb vs GB','"A 400 Gb/s link moves 100 GB in 0.25 s."','The numbers look like they divide neatly, and it’s easy to read b and B as the same.','Link speeds are in gigabits per second. Data sizes are in gigabytes. Multiply GB by 8 first: 100 GB = 800 Gb, and 800 ÷ 400 = 2 s.','Lower-case b = bit. Upper-case B = byte = 8 bits.','How long does 50 GB take on an ideal 400 Gb/s link?','1 second (50 × 8 = 400 Gb, ÷ 400 Gb/s).'],
+ ['Scale-up vs scale-out (NVLink vs InfiniBand)','"Use InfiniBand to connect the eight GPUs inside one server."','Both are NVIDIA high-speed GPU interconnects mentioned together for AI factories.','NVLink (with NVLink Switch) connects GPUs inside a server or rack (scale-up). InfiniBand or Spectrum-X connects servers to each other (scale-out).','Inside the box or rack → NVLink. Between boxes → InfiniBand or Ethernet.','An AI factory uses both NVLink and InfiniBand. Which one links separate servers?','InfiniBand (scale-out). NVLink links GPUs within the scale-up domain.'],
+ ['"Ethernet can’t do AI" (absolute words)','"AI clouds must always use InfiniBand" or "Ethernet is never used for AI".','The video says traditional Ethernet is too slow for generative AI, which sounds like a blanket ban.','The video says AI clouds are served by Ethernet, and that traditional Ethernet is too slow for new generative AI workloads. AI-optimised Ethernet (Spectrum-X, added context) exists for exactly this. Watch for "always", "never" and "only".','Traditional (TCP, jitter-tolerant, oversubscribed) Ethernet ≠ AI-optimised Ethernet (lossless RoCE, adaptive routing, congestion control).','Which network has typically served multi-tenant AI clouds, according to the lesson?','Ethernet.'],
+ ['Video oversimplification: "the north-south network runs storage"','"Storage traffic belongs on the legacy north-south TCP network."','The narration says the traditional N-S network "runs storage, controls traffic".','The same lesson lists a dedicated storage network for high-throughput shared storage. NVIDIA reference designs run it over InfiniBand or RoCE, using RDMA. Legacy and general storage access can be N-S, but high-speed training data has its own fabric.','Datasets and checkpoints at high throughput → storage network. Home directories over NFS → in-band.','Where does high-throughput access to shared training data go?','The storage network (storage fabric), not the legacy N-S network.'],
+ ['InfiniBand and Ethernet in one cluster','"A cluster can’t use InfiniBand for compute and Ethernet for storage, because the two can’t talk to each other without a gateway."','InfiniBand and Ethernet really are different link layers, and an InfiniBand switch can’t forward traffic into an Ethernet switch.','They don’t need to talk. Each fabric is separate and ends at its own adapter on the server: ConnectX-8 for InfiniBand, BlueField-3 for Ethernet, the BMC for OOB. NVIDIA’s DGX SuperPOD with DGX GB300 is built exactly this way (added context).','Ask where the traffic starts and ends. GPU-to-GPU stays on NVLink or InfiniBand; storage and in-band stay on Ethernet. The server is the meeting point, not a switch.','A GB300 tray writes a checkpoint while its GPUs exchange gradients with another rack. Which adapter carries each?','Checkpoint: the BlueField-3 storage port on the Ethernet storage segment. Gradients: the ConnectX-8 SuperNICs on the InfiniBand compute fabric.']
+];
+$('#trapBox').innerHTML=TRAPS.map(t=>`<div class="trap"><h4>${esc(t[0])}</h4><div class="tg"><b class="bad">The trap</b><div>${esc(t[1])}</div><b>Why it’s tempting</b><div>${esc(t[2])}</div><b class="good">Correct thinking</b><div>${esc(t[3])}</div><b>How to tell apart</b><div>${esc(t[4])}</div></div><details><summary>Quick check: ${esc(t[5])}</summary><p>${esc(t[6])}</p></details></div>`).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:'A GPU server has frozen and does not answer SSH. The administrator needs to read its temperature sensors and power-cycle it remotely. Which network does this?',o:['In-band management network','Out-of-band management network','Storage network','Compute network'],a:1,
+  w:['In-band needs the OS to be reachable, and here SSH is already failing.','Correct. OOB reaches the BMC for power control, serial console and sensors, even when the server is offline.','The storage network carries shared-storage I/O, not management.','The compute network carries GPU-to-GPU job traffic.'],s:'networks',obj:'AI Operations · Describe AI data center management and monitoring essentials'},
+ {q:'A user’s job is submitted through the scheduler, and the node then pulls a container image from the NGC registry. Which network carries this traffic?',o:['Compute network','Out-of-band management network','In-band management network','Storage network'],a:2,
+  w:['Compute carries inter-job GPU communication, not scheduling or registry pulls.','OOB is for BMC functions: power, console and sensors.','Correct. The in-band network carries cluster services such as job scheduling, SSH and DNS, plus external services such as the NGC registry.','The storage network is for high-throughput shared storage, not external registries.'],s:'networks',obj:'AI Infrastructure · Identify key components and considerations of a cluster of an accelerated infrastructure'},
+ {q:'During distributed training, GPUs on 32 servers exchange gradients after every step. How is this traffic best described?',o:['North-south traffic on the in-band network','East-west traffic on the compute fabric','North-south traffic on the storage network','East-west traffic on the out-of-band network'],a:1,
+  w:['Server-to-server traffic inside the cluster is not north-south, and in-band is for management services.','Correct. GPU-to-GPU traffic between servers is east-west and runs on the compute network (AI fabric).','Gradients are not storage I/O, and the direction is wrong.','The direction is right, but OOB is a low-speed management network for BMCs.'],s:'fabric',obj:'AI Infrastructure · Identify and describe data center networking protocols and key concepts'},
+ {q:'According to the lesson, which set of characteristics describes a network optimised for AI?',o:['TCP, high jitter tolerance, oversubscribed topology','RDMA, lossless, low jitter, nonblocking topology','TCP, lossless, statistical multipathing','RDMA, high jitter tolerance, loosely coupled applications'],a:1,
+  w:['These are the traditional north-south network’s traits.','Correct. These are the AI fabric (E-W) traits from the slide and narration.','This mixes in TCP and statistical multipathing, which are legacy traits.','AI fabrics have low jitter tolerance and serve tightly coupled processes.'],s:'fabric',obj:'AI Infrastructure · Identify and describe data center networking protocols and key concepts'},
+ {q:'In a 64-node training job, 63 nodes finish each step in 1.0 s, but one node takes 1.4 s because of network jitter. About how long does each training step take?',o:['About 1.0 s, because 63 of 64 nodes are fast','About 1.006 s, the average across nodes','About 1.4 s','About 0.4 s'],a:2,
+  w:['Fast nodes still wait for the slow one before the next step.','Averages don’t apply. Tightly coupled steps wait for the slowest node.','Correct. The slowest element sets the speed for the whole job.','0.4 s is only the extra delay, not the step time.'],s:'fabric',obj:'AI Infrastructure · Determine networking requirements for AI workloads'},
+ {q:'A research lab will train one very large foundation model on a dedicated, single-tenant cluster. Which networking approach does the lesson describe for this kind of system?',o:['A specialised fabric of NVLink and InfiniBand with in-network computing','Traditional Ethernet with TCP, because jobs are few','The out-of-band management network, upgraded to higher speed','A shared multi-tenant Ethernet network optimised for many small jobs'],a:0,
+  w:['Correct. This is an AI factory, which the lesson says needs NVLink and InfiniBand with in-network computing.','Few jobs does not mean small jobs. Traditional Ethernet is too slow at this scale.','OOB is for remote management, never for training traffic.','That describes an AI cloud, not a single-tenant AI factory.'],s:'factory-cloud',obj:'AI Infrastructure · Identify high-speed data center network options and their use cases'},
+ {q:'A multi-tenant GPU cloud must keep isolating hundreds of customers but now also needs to run occasional large generative AI jobs. Its traditional Ethernet is too slow. What is the most appropriate direction?',o:['Move all traffic to the out-of-band network','Adopt an AI-optimised Ethernet platform such as NVIDIA Spectrum-X','Increase oversubscription to fit more tenants per switch','Switch the AI traffic from RDMA to TCP for reliability'],a:1,
+  w:['OOB is a management network and cannot carry job traffic.','Correct. AI-optimised Ethernet (lossless RoCE, adaptive routing, congestion control, tenant isolation) targets exactly this case. Spectrum-X is added context from NVIDIA.','More oversubscription makes AI congestion worse. AI fabrics want nonblocking.','TCP is the legacy choice. AI fabrics use RDMA.'],s:'factory-cloud',obj:'AI Infrastructure · Identify high-speed data center network options and their use cases'},
+ {q:'Ignoring overhead, how long does it take to move a 100 GB dataset over a single 400 Gb/s link?',o:['0.25 s','2 s','16 s','25 s'],a:1,
+  w:['This treats gigabytes as gigabits. Convert first: 100 GB = 800 Gb.','Correct. 100 GB × 8 = 800 Gb, and 800 Gb ÷ 400 Gb/s = 2 s.','This multiplies by 8 twice.','This has no clear basis. It confuses units or divides the wrong way.'],s:'gpu-busy',obj:'AI Infrastructure · Determine networking requirements for AI workloads'},
+ {q:'The network team reports excellent average latency and plenty of spare bandwidth, yet multi-node training is slow and GPUs often sit idle. Which cause fits the lesson best?',o:['The links have too much bandwidth','High jitter or tail latency on some paths','The cluster uses RDMA instead of TCP','Management traffic is on a separate out-of-band network'],a:1,
+  w:['Extra bandwidth does not slow a job down.','Correct. Averages hide the slow tail, and in a tightly coupled job the slowest messages set the pace.','RDMA is what AI fabrics should use.','Separate management networks are good practice, so they don’t interfere with jobs.'],s:'fabric',obj:'AI Infrastructure · Determine networking requirements for AI workloads'},
+ {q:'Which technology connects GPUs within a server or rack as a scale-up domain?',o:['NVIDIA Quantum InfiniBand','NVIDIA Spectrum-X Ethernet','NVIDIA NVLink with NVLink Switch','The out-of-band management network'],a:2,
+  w:['InfiniBand is scale-out: it connects servers to each other.','Spectrum-X is scale-out Ethernet between servers, extended by Spectrum-XGS across sites.','Correct. NVLink and NVLink Switch form the scale-up domain (added context).','OOB carries BMC management traffic, not GPU data.'],s:'nvidia-stack',obj:'AI Infrastructure · Identify high-speed data center network options and their use cases'}
+];
+const SECN={networks:'Four networks','gpu-busy':'Keep the GPU busy',fabric:'N-S vs E-W fabric','factory-cloud':'AI factories vs clouds','nvidia-stack':'NVIDIA’s network toolkit'};
+let order=Q.map((_,i)=>i),optOrder=Q.map(q=>q.o.map((_,j)=>j)),answered=0,right=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qRender=()=>{answered=0;right=0;
+  $('#quizBox').innerHTML=order.map((qi,n)=>{const q=Q[qi];return `<div class="q" id="q${qi}"><h4>${n+1}. ${esc(q.q)}</h4><div class="qmeta">${esc(q.obj)}</div>${optOrder[qi].map(j=>`<button class="opt" data-q="${qi}" data-o="${j}">${esc(q.o[j])}</button>`).join('')}<div class="qwhy"></div></div>`}).join('');
+  $('#final').classList.remove('show');upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`;
+  if(answered===Q.length){$('#final').innerHTML=`<b>Score: ${right} of ${Q.length}.</b> ${right>=8?'Strong. Review any misses in Exam Traps.':right>=6?'Good base. Revisit the sections linked under your misses.':'Re-read the N-S vs E-W and Four networks sections, then press Shuffle to try again.'}`;$('#final').classList.add('show')}};
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach(x=>{const j=+x.dataset.o;if(j===q.a)x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.qwhy').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q.w[q.a].replace(/^Correct\.\s*/,''))}<ul>${q.o.map((t,j)=>j===q.a?'':`<li><b>${esc(t)}:</b> ${esc(q.w[j])}</li>`).join('')}</ul><a href="#${q.s}">Review: ${esc(SECN[q.s])}</a>`;upd()});
+$('#qReset').addEventListener('click',qRender);
+$('#qShuf').addEventListener('click',()=>{order=shuffle(order.slice());optOrder=optOrder.map(a=>shuffle(a.slice()));qRender();$('#quiz').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+qRender();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['Adaptive routing','Switches pick less congested paths on the fly instead of fixed routes, which helps keep AI traffic flowing evenly.','Industry concept','fabric'],
+ ['AI cloud','A hyperscale, multi-tenant system serving many users and running many smaller, less complex jobs. Has typically used Ethernet.','Industry concept','factory-cloud'],
+ ['AI fabric','The east-west network that connects GPUs across servers for AI jobs: RDMA, lossless, low jitter, nonblocking.','Industry concept','fabric'],
+ ['AI factory','In the course: single-tenant infrastructure for the largest training jobs, using NVLink and InfiniBand. NVIDIA now uses the term for the whole AI life cycle.','Industry concept','factory-cloud'],
+ ['Bandwidth','How much data a link moves per second, for example 400 Gb/s.','Industry concept','requirements'],
+ ['BlueField DPU (data processing unit)','NVIDIA’s DPU: a network card with its own processors that offloads networking, storage and security work from the host CPU.','NVIDIA product','nvidia-stack'],
+ ['BMC (baseboard management controller)','A small independent controller on a server board, used over the out-of-band network for power control, console and sensors.','Hardware','networks'],
+ ['Compute network (compute fabric)','The network that carries GPU-to-GPU job traffic between servers.','Industry concept','networks'],
+ ['Congestion control','Mechanisms that stop switches from being overwhelmed, keeping latency and bandwidth predictable.','Industry concept','fabric'],
+ ['DGX SuperPOD','NVIDIA’s reference design for large AI clusters built from DGX systems, in scalable units. The DGX GB300 version runs five network segments on four physical fabrics.','NVIDIA product','superpod'],
+ ['Blocking ratio (oversubscription)','The ratio of a leaf’s uplink capacity to the traffic its ports could send at once. 1:1 is non-blocking; 1:3 means the uplinks carry a third.','Industry concept','superpod'],
+ ['BlueField-3 B3240 DPU','A dual-port 400G BlueField-3 card. In a DGX GB300 tray, one port serves the storage segment and the other the in-band segment. Written "BF3240" in the RA.','NVIDIA product','superpod'],
+ ['Border leaf','A leaf switch that connects the cluster to the outside network (customer edge). In the GB300 SuperPOD the management leaves do this, peering over eBGP.','Industry concept','superpod'],
+ ['ConnectX-8 SuperNIC','NVIDIA’s 800 Gb/s network adapter, supporting InfiniBand and Ethernet. Each DGX GB300 compute tray has four, used for the InfiniBand compute fabric.','NVIDIA product','superpod'],
+ ['Customer edge','The customer’s own network that the cluster uplinks to: corporate network and internet. Routes are exchanged with eBGP (external Border Gateway Protocol).','Industry concept','superpod'],
+ ['Disaggregated serving','Running the prefill phase (reading the prompt) and the decode phase (generating tokens) of LLM inference on different GPU workers, handing the KV cache between them.','Industry concept','superpod'],
+ ['Fat tree','A leaf-spine topology with enough uplinks that bandwidth does not shrink toward the top, so it can be non-blocking.','Industry concept','superpod'],
+ ['IPMI (Intelligent Platform Management Interface)','A standard for talking to a server’s BMC: power control, sensors and console. It runs on the out-of-band network.','Standard-protocol','superpod'],
+ ['KV cache','The stored key and value tensors from earlier tokens in an LLM conversation, kept so they don’t have to be recomputed for every new token.','Industry concept','superpod'],
+ ['Leaf-spine topology','A two-tier network: leaf switches connect endpoints, spine switches connect leaves, and every leaf links to every spine.','Industry concept','superpod'],
+ ['Multi-node NVLink (MN-NVL)','NVLink that spans the compute trays of a rack through NVLink switch trays, forming one 72-GPU NVLink domain in a GB300 NVL72 rack.','NVIDIA product','superpod'],
+ ['NCCL (NVIDIA Collective Communications Library)','The library that GPU jobs use for collective operations such as all-reduce, over NVLink and InfiniBand or Ethernet.','NVIDIA product','superpod'],
+ ['NetQ NvLink (formerly NMX-M)','NVIDIA’s manager and telemetry service for NVLink switches, used with NMX-Controller and NMX-Telemetry. The GB300 RA calls it NMX-M.','NVIDIA product','superpod'],
+ ['NIXL (NVIDIA Inference Xfer Library)','The library NVIDIA Dynamo uses to move the KV cache between workers, over RDMA when it is available.','NVIDIA product','superpod'],
+ ['NVIDIA Dynamo','NVIDIA’s distributed inference-serving framework, which supports disaggregated prefill and decode.','NVIDIA product','superpod'],
+ ['NVIDIA Mission Control','NVIDIA’s software stack for operating DGX SuperPOD AI factories: cluster management, health checks, recovery and workload orchestration.','NVIDIA product','superpod'],
+ ['NVIDIA NIM','Pre-packaged, GPU-optimised inference microservices for AI models, pulled from NGC.','NVIDIA product','superpod'],
+ ['NVIDIA Run:ai','NVIDIA’s Kubernetes-based software for orchestrating and sharing GPUs among AI workloads.','NVIDIA product','superpod'],
+ ['NVLink switch tray','A tray in a GB300 NVL72 rack holding 2 NVLink switch chips. Nine trays join all 72 GPUs of the rack.','Hardware','superpod'],
+ ['Quantum-X800 (Q3400 family)','NVIDIA’s 800 Gb/s XDR InfiniBand switch platform. The Q3400 family has 144 ports per switch.','NVIDIA product','superpod'],
+ ['RAG (retrieval-augmented generation)','An LLM pattern that first looks up relevant documents in a vector index, then answers using them.','Industry concept','superpod'],
+ ['Rail-optimised topology','Port N of every server in a unit connects to the rail-N leaf switches, so same-rail traffic stays one switch hop apart.','Industry concept','superpod'],
+ ['RoCEv2','Version 2 of RDMA over Converged Ethernet, which can be routed over IP networks. The GB300 SuperPOD storage segment uses it.','Standard-protocol','superpod'],
+ ['Scalable unit (SU)','The building block of a DGX SuperPOD. In the GB300 RA, one SU is 8 racks (576 GPUs).','NVIDIA product','superpod'],
+ ['Slurm','A widely used open-source job scheduler for clusters. It runs on the management nodes and reaches compute trays over the in-band network.','Industry concept','superpod'],
+ ['SN2201','NVIDIA Spectrum 1 GbE switch (48 copper ports and 4 × 100G uplinks), used as the out-of-band leaf.','NVIDIA product','superpod'],
+ ['Spectrum-4 SN5600 / SN5600D','NVIDIA’s 800G-class Ethernet switches (64 ports). The SN5600D is the DC-busbar version. Used for the storage and in-band fabric.','NVIDIA product','superpod'],
+ ['UFM (Unified Fabric Manager)','NVIDIA’s management and telemetry software for InfiniBand fabrics.','NVIDIA product','superpod'],
+ ['VXLAN','A way to carry a separate layer-2 network over a routed IP network. The GB300 SuperPOD carries the OOB network this way.','Standard-protocol','superpod'],
+ ['XDR InfiniBand','The 800 Gb/s generation of InfiniBand, used by Quantum-X800 switches and ConnectX-8 SuperNICs.','Standard-protocol','superpod'],
+ ['DNS (Domain Name System)','The service that turns names into IP addresses. Runs on the in-band management network.','Standard-protocol','networks'],
+ ['East-west (E-W) traffic','Traffic between servers inside the data centre, for example GPU to GPU.','Industry concept','fabric'],
+ ['Ethernet','The most common data centre networking standard. Traditional Ethernet is too slow for new generative AI workloads, while AI-optimised Ethernet adds RDMA and congestion control.','Standard-protocol','factory-cloud'],
+ ['GPU utilisation','The share of time a GPU is doing useful work. The network must keep it high.','Industry concept','requirements'],
+ ['GPUDirect RDMA','NVIDIA technology that lets a network adapter read and write GPU memory directly, with no CPU copies.','NVIDIA product','gpu-busy'],
+ ['GPUDirect Storage','NVIDIA technology for a direct data path between storage and GPU memory.','NVIDIA product','gpu-busy'],
+ ['HPC (high-performance computing)','Large clusters of tightly coupled servers working on one problem. AI data centres behave similarly.','Industry concept','fabric'],
+ ['In-band management network','The network for cluster services (SSH, DNS, job scheduling), the NFS home file system and external services such as the NGC registry.','Industry concept','networks'],
+ ['InfiniBand (NVIDIA Quantum InfiniBand)','A high-performance, low-latency network standard. NVIDIA’s Quantum platform is the typical AI factory compute fabric.','Standard-protocol','factory-cloud'],
+ ['In-network computing','Switches perform part of the computation (such as summing results) as data passes through. On InfiniBand this is done by SHARP.','Industry concept','factory-cloud'],
+ ['Jitter','Variation in latency between messages. AI fabrics must avoid it.','Industry concept','fabric'],
+ ['Job completion time','How long an AI training job takes from start to finish. The key measure of an AI-optimised network.','Industry concept','fabric'],
+ ['Latency','How long one message takes to cross the network.','Industry concept','requirements'],
+ ['Lossless network','A network that avoids dropping packets, which RDMA operations need.','Industry concept','fabric'],
+ ['Loosely coupled applications','Apps that run independently, so one slow app affects only itself. Typical of traditional clouds.','Industry concept','fabric'],
+ ['Multi-tenant','Many separate customers share the same infrastructure, isolated from each other.','Industry concept','factory-cloud'],
+ ['NFS (Network File System)','A protocol for shared file systems. The NFS home file system is reached over the in-band network.','Standard-protocol','networks'],
+ ['NGC (NGC Catalog / container registry)','NVIDIA’s hub of GPU-optimised containers, models and tools. Its registry is nvcr.io, reached over the in-band network.','NVIDIA product','networks'],
+ ['Nonblocking topology','A network where every node can send at full speed at the same time.','Industry concept','fabric'],
+ ['North-south (N-S) traffic','Traffic in and out of the cluster, between users or the control plane and servers.','Industry concept','fabric'],
+ ['NVLink and NVLink Switch','NVIDIA’s high-speed GPU-to-GPU interconnect for scale-up inside a server or rack.','NVIDIA product','nvidia-stack'],
+ ['Out-of-band (OOB) management network','A separate network to each server’s BMC for power control, serial console and sensors, which works even when the server is offline.','Industry concept','networks'],
+ ['Oversubscribed topology','A network with less uplink capacity than downstream demand, relying on traffic not peaking all at once.','Industry concept','fabric'],
+ ['PCIe switch','A chip that connects the CPU, GPUs, NICs and storage over PCI Express inside a server.','Hardware','gpu-busy'],
+ ['RDMA (remote direct memory access)','Reading or writing another computer’s memory directly through the network card, without CPU involvement in each transfer.','Standard-protocol','fabric'],
+ ['RoCE (RDMA over Converged Ethernet)','A way to run RDMA over Ethernet. Used in AI-optimised Ethernet such as Spectrum-X.','Standard-protocol','fabric'],
+ ['Scale-up / scale-out / scale-across','Joining GPUs into one unit (NVLink) / joining servers into a cluster (InfiniBand or Ethernet) / joining data centres (Spectrum-XGS).','Industry concept','nvidia-stack'],
+ ['SHARP (Scalable Hierarchical Aggregation and Reduction Protocol)','NVIDIA’s in-network computing technology. Switches combine results from many GPUs, reducing the data that has to travel.','NVIDIA product','factory-cloud'],
+ ['Spectrum-X Ethernet','NVIDIA’s AI-optimised Ethernet platform: Spectrum-X switches with SuperNICs, lossless RoCE, adaptive routing and congestion control.','NVIDIA product','nvidia-stack'],
+ ['Spectrum-XGS Ethernet','An extension of Spectrum-X that connects distributed data centres (scale-across).','NVIDIA product','nvidia-stack'],
+ ['SSH (Secure Shell)','Encrypted remote login to a server. Runs on the in-band management network.','Standard-protocol','networks'],
+ ['Storage network','The network that gives high-throughput access to shared storage.','Industry concept','networks'],
+ ['SuperNIC','NVIDIA’s name for network adapters built for AI east-west traffic (BlueField-3 SuperNIC, ConnectX-8 SuperNIC). Formerly described as the BlueField-3 DPU role in Spectrum-X.','NVIDIA product','nvidia-stack'],
+ ['Tail latency','The latency of the slowest messages. It can stall a synchronised AI job even when the average is good.','Industry concept','fabric'],
+ ['TCP (Transmission Control Protocol)','The standard reliable transport protocol of legacy networks. It re-sends lost packets and is handled by the CPU and OS.','Standard-protocol','fabric'],
+ ['Tightly coupled processes','Processes that depend on each other and move forward together, so the slowest one sets the pace.','Industry concept','fabric']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const glDraw=f=>{const s=f.trim().toLowerCase(),rows=G.filter(g=>!s||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().includes(s));
+  $('#gl').innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gtag">${esc(g[2])}</span> <a href="#${g[3]}">See section</a></dd>`).join('');
+  $('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>glDraw(e.target.value));glDraw('');
+
+/* ---------- stacked table labels ---------- */
+document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={networks:'The course','nvidia-stack':'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

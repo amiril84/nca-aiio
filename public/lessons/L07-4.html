@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L07.4 · Introduction to DPUs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: the server's CPU cores as a budget; the DPU gives them back by taking the infrastructure work
+   PICTURE: core-budget simulator in the hero; isolation demo, before/after stack, BlueField-3 card, use-case grid, GDS path, DOCA stack below
+   COLOUR and TYPE: design-system tokens; green = DPU / BlueField (the subject), blue = host CPU (the baseline), red = stolen or compromised; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+  --rsoft: light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.wm{color:var(--mute);font-size:15px;margin:0 0 16px}
+.wm b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def>b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef>b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip>b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.def ul,.extra ul,.tip ul{margin:4px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.card .k{font-size:13px;color:var(--gt);font-weight:600}
+.card svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.uc:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+/* hero simulator */
+.sim{background:var(--panel);border-radius:16px;padding:18px;margin:20px 0 10px}
+.simtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:end;margin-bottom:14px}
+.simbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.host,.dpu{border-radius:12px;padding:14px;background:var(--bg);border:1.5px solid var(--line)}
+.host h4,.dpu h4{margin:0 0 8px;font-size:16px}
+.host h4{color:var(--b)}
+.dpu.live{border-color:var(--g);background:var(--gsoft)}
+.dpu.live h4{color:var(--gt)}
+.dpu.off{opacity:.55}
+.cores{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.cores i{display:block;aspect-ratio:1;border-radius:5px;background:var(--b);transition:background .35s}
+.cores i.inf{background:var(--r)}
+@media (prefers-reduced-motion:reduce){.cores i{transition:none}}
+.svc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.svc span{font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.dpu.live .svc span{background:var(--g);color:#0b1400;border-color:transparent}
+.host .svc span.hot{background:var(--rsoft);color:var(--r);border-color:transparent}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:14px}
+.res div{font-size:14px;color:var(--mute)}
+.res b{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+.road{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.road span{font-size:14px;padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.road span.here{background:var(--g);color:#0b1400;border-color:transparent;font-weight:700}
+/* concept map */
+.cmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.cmap .hub{grid-column:1/-1;background:#1d2a12;border:2px solid var(--g);border-radius:14px;padding:14px 16px;color:#eaf5d6;text-align:center}
+.cmap .hub b{font:800 20px/1.2 "Inter Tight",sans-serif;display:block}
+.cmap .hub span{font-size:14px;color:#c9d9b5}
+.cmap a{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.cmap a b{display:block;font:700 15px "Inter Tight",sans-serif;color:var(--gt)}
+.cmap a:hover{border-color:var(--g)}
+/* isolation demo */
+.iso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.isob{border-radius:12px;padding:14px;background:var(--bg);border:1.5px solid var(--line)}
+.isob h4{margin:0 0 8px;font-size:16px}
+.zone{border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;border:1.5px solid var(--line);transition:background .3s,border-color .3s}
+.zone b{display:block;font-size:14px}
+.zone.cpu{background:var(--bsoft);border-color:transparent}
+.zone.dz{background:var(--gsoft);border-color:var(--g)}
+.zone.bad{background:var(--rsoft);border-color:var(--r)}
+.zone.bad b{color:var(--r)}
+.state{font-size:14px;font-weight:600;margin-top:8px;min-height:1.5em}
+/* before/after stack */
+.stk{display:grid;gap:8px;margin:14px 0}
+.blk{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:var(--bg)}
+.blk .t{font:700 15px "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.blk.cpu{background:var(--bsoft);border-color:transparent}.blk.cpu .t{color:var(--b)}
+.blk.dp{background:var(--gsoft);border-color:var(--g)}.blk.dp .t{color:var(--gt)}
+.blk.nic .t{color:var(--mute)}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px}
+.wk span{font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);text-align:center}
+.blk.cpu .wk span.vm{background:var(--b);color:#fff;border-color:transparent}
+.blk.cpu .wk span.inf{background:var(--rsoft);color:var(--r);border-color:transparent}
+.blk.dp .wk span{background:var(--g);color:#0b1400;border-color:transparent}
+.blk.nic .wk span{color:var(--mute)}
+/* BlueField card */
+.board{background:light-dark(#2b302d,#0a0c0b);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:16px 0 6px;color:#e9eeea}
+.board .pt{border-radius:10px;padding:10px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.board .pt div{background:#3a413c;border-radius:8px;padding:8px;text-align:center}
+.board .pt b{display:block;font-size:14px}
+.die{background:#1d2a12;border:2px solid var(--g);border-radius:12px;padding:12px;display:grid;gap:8px}
+.die .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.die div{border-radius:8px;padding:8px;font-size:13px;line-height:1.35;text-align:center}
+.die b{display:block;font-size:14px}
+.arm{background:#f2b84b;color:#3a2600}
+.dpa{background:#d9e8b8;color:#1d2a12}
+.cx{background:#4b8bd8;color:#fff}
+.acc{background:#8fb7e8;color:#0c2440}
+.mem{background:repeating-linear-gradient(0deg,#8f9893 0 6px,#b9c1bc 6px 8px);color:#121614;font-weight:600}
+.tabout{background:var(--panel);border-radius:14px;padding:16px 18px;margin:12px 0 18px}
+.tabout h4{margin:0 0 6px;font-size:18px}
+.tabout ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+/* use cases */
+.ucg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.uc{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.uc b{display:block;font:700 16px "Inter Tight",sans-serif}
+.uc span{font-size:13px;color:var(--mute)}
+.uc svg{width:30px;height:30px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px}
+.uc.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.oai{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.oai span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.oai span.on{background:var(--g);color:#0b1400;border-color:transparent}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow .nd{border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:var(--bg);text-align:center;flex:1 1 120px}
+.flow .nd small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.flow .nd.g{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.flow .nd.b{background:var(--bsoft);border-color:transparent;color:var(--b)}
+.flow .nd.r{background:var(--rsoft);border-color:var(--r);color:var(--r)}
+.flow .ar{font-weight:700;color:var(--mute);flex:none}
+/* layers */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.doca .chips span{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.layer.hw .chips span{background:var(--g);border-color:transparent;color:#0b1400}
+/* certified */
+.cert{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin:14px 0;align-items:stretch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;background:var(--panel);border-radius:12px;padding:12px}
+.opts .hd{grid-column:1/-1;background:var(--g);color:#0b1400;font-weight:700;font-size:14px;border-radius:8px;padding:6px 10px;text-align:center}
+.opts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;font-weight:600;text-align:center}
+.badge{border:2px solid var(--ink);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start}
+.badge .hd{grid-column:1/-1;font:800 17px "Inter Tight",sans-serif;text-align:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.badge .hd small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+.badge span{background:var(--gsoft);color:var(--gt);border-radius:8px;padding:8px;font-size:14px;font-weight:700;text-align:center}
+/* north-south / east-west */
+.nsew{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.nsew .col{border-radius:12px;padding:14px;border:1.5px solid var(--line)}
+.nsew .col.ns{background:var(--bsoft);border-color:transparent}
+.nsew .col.ew{background:var(--gsoft);border-color:transparent}
+.nsew h4{margin:0 0 6px;font-size:17px}
+.nsew .ns h4{color:var(--b)}.nsew .ew h4{color:var(--gt)}
+.nsew ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+.mem2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .simtop,.simbody,.cert{grid-template-columns:minmax(0,1fr)}
+  .ucg,.cmap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .board{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.layer,.trap .row,.iso,.nsew,.mem2,.die .row2{grid-template-columns:minmax(0,1fr)}
+  .ucg,.cmap{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .cores{gap:4px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l07-4" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L07-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L07.3</a><a href="L08-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L08.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 7.4 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 7 study guide · Lesson 7.4</div>
+  <h1>The DPU: the third pillar that gives the CPU its cores back</h1>
+  <p class="lead">This lesson answers three questions: what a data processing unit (DPU) does that a CPU and GPU don't, what NVIDIA's BlueField-3 DPU and its DOCA software bring, and how NVIDIA-Certified Systems package GPUs, DPUs and partner servers into a validated platform.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 7 · Compute Platforms for AI</span>
+    <span class="chip">Video: "Introducing DPUs", 8 min 0 s</span>
+    <span class="chip">Reading time: about 25 min</span>
+  </div>
+  <div class="meta">
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">AI Operations · 22% (light touch)</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+
+  <h3>Try it: where do a server's CPU cores go?</h3>
+  <p class="small">Switch between a traditional server and one with a BlueField DPU, then raise the network speed. Watch how many cores are left for applications.</p>
+  <div class="sim" id="sim">
+    <div class="simtop">
+      <div>
+        <label>Server design</label>
+        <div class="seg" id="modeSeg" role="group" aria-label="Server design">
+          <button data-m="0">Traditional server</button><button data-m="1" class="on">Server + BlueField DPU</button>
+        </div>
+      </div>
+      <div>
+        <label for="spd">Network speed per server: <span id="spdTxt">200 Gb/s</span></label>
+        <input type="range" id="spd" min="0" max="3" step="1" value="2" aria-describedby="spdTxt">
+      </div>
+    </div>
+    <div class="simbody">
+      <div class="host">
+        <h4>Host CPU · 32 cores</h4>
+        <div class="cores" id="cores" aria-hidden="true"></div>
+        <div class="svc" id="hostSvc"></div>
+      </div>
+      <div class="dpu" id="dpuBox">
+        <h4 id="dpuH">BlueField DPU · Arm cores + accelerators</h4>
+        <div class="svc" id="dpuSvc"></div>
+        <p class="small" id="dpuNote" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div><span class="big" id="freeN">32</span><b>cores free for applications</b></div>
+      <div><b id="isoTxt"></b><span id="isoSub"></span></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--b)"></i>Core running applications (VMs, containers)</span><span><i style="background:var(--r)"></i>Core used by infrastructure services</span><span><i style="background:var(--g)"></i>Service running on the DPU</span></div>
+  </div>
+  <p class="small">Conceptual numbers to show the idea, not measurements. The video's point: running infrastructure services on the host CPU "steals" cores and can hurt application performance, sometimes severely. The faster the network, the more work each packet creates.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>A modern data center has <b>three pillars</b>: the <b>CPU</b> for general-purpose work, the <b>GPU</b> for accelerated maths, and the <b>DPU</b> for data-centre infrastructure. The DPU's mission is to <b>offload</b> infrastructure jobs (networking, storage, security, management) from the CPU, <b>accelerate</b> them with purpose-built hardware, and <b>isolate</b> them in a separate domain so they stay protected even if the host is compromised. NVIDIA's DPU is <b>BlueField</b>; the course features <b>BlueField-3</b>, a 400 Gb/s card, programmed through the <b>DOCA</b> software framework. It is used by cloud providers, in cybersecurity, HPC and AI, telco and edge, storage and media streaming. The lesson ends by introducing <b>NVIDIA-Certified Systems</b>: partner servers and workstations tested by NVIDIA for performance, manageability, scalability and security.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul>
+      <li>A customer's CPUs are busy with networking, storage and encryption. What should they add, and what three benefits will they get?</li>
+      <li>Which NVIDIA software do you use to build services for a BlueField DPU, and how is it different from CUDA?</li>
+      <li>What does the "NVIDIA-Certified" label promise about a server from Dell, HPE, Lenovo or another partner?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <div class="cmap" aria-label="Concept map of the lesson">
+    <div class="hub"><b>DPU = data center infrastructure on a chip</b><span>Offload · accelerate · isolate the infrastructure, so CPUs and GPUs do the money-making work</span></div>
+    <a href="#mission"><b>Mission</b>Offload, accelerate, isolate</a>
+    <a href="#infra-chip"><b>What moves</b>SDN, storage, security, management leave the CPU</a>
+    <a href="#bluefield"><b>Product</b>BlueField-3: 400 Gb/s, 16 Arm cores</a>
+    <a href="#use-cases"><b>Where it's used</b>Cloud, security, HPC/AI, telco, storage, media</a>
+    <a href="#doca"><b>Software</b>DOCA: the SDK for BlueField</a>
+    <a href="#certified"><b>Packaging</b>NVIDIA-Certified Systems</a>
+  </div>
+
+  <h3>Where this lesson sits in Unit 7</h3>
+  <div class="road" aria-label="Unit 7 lessons">
+    <span>7.1 Data center platform</span><span>7.2 GPUs and CPUs</span><span>7.3 Multi-GPU systems</span><span class="here">7.4 Introducing DPUs</span><span>NVIDIA-Certified Systems + unit summary</span>
+  </div>
+  <p class="small">This video also covers NVIDIA-Certified Systems and closes Unit 7 with its summary, so both are on this page.</p>
+
+  <div class="tip"><b>Exam angle:</b> one AI Infrastructure objective is written for this lesson almost word for word: <b>"Explain the purpose and benefits of a DPU in a data center."</b> Expect scenario questions ("CPU cores are eaten by networking and encryption, what helps?") and look-alike traps (DPU vs GPU vs CPU, DOCA vs CUDA). See the <a href="#exam">Exam Angle</a>.</div>
+  <p class="small"><b>How to read this page:</b> green = the DPU / BlueField side · blue = the host CPU baseline · red = cores stolen or a compromised host · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · <span class="nu" style="margin:0">Name update</span> = the video's name has changed or needs care · grey <span class="src" style="margin:0">From the video</span> = course content.</p>
+</section>
+
+<!-- ================= MISSION ================= -->
+<section id="mission" data-nav="Offload, accelerate, isolate">
+  <h2>A DPU has one mission: offload, accelerate and isolate</h2>
+  <p class="wm"><b>Why this matters:</b> these three verbs are the DPU's definition. If an exam answer mentions them, it is almost certainly describing a DPU.</p>
+  <p><span class="src">From the video</span> The course calls the DPU the <b>third pillar</b> of the data center, after the GPU and CPU from lessons 7.2 and 7.3. It exists to give modern cloud and AI data centers an infrastructure that is both <b>secure</b> and <b>accelerated</b>. NVIDIA sums up its job in three words.</p>
+  <div class="cols">
+    <div class="card"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="4" y="8" width="16" height="22" rx="3"/><path d="M22 19h12M29 14l5 5-5 5"/></svg><div class="k">Offload</div><h4>Take work off the CPU</h4><p>The DPU takes over infrastructure tasks from the server's CPU, so more CPU power is left for the applications.</p></div>
+    <div class="card"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 28a14 14 0 1 1 26 0"/><path d="M19 28l8-10"/><circle cx="19" cy="28" r="2"/></svg><div class="k">Accelerate</div><h4>Do it faster in silicon</h4><p>The DPU runs those infrastructure functions faster than the CPU can, using hardware accelerators built into the DPU chip.</p></div>
+    <div class="card"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="9" y="17" width="20" height="15" rx="3"/><path d="M13 17v-5a6 6 0 0 1 12 0v5"/></svg><div class="k">Isolate</div><h4>Keep it in a separate domain</h4><p>Key data plane and control plane functions move to a separate domain on the DPU. This relieves the CPU and protects those functions if the CPU or its software is compromised.</p></div>
+  </div>
+  <div class="def"><b>Definition: data plane and control plane</b>The <b>data plane</b> is the part that handles each packet or block of data as it flows (forwarding, encrypting, compressing). The <b>control plane</b> decides the rules the data plane follows (routing tables, firewall policies, which virtual network a VM belongs to). Think of a toll road: the booths that process every car are the data plane; the office that sets the prices and rules is the control plane.</div>
+
+  <h3>Why isolation is a security feature</h3>
+  <p>Analogy: in a traditional server, the security guard (firewall, encryption keys, policies) lives in the same flat as the tenants (applications). If a burglar takes over the flat, the guard goes too. A DPU moves the guard into a separate gatehouse with its own lock. The burglar who takes the flat still can't change the gate rules.</p>
+  <div class="iso" id="iso">
+    <div class="isob">
+      <h4 style="color:var(--b)">Traditional server</h4>
+      <div class="zone cpu" data-z="h1"><b>Host CPU and OS</b>Applications, VMs, containers</div>
+      <div class="zone cpu" data-z="p1"><b>Firewall, encryption keys, network policy</b>Running on the same host CPU</div>
+      <div class="state" id="st1">All services share one trust domain.</div>
+    </div>
+    <div class="isob">
+      <h4 style="color:var(--gt)">Server with a DPU</h4>
+      <div class="zone cpu" data-z="h2"><b>Host CPU and OS</b>Applications, VMs, containers</div>
+      <div class="zone dz" data-z="p2"><b>Firewall, encryption keys, network policy</b>Running on the DPU's own Arm cores</div>
+      <div class="state" id="st2">Infrastructure lives in its own domain.</div>
+    </div>
+  </div>
+  <div class="btns"><button class="btn" id="hackBtn">Simulate a host compromise</button><button class="btn ghost" id="hackReset">Reset</button></div>
+  <p class="small" style="margin-top:8px">Conceptual illustration of the video's isolation point.</p>
+
+  <div class="tip"><b>Don't mix these up:</b> <b>offload</b> = moved off the CPU; <b>accelerate</b> = done faster in dedicated hardware; <b>isolate</b> = put in a separate trust domain. A question about "protecting functions if the host is compromised" is about isolation, not offload.</div>
+  <div class="extra"><b>Added context: the "three pillars" in NVIDIA's own words</b><p>NVIDIA's explainer describes the split as: the CPU for general-purpose computing, the GPU for accelerated computing, and the DPU for moving and processing data around the data center. <a href="#src-13">Source 13</a></p></div>
+</section>
+
+<!-- ================= INFRA ON A CHIP ================= -->
+<section id="infra-chip" data-nav="Infrastructure on a chip">
+  <h2>The DPU is data center infrastructure on a chip</h2>
+  <p class="wm"><b>Why this matters:</b> you need to say <i>which</i> jobs move to the DPU and why that frees the CPU for applications.</p>
+  <div class="def"><b>Definition: DPU (data processing unit)</b>A data center infrastructure-on-a-chip that lets organizations build <b>software-defined, hardware-accelerated</b> IT infrastructure. It combines programmable CPU cores (Arm), a high-speed network interface and specialised accelerators for networking, security and storage. <span class="src">From the video</span></div>
+  <p><span class="src">From the video</span> When infrastructure services run on the host CPU they <b>steal precious CPU cores</b>, which hurts application performance and efficiency. The DPU offloads and isolates those services and accelerates them in purpose-built hardware, leaving the host CPU free for the "money-making" applications. The result: better data center performance, efficiency, scalability and security.</p>
+  <p><b>Software-defined</b> means the function is controlled by software you can update (for example, a virtual switch instead of a physical one). <b>Hardware-accelerated</b> means fixed-function circuits do the heavy lifting. The DPU gives you both: flexible like software, fast like hardware.</p>
+
+  <h3>Before and after: what leaves the CPU</h3>
+  <div class="seg" id="baSeg" role="group" aria-label="Before or after"><button data-v="0">Before: infrastructure on the CPU</button><button data-v="1" class="on">After: infrastructure on the DPU</button></div>
+  <figure><div class="stk" id="ba"></div>
+  <figcaption id="baCap">Redrawn from the course slide "The Data Processing Unit (DPU)".</figcaption></figure>
+
+  <h3>The DPU's accelerators</h3>
+  <div class="cols">
+    <div class="card"><h4>Networking</h4><p>Virtual switching, overlay networks, RDMA. The packet work that grows with every extra Gb/s.</p></div>
+    <div class="card"><h4>Security</h4><p>Encryption and decryption, firewalls, traffic inspection, done at line rate.</p></div>
+    <div class="card"><h4>Storage</h4><p>Presenting remote flash as if it were local (NVMe over Fabrics), compression, deduplication, data integrity.</p></div>
+  </div>
+  <p><span class="src">From the video</span> These accelerators process more data, faster, and often with <b>much less power</b> than CPU cores doing the same work. Because a DPU packs a lot of compute into one card, it also suits places where physical space is tight, such as <b>far edge</b> sites (a cell tower cabinet or a factory floor).</p>
+  <div class="tip"><b>Exam angle:</b> the DPU targets <b>infrastructure</b> workloads. It doesn't train or serve AI models; that is the GPU's job. It doesn't run the business application; that is the CPU's job.</div>
+</section>
+
+<!-- ================= BLUEFIELD ================= -->
+<section id="bluefield" data-nav="BlueField-3 DPU">
+  <h2>BlueField-3 is NVIDIA's 400 Gb/s DPU</h2>
+  <p class="wm"><b>Why this matters:</b> BlueField is the product name the exam uses for NVIDIA's DPU. Know what it connects at and what is inside, at a high level.</p>
+  <p><span class="src">From the video</span> The <b>NVIDIA BlueField-3 DPU</b> is the third generation of NVIDIA's infrastructure compute platform, used from cloud to core data center to edge. It connects at <b>400 Gb/s Ethernet</b> or <b>NDR 400 Gb/s InfiniBand</b> and offloads, accelerates and isolates software-defined networking, storage, security and management. <span class="nu" title="See Naming Watch">Name update</span> BlueField-3 is no longer the newest generation; see <a href="#naming">Naming Watch</a>.</p>
+  <figure>
+    <div class="board" aria-label="Simplified drawing of a BlueField-3 DPU card">
+      <div class="pt"><div><b>Network ports</b>1 or 2 ports, up to 400 Gb/s Ethernet or InfiniBand</div><div class="mem"><b>32 GB DDR5</b>on-board memory</div></div>
+      <div class="die">
+        <div class="arm"><b>16 Arm A78 cores</b>Run the infrastructure software (Linux, virtual switch, security agents)</div>
+        <div class="row2"><div class="dpa"><b>16 DPA cores</b>Hyperthreaded datapath accelerator for custom packet processing</div><div class="acc"><b>Accelerators</b>Crypto, storage (NVMe-oF), RDMA/RoCE, SDN</div></div>
+        <div class="cx"><b>ConnectX-7 network interface</b>400 Gb/s, built into the chip</div>
+      </div>
+      <div class="pt"><div><b>PCIe Gen 5 x16</b>to the host server</div><div><b>1 GbE port + BMC</b>out-of-band management</div></div>
+    </div>
+    <figcaption>Conceptual shape, not to scale. Core counts are from the course slide "NVIDIA BlueField-3 Overview"; memory, PCIe, ConnectX-7 and management port are <a class="tag" href="#src-2">Added context</a> from NVIDIA's BlueField-3 datasheet and developer blog.</figcaption>
+  </figure>
+
+  <h3>Four things BlueField-3 brings</h3>
+  <div class="seg" id="bfSeg" role="group" aria-label="BlueField-3 capabilities"></div>
+  <div class="tabout" id="bfOut" aria-live="polite"></div>
+
+  <h3>How fast is fast?</h3>
+  <div class="hb" id="bwBars"></div>
+  <p class="small">BlueField-3 from the course. BlueField-4 is <a class="tag" href="#src-4">Added context</a>: NVIDIA's datasheet gives up to 800 Gb/s. Values are network throughput in gigabits per second (Gb/s), not gigabytes (GB/s).</p>
+  <div class="extra"><b>Added context: what NVIDIA says BlueField-3 gained</b><p>NVIDIA's developer blog says BlueField-3 has 22 billion transistors and, compared with the previous generation, double the network bandwidth, four times the compute and nearly five times the memory bandwidth, while staying backward-compatible through DOCA. <a href="#src-3">Source 3</a></p></div>
+  <div class="tip"><b>Remember:</b> "400 Gb/s Ethernet <b>or</b> NDR 400 Gb/s InfiniBand". BlueField speaks both network types; you configure ports for one or the other.</div>
+</section>
+
+<!-- ================= USE CASES ================= -->
+<section id="use-cases" data-nav="Use cases">
+  <h2>BlueField shows up wherever infrastructure work is heavy</h2>
+  <p class="wm"><b>Why this matters:</b> scenario questions name an industry or workload. Match it to the DPU benefit it needs.</p>
+  <p><span class="src">From the video</span> The course walks through six areas. Click each tile to see what the DPU does there and which of its three jobs matters most.</p>
+  <div class="ucg" id="ucg"></div>
+  <div class="panel" id="ucOut" aria-live="polite"></div>
+  <p class="small">Tiles redrawn from the course slide "NVIDIA BlueField Accelerates Infrastructure and Applications".</p>
+
+  <h3>Storage close-up: remote flash that feels local</h3>
+  <p><span class="src">From the video</span> With <b>NVMe over Fabrics (NVMe-oF)</b>, <b>GPUDirect Storage</b>, data integrity, decompression and deduplication, BlueField gives access to remote storage at performance that can rival drives plugged straight into the server.</p>
+  <div class="seg" id="gdsSeg" role="group" aria-label="Storage path"><button data-v="0">Without GPUDirect Storage</button><button data-v="1" class="on">With GPUDirect Storage</button></div>
+  <div class="flow" id="gdsFlow" aria-live="polite"></div>
+  <p class="small" id="gdsCap"></p>
+  <div class="extra"><b>Added context: what GPUDirect Storage does</b><p>NVIDIA's official name is <b>Magnum IO GPUDirect Storage (GDS)</b>. It opens a direct memory-access path between storage (local NVMe or remote NVMe-oF) and GPU memory, so data skips the extra copy through a "bounce buffer" in CPU memory. That lowers latency and CPU load. <a href="#src-14">Source 14</a></p></div>
+</section>
+
+<!-- ================= DOCA ================= -->
+<section id="doca" data-nav="DOCA software">
+  <h2>DOCA is to the DPU what CUDA is to the GPU</h2>
+  <p class="wm"><b>Why this matters:</b> "Which NVIDIA software do developers use to program BlueField?" has one answer: DOCA.</p>
+  <p><span class="src">From the video</span> <b>NVIDIA DOCA</b> is the open SDK (software development kit) and acceleration framework for BlueField DPUs. Using industry-standard APIs, it lets developers quickly build applications and services for BlueField. The slide lists five points: a unified framework for BlueField DPUs; offload, accelerate and isolate infrastructure processing; support for hyperscale, enterprise, supercomputing and hyperconverged infrastructure; software compatibility across BlueField generations; and a rich partner ecosystem.</p>
+  <figure>
+    <div class="layers" aria-label="DOCA stack">
+      <div class="layer"><b>Partner solutions</b><div class="chips"><span>Platform infrastructure</span><span>Storage</span><span>Cybersecurity</span><span>Edge</span></div></div>
+      <div class="layer doca"><b>NVIDIA DOCA services</b><div class="chips"><span>Orchestration</span><span>Management</span><span>Telemetry</span><span>Security</span><span>Networking</span><span>Storage</span></div></div>
+      <div class="layer doca"><b>DOCA libraries</b><div class="chips"><span>Acceleration libraries</span></div></div>
+      <div class="layer hw"><b>Hardware</b><div class="chips"><span>BlueField DPU</span></div></div>
+    </div>
+    <figcaption>Redrawn from the course slide "NVIDIA DOCA". The slide names partners such as Canonical, Nutanix, Red Hat and VMware (platform), DDN, NetApp, VAST and WEKA (storage), Check Point, Cisco, Fortinet and Palo Alto Networks (security), and Cloudflare, Juniper and F5 (edge).</figcaption>
+  </figure>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Question</th><th>GPU world</th><th>DPU world</th></tr></thead>
+    <tbody>
+      <tr><td>The processor</td><td>NVIDIA GPU</td><td>NVIDIA BlueField DPU</td></tr>
+      <tr><td>The developer platform</td><td>CUDA</td><td>DOCA</td></tr>
+      <tr><td>What you build</td><td>AI, HPC and data-science applications</td><td>Networking, storage, security and management services</td></tr>
+      <tr><td>Promise across generations</td><td>Code keeps running on newer GPUs</td><td>Code keeps running on newer BlueField generations</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The CUDA comparison is NVIDIA's own: its DOCA page says DOCA unlocks BlueField the way CUDA enables GPU programming. <a class="tag" href="#src-7">Added context</a></p>
+  <div class="extra"><b>Added context: how DOCA is packaged today</b>
+    <ul>
+      <li><b>DOCA-Host</b> is installed on the host server (drivers and tools); the <b>BlueField Software Bundle</b> runs on the DPU's Arm cores. <a href="#src-8">Source 8</a></li>
+      <li>NVIDIA now describes DOCA as the unified software platform for both <b>BlueField DPUs and ConnectX SuperNICs</b>, and offers ready-made <b>DOCA microservices</b>. <a href="#src-7">Source 7</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> <b>DOCA</b> programs the DPU. <b>CUDA</b> programs the GPU. <b>NGC</b> is the catalog where you download containers and models. A question about "building a firewall service that runs on BlueField" wants DOCA.</div>
+</section>
+
+<!-- ================= CERTIFIED ================= -->
+<section id="certified" data-nav="NVIDIA-Certified Systems">
+  <h2>NVIDIA-Certified Systems package GPUs, networking and partner servers you can trust</h2>
+  <p class="wm"><b>Why this matters:</b> it's NVIDIA's answer to "how do I buy a validated accelerated server from my usual vendor?"</p>
+  <p><span class="src">From the video</span> With the three pillars covered, the course turns to systems. An <b>NVIDIA-Certified System</b> puts NVIDIA GPUs and NVIDIA networking into servers from leading partner vendors. It follows NVIDIA's design best practices and has passed certification tests that check the best configuration for <b>performance, manageability, scalability and security</b>. Enterprises can then pick performance-optimised hardware with enterprise-grade support, for small setups or at scale.</p>
+  <p>Analogy: like a "certified pre-owned" car, the brand has inspected a car built by someone else against its own checklist. You still buy from your dealer (Dell, HPE, Lenovo, Supermicro and so on), but with NVIDIA's stamp that the combination works.</p>
+  <figure>
+    <div class="cert">
+      <div class="opts" aria-label="System design options">
+        <div class="hd">System design options</div>
+        <div>NVIDIA server GPUs</div><div>NVIDIA SmartNICs and DPUs <span class="nu">Name update</span></div><div>Leading partner servers</div>
+        <div>NVIDIA workstation GPUs</div><div>Leading partner laptops and desktops</div>
+      </div>
+      <div class="badge" aria-label="What certification validates">
+        <div class="hd">NVIDIA-Certified<small>validates the best baseline configuration for</small></div>
+        <span>Performance</span><span>Manageability</span><span>Scalability</span><span>Security</span>
+      </div>
+    </div>
+    <figcaption>Redrawn from the course slide "NVIDIA-Certified Systems". The SmartNIC label needs care: NVIDIA's current AI networking cards are called SuperNICs (see <a href="#supernic">DPU vs SuperNIC</a>).</figcaption>
+  </figure>
+
+  <h3>Key features in certified servers</h3>
+  <p class="small">The transcript ends before this slide, so this part comes from the slide only, with no narration.</p>
+  <div class="seg" id="cfSeg" role="group" aria-label="Feature group"></div>
+  <div class="tabout" id="cfOut" aria-live="polite"></div>
+  <div class="extra"><b>Added context: what the program actually tests</b>
+    <ul>
+      <li>Data center systems are tested both as a single node and in a two-node configuration. <a href="#src-16">Source 16</a></li>
+      <li>The test suite runs more than 25 software tests (training, inference, data science, video analytics, HPC, rendering) and catches problems such as poor BIOS settings, wrong PCIe slot placement and high temperatures. <a href="#src-17">Source 17</a></li>
+      <li>The program covers data center, desktop and edge systems; separate programs now certify storage (NVIDIA-Certified Storage) and hypervisors. <a href="#src-18">Source 18</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> an NVIDIA-Certified System is a <b>partner's</b> server validated by NVIDIA. <b>DGX</b> is NVIDIA's own system. The certification is about hardware configurations, not about people (that's what NCA-AIIO is).</div>
+</section>
+
+<!-- ================= UNIT SUMMARY ================= -->
+<section id="unit-summary" data-nav="Unit 7 wrap-up">
+  <h2>Unit 7 wraps up: four objectives across five lessons</h2>
+  <p class="wm"><b>Why this matters:</b> the summary slide lists what the course expects you to be able to do after Unit 7. Use it as a self-check.</p>
+  <p><span class="src">From the video</span> The final slides (no narration in the transcript) list the unit objectives and the next units.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>You should be able to…</th><th>Covered in</th></tr></thead>
+    <tbody>
+      <tr><td>Indicate the key components and features of the NVIDIA data center platform</td><td>7.1 and this lesson (DPU, Certified Systems)</td></tr>
+      <tr><td>Identify the GPU and CPU requirements for AI data centers, the products available and their use cases</td><td>7.2</td></tr>
+      <tr><td>Understand the purpose and capabilities of multi-GPU systems</td><td>7.3</td></tr>
+      <tr><td>Describe the multi-node GPU interconnect technology</td><td>7.3</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Coming up next</h3>
+  <div class="road" aria-label="Course units"><span>Unit 6 Data centers and cloud</span><span>Unit 7 Compute platforms for AI</span><span class="here">Unit 8 Networking for AI</span><span>Unit 9 Storage for AI</span><span>Unit 10 Energy-efficient computing</span></div>
+  <p class="small">From the course slide "Coming Up Next". BlueField will come back in Unit 8, because it is also a network card.</p>
+</section>
+
+<!-- ================= BEYOND: SUPERNIC ================= -->
+<section id="supernic" data-nav="DPU vs SuperNIC">
+  <h2>BlueField now comes in two flavours: DPU and SuperNIC <a class="tag" href="#src-11">Added context</a></h2>
+  <p class="wm"><b>Why this matters:</b> current NVIDIA reference designs put both in one server, each for a different kind of traffic. The video doesn't cover this, but exam distractors may.</p>
+  <p>The video talks only about the BlueField-3 <b>DPU</b>. NVIDIA also sells a <b>BlueField-3 SuperNIC</b>, a network accelerator built for AI compute traffic. In NVIDIA's AI factory reference architectures, a server has <b>one BlueField-3 DPU</b> for <b>north-south</b> traffic and <b>BlueField-3 SuperNICs</b> (up to 400 Gb/s each) for <b>east-west</b> GPU-to-GPU traffic. <a href="#src-12">Source 12</a></p>
+  <div class="nsew">
+    <div class="col ns"><h4>North-south: in and out of the cluster</h4><p style="font-size:15px;margin:0">Users, the internet, storage, management. Handled by the <b>BlueField-3 DPU</b>.</p><ul><li>Tenant isolation, firewalls, encryption</li><li>Storage access (NVMe-oF)</li><li>Infrastructure management</li></ul></div>
+    <div class="col ew"><h4>East-west: between GPU servers</h4><p style="font-size:15px;margin:0">Training traffic across the AI compute fabric. Handled by <b>SuperNICs</b>.</p><ul><li>RDMA between GPUs on different servers</li><li>About 400 Gb/s of network per GPU</li><li>Lean design focused on speed</li></ul></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Mode</th><th>Arm cores</th><th>Behaves like</th><th>Default for</th></tr></thead>
+    <tbody>
+      <tr><td>DPU mode</td><td>Active</td><td>A DPU: the Arm system controls the network resources and data path</td><td>BlueField DPU products</td></tr>
+      <tr><td>DPU mode, zero trust</td><td>Active</td><td>A DPU that also restricts what the host can do (host isolation)</td><td>Configured on request</td></tr>
+      <tr><td>NIC mode</td><td>Inactive</td><td>A ConnectX network adapter</td><td>BlueField SuperNIC products</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">From NVIDIA's "BlueField Modes of Operation" documentation. <a href="#src-10">Source 10</a></p>
+  <h3>The next generation: BlueField-4</h3>
+  <p>In October 2025 NVIDIA announced <b>BlueField-4</b>: up to <b>800 Gb/s</b>, combining an NVIDIA <b>Grace CPU</b> with <b>ConnectX-9</b> networking, and part of the <b>Vera Rubin</b> platform. Its mission is the same: offload, accelerate and isolate infrastructure services. <a href="#src-4">Source 4</a> · <a href="#src-5">Source 5</a></p>
+  <div class="tip"><b>Exam angle:</b> associate-level questions focus on the DPU's purpose, not product generations. Learn "BlueField = NVIDIA's DPU" first; keep BlueField-3 vs BlueField-4 and DPU vs SuperNIC as "recognise if seen".</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: four names to handle with care</h2>
+  <p class="wm"><b>Why this matters:</b> the exam may use either the course's name or NVIDIA's current one. Recognise both.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed, and when</th><th>Source</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>BlueField-3 DPU, "third generation"</td><td>Still current, but no longer newest. <b>BlueField-4 DPU</b> (800 Gb/s) is the next generation.</td><td>BlueField-4 announced at GTC Washington D.C., 28 Oct 2025; part of the Vera Rubin platform.</td><td><a href="#src-4">4</a>, <a href="#src-5">5</a></td><td>Recognise both. Questions about DPU purpose apply to every generation.</td></tr>
+      <tr><td>BlueField-3 DPU (as one product)</td><td>NVIDIA now groups it as the <b>BlueField-3 networking platform</b>: BlueField-3 <b>DPU</b> and BlueField-3 <b>SuperNIC</b>.</td><td>Product family widened with the SuperNIC (blog about 2023). Not a rename of the DPU.</td><td><a href="#src-2">2</a>, <a href="#src-11">11</a></td><td>"BlueField DPU" remains correct. Know that a SuperNIC targets east-west AI traffic.</td></tr>
+      <tr><td>"NVIDIA SmartNICs and DPUs" (Certified Systems slide)</td><td>NVIDIA's current AI network cards are <b>SuperNICs</b> (BlueField-3, ConnectX); "SmartNIC" is a general industry term.</td><td>Could not verify a formal rename on NVIDIA's sites; treat as a terminology shift.</td><td><a href="#src-11">11</a></td><td>If you see SmartNIC, read it as "a NIC with offload features"; it is not a DPU unless it has its own programmable CPU cores.</td></tr>
+      <tr><td>DOCA, "the open cloud SDK and acceleration framework"</td><td><b>NVIDIA DOCA</b>, now described as the unified software platform for BlueField DPUs <i>and</i> ConnectX SuperNICs, with DOCA microservices.</td><td>Description widened; the name DOCA is unchanged.</td><td><a href="#src-7">7</a></td><td>DOCA = software for BlueField. Name unchanged; no risk.</td></tr>
+      <tr><td>"GPU Direct Storage"</td><td><b>NVIDIA Magnum IO GPUDirect Storage (GDS)</b></td><td>Spelling and family name only (one word "GPUDirect", part of Magnum IO).</td><td><a href="#src-14">14</a></td><td>Recognise "GPUDirect Storage" and "GDS".</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>The data center has <b>three pillars</b>: CPU for general-purpose work, GPU for accelerated computing, <b>DPU for infrastructure</b> (moving, protecting and storing data).</div></div>
+    <div class="take"><div>The DPU's mission is to <b>offload, accelerate and isolate</b> infrastructure workloads.</div></div>
+    <div class="take"><div>Running networking, storage, security and management on the host CPU <b>steals cores</b> from applications; a DPU gives them back.</div></div>
+    <div class="take"><div><b>Isolation</b> puts data plane and control plane functions in a separate domain on the DPU, so they stay protected if the host CPU or its software is compromised. This enables <b>zero-trust</b> security at every server.</div></div>
+    <div class="take"><div>A DPU combines <b>Arm CPU cores</b>, a <b>high-speed network interface</b> and <b>accelerators</b> for networking, security and storage, often doing that work with less power than CPU cores.</div></div>
+    <div class="take"><div><b>NVIDIA BlueField-3</b> connects at <b>400 Gb/s Ethernet or NDR InfiniBand</b> and has 16 Arm A78 cores plus 16 hyperthreaded datapath accelerator cores. <b>BlueField-4</b> (800 Gb/s) is the newer generation.</div></div>
+    <div class="take"><div>BlueField use cases: <b>cloud</b> (bare metal, virtualised, Kubernetes), <b>cybersecurity</b> (NGFW, micro-segmentation), <b>HPC and AI</b>, <b>telco and edge</b>, <b>storage</b> (NVMe-oF, GPUDirect Storage) and <b>media streaming</b>.</div></div>
+    <div class="take"><div><b>DOCA</b> is the SDK and framework for programming BlueField, NVIDIA's DPU equivalent of CUDA, with compatibility across BlueField generations.</div></div>
+    <div class="take"><div><b>NVIDIA-Certified Systems</b> are partner servers, workstations and edge systems with NVIDIA GPUs and networking, tested for <b>performance, manageability, scalability and security</b>.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <p class="wm"><b>Why this matters:</b> one objective names the DPU directly; several others reuse BlueField, DOCA and Certified Systems as answer options.</p>
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective (domain · weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Explain the purpose and benefits of a DPU in a data center. (AI Infrastructure · 40%)</td><td><a href="#mission">Mission</a>, <a href="#infra-chip">Infra on a chip</a>, <a href="#use-cases">Use cases</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. (Essential AI Knowledge · 38%)</td><td><a href="#bluefield">BlueField-3</a>, <a href="#doca">DOCA</a>, <a href="#certified">Certified Systems</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. (AI Infrastructure · 40%)</td><td><a href="#certified">Certified Systems</a>, <a href="#supernic">DPU vs SuperNIC</a></td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>Describe the NVIDIA software stack used in an AI environment. (Essential AI Knowledge · 38%)</td><td><a href="#doca">DOCA</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Identify high-speed data center network options and their use cases. (AI Infrastructure · 40%)</td><td><a href="#bluefield">BlueField-3</a> (400G Ethernet / InfiniBand), <a href="#supernic">SuperNIC</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Determine networking requirements for AI workloads. (AI Infrastructure · 40%)</td><td><a href="#supernic">North-south vs east-west</a></td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>Compare and contrast GPU and CPU architectures. (Essential AI Knowledge · 38%)</td><td><a href="#mission">Three pillars</a></td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. (AI Operations · 22%)</td><td><a href="#use-cases">Cloud use case</a> (bare metal, VMs, Kubernetes)</td><td>Recognise</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a server whose CPU cores are busy with networking, storage or encryption, can you pick the <b>DPU (BlueField)</b> as the fix and name offload, accelerate, isolate as the benefits?</li>
+    <li>Given a security requirement that policies survive a compromised host, can you identify <b>DPU isolation / zero trust</b>?</li>
+    <li>Given "a developer wants to build a service that runs on BlueField", can you pick <b>DOCA</b> over CUDA, NGC or Base Command?</li>
+    <li>Given "an enterprise wants validated GPU servers from its usual vendor", can you pick <b>NVIDIA-Certified Systems</b>?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the exact core counts (16 Arm A78, 16 DPA), DDR5 size, PCIe lane count, partner logos on the DOCA slide, the eight certified-server feature icons, DPU operating modes.</p>
+
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>Offload / accelerate / isolate infrastructure</td><td>DPU (BlueField)</td></tr>
+      <tr><td>CPU cores consumed by virtual switching, encryption, storage protocols</td><td>Add a DPU to free the CPU</td></tr>
+      <tr><td>Security that survives a compromised host; zero trust at every server</td><td>DPU isolation (separate domain)</td></tr>
+      <tr><td>Next-generation firewall, micro-segmentation, distributed security</td><td>BlueField in cybersecurity</td></tr>
+      <tr><td>Remote storage with near-local performance; NVMe-oF</td><td>BlueField storage offload (+ GPUDirect Storage)</td></tr>
+      <tr><td>SDK / framework for programming DPUs</td><td>NVIDIA DOCA</td></tr>
+      <tr><td>Infrastructure on a chip; software-defined, hardware-accelerated</td><td>DPU</td></tr>
+      <tr><td>Validated partner server; performance, manageability, scalability, security</td><td>NVIDIA-Certified Systems</td></tr>
+      <tr><td>Far edge, limited space, telco cloud RAN</td><td>BlueField at the edge</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>d. Likely question patterns</h3>
+  <ul>
+    <li><b>Scenario choice:</b> "A cloud provider wants to sell more CPU cores to tenants without buying more servers. Which component helps?"</li>
+    <li><b>Which component is responsible for…:</b> "Which processor in an NVIDIA data center handles software-defined networking and storage offload?"</li>
+    <li><b>Compare and contrast:</b> "Which statement correctly distinguishes a DPU from a GPU?"</li>
+    <li><b>Best practice:</b> "What is the BEST way to keep firewall policy enforced if a host OS is compromised?"</li>
+    <li><b>Product purpose:</b> "What is NVIDIA DOCA used for?"</li>
+  </ul>
+
+  <h3>e. Memorise vs understand</h3>
+  <div class="mem2">
+    <div class="card"><h4>Memorise</h4><ul><li>Offload · accelerate · isolate</li><li>CPU = general, GPU = accelerated, DPU = infrastructure/data</li><li>BlueField = NVIDIA's DPU; BlueField-3 = 400 Gb/s</li><li>DOCA = SDK for BlueField</li><li>Certified = performance, manageability, scalability, security</li></ul></div>
+    <div class="card"><h4>Understand</h4><ul><li>Why infrastructure work grows with network speed and steals CPU cores</li><li>Why a separate domain protects policies from a compromised host</li><li>When a DPU helps (I/O-heavy, multi-tenant, security) and when it doesn't (pure model maths)</li><li>Why buyers want a validated configuration rather than a self-built box</li></ul></div>
+  </div>
+
+  <h3>f. Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> 7.1 (three pillars, full stack), 7.2 (CPU and GPU roles), 7.3 (multi-GPU systems, NVLink).</li>
+    <li><b>Reappears in:</b> Unit 8 Networking for AI (InfiniBand vs Ethernet, RDMA/RoCE, SuperNICs), Unit 9 Storage for AI (NVMe-oF, GPUDirect Storage), AI Operations (virtualisation and multi-tenant clusters; telemetry and management).</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="wm"><b>Why this matters:</b> DPU questions are easy until a GPU, CUDA or "more CPUs" option looks plausible.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions. Pick an answer to see why it is right and why each other option is wrong.</p>
+  <div class="btns"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. DOCA" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 7, video "Introducing DPUs" (transcript to 5:51; slides to 8:00). All added context comes from NVIDIA websites, checked on 3 Dec 2026.</p>
+  <ol class="src-list" id="srcList"></ol>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero simulator ---------- */
+const speeds=[25,100,200,400], infraCores=[3,7,11,16];
+const svcs=['Virtual switching','Overlay networking','Storage (NVMe-oF)','Encryption','Firewall','Telemetry and management'];
+let mode=1,spd=2;
+const coresEl=$('#cores');
+coresEl.innerHTML=Array.from({length:32},()=>'<i></i>').join('');
+const drawSim=()=>{
+  const inf=mode?0:infraCores[spd];
+  [...coresEl.children].forEach((c,i)=>c.classList.toggle('inf',i>=32-inf));
+  $('#spdTxt').textContent=speeds[spd]+' Gb/s';
+  $('#freeN').textContent=32-inf;
+  $('#hostSvc').innerHTML=mode?'<span>Applications only</span>':svcs.map(s=>`<span class="hot">${esc(s)}</span>`).join('');
+  $('#dpuSvc').innerHTML=svcs.map(s=>`<span>${esc(s)}</span>`).join('');
+  $('#dpuBox').className='dpu '+(mode?'live':'off');
+  $('#dpuNote').textContent=mode?'Infrastructure runs on the DPU\'s Arm cores and hardware accelerators, at line rate.':'No DPU installed: a plain network card passes packets to the CPU, which does all this work in software.';
+  $('#isoTxt').textContent=mode?'Infrastructure isolated on the DPU':'Infrastructure shares the host\'s trust domain';
+  $('#isoSub').textContent=mode?' — policies survive a host compromise.':` — ${inf} of 32 cores (${Math.round(inf/32*100)}%) go to infrastructure at ${speeds[spd]} Gb/s.`;
+};
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=+b.dataset.m;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));drawSim()});
+$('#spd').addEventListener('input',e=>{spd=+e.target.value;drawSim()});
+drawSim();
+
+/* ---------- isolation demo ---------- */
+const z=k=>document.querySelector(`[data-z="${k}"]`);
+$('#hackBtn').addEventListener('click',()=>{
+  ['h1','p1','h2'].forEach(k=>z(k).classList.add('bad'));
+  $('#st1').innerHTML='<span style="color:var(--r)">Attacker controls the OS and can switch off the firewall or read the keys.</span>';
+  $('#st2').innerHTML='<span style="color:var(--gt)">Host is compromised, but the DPU still enforces the policy and keeps the keys.</span>';
+});
+$('#hackReset').addEventListener('click',()=>{
+  ['h1','p1','h2'].forEach(k=>z(k).classList.remove('bad'));
+  $('#st1').textContent='All services share one trust domain.';
+  $('#st2').textContent='Infrastructure lives in its own domain.';
+});
+
+/* ---------- before / after ---------- */
+const infraList=['Infrastructure management','Software-defined security','Software-defined storage','Software-defined networking'];
+const drawBA=v=>{
+  const vms='<span class="vm">VMs</span><span class="vm">Containers</span>';
+  $('#ba').innerHTML=v?
+    `<div class="blk cpu"><span class="t">Host CPU</span><div class="wk">${vms}<span class="vm">More VMs</span><span class="vm">More containers</span></div></div>
+     <div class="blk dp"><span class="t">NVIDIA DPU with Arm cores and accelerators</span><div class="wk">${infraList.map(s=>`<span>${s}</span>`).join('')}</div><div class="wk" style="margin-top:6px"><span style="grid-column:1/-1">Acceleration engine</span></div></div>`:
+    `<div class="blk cpu"><span class="t">Host CPU</span><div class="wk">${vms}${infraList.map(s=>`<span class="inf">${s}</span>`).join('')}</div></div>
+     <div class="blk nic"><span class="t">Traditional NIC</span><div class="wk"><span style="grid-column:1/-1">Acceleration engine (basic offloads only)</span></div></div>`;
+  $('#baCap').textContent=v?'After: the four infrastructure services run on the DPU, and the CPU hosts more VMs and containers. Redrawn from the course slide "The Data Processing Unit (DPU)".':'Before: infrastructure services (red) share the CPU with applications; the NIC only moves packets. Redrawn from the course slide "The Data Processing Unit (DPU)".';
+};
+$('#baSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#baSeg button').forEach(x=>x.classList.toggle('on',x===b));drawBA(+b.dataset.v)});
+drawBA(1);
+
+/* ---------- BlueField tabs ---------- */
+const BF=[
+ ['400 Gb/s networking','The network side of the card.',['RDMA and RoCE acceleration: move data straight between machines\' memory without involving their CPUs (RoCE = RDMA over Converged Ethernet)','SDN and NFV acceleration: software-defined networking and network functions (virtual routers, load balancers) run in hardware','Precision timing for workloads that need tightly synchronised clocks (for example 5G)']],
+ ['Programmable engines','The compute side of the card.',['16 × 64-bit Arm A78 cores run a full Linux and the infrastructure software','16 hyperthreaded DPA (datapath accelerator) cores for custom, high-speed packet processing','An accelerated pipeline that processes packets as they pass through']],
+ ['Zero-trust security','Security enforced at every server, not just at the data center edge.',['Platform security: secure boot and a hardware root of trust for the card','Crypto acceleration: encryption and decryption at line rate','Zero-trust infrastructure: every server checks every connection, trusting nothing by default']],
+ ['Composable storage','Storage that can be assembled from a shared pool over the network.',['Storage disaggregation: separate storage from compute so each scales on its own','NVMe-oF and NVMe/TCP: reach remote flash drives over the network as if local','Storage encryption on the fly']]
+];
+$('#bfSeg').innerHTML=BF.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(t[0])}</button>`).join('');
+const drawBF=i=>{const t=BF[i];$('#bfOut').innerHTML=`<h4>${esc(t[0])}</h4><p style="margin:0 0 4px">${esc(t[1])}</p><ul>${t[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">From the course slide "NVIDIA BlueField-3 Overview"; plain-language explanations added.</p>`};
+$('#bfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#bfSeg button').forEach(x=>x.classList.toggle('on',x===b));drawBF(+b.dataset.i)});
+drawBF(0);
+
+/* ---------- bars ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  document.querySelector(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#bwBars',[['BlueField-3 (course)',400,'g'],['BlueField-4 (newer)',800,'a']],' Gb/s');
+
+/* ---------- use cases ---------- */
+const ico={
+ cloud:'<path d="M9 22a6 6 0 0 1 1-12 8 8 0 0 1 15 2 5 5 0 0 1 0 10z"/><path d="M12 26v4M18 26v4M24 26v4"/>',
+ sec:'<rect x="5" y="6" width="24" height="18" rx="2"/><rect x="11" y="13" width="7" height="6" rx="1"/><path d="M12.5 13v-2a2 2 0 0 1 4 0v2"/>',
+ hpc:'<rect x="6" y="4" width="8" height="24" rx="1"/><rect x="18" y="4" width="8" height="24" rx="1"/><path d="M8 9h4M8 14h4M20 9h4M20 14h4"/>',
+ tel:'<path d="M16 12v18M12 30h8"/><circle cx="16" cy="10" r="2"/><path d="M10 5a9 9 0 0 0 0 10M22 5a9 9 0 0 1 0 10"/>',
+ sto:'<ellipse cx="16" cy="7" rx="10" ry="3.5"/><path d="M6 7v18c0 2 4.5 3.5 10 3.5S26 27 26 25V7M6 16c0 2 4.5 3.5 10 3.5S26 18 26 16"/>',
+ med:'<rect x="4" y="5" width="24" height="17" rx="2"/><circle cx="16" cy="13.5" r="2.5"/><path d="M11 9a7 7 0 0 0 0 9M21 9a7 7 0 0 1 0 9M12 26l4-4 4 4"/>'
+};
+const UC=[
+ ['cloud','Cloud computing','Bare metal · virtualised · containerised · private, public, hybrid','The world\'s largest cloud service providers (CSPs) use DPUs to streamline their infrastructure for efficiency and scale. BlueField runs in bare-metal and virtualised clouds, and more recently in Kubernetes clusters, often on bare metal. In a bare-metal cloud the tenant owns the whole server OS, so the provider puts its networking, storage and security on the DPU, out of the tenant\'s reach.',[1,1,1],'A provider wants to rent whole servers to tenants but still control their network and storage access.'],
+ ['sec','Cybersecurity','Distributed security · NGFW · micro-segmentation','BlueField runs next-generation firewalls (NGFW), micro-segmentation and other security services. This enables "zero trust everywhere": security moves from the data center perimeter to the edge of every server.',[0,1,1],'A bank wants every server to inspect and filter its own traffic, even between internal applications.'],
+ ['hpc','HPC and AI','Scientific computing · accelerated DLRM','BlueField adds accelerated performance and new functions to supercomputers and AI clusters, for example handling communication and storage so CPUs and GPUs stay on the maths. The slide mentions accelerated DLRM (deep learning recommendation models).',[1,1,0],'A research cluster wants to keep its compute nodes busy computing, not handling storage and network chores.'],
+ ['tel','Telco and edge','Telco cloud · Cloud RAN · edge compute','Telecom networks run software-defined functions that need precise timing and fast packet processing. A DPU fits compute-heavy infrastructure work into small edge sites where space and power are limited.',[1,1,0],'An operator runs a 5G Cloud RAN at a cell site with room for only a couple of servers.'],
+ ['sto','Data storage','HCI · elastic block storage · instance storage','With NVMe-oF, GPUDirect Storage, data integrity, decompression and deduplication, BlueField gives remote storage performance that rivals direct-attached drives. HCI = hyperconverged infrastructure (compute and storage in the same servers).',[1,1,0],'An AI team wants to read training data from a shared flash pool as fast as from local drives.'],
+ ['med','Media streaming','High-quality visuals · 8K video · CDN','BlueField offloads and accelerates video streaming to the DPU, cutting the CPU cycles used. Content delivery networks (CDNs) serve video from servers close to viewers.',[1,1,0],'A streaming service wants each edge server to push more 8K streams without adding CPUs.']
+];
+$('#ucg').innerHTML=UC.map((u,i)=>`<button class="uc${i?'':' on'}" data-i="${i}"><svg viewBox="0 0 32 32" aria-hidden="true">${ico[u[0]]}</svg><b>${esc(u[1])}</b><span>${esc(u[2])}</span></button>`).join('');
+const drawUC=i=>{const u=UC[i];const L=['Offload','Accelerate','Isolate'];
+  $('#ucOut').innerHTML=`<h4 style="margin:0 0 6px;font-size:18px">${esc(u[1])}</h4><p>${esc(u[3])}</p><div class="oai">${L.map((l,j)=>`<span class="${u[4][j]?'on':''}">${l}</span>`).join('')}</div><p class="small" style="margin:0"><b>Typical exam scenario:</b> ${esc(u[5])}</p>`};
+$('#ucg').addEventListener('click',e=>{const b=e.target.closest('.uc');if(!b)return;document.querySelectorAll('.uc').forEach(x=>x.classList.toggle('on',x===b));drawUC(+b.dataset.i)});
+drawUC(0);
+
+/* ---------- GDS flow ---------- */
+const drawGDS=v=>{
+  $('#gdsFlow').innerHTML=v?
+   '<div class="nd g">Storage<small>local NVMe or remote NVMe-oF</small></div><span class="ar" aria-hidden="true">→</span><div class="nd g">DPU / network adapter<small>DMA engine</small></div><span class="ar" aria-hidden="true">→</span><div class="nd g">GPU memory<small>data arrives directly</small></div>':
+   '<div class="nd">Storage<small>local NVMe or remote NVMe-oF</small></div><span class="ar" aria-hidden="true">→</span><div class="nd b">CPU memory<small>bounce buffer: extra copy</small></div><span class="ar" aria-hidden="true">→</span><div class="nd r">CPU busy copying<small>adds latency</small></div><span class="ar" aria-hidden="true">→</span><div class="nd">GPU memory</div>';
+  $('#gdsCap').textContent=v?'With GPUDirect Storage, data takes the direct path and the CPU is not in the copy loop.':'Without GPUDirect Storage, every block lands in CPU memory first and is copied again to the GPU.';
+};
+$('#gdsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#gdsSeg button').forEach(x=>x.classList.toggle('on',x===b));drawGDS(+b.dataset.v)});
+drawGDS(1);
+
+/* ---------- certified features ---------- */
+const CF=[
+ ['Performance',['AI and data science acceleration','High-speed network and GPU interconnects','Rapid video encode and decode','High-throughput rendering'],'The server is configured so GPUs and networking reach their expected speed.'],
+ ['Security',['Network encryption offload','Key management and secure boot'],'Encryption is handled by the network card or DPU, and the system boots only trusted firmware.'],
+ ['Scale',['Accelerated data transfer','Multi-Instance GPU (MIG)'],'Data moves quickly between nodes, and one GPU can be split into isolated slices for several users.']
+];
+$('#cfSeg').innerHTML=CF.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${esc(t[0])}</button>`).join('');
+const drawCF=i=>{const t=CF[i];$('#cfOut').innerHTML=`<h4>${esc(t[0])}</h4><p style="margin:0 0 4px">${esc(t[2])}</p><ul>${t[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">Feature list from the course slide "Key Features in Certified Servers"; one-line explanations added.</p>`};
+$('#cfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#cfSeg button').forEach(x=>x.classList.toggle('on',x===b));drawCF(+b.dataset.i)});
+drawCF(0);
+
+/* ---------- traps ---------- */
+const TR=[
+ ['DPU vs GPU vs CPU','"Add GPUs" when the CPU is overloaded by networking and encryption.','GPUs are NVIDIA\'s headline accelerator, so they feel like the answer to any slowdown.','Match the work to the pillar: model maths → GPU; application logic → CPU; networking, storage, security, management → DPU.','If the overloaded work is about moving or protecting data, the answer is the DPU.','A server spends 25% of its cores on a virtual switch and TLS encryption. GPU or DPU?','DPU. Both tasks are infrastructure work that BlueField offloads and accelerates.'],
+ ['DOCA vs CUDA','"Use CUDA to build a firewall that runs on BlueField."','Both are NVIDIA developer platforms and CUDA is the famous one.','CUDA programs GPUs; DOCA programs BlueField DPUs (and ConnectX SuperNICs).','Which chip will run the code? GPU → CUDA. DPU → DOCA.','Which SDK provides storage and security acceleration libraries for BlueField?','DOCA.'],
+ ['Offload vs isolate','"The DPU improves security because it frees CPU cores."','Freeing cores is the most-cited benefit, so it gets attached to everything.','Security comes from isolation: functions run in a separate domain that a compromised host can\'t touch. Freed cores is offload.','Keyword "compromised host" or "zero trust" → isolate. Keyword "more cores for apps" → offload.','Which DPU benefit keeps firewall rules enforced after the host OS is hacked?','Isolation.'],
+ ['Possible vs BEST: "just buy faster CPUs"','"Upgrade to CPUs with more cores" to win back application capacity.','It would work, and it\'s the traditional answer.','It\'s possible but not best: the infrastructure overhead grows with network speed, and CPU cores do it less efficiently and in the same trust domain. The DPU offloads, accelerates and isolates.','Look for BEST/most efficient: the answer that removes the overhead beats the one that buys more capacity for it.','A provider wants more sellable cores per server and better tenant isolation. Bigger CPUs or DPUs?','DPUs: they solve both; bigger CPUs only address capacity.'],
+ ['Gb/s vs GB/s','"BlueField-3 delivers 400 GB/s."','The digits match and the units look alike.','BlueField-3 is 400 Gb/s (gigabits per second), which is 50 GB/s (gigabytes). Network speeds are quoted in bits.','Small b = bits (networks). Capital B = bytes (memory, storage capacity).','400 Gb/s is roughly how many GB/s?','50 GB/s (divide by 8).'],
+ ['DPU vs SuperNIC','"Use a BlueField-3 DPU for every GPU\'s east-west training traffic."','Both are BlueField-3 and both reach 400 Gb/s.','NVIDIA reference designs use one DPU per server for north-south traffic (isolation, storage, management) and SuperNICs for east-west GPU-to-GPU traffic.','North-south (in/out, multi-tenant, security) → DPU. East-west (GPU fabric) → SuperNIC.','Which BlueField product does NVIDIA optimise for the east-west AI compute fabric?','The BlueField-3 SuperNIC.'],
+ ['NVIDIA-Certified ≠ DGX ≠ a person\'s certification','"NVIDIA-Certified Systems are servers built and sold by NVIDIA."','NVIDIA does sell its own systems (DGX), and "certified" sounds like NVIDIA made it.','Certified Systems come from partner vendors; NVIDIA tests them for performance, manageability, scalability and security.','Partner-built + NVIDIA-tested → Certified System. NVIDIA-built → DGX.','A customer wants to keep buying from its usual server vendor but needs NVIDIA-validated configurations. What should it look for?','NVIDIA-Certified Systems.'],
+ ['"BlueField-3 is the newest DPU"','Treating the course\'s "third generation" as the current state.','The course presents BlueField-3 as the latest.','BlueField-4 (800 Gb/s, Grace CPU + ConnectX-9, Vera Rubin platform) was announced in October 2025. The DPU\'s purpose is unchanged.','Purpose questions: any BlueField is right. Generation questions: BlueField-4 is newer than BlueField-3.','Which is newer, BlueField-3 or BlueField-4, and what is its headline speed?','BlueField-4, up to 800 Gb/s.']
+];
+$('#trapBox').innerHTML=TR.map(t=>`<div class="trap"><h4>${esc(t[0])}</h4>
+ <div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+ <div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+ <div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+ <div class="row"><b>How to tell them apart</b><span>${esc(t[4])}</span></div>
+ <details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+const Q0=[
+ {t:'Recall',q:'Which phrase best describes the mission of a DPU in the data center?',o:['Train, fine-tune and serve AI models','Run the operating system and the business application logic','Offload, accelerate and isolate infrastructure workloads','Switch packets between racks in the spine layer'],a:2,w:['That is the GPU\'s job; a DPU handles infrastructure, not model maths.','That is the CPU\'s job; the DPU exists to take infrastructure work away from it.','Correct: these three verbs are how NVIDIA defines the DPU.','That is a network switch\'s job; a DPU sits inside a server.'],s:'mission',obj:'AI Infrastructure · DPU purpose and benefits'},
+ {t:'Scenario',q:'A cloud provider finds that about a third of each server\'s CPU cores are busy with virtual switching, storage protocols and encryption. It wants more cores available to rent. What is the BEST addition?',o:['NVIDIA BlueField DPUs in each server','More GPUs in each server','An NVLink Switch between servers','Higher-clocked CPUs with the same core count'],a:0,w:['Correct: the DPU offloads and accelerates exactly these infrastructure services, returning cores to tenants.','GPUs speed up parallel maths, not virtual switching or storage protocols.','NVLink connects GPUs to GPUs; it doesn\'t take infrastructure work off the CPU.','Faster cores reduce the pain a little but still spend CPU time on infrastructure, in the same trust domain.'],s:'infra-chip',obj:'AI Infrastructure · DPU purpose and benefits'},
+ {t:'Scenario',q:'A security team needs firewall and micro-segmentation policies to stay enforced even if an attacker gains root on a server\'s operating system. Which approach fits?',o:['Install a host-based firewall agent in the operating system','Split each GPU with Multi-Instance GPU (MIG)','Buy only NVIDIA-Certified Systems','Run the security services on a BlueField DPU in its own isolated domain'],a:3,w:['An agent in the OS shares the OS\'s fate; root access can switch it off.','MIG isolates GPU workloads from each other; it doesn\'t protect network policy from a compromised OS.','Certification validates configuration; it doesn\'t move security out of the host\'s reach.','Correct: isolation keeps the functions on the DPU, out of reach of a compromised host. This is the zero-trust use case.'],s:'mission',obj:'AI Infrastructure · DPU purpose and benefits'},
+ {t:'Trap',q:'A developer wants to write a custom storage-encryption service that runs on BlueField. Which NVIDIA software should they use?',o:['CUDA','DOCA','NGC catalog','Base Command Manager'],a:1,w:['CUDA programs GPUs, not DPUs. This is the classic look-alike trap.','Correct: DOCA is the SDK and framework for building applications and services on BlueField.','NGC is a catalog of containers and models, not a DPU programming framework.','Base Command Manager manages clusters; it isn\'t a DPU SDK.'],s:'doca',obj:'Essential AI Knowledge · NVIDIA solutions'},
+ {t:'Scenario',q:'An AI team stores training data on a shared pool of NVMe flash over the network. It wants near-local read speed with little CPU involvement. Which combination does the lesson point to?',o:['More system RAM in each GPU server','Multi-Instance GPU partitions','BlueField with NVMe over Fabrics and GPUDirect Storage','A faster CPU to copy data into GPU memory'],a:2,w:['More RAM caches data but doesn\'t make remote storage behave like local drives.','MIG splits a GPU; it does nothing for storage access.','Correct: BlueField\'s NVMe-oF and GPUDirect Storage support give remote storage near direct-attached performance.','The point is to remove the CPU copy (the bounce buffer), not to speed it up.'],s:'use-cases',obj:'AI Infrastructure · DPU purpose and benefits'},
+ {t:'Recall',q:'Which statement about BlueField-3 connectivity is accurate?',o:['Up to 400 Gb/s, over Ethernet or NDR InfiniBand','Up to 400 GB/s, over InfiniBand only','Up to 400 Gb/s, over NVLink','Up to 800 Gb/s, over Ethernet only'],a:0,w:['Correct: 400 gigabits per second, Ethernet or NDR InfiniBand.','Wrong unit (GB/s) and wrong restriction: BlueField-3 supports both Ethernet and InfiniBand.','NVLink is a GPU-to-GPU interconnect, not a DPU network port.','800 Gb/s is BlueField-4, the newer generation.'],s:'bluefield',obj:'AI Infrastructure · High-speed network options'},
+ {t:'Scenario',q:'An enterprise wants to buy GPU servers from its usual hardware vendor, with confidence that the GPU and networking configuration has been validated by NVIDIA. What should it look for?',o:['A server running nvidia-smi without errors','Any server that includes a DOCA licence','NVIDIA DGX systems only','NVIDIA-Certified Systems'],a:3,w:['nvidia-smi only shows the GPUs work; it isn\'t a validation of the whole configuration.','DOCA is DPU software; it says nothing about a server\'s validated configuration.','DGX is NVIDIA\'s own system, not the customer\'s usual vendor.','Correct: partner systems tested by NVIDIA for performance, manageability, scalability and security.'],s:'certified',obj:'AI Infrastructure · Cluster components'},
+ {t:'Trap',q:'In NVIDIA\'s AI factory reference designs, which BlueField product carries the east-west GPU-to-GPU training traffic?',o:['One BlueField-3 DPU per server','BlueField-3 SuperNICs','A ConnectX card in NIC mode used for storage only','The host CPU\'s built-in Ethernet'],a:1,w:['The DPU is used for north-south traffic (isolation, storage, management).','Correct: SuperNICs, up to 400 Gb/s each, are optimised for the east-west AI compute fabric.','The storage-only description doesn\'t match; east-west traffic is GPU-to-GPU.','A host\'s onboard Ethernet is far too slow for GPU fabric traffic.'],s:'supernic',obj:'AI Infrastructure · Networking requirements'},
+ {t:'Recall',q:'A DPU contains specialised accelerators for three kinds of infrastructure work. Which item is NOT one of them?',o:['Networking','Security','3D graphics rendering','Storage'],a:2,w:['Networking is one of the three accelerator areas.','Security (for example crypto) is one of the three.','Correct: rendering is GPU work. The DPU accelerates networking, security and storage.','Storage (for example NVMe-oF) is one of the three.'],s:'infra-chip',obj:'AI Infrastructure · DPU purpose and benefits'},
+ {t:'Scenario',q:'A telecom operator runs Cloud RAN at cell sites with room and power for only a small server. It needs fast, secure packet processing. What does the lesson suggest?',o:['A BlueField DPU to run compute-heavy infrastructure tasks in a small footprint','A rack-scale GPU cluster at each cell site','Moving all processing to a central public cloud','Adding CPU sockets to the small server'],a:0,w:['Correct: the video notes DPUs suit far edge sites where physical space is limited.','A rack-scale cluster won\'t fit and isn\'t the tool for packet processing.','Cloud RAN needs low latency at the edge; sending everything to a central cloud defeats that.','More sockets need more space and power and still do the work less efficiently than DPU accelerators.'],s:'use-cases',obj:'AI Infrastructure · DPU purpose and benefits'}
+];
+let Q=Q0.map(q=>({...q,o:[...q.o],w:[...q.w]}));
+let answered=0,right=0;const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.t)} · Objective: ${esc(q.obj)}</div>${q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="ans"></div></div>`).join('');answered=0;right=0;upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q.a)x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b><ul>${q.o.map((x,j)=>`<li><b>${j===q.a?'Right':'Wrong'}:</b> ${esc(x)}: ${esc(q.w[j])}</li>`).join('')}</ul><a href="#${q.s}">Review this section</a>`;upd()});
+$('#qReset').addEventListener('click',renderQ);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q0.map(q=>{const idx=shuf([0,1,2,3]);return{...q,o:idx.map(k=>q.o[k]),w:idx.map(k=>q.w[k]),a:idx.indexOf(q.a)}}));renderQ()});
+renderQ();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['Arm cores','Hardware','Energy-efficient CPU cores based on Arm designs. BlueField-3 has 16 Arm A78 cores that run the DPU\'s own Linux and infrastructure software.','bluefield'],
+ ['Bare-metal cloud','Industry concept','A cloud offering where a tenant rents a whole physical server with no provider hypervisor on it. A DPU lets the provider keep control of networking and security.','use-cases'],
+ ['BlueField-3','NVIDIA product','NVIDIA\'s third-generation DPU (and SuperNIC): up to 400 Gb/s Ethernet or InfiniBand, 16 Arm cores, programmable with DOCA.','bluefield'],
+ ['BlueField-4','NVIDIA product','NVIDIA\'s next-generation DPU (announced October 2025): up to 800 Gb/s, Grace CPU plus ConnectX-9, part of the Vera Rubin platform.','supernic'],
+ ['CDN (content delivery network)','Industry concept','A network of servers placed close to viewers to deliver video and web content quickly.','use-cases'],
+ ['Cloud RAN','Industry concept','Running a mobile network\'s radio access network (RAN) functions as software on servers instead of dedicated boxes.','use-cases'],
+ ['ConnectX','NVIDIA product','NVIDIA\'s family of network adapters. BlueField-3 has a ConnectX-7 network interface built in; BlueField-4 uses ConnectX-9.','bluefield'],
+ ['Control plane','Industry concept','The part of a system that sets the rules (routes, policies) that the data plane follows.','mission'],
+ ['CSP (cloud service provider)','Industry concept','A company that rents computing as a service, such as the large public clouds.','use-cases'],
+ ['Data plane','Industry concept','The part of a system that handles each packet or block of data as it flows through.','mission'],
+ ['Deduplication','Industry concept','Storing identical blocks of data only once to save space.','use-cases'],
+ ['DLRM (deep learning recommendation model)','Industry concept','A type of AI model used for recommendations (products, videos, ads); heavy on data movement.','use-cases'],
+ ['DOCA','NVIDIA product','NVIDIA\'s SDK and software framework for programming BlueField DPUs (and ConnectX SuperNICs), with libraries, drivers and services. The DPU counterpart of CUDA.','doca'],
+ ['DPA (datapath accelerator)','Hardware','Programmable, hyperthreaded cores inside BlueField-3 (16 of them) for custom high-speed packet processing.','bluefield'],
+ ['DPU (data processing unit)','Hardware','A data center infrastructure-on-a-chip that offloads, accelerates and isolates networking, storage, security and management from the host CPU.','infra-chip'],
+ ['East-west traffic','Industry concept','Traffic between servers inside the data center, such as GPU-to-GPU training traffic.','supernic'],
+ ['Far edge','Industry concept','Computing sites at the outer edge of a network, such as cell towers or factory floors, with tight space and power.','infra-chip'],
+ ['GPUDirect Storage (GDS)','NVIDIA product','Part of NVIDIA Magnum IO: a direct path between storage and GPU memory that skips the copy through CPU memory. Written "GPU direct storage" in the video.','use-cases'],
+ ['HCI (hyperconverged infrastructure)','Industry concept','Servers that combine compute and storage, managed as one pool by software.','use-cases'],
+ ['InfiniBand (NDR)','Standard-protocol','A high-speed, low-latency network technology common in HPC and AI. NDR is the 400 Gb/s generation.','bluefield'],
+ ['Isolation','Industry concept','Running functions in a separate domain so a compromised host can\'t reach them; one of the DPU\'s three jobs.','mission'],
+ ['Kubernetes','Industry concept','Open-source software that schedules and manages containers across a cluster of servers.','use-cases'],
+ ['Micro-segmentation','Industry concept','Splitting a network into many small zones with their own security rules, down to individual workloads.','use-cases'],
+ ['MIG (Multi-Instance GPU)','NVIDIA product','A feature that splits one GPU into several isolated GPU instances; listed under "scale" in certified servers.','certified'],
+ ['NGFW (next-generation firewall)','Industry concept','A firewall that also inspects applications and content, not only ports and addresses.','use-cases'],
+ ['NIC (network interface card)','Hardware','The card that connects a server to the network. A traditional NIC mostly moves packets; a DPU also runs infrastructure software.','infra-chip'],
+ ['North-south traffic','Industry concept','Traffic entering or leaving the data center or cluster: users, internet, storage, management.','supernic'],
+ ['NVIDIA-Certified Systems','NVIDIA product','Partner servers, workstations and edge systems with NVIDIA GPUs and networking, tested by NVIDIA for performance, manageability, scalability and security.','certified'],
+ ['NVMe-oF (NVMe over Fabrics)','Standard-protocol','A protocol for reaching NVMe flash drives over a network as if they were attached locally.','use-cases'],
+ ['Offload','Industry concept','Moving work from the host CPU to another device, here the DPU.','mission'],
+ ['RDMA / RoCE','Standard-protocol','Remote direct memory access: moving data between machines\' memory without their CPUs. RoCE runs RDMA over Ethernet.','bluefield'],
+ ['SDN (software-defined networking)','Industry concept','Controlling the network with software instead of configuring each physical device.','infra-chip'],
+ ['Secure boot','Industry concept','A start-up check that lets only trusted, signed firmware and software run.','certified'],
+ ['SmartNIC','Hardware','An industry term for a network card with extra offload features. NVIDIA\'s current AI network cards are called SuperNICs.','certified'],
+ ['SuperNIC','NVIDIA product','A BlueField-3 or ConnectX network accelerator built for east-west AI traffic, around 400 Gb/s per GPU; ships in NIC mode by default.','supernic'],
+ ['Zero trust','Industry concept','A security model that trusts no connection by default and checks everything, at every server, not just at the perimeter.','mission']
+];
+const glEl=$('#gl');
+glEl.innerHTML=G.map(g=>`<dt data-k="${esc(g[0].toLowerCase())}">${esc(g[0])}<span class="gt">${esc(g[1])}</span></dt><dd data-k="${esc(g[0].toLowerCase())}">${esc(g[2])} <a href="#${g[3]}">See section</a></dd>`).join('');
+$('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
+  glEl.querySelectorAll('dt').forEach(dt=>{const dd=dt.nextElementSibling;const hit=!v||dt.dataset.k.includes(v)||dd.textContent.toLowerCase().includes(v);dt.style.display=dd.style.display=hit?'':'none';if(hit)n++});
+  $('#glEmpty').style.display=n?'none':'block'});
+
+/* ---------- sources ---------- */
+const S=[
+ ['NVIDIA BlueField-3 DPU datasheet (PDF)','https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf'],
+ ['NVIDIA BlueField-3 networking platform datasheet','https://resources.nvidia.com/en-us-accelerated-networking-resource-library/datasheet-nvidia-bluefield'],
+ ['Power the Next Wave of Applications with NVIDIA BlueField-3 DPUs (developer blog)','https://developer.nvidia.com/blog/power-the-next-wave-of-applications-with-nvidia-bluefield-3-dpus/'],
+ ['NVIDIA Launches BlueField-4 (NVIDIA blog, 28 Oct 2025)','https://blogs.nvidia.com/blog/bluefield-4-ai-factory/'],
+ ['NVIDIA BlueField-4 DPU datasheet','https://resources.nvidia.com/en-us-accelerated-networking-resource-library/bluefield-4-dpu-datasheet'],
+ ['NVIDIA BlueField platform product page','https://www.nvidia.com/en-us/networking/products/data-processing-unit/'],
+ ['NVIDIA DOCA product page','https://www.nvidia.com/en-us/networking/products/software/doca/'],
+ ['DOCA Overview (NVIDIA Docs)','https://docs.nvidia.com/doca/sdk/doca-overview/index.html'],
+ ['DOCA Software Framework (NVIDIA Developer)','https://developer.nvidia.com/networking/doca'],
+ ['BlueField Modes of Operation (NVIDIA Docs)','https://docs.nvidia.com/doca/sdk/bluefield-modes-of-operation/index.html'],
+ ['What Is a SuperNIC? (NVIDIA blog)','https://blogs.nvidia.com/blog/what-is-a-supernic/'],
+ ['HGX AI Factory reference architecture: components (NVIDIA Docs)','https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory-h100-h200-b200/latest/components.html'],
+ ['What Is a DPU? (NVIDIA blog)','https://blogs.nvidia.com/blog/whats-a-dpu-data-processing-unit/'],
+ ['Magnum IO GPUDirect Storage (NVIDIA Developer)','https://developer.nvidia.com/gpudirect-storage'],
+ ['Achieving a Cloud-Scale Architecture with DPUs (developer blog)','https://developer.nvidia.com/blog/achieving-a-cloud-scale-architecture-with-dpus/'],
+ ['NVIDIA-Certified Systems program overview (NVIDIA Docs)','https://docs.nvidia.com/certification-programs/latest/nvidia-certified-systems-program-overview.html'],
+ ['Optimizing Enterprise IT Workloads with NVIDIA-Certified Systems (developer blog)','https://developer.nvidia.com/blog/optimizing-enterprise-it-workloads-with-nvidia-certified-systems/'],
+ ['NVIDIA Certification Technology (NVIDIA Docs)','https://docs.nvidia.com/certification-technology'],
+ ['BlueField-3 Networking Platform User Guide: introduction','https://networking-docs.nvidia.com/bf3dpu/introduction'],
+ ['Ushering In a New Era of HPC and Supercomputing Performance with DPUs (developer blog)','https://developer.nvidia.com/blog/ushering-in-a-new-era-of-hpc-and-supercomputing-performance-with-dpus/'],
+ ['Inside the NVIDIA Vera Rubin Platform: Six New Chips (developer blog)','https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/']
+];
+$('#srcList').innerHTML=S.map((s,i)=>`<li id="src-${i+1}"><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={mission:'The course',supernic:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

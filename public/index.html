@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · Master Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study desk, the same voice as every lesson page
+   IDEA: a course binder's contents page with a coverage checklist
+   PICTURE: one cell per exam objective, filled by how well the lessons cover it
+   COLOUR and TYPE: the NCA-AIIO Study Page Design System tokens, Inter Tight + Inter
+   LAYOUT: hero with coverage strip, filter bar, lesson cards by course part, coverage table */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px}
+h2{font-size:clamp(27px,3.4vw,36px);margin-bottom:10px;text-wrap:balance}
+h3{font-size:20px;margin:28px 0 12px}
+a{color:var(--gt)}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 18px}
+.small{font-size:14px;color:var(--mute)}
+.hero{padding-top:36px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.stat{background:var(--panel);border-radius:12px;padding:14px 16px}
+.stat .big{font:800 clamp(30px,4.4vw,40px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.stat div:last-child{font-size:14px;color:var(--mute);margin-top:6px}
+.exam{background:var(--panel);border-radius:16px;padding:20px}
+.exam h4{font-size:18px;margin-bottom:4px}
+.dom{display:grid;gap:8px;margin-top:16px}
+.dom .row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 10px;align-items:baseline}
+.dom .row b{font-size:15px}
+.dom .row .w{font:800 20px "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.cells{grid-column:1/-1;display:flex;gap:4px;margin:4px 0 2px}
+.cells a{flex:1;height:30px;border-radius:6px;display:grid;place-items:center;font:600 13px Inter;text-decoration:none;color:#0b1400;background:var(--g)}
+.cells a.thin{background:var(--gsoft);color:var(--gt);border:1.5px dashed var(--g)}
+.cells a.gap{background:transparent;color:var(--r);border:1.5px solid var(--r)}
+.cells a:hover{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.legend .k1{background:var(--g)}.legend .k2{background:var(--gsoft);border:1.5px dashed var(--g)}.legend .k3{border:1.5px solid var(--r)}
+.wbar{height:8px;border-radius:5px;background:var(--line);grid-column:1/-1;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--mute);border-radius:5px}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:end;margin:14px 0 8px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+#q{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,#q:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.part h3 span{font:500 15px Inter;color:var(--mute);margin-left:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:20px;border:2px solid transparent;transition:border-color .3s}
+.card.hit{border-color:var(--g)}
+.card .top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.card .num{font:800 28px/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.card .unit{font-size:14px;color:var(--mute)}
+.card h4{font-size:19px;line-height:1.2}
+.card h4 a{color:var(--ink);text-decoration:none}
+.card h4 a:hover{text-decoration:underline}
+.card p{font-size:15px;margin:0;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--gsoft);color:var(--gt);white-space:nowrap}
+.chip.light{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.card .foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:auto;padding-top:4px}
+.card .foot .small{flex:1}
+.card.next{background:transparent;border:1.5px dashed var(--line)}
+.card.next .num{color:var(--mute)}
+#empty{display:none;margin-top:12px}
+.notice{background:var(--bsoft);border-radius:12px;padding:12px 16px;margin:14px 0;display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;min-width:1180px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:14px}
+th.l,td.c{text-align:center;width:40px;padding:9px 2px}
+th.l a{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block}
+td.obj,th.o{position:sticky;left:0;background:var(--bg);z-index:1;min-width:300px;max-width:360px;box-shadow:1px 0 0 var(--line)}
+tr.flash td.obj{background:var(--gsoft)}
+th.u{font-size:12px;font-weight:600;text-align:center;border-left:1px solid var(--line);padding:6px 2px;color:var(--mute)}
+th.l a{font:700 14px "Inter Tight",sans-serif;text-decoration:none;white-space:nowrap}
+tr.dh td{background:var(--panel);font-weight:700;font-family:"Inter Tight",Inter,sans-serif;font-size:16px;padding:10px}
+td .on{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--g)}
+td .lt{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--g);background:var(--gsoft)}
+td.obj b{font-variant-numeric:tabular-nums;color:var(--mute);margin-right:6px}
+.st{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.st.ok{background:var(--gsoft);color:var(--gt)}
+.st.thin{border:1.5px dashed var(--mute);color:var(--mute)}
+.st.gap{border:1.5px solid var(--r);color:var(--r)}
+tr.flash td{background:var(--gsoft)}
+.covtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.ex{background:var(--panel);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.ex.soon{background:transparent;border:1.5px dashed var(--line)}
+.ex .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ex .qn{font:800 28px/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.ex.soon .qn{color:var(--mute)}
+.ex h4{font-size:19px;line-height:1.2}
+.ex p{font-size:15px;margin:0;line-height:1.5}
+.ex .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
+.ex .last{font-size:14px;color:var(--mute)}
+.ex .last b{color:var(--ink);font-variant-numeric:tabular-nums}
+.paused{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--asoft);color:var(--a)}
+@media(max-width:860px){.herogrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.tools{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" id="top">
+  <div class="kick">NVIDIA NCA-AIIO prep · Master study hub</div>
+  <div class="herogrid">
+    <div>
+      <h1>NCA-AIIO master study hub</h1>
+      <p class="lead">All 14 course units in one place: every lesson page, mapped against all 22 exam objectives. Open any lesson from here; each one has a link back to this hub.</p>
+      <div class="stats" id="stats"></div>
+      <p class="small" style="margin-top:12px">Last updated <span id="upd"></span>. Share this hub once and every lesson page inside it comes along.</p>
+      <p style="margin:10px 0 0"><a class="btn ghost" href="#practice">Practice exams →</a></p>
+    </div>
+    <div class="exam" aria-labelledby="examh">
+      <h4 id="examh">The exam at a glance</h4>
+      <div class="small">50 questions · 60 minutes · online, remotely proctored · entry level</div>
+      <div class="dom" id="doms"></div>
+      <div class="legend"><span><i class="k1"></i>Covered in depth</span><span><i class="k2"></i>Only touched so far</span><span><i class="k3"></i>Not covered yet</span></div>
+      <p class="small" style="margin:8px 0 0">One cell per exam objective. Select a cell to see which lessons cover it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lessons">
+  <h2>Lessons, in course order</h2>
+  <p class="notice" id="notice" role="status"></p>
+  <div class="tools">
+    <div><label for="q">Search lessons</label><input id="q" type="search" placeholder="Try a title, unit or domain, e.g. DPU or operations" autocomplete="off"></div>
+    <div><label id="segl">Exam domain</label><div class="seg" id="seg" role="group" aria-labelledby="segl"></div></div>
+  </div>
+  <div id="list"></div>
+  <p class="small" id="empty">No lessons match that search. Clear the box or pick "All".</p>
+</section>
+
+<section id="practice">
+  <h2>Practice exams: test yourself on the whole blueprint</h2>
+  <p>Three full mocks in the exam's domain weights and three domain drills. All run in study mode: no timer, shuffled questions and options, an explanation for every option, pause and resume. Progress is saved in this browser only.</p>
+  <div class="exams" id="exams"></div>
+  <p class="small" style="margin-top:12px">Unofficial practice questions written for this hub and checked against NVIDIA's own websites. Exams marked "Not built yet" appear here as soon as they are added.</p>
+</section>
+
+<section id="coverage">
+  <h2>Coverage map: what the lessons cover</h2>
+  <p>Each row is an objective from the NCA-AIIO exam topics, numbered by domain. A filled dot means the lesson teaches it in depth; a ring means the lesson only touches it. "Thin" objectives need extra reading before the exam. Lesson columns are grouped by course unit; scroll sideways on small screens.</p>
+  <div class="covtools">
+    <div class="seg" id="covseg" role="group" aria-label="Rows to show"><button class="on" data-v="all">All objectives</button><button data-v="weak">Thin and gaps only</button></div>
+    <span class="small" id="covsum"></span>
+  </div>
+  <div class="scroll"><table id="cov"></table></div>
+  <div class="tip"><b>Study angle:</b> with all 14 units built, only <a href="#obj-3-3">3.3, monitoring GPUs</a>, is still thin: L05.1, L06.1 and L13.1 touch it, but none teaches GPU metrics in depth, so do extra reading on GPU health and utilisation metrics (for example DCGM) before the exam. Also watch objectives taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1) and <a href="#obj-3-4">3.4</a> (L05.1). Re-read those pages close to exam day.</div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const UPDATED='11 December 2026';
+
+const DOM=[
+  {k:'ek',name:'Essential AI Knowledge',w:38},
+  {k:'inf',name:'AI Infrastructure',w:40},
+  {k:'ops',name:'AI Operations',w:22}
+];
+const OBJ=[
+  ['1.1','ek','Describe the NVIDIA software stack used in an AI environment.'],
+  ['1.2','ek','Compare and contrast training and inference architecture requirements and considerations.'],
+  ['1.3','ek','Differentiate the concepts of AI, machine learning, and deep learning.'],
+  ['1.4','ek','Explain the factors contributing to recent rapid improvements and adoption of AI.'],
+  ['1.5','ek','Explain the key AI use cases and industries.'],
+  ['1.6','ek','Explain the purpose and use case of various NVIDIA solutions.'],
+  ['1.7','ek','Describe the software components related to the life cycle of AI development and deployment.'],
+  ['1.8','ek','Compare and contrast GPU and CPU architectures.'],
+  ['2.1','inf','Identify hardware requirements for specific AI training task use cases.'],
+  ['2.2','inf','Scale a GPU infrastructure for different use cases.'],
+  ['2.3','inf','Identify key concepts and high-level specifications related to power and cooling requirements within a data center.'],
+  ['2.4','inf','Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.'],
+  ['2.5','inf','Identify key components and considerations of a cluster of an accelerated infrastructure.'],
+  ['2.6','inf','Identify facility requirements.'],
+  ['2.7','inf','Determine networking requirements for AI workloads.'],
+  ['2.8','inf','Identify and describe data center networking protocols and key concepts.'],
+  ['2.9','inf','Identify high-speed data center network options and their use cases.'],
+  ['2.10','inf','Explain the purpose and benefits of a DPU in a data center.'],
+  ['3.1','ops','Describe AI data center management and monitoring essentials.'],
+  ['3.2','ops','Describe AI cluster orchestration and job scheduling essentials.'],
+  ['3.3','ops','Articulate the key measures and criteria related to monitoring GPUs.'],
+  ['3.4','ops','Identify the key considerations for virtualizing accelerated infrastructure.']
+];
+const PARTS=[
+  {k:'s1',name:'Section 1 · Introduction to AI',sub:'Units 1–5'},
+  {k:'s2',name:'Section 2 · AI Infrastructure',sub:'Units 6–12'},
+  {k:'s3',name:'Section 3 · AI Operations',sub:'Units 13–14'}
+];
+const UNITS={1:'AI Transformation',2:'Introduction to AI',3:'Generative AI',4:'Accelerating AI with GPUs',5:'AI Software Ecosystem',6:'Data Center and Cloud',7:'Compute Platforms for AI',8:'AI Networking',9:'Storage for AI',10:'Energy Efficient Computing',11:'Reference Architectures',12:'AI in the Cloud',13:'Infrastructure Monitoring and Management',14:'Orchestration and Scheduling'};
+// cov: 2 = taught in depth, 1 = touched (from each lesson's Exam Angle objective map: High priority, or Medium at Explain/Choose depth = in depth)
+const L=[
+  {id:'L01-1',unit:1,part:'s1',title:'AI Transformation Across Industries',min:20,
+   sum:'Why every industry wants AI: healthcare, finance and automotive cases, and where the GPUs sit, from cloud to edge.',
+   cov:{'1.5':2,'1.4':2,'1.6':2,'1.2':1}},
+  {id:'L02-1',unit:2,part:'s1',title:'Introduction to Artificial Intelligence',min:25,
+   sum:'How AI grew from rules to agents, the four-step AI workflow, how neural networks learn, and NVIDIA software for production.',
+   cov:{'1.3':2,'1.4':2,'1.7':2,'1.1':2,'1.2':2,'1.5':1,'2.1':1,'2.2':1}},
+  {id:'L03-1',unit:3,part:'s1',title:'Generative AI Overview',min:20,
+   sum:'What generative AI and LLMs are, why they need GPUs, and how an enterprise customises and deploys them.',
+   cov:{'1.5':2,'1.4':2,'1.7':2,'1.6':2,'1.3':1,'1.2':1,'2.1':1}},
+  {id:'L04-1',unit:4,part:'s1',title:'Accelerating AI with GPUs',min:20,
+   sum:'GPU versus CPU architecture, how work is offloaded to the GPU, and NVIDIA server form factors and GPU families.',
+   cov:{'1.8':2,'2.1':2,'2.2':1,'2.3':1,'1.6':1}},
+  {id:'L05-1',unit:5,part:'s1',title:'AI Software Ecosystem',min:30,
+   sum:'The NVIDIA software stack from vGPU and CUDA up through frameworks, NGC, NVIDIA AI Enterprise and AI workflows, plus GPU Operator vs Base Command Manager.',
+   cov:{'1.1':2,'1.7':2,'1.6':2,'3.4':2,'3.3':1,'3.1':1,'3.2':1}},
+  {id:'L06-1',unit:6,part:'s2',title:'Data Center and Cloud',min:20,
+   sum:'The map of an AI data center: compute, networking, storage, power and cooling, the cloud option, and day-to-day operations.',
+   cov:{'2.4':2,'2.5':2,'2.3':2,'2.7':2,'3.1':2,'3.2':2,'2.1':1,'2.2':1,'2.6':1,'2.8':1,'2.9':1,'3.3':1,'1.6':1}},
+  {id:'L07-1',unit:7,part:'s2',title:'Compute Platform for AI',min:20,
+   sum:'The data center as the computer: NVIDIA’s full stack, the GPU, CPU and DPU pillars, and cloud vs OEM vs DGX.',
+   cov:{'1.1':2,'1.6':2,'2.10':2,'2.4':2,'2.5':1,'2.2':1,'1.2':1,'1.7':1,'1.8':1,'3.1':1}},
+  {id:'L07-2',unit:7,part:'s2',title:'GPUs and CPUs for AI',min:25,
+   sum:'Blackwell, Hopper and Ada Lovelace GPUs, the Arm-based Grace CPU, the GH200/GB200 superchips, and which GPU fits which workload.',
+   cov:{'1.8':2,'1.6':2,'2.1':2,'1.2':1,'2.2':1,'2.5':1,'3.4':1}},
+  {id:'L07-3',unit:7,part:'s2',title:'Multi-GPU Systems',min:25,
+   sum:'Scale up vs scale out, why PCIe became the bottleneck, and how NVLink, NVSwitch and the DGX H100 let GPUs work as one.',
+   cov:{'2.2':2,'2.5':2,'2.9':2,'2.1':2,'2.7':2,'1.6':1,'2.3':1,'2.6':1,'1.1':1}},
+  {id:'L07-4',unit:7,part:'s2',title:'Introduction to DPUs',min:25,
+   sum:'The DPU as the third pillar: BlueField-3 offloads, accelerates and isolates infrastructure work, plus DOCA and NVIDIA-Certified Systems.',
+   cov:{'2.10':2,'1.6':2,'2.5':2,'1.1':1,'2.9':1,'2.7':1,'1.8':1,'3.4':1}},
+  {id:'L08-1',unit:8,part:'s2',title:'Networking for AI',min:35,
+   sum:'The four networks in an AI data center, what AI traffic demands, why AI factories and AI clouds are wired differently, and a DGX SuperPOD’s five fabrics with training and inference traffic flows.',
+   cov:{'2.7':2,'2.8':2,'2.9':2,'2.5':2,'3.1':1,'2.10':1,'1.2':2,'2.2':1}},
+  {id:'L08-2',unit:8,part:'s2',title:'InfiniBand and Ethernet',min:35,
+   sum:'InfiniBand vs Ethernet, how RDMA skips the CPU and OS, RoCE for RDMA over Ethernet, GPUDirect RDMA straight to GPU memory, and a deep dive on choosing Quantum InfiniBand or Spectrum-X with performance data and case studies.',
+   cov:{'2.7':2,'2.8':2,'2.9':2,'1.6':2,'2.5':1,'2.2':1,'2.10':1}},
+  {id:'L08-3',unit:8,part:'s2',title:'NVIDIA Networking Portfolio',min:55,
+   sum:'NVLink to scale up, Quantum InfiniBand and Spectrum-X Ethernet to scale out, BlueField DPUs for north-south, plus SHARP and co-packaged optics. Deep dives: adaptive routing and congestion control step by step (InfiniBand vs Spectrum-X), BlueField-3 DPU vs SuperNIC with DOCA, what the “in-band” BlueField-3 is (in-band vs out-of-band management, and how storage and in-band share its ports), and BlueField-3 vs ConnectX-8 SuperNICs.',
+   cov:{'2.9':2,'2.7':2,'2.8':2,'2.10':2,'1.6':2,'2.2':2,'2.5':1,'2.3':1,'3.1':1}},
+  {id:'L09-1',unit:9,part:'s2',title:'Storage for AI',min:25,
+   sum:'Why AI needs fast, shared, scalable storage: local, NFS, parallel and object storage, multi-tier storage explained visually with product names for every tier, and how GPUDirect Storage feeds the GPUs.',
+   cov:{'2.5':2,'2.1':2,'2.2':2,'1.2':2,'2.7':1,'1.6':1,'2.4':1}},
+  {id:'L10-1',unit:10,part:'s2',title:'Energy Efficient Computing',min:30,
+   sum:'Power, cooling and space as one budget: why GPUs use less energy per job, heat density and cooling options, and colocation.',
+   cov:{'2.3':2,'2.6':2,'2.4':2,'2.2':2,'1.8':2,'2.5':1,'2.10':1,'1.6':1,'1.4':1,'3.4':1,'3.1':1}},
+  {id:'L11-1',unit:11,part:'s2',title:'Reference Architectures',min:35,
+   sum:'What a reference architecture is, how DGX BasePOD and SuperPOD are wired (InfiniBand vs Ethernet, what sits inside an SU, SU-to-SU via spines), and a linked flowchart for picking a blueprint.',
+   cov:{'2.2':2,'2.5':2,'2.7':2,'1.6':2,'1.1':2,'3.1':2,'2.9':1,'2.1':1,'2.10':1}},
+  {id:'L12-1',unit:12,part:'s2',title:'AI in the Cloud Unit Overview',min:14,
+   sum:'The route map for Unit 12: the five parts that follow and the six things you should be able to do at the end.',
+   cov:{'2.4':2,'1.6':2,'1.4':2,'1.1':1,'1.5':1,'3.2':1}},
+  {id:'L12-2',unit:12,part:'s2',title:'Introduction to AI in the Cloud',min:18,
+   sum:'Why building AI infrastructure yourself is hard (design, deployment, operations) and what renting it from the cloud changes.',
+   cov:{'2.4':2,'2.2':2,'3.2':1,'1.6':1,'1.4':1}},
+  {id:'L12-3',unit:12,part:'s2',title:'AI Use Cases in the Cloud',min:15,
+   sum:'The four ways the cloud helps AI teams, from model deployment to acceleration libraries, across the whole AI life cycle.',
+   cov:{'1.5':2,'1.7':2,'2.4':2,'1.6':2,'3.2':1,'1.2':1,'2.2':1,'3.4':1}},
+  {id:'L12-4',unit:12,part:'s2',title:'AI in the Cloud Considerations',min:18,
+   sum:'Cloud, on-prem or hybrid? Decide by AI maturity, watch cost and data gravity as you grow, and expect to end up hybrid.',
+   cov:{'2.4':2,'1.2':2,'2.2':2,'1.6':1,'1.4':1,'2.7':1}},
+  {id:'L12-5',unit:12,part:'s2',title:'Supported CSPs and Consumption Models',min:15,
+   sum:'The cloud providers NVIDIA works with, and how IaaS, PaaS and SaaS each take over more layers of the stack than on-prem.',
+   cov:{'2.4':2,'1.6':1,'3.4':1}},
+  {id:'L12-6',unit:12,part:'s2',title:'NVIDIA Solutions in the Cloud',min:25,
+   sum:'NVIDIA’s three-layer platform in the cloud: GPU VMs and VMIs, NVIDIA AI Enterprise via NGC, and NVIDIA-managed AI services.',
+   cov:{'2.4':2,'1.6':2,'1.1':2,'1.7':2,'2.1':1,'2.2':1,'3.2':1,'3.4':1}},
+  {id:'L13-1',unit:13,part:'s3',title:'AI Data Center Management and Monitoring',min:30,
+   sum:'The three jobs of running a cluster (provisioning, resource monitoring, workload monitoring) and Base Command Manager and Mission Control.',
+   cov:{'3.1':2,'1.6':2,'3.3':1,'3.2':2,'1.1':1,'2.5':1}},
+  {id:'L14-1',unit:14,part:'s3',title:'Orchestration, MLOps, and Job Scheduling',min:30,
+   sum:'Kubernetes vs Slurm, the GPU and Network Operators, Enroot and Pyxis, and where MLOps tools and NVIDIA Run:ai fit on top.',
+   cov:{'3.2':2,'1.6':2,'1.7':2,'1.1':2,'3.1':1,'2.5':1,'2.7':2,'1.2':1}}
+];
+
+const lab=id=>id.replace('-','.');
+const domOf=k=>DOM.find(d=>d.k===k);
+const objDom=Object.fromEntries(OBJ.map(o=>[o[0],o[1]]));
+L.forEach(l=>{
+  const lv={};
+  for(const [o,v] of Object.entries(l.cov)){const d=objDom[o];lv[d]=Math.max(lv[d]||0,v)}
+  l.doms=DOM.filter(d=>lv[d.k]).sort((a,b)=>lv[b.k]-lv[a.k]||b.w-a.w).map(d=>({...d,lv:lv[d.k]}));
+  l.core=Object.values(l.cov).filter(v=>v===2).length;
+});
+const status=o=>{const v=Math.max(0,...L.map(l=>l.cov[o]||0));return v===2?'ok':v===1?'thin':'gap'};
+const ST={ok:'Covered',thin:'Thin',gap:'Gap'};
+const counts={ok:0,thin:0,gap:0};OBJ.forEach(o=>counts[status(o[0])]++);
+
+/* hero */
+$('#upd').textContent=UPDATED;
+const units=new Set(L.map(l=>l.unit)).size;
+$('#stats').innerHTML=[
+  [L.length,'lesson pages in the hub'],
+  [`${units} of 14`,'course units covered'],
+  [`${counts.ok} of ${OBJ.length}`,'objectives covered in depth'],
+  [counts.gap?counts.gap:counts.thin,counts.gap?'objectives with no lesson yet':counts.thin===1?'objective only touched so far':'objectives only touched so far']
+].map(s=>`<div class="stat"><div class="big">${esc(s[0])}</div><div>${esc(s[1])}</div></div>`).join('');
+$('#doms').innerHTML=DOM.map(d=>{
+  const os=OBJ.filter(o=>o[1]===d.k);
+  return `<div class="row"><b>${esc(d.name)}</b><span class="w">${d.w}%</span>
+    <div class="cells">${os.map(o=>{const s=status(o[0]);return `<a href="#obj-${o[0].replace('.','-')}" class="${s==='ok'?'':s}" title="${esc(o[0]+' '+o[2]+' ('+ST[s]+')')}" aria-label="Objective ${esc(o[0])}: ${ST[s]}">${esc(o[0])}</a>`}).join('')}</div>
+    <div class="wbar" aria-hidden="true"><i style="width:${d.w/40*100}%"></i></div></div>`}).join('');
+
+/* lesson list */
+let dom='all';
+const seg=$('#seg');
+seg.innerHTML=[['all','All'],...DOM.map(d=>[d.k,d.name.replace('Essential AI Knowledge','Essential AI')])].map(b=>`<button data-v="${b[0]}" class="${b[0]==='all'?'on':''}">${esc(b[1])}</button>`).join('');
+const card=l=>`<article class="card" id="card-${l.id.toLowerCase()}" data-s="${esc((lab(l.id)+' unit '+l.unit+' '+UNITS[l.unit]+' '+l.title+' '+l.sum+' '+l.doms.map(d=>d.name).join(' ')).toLowerCase())}" data-d="${l.doms.map(d=>d.k).join(' ')}">
+  <div class="top"><span class="num">${esc(lab(l.id))}</span><span class="unit">Unit ${l.unit} · ${esc(UNITS[l.unit])} · part ${esc(l.id.split('-')[1])}</span></div>
+  <h4><a href="lessons/${esc(l.id)}.html">${esc(l.title)}</a></h4>
+  <p>${esc(l.sum)}</p>
+  <div class="chips">${l.doms.map(d=>`<span class="chip ${d.lv===2?'':'light'}">${esc(d.name)} · ${d.w}%${d.lv===2?'':' (light)'}</span>`).join('')}</div>
+  <div class="foot"><span class="small">About ${l.min} min read · ${l.core} objective${l.core===1?'':'s'} in depth</span><a class="btn" href="lessons/${esc(l.id)}.html">Open lesson</a></div>
+</article>`;
+$('#list').innerHTML=PARTS.map(p=>{
+  const ls=L.filter(l=>l.part===p.k);
+  return `<div class="part" data-p="${p.k}"><h3>${esc(p.name)}<span>${esc(p.sub)} · ${ls.length} lesson page${ls.length===1?'':'s'}</span></h3><div class="cols">${ls.map(card).join('')}</div></div>`}).join('');
+const filter=()=>{
+  const q=$('#q').value.trim().toLowerCase();let shown=0;
+  document.querySelectorAll('#list .card:not(.next)').forEach(c=>{
+    const ok=(!q||c.dataset.s.includes(q))&&(dom==='all'||c.dataset.d.split(' ').includes(dom));
+    c.hidden=!ok;if(ok)shown++});
+  document.querySelectorAll('#list .part').forEach(p=>p.hidden=![...p.querySelectorAll('.card')].some(c=>!c.hidden));
+  $('#empty').style.display=shown?'none':'block';
+};
+$('#q').addEventListener('input',filter);
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dom=b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));filter()});
+
+/* coverage table */
+let weak=false;
+const drawCov=()=>{
+  const us=[...new Set(L.map(l=>l.unit))];
+  let h=`<thead><tr><th class="o"></th>${us.map(u=>{const n=L.filter(l=>l.unit===u).length;return `<th class="u" colspan="${n}" title="${esc(UNITS[u])}">U${u}</th>`}).join('')}<th></th></tr><tr><th class="o">Exam objective</th>${L.map(l=>`<th class="l"><a href="lessons/${esc(l.id)}.html" title="${esc(l.title)}">${esc(lab(l.id))}</a></th>`).join('')}<th>Status</th></tr></thead><tbody>`;
+  DOM.forEach(d=>{
+    const os=OBJ.filter(o=>o[1]===d.k&&(!weak||status(o[0])!=='ok'));
+    if(!os.length)return;
+    h+=`<tr class="dh"><td colspan="${L.length+2}">${esc(d.name)} · ${d.w}%</td></tr>`;
+    h+=os.map(o=>{const s=status(o[0]);return `<tr id="obj-${o[0].replace('.','-')}"><td class="obj"><b>${esc(o[0])}</b>${esc(o[2])}</td>${L.map(l=>{const v=l.cov[o[0]]||0;return `<td class="c">${v===2?'<span class="on" aria-label="in depth"></span>':v===1?'<span class="lt" aria-label="touched"></span>':''}</td>`}).join('')}<td><span class="st ${s}">${ST[s]}</span></td></tr>`}).join('');
+  });
+  $('#cov').innerHTML=h+'</tbody>';
+};
+$('#covsum').textContent=`${counts.ok} covered · ${counts.thin} thin · ${counts.gap} gap${counts.gap===1?'':'s'}`;
+$('#covseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;weak=b.dataset.v==='weak';$('#covseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawCov()});
+drawCov();
+
+
+/* practice exams (quiz banks live in quizzes/; keep this block when rebuilding the hub) */
+const EXAMS=[
+  {id:'mock-1',title:'Mock exam 1',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'Full-length mock across all 22 objectives, each tested at least twice.'},
+  {id:'mock-2',title:'Mock exam 2',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A second full-length mock: 50 new questions across all 22 objectives.'},
+  {id:'mock-3',title:'Mock exam 3',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A third full-length mock: 50 new questions on new concepts across all 22 objectives.'},
+  {id:'drill-eak',title:'Drill: Essential AI Knowledge',n:64,doms:'Essential AI Knowledge · 38%',built:false,sum:'Eight questions on each of the eight objectives.'},
+  {id:'drill-infra',title:'Drill: AI Infrastructure',n:80,doms:'AI Infrastructure · 40%',built:false,sum:'Eight questions on each of the ten objectives.'},
+  {id:'drill-ops',title:'Drill: AI Operations',n:32,doms:'AI Operations · 22%',built:false,sum:'Eight questions on each of the four objectives.'}
+];
+const ls=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+$('#exams').innerHTML=EXAMS.map(x=>{
+  const h=ls(`nca-quiz:${x.id}:history`)||[],last=h[h.length-1],sess=x.built?ls(`nca-quiz:${x.id}:session`):null;
+  const answered=sess&&sess.order?sess.order.filter(id=>(sess.ans&&sess.ans[id]||[]).length).length:0;
+  return `<article class="ex ${x.built?'':'soon'}" id="ex-${x.id}">
+   <div class="top"><span class="qn">${x.n}</span><span class="small">questions</span>${sess?'<span class="paused">Paused</span>':''}</div>
+   <h4>${esc(x.title)}</h4><p>${esc(x.sum)}</p>
+   <div class="chips"><span class="chip ${x.built?'':'light'}">${esc(x.doms)}</span></div>
+   <div class="last">${x.built?(last?`Last score <b>${last.correct}/${last.total} (${last.pct}%)</b> · ${esc(new Date(last.at).toLocaleDateString())}`:'Not attempted yet'):'Not built yet'}</div>
+   <div class="foot">${x.built?(sess?`<a class="btn" href="quizzes/quiz.html#${x.id}-resume">Resume (${answered}/${sess.order.length})</a><a class="btn ghost" href="quizzes/quiz.html#${x.id}">Details</a>`:`<a class="btn" href="quizzes/quiz.html#${x.id}">Start</a>`):''}</div>
+  </article>`}).join('');
+
+/* hash routing: #l07-1 opens the lesson, #card-l07-1 highlights its card, #obj-2-9 highlights a row */
+const route=()=>{
+  const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  if(h==='practice'){const go=()=>$('#practice').scrollIntoView({block:'start'});go();if(document.fonts)document.fonts.ready.then(go);return}
+  const n=$('#notice');n.style.display='none';
+  let m=h.match(/^l(\d{1,2})-(\d+)$/);
+  if(m){
+    const id='L'+m[1].padStart(2,'0')+'-'+m[2];
+    if(L.some(l=>l.id===id)){location.replace('lessons/'+id+'.html');return}
+    n.textContent=`Lesson ${+m[1]}.${m[2]} isn't in the hub yet. Build its page, then update the master page.`;n.style.display='block';
+    $('#lessons').scrollIntoView({behavior:reduce?'auto':'smooth'});return;
+  }
+  m=h.match(/^(card-l\d{2}-\d+|obj-\d-\d+)$/);
+  if(m){
+    if(h.startsWith('obj-')&&weak&&!document.getElementById(h)){weak=false;$('#covseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v==='all'));drawCov()}
+    const el=document.getElementById(h);if(!el)return;
+    el.hidden=false;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    const cls=el.tagName==='TR'?'flash':'hit';el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),2400);
+  }
+};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

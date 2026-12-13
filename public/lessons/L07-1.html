@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L07.1 · Compute Platform for AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: the data center as one computer, explored layer by layer
+   PICTURE: clickable concept map in the hero; stack explorer, pillar sorter, platform chooser, lifecycle stepper below
+   COLOUR and TYPE: design-system tokens; green = accelerated / NVIDIA path (GPU, DPU), blue = traditional baseline (CPU, regular server); Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.pc:focus-visible,.task:focus-visible,.box:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+/* hero concept map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+#mapOut{margin-top:6px}
+.road{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.road span{font-size:14px;padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.road span.here{background:var(--g);color:#0b1400;border-color:transparent;font-weight:700}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* stack explorer */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pc{font:600 14px Inter,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);cursor:pointer;min-height:36px}
+.layer.hw .pc{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.pc.on{outline:3px solid var(--g);outline-offset:1px}
+.pc i{font-style:normal;color:var(--a);margin-left:4px}
+#stackOut h4{margin:0 0 4px}
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.pil{border-radius:14px;padding:16px;border:2px solid transparent;transition:border-color .2s}
+.pil.gpu,.pil.dpu{background:var(--gsoft)}
+.pil.cpu{background:var(--bsoft)}
+.pil h4{margin:0 0 4px;font-size:20px}
+.pil.gpu h4,.pil.dpu h4{color:var(--gt)}.pil.cpu h4{color:var(--b)}
+.pil p{font-size:15px;margin:0}
+.pil.hit{border-color:var(--ink)}
+.pil .say{display:block;margin-top:8px;font-size:14px;font-weight:600;min-height:1.5em}
+.tasks{display:flex;flex-wrap:wrap;gap:8px}
+.task{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.task.on{border-color:var(--ink);background:var(--panel)}
+.task.done::after{content:" ✓";color:var(--gt);font-weight:700}
+#pilOut{margin-top:12px;font-size:15px}
+/* anatomy */
+.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:12px 0}
+.srv div{border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;background:var(--bg);border:1.5px solid var(--line)}
+.srv div small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.srv div.new{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.srv div.old{border-color:var(--b);background:var(--bsoft);color:var(--b)}
+/* platforms */
+.plat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.plat .card{border:2px solid transparent}
+.plat .card.hit{border-color:var(--g);background:var(--gsoft)}
+.plat .card .k{font-size:13px;color:var(--mute);font-weight:600}
+.plat .card h4{margin:2px 0 6px}
+.verdict{font:700 20px/1.25 "Inter Tight",sans-serif;color:var(--gt);margin:10px 0 4px}
+/* lifecycle */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 6px;position:relative}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 10px 12px;min-height:44px;position:relative}
+.box .w{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.box b{display:block;font:700 15px/1.2 "Inter Tight",sans-serif;margin:2px 0}
+.box small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hot b{color:var(--gt)}
+.box .n{position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--gt)}
+.loop{font-size:14px;color:var(--mute);border:1.5px dashed var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 12px 6px;text-align:center;margin:0 0 14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+#flowOut h4{margin:0 0 6px;font-size:19px}
+#flowOut dl{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr);margin:0;font-size:15px}
+#flowOut dt,#flowOut dd{padding:7px 0;border-bottom:1px solid var(--line);margin:0}
+#flowOut dt{font-weight:700;color:var(--mute);padding-right:10px}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .loop{border:1.5px dashed var(--line);border-radius:12px}
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .plat,.pillars{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.layer,.trap .row{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl,#flowOut dl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt,#flowOut dt{border-bottom:0;padding-bottom:0}
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l07-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L06-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L06.1</a><a href="L07-2.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L07.2 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 7.1 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 7 study guide · Lesson 7.1</div>
+  <h1>The data center platform: how NVIDIA builds compute for AI</h1>
+  <p class="lead">This lesson opens Unit 7, "Compute Platforms for AI". It answers three questions: why NVIDIA treats the whole data center as one computer, what the GPU, CPU and DPU each do in it, and where you can get accelerated computing, from the cloud to the edge.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 7 · Compute Platforms for AI</span>
+    <span class="chip">Video: "Data Center Platform", 6 min 38 s</span>
+    <span class="chip">Reading time: about 20 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">AI Operations · 22% (light touch)</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+
+  <h3>Lesson at a glance</h3>
+  <p>Modern AI work is too big for one server, so NVIDIA argues that <b>the data center itself is the new unit of computing</b>. Making it fast is a <b>full-stack</b> job: chips, systems, system software, libraries and application frameworks all have to be tuned together. Inside that data center three processors share the work: the <b>GPU</b> does massively parallel maths, the <b>CPU</b> runs general application logic, and the <b>DPU</b> takes over data-heavy infrastructure jobs such as networking, storage and security. You can rent this power from a cloud provider, buy servers from an OEM, or buy NVIDIA's own <b>DGX</b> systems. An AI project typically moves from cloud experiments to a workstation, then to data-center training, and finally to inference at the edge.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Which of the three pillars (GPU, CPU, DPU) should handle a given task, and why?</li>
+      <li>Which layer of NVIDIA's full stack does a product such as CUDA, DOCA, Magnum IO or Merlin belong to?</li>
+      <li>For a given customer, is cloud, an OEM server or a DGX system the best way to get accelerated compute?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>The data center is the computer</b><span>Accelerated computing is a full-stack, data-center-scale problem</span></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>Full stack</b><span>Hardware → system software → libraries → frameworks → apps</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>Three pillars</b><span>GPU + CPU + DPU</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>Accelerated server</b><span>A traditional server plus GPU and DPU</span></button>
+    <button class="node" data-k="3" style="grid-area:e"><b>Where to get it, and the path to production</b><span>Cloud · OEM · DGX → cloud to edge</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <h3>Where this lesson sits in Unit 7</h3>
+  <div class="road" aria-label="Unit 7 lessons">
+    <span class="here">7.1 Data center platform</span><span>7.2 GPUs and CPUs for AI data centers</span><span>7.3 Multi-GPU systems</span><span>7.4 Introduction to DPUs</span><span>7.5 NVIDIA-Certified Systems</span>
+  </div>
+  <p class="small">From the course's "Objectives" and "Coming up next" slides. This lesson covers the first unit objective: indicate the key components and features of the NVIDIA data center platform. The others come in 7.2–7.5.</p>
+
+  <div class="tip"><b>Exam angle:</b> this lesson is mostly <b>AI Infrastructure (40%)</b>: DPU purpose, on-prem vs cloud, cluster components. It also feeds <b>Essential AI Knowledge (38%)</b>: the NVIDIA software stack and "what is this NVIDIA solution for". Expect "which component/product fits this scenario" questions, not spec sheets.</div>
+  <p class="small"><b>How to read this page:</b> green = the accelerated / NVIDIA side (GPU, DPU, accelerated server) · blue = the traditional baseline (CPU, regular server) · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · <span class="nu" style="margin:0">Name update</span> = the video's name has changed or needs care · grey <span class="src" style="margin:0">From the video</span> = content from the course.</p>
+</section>
+
+<!-- ================= FULL STACK ================= -->
+<section id="fullstack" data-nav="Full stack platform">
+  <h2>Accelerated computing is a full-stack, data-center-scale problem</h2>
+  <p class="why"><b>Why this matters:</b> exam questions often name a product and ask what it does. Knowing which layer it lives in answers most of them.</p>
+
+  <p><span class="src" style="margin:0 0 6px">From the video · 1:08–2:38</span></p>
+  <p>Data centers now tackle the world's big scientific, industrial and big-data problems with <b>HPC (high-performance computing)</b> and AI. NVIDIA describes the job of making them fast in two phrases:</p>
+  <div class="cols">
+    <div class="card"><h4>A full-stack challenge</h4><p>Speed does not come from one fast chip. You must tune and integrate every layer, from silicon to system software to libraries to the application, for each type of workload.</p></div>
+    <div class="card"><h4>A data-center-scale challenge</h4><p>One AI application now spreads across many servers, switches and storage systems. So the whole data center behaves like one computer, and every part of it has to be optimised.</p></div>
+  </div>
+  <p><b>Analogy:</b> think of a car factory. A faster robot arm (a faster GPU) helps little if parts arrive late (network), the warehouse is slow (storage) or the scheduling software is poor. You tune the whole line, not one machine.</p>
+
+  <h3>Explore the stack</h3>
+  <p class="small">Redrawn from the course slide "Full Stack Platform for Accelerated Computing". Click any item to see what it is. Amber marks <span style="color:var(--a)">●</span> show items with a name note.</p>
+  <div class="layers" id="stack"></div>
+  <div class="panel" id="stackOut" aria-live="polite"></div>
+
+  <p>Reading the slide from the bottom up:</p>
+  <ol>
+    <li><b>Hardware.</b> Chips (GPU, CPU, DPU, NIC, switch, SoC) are combined into system families such as DGX, HGX and RTX.</li>
+    <li><b>System software.</b> Magnum IO, DOCA, Base Command and Forge run the infrastructure: they move data, program DPUs and manage clusters.</li>
+    <li><b>Platform and acceleration libraries.</b> <b>CUDA</b> is the programming model for GPUs, and <b>DOCA</b> plays the same role for DPUs. <b>CUDA-X</b> libraries sit on CUDA and speed up developers' code without them writing low-level GPU code.</li>
+    <li><b>Application frameworks.</b> Ready-made toolkits for a domain: <b>Riva</b> for conversational (speech) AI, <b>DRIVE</b> for autonomous vehicles, <b>Merlin</b> for recommender systems, and more.</li>
+    <li><b>Applications.</b> What customers build on top: medical imaging, speech AI, recommenders, cybersecurity, robotics, autonomous vehicles and so on.</li>
+  </ol>
+
+  <div class="def"><b>Definition: CUDA vs DOCA</b>CUDA is NVIDIA's programming model for GPUs. DOCA is NVIDIA's programming model (software framework) for DPUs. The video pairs them on purpose: same idea, different processor.</div>
+
+  <div class="tip"><b>Don't mix these up:</b> CUDA-X is <i>libraries built on CUDA</i>, not a newer CUDA. Magnum IO is about <i>moving data</i> (storage and network IO), not about computing. Base Command is <i>management</i>, not a programming model.</div>
+
+  <h3>Example: one recommender, every layer</h3>
+  <p>An online shop wants "customers also bought" suggestions. Its data scientists use <b>Merlin</b> (framework). Merlin calls <b>CUDA-X</b> libraries, which run on <b>CUDA</b>. Training data streams from storage through <b>Magnum IO</b>, and BlueField DPUs programmed with <b>DOCA</b> handle network and security traffic. The jobs run on a <b>DGX</b> cluster managed by <b>Base Command Manager</b>. If any one layer is slow, the whole recommender is slow. That is the full-stack argument.</p>
+
+  <div class="extra"><b>Added context: what the newer NVIDIA pages say</b>
+    <p>NVIDIA calls <b>Magnum IO</b> the IO subsystem of the modern data center: storage IO, network IO, in-network compute and IO management for multi-GPU, multi-node systems (<a href="https://www.nvidia.com/en-us/data-center/magnum-io/">nvidia.com</a>). <b>DOCA</b> is now described as the unified software platform for BlueField DPUs <i>and</i> ConnectX SuperNICs (<a href="https://www.nvidia.com/en-us/networking/products/software/doca/">nvidia.com</a>). <b>CUDA-X</b> is a collection of microservices, libraries and tools built on CUDA (<a href="https://www.nvidia.com/en-us/technologies/cuda-x/">nvidia.com</a>).</p>
+  </div>
+
+  <details><summary>Go deeper: the hardware system families on the slide</summary>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Name on slide</th><th>What it is today (per NVIDIA's sites)</th><th>Think of it for…</th></tr></thead>
+      <tbody>
+        <tr><td>RTX</td><td>NVIDIA's platform for ray tracing and AI-powered graphics; professional GPUs are sold as RTX PRO.</td><td>Graphics, visualisation, workstations</td></tr>
+        <tr><td>DGX</td><td>NVIDIA's own complete AI systems (hardware + software), e.g. DGX B300.</td><td>Turnkey AI training and inference</td></tr>
+        <tr><td>HGX</td><td>GPU baseboard platform (GPUs + NVLink) that server makers build their own servers around.</td><td>OEM AI/HPC servers</td></tr>
+        <tr><td>EGX <span class="nu">Name update</span></td><td>Accelerated platform from data center to edge. Pages still exist, but newer edge pages lead with Jetson and IGX.</td><td>Edge inference (older material)</td></tr>
+        <tr><td>OVX</td><td>Computing systems for NVIDIA Omniverse digital twins and simulation.</td><td>Digital twins, 3D simulation</td></tr>
+        <tr><td>AGX</td><td>Family for autonomous machines; e.g. DRIVE AGX is the in-vehicle computer for self-driving cars; Jetson AGX modules for robots.</td><td>Cars, robots, embedded AI</td></tr>
+        <tr><td>MLNX <span class="nu">Name update</span></td><td>Mellanox networking, now NVIDIA Networking (ConnectX, BlueField, Quantum InfiniBand, Spectrum Ethernet).</td><td>Data-center networking</td></tr>
+      </tbody></table></div>
+    <p class="small">Added context. Sources: <a href="https://www.nvidia.com/en-us/technologies/rtx/">RTX</a>, <a href="https://www.nvidia.com/en-us/data-center/dgx-b300/">DGX B300</a>, <a href="https://www.nvidia.com/en-us/data-center/hgx/">HGX</a>, <a href="https://www.nvidia.com/en-eu/data-center/products/egx/">EGX</a>, <a href="https://blogs.nvidia.com/blog/third-generation-ovx-computing-systems/">OVX</a>, <a href="https://www.nvidia.com/en-us/deep-learning-ai/products/agx-systems/">AGX</a>, <a href="https://blogs.nvidia.com/blog/building-the-new-nvidia-together/">Mellanox</a>.</p>
+  </details>
+</section>
+
+<!-- ================= PILLARS ================= -->
+<section id="pillars" data-nav="Three pillars">
+  <h2>GPU, CPU and DPU: the three pillars of the accelerated data center</h2>
+  <p class="why"><b>Why this matters:</b> "which processor should handle this task?" is one of the most predictable question types for this unit.</p>
+  <p><span class="src" style="margin:0">From the video · 2:38–3:28</span></p>
+  <p>The slide's subtitle sums it up: <b>the accelerated data center is the new unit of computing</b>, and it stands on three pillars. Each does what it is best at, so none is wasted on the wrong kind of work.</p>
+
+  <div class="pillars" id="pillars3">
+    <div class="pil gpu" data-p="gpu"><h4>GPU</h4><p><b>Accelerated computing.</b> Parallel processing at enormous scale, as graphics and AI need. Slide note: every workload will benefit from accelerated AI.</p><span class="say"></span></div>
+    <div class="pil cpu" data-p="cpu"><h4>CPU</h4><p><b>General-purpose computing.</b> Runs ordinary application logic, especially single-threaded work it is good at, plus the operating system.</p><span class="say"></span></div>
+    <div class="pil dpu" data-p="dpu"><h4>DPU</h4><p><b>Software-defined, hardware-accelerated.</b> Takes over data-intensive infrastructure tasks: networking, security and storage, for example communications processing, compression and encryption.</p><span class="say"></span></div>
+  </div>
+
+  <div class="def"><b>Definition: DPU (data processing unit)</b>A processor that offloads and accelerates data-center infrastructure work (moving, securing and storing data) so the CPU and GPU can spend their time on applications. NVIDIA's DPU product line is BlueField, programmed with DOCA.</div>
+  <div class="def cpudef"><b>Definition: CPU (central processing unit)</b>The general-purpose processor in every server. Few, powerful cores that handle varied, sequential logic well.</div>
+
+  <p><b>Analogy:</b> a busy restaurant. The CPU is the head chef who runs the kitchen and handles unusual orders one at a time. The GPU is a brigade of line cooks all chopping and frying the same dish in parallel. The DPU is the logistics and security team at the back door: checking deliveries, packing takeaway orders and guarding the door, so the cooks never stop cooking.</p>
+
+  <h3>Try it: who should handle this task?</h3>
+  <p class="small">Pick a task. The pillar that should own it lights up, with the reason.</p>
+  <div class="tasks" id="tasks"></div>
+  <div id="pilOut" class="panel" aria-live="polite"></div>
+
+  <div class="extra"><b>Added context: the NVIDIA products behind each pillar</b>
+    <p><b>GPU:</b> e.g. the Blackwell Ultra GPUs in DGX B300. <b>CPU:</b> NVIDIA also makes its own Arm-based data center CPU, <b>Grace</b> (72 Arm cores, LPDDR5X memory), used in Grace Hopper and Grace Blackwell systems (<a href="https://docs.nvidia.com/dccpu/index.html">docs.nvidia.com</a>). <b>DPU:</b> NVIDIA BlueField, whose DOCA framework lets it offload, accelerate and isolate networking, security and storage (<a href="https://developer.nvidia.com/networking/doca/overview">developer.nvidia.com</a>). Lessons 7.2 and 7.4 go deeper on each.</p>
+  </div>
+  <div class="tip"><b>Exam angle:</b> keywords such as <i>offload, infrastructure, encryption, firewall, storage virtualisation, isolate</i> point to the <b>DPU</b>. <i>Parallel, matrix maths, training, rendering</i> point to the <b>GPU</b>. <i>Operating system, general application logic, serial work</i> point to the <b>CPU</b>.</div>
+</section>
+
+<!-- ================= ANATOMY ================= -->
+<section id="anatomy" data-nav="Accelerated system">
+  <h2>An accelerated server is a traditional server plus a GPU and a DPU</h2>
+  <p class="why"><b>Why this matters:</b> it shows what physically changes when a data center becomes "accelerated", which helps with cluster-component questions.</p>
+  <p><span class="src" style="margin:0">From the video · 3:28–4:00</span></p>
+  <p>The video calls the accelerated system <b>the next phase in the evolution of computers</b>. Its analogy: today every smartphone has dedicated processors for graphics and AI. In the same way, every server and workstation will carry compute accelerators for AI, visualisation and autonomous machines. Many will also carry DPUs, which accelerate the network, storage and security services that cloud-native and cloud computing rely on.</p>
+
+  <figure><div class="shot"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgICAkICQsLCwsLCw0MDQ0NDQ0NDQ0NDQ0ODg4REREODg4NDQ4OEBARERITEhERERETExQUFBgYFxccHB0iIin/xAC8AAEAAgMBAQEAAAAAAAAAAAAABQMGBwQCAQgBAQEAAwEBAAAAAAAAAAAAAAABBAMCBQYQAAEDAgMEBQQMCgcHAwMDBQEAAgMEERIhBVExQRMigXFhBhSRMlIjQnIHFcGSsmLRsaHTdIJTVEMzJDXw1FXhk5RzY8IWNoOz8TSiF7TSwyU3dWSFRKNFJhEBAAICAAQFAgUEAwEBAAAAAAECAxESMQQhUWFxQSITgZEyQrHBoeFS0WIFcpIU/8AAEQgCMASwAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8A3+iIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIim4NiIibgERFQREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB8O4qL0Mk6VQkm5NNDmfcBSh3FRWhfwmg/FofmBBLIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICxrWHyT1lJRCR0bJbmQtyJGz7islWOaxDNHV0tbHG6UQ3D2t9K3cOsrG6rf0/Lirxa8N9+Xdqy74fLcb9FdPTtoq5op6xjondGSGSUF+Ld0QOO7v4KPZBTVOpVzamZ0bWv6PsgZnc3371ZTwCv1OKeGkfTxRkvke8WL33vuuRv2K2k0+Kq1Ov8oiLmh12E4mjNx3EEXWHwWycERWNcdtb3w64fTbTqZ1qO3FPPeuTkp5pPItTibI6WGK3KkJ+luB7ApcOP8Au+TfPyc53zUhUafH5DLTU7Gx4mmwHrb8zvPaVjfllSNP+DzRz87CY726Nr77/wAjvXU1th3WdzvHw11uflvksxNdxPvXUerItFJOnU5OfRPzipRcWnU7qWjhid6TWdK205kLtXoY41SseFY/ZkV5R6QIiLt0IiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiD4dxUXof8ACaD8Wh+YFKHcVF6F/CaD8Wh+YEEqiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIo3UpnsibDE601S7kxnPo3F3yfkMDnDvsOK+N0fT2tA8nabAC5LiTbaSbk95QSaKO+CNP/R4/v+tPgjT/ANHj+/60EiijvgjT/wBHj+/60+CNP/R4/v8ArQSKKO+CNP8A0eP7/rT4I0/9Hj+/60EiijvgjT/0eP7/AK19GlUDSCKdgINxv3jrQSCIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIvlwg+oiICIiAiIgIiICL5cL6gIl0QEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREHw7iorQv4TQfi0PzApU7iorQv4TQfi0PzAglkREBERAREQEVM88VMwySvDGi1yd2a54tToZnBjKiMuO4Xtfsva64nJSs6m0RPhtOKsdpmHci5aitpqTDzpWx4r4b8bb/ALV8p6+kqiRDMyQjeAc+229PqU3rijfhvv8AgcVd63DrRURVMEz3sjeHOjNnge1PekdVBNI+Njw58eTwL9FWL1nXeO/LzNwvREXSiIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIijtSmeyJsURImqHcmMjey46Uv/AC2Au7QBxQVUf73VS1f6tl6en2FrXeyyflSDCO6MHipZVQQsp4mRMFmxtDWjuAsrUBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAWqvGD9NHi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RUapDUNEFDPFLPKcDSwh4ib7aZ+G9gwbr+k6zeKmMDfVHmX0NA3ABBTTU8dJCyGMENYLC+ZO0uPFxOZPEm6vREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQfDuKitC/hNB+LQ/MClTuKitC/hNB+LQ/MCCWREQEREBERAREQEREEb8MaZ+mU396z60+GNM/TKb+9Z9akMDfVHmTA31R5ggj/AIY0z9Mpv71n1p8MaZ+mU396z61IYG+qPMEwN9UeYII/4Y0z9Mpv71n1p8MaZ+mU396z61IYG+qPMEwN9UeYII/4Y0z9Mpv71n1p8MaZ+mU396z61IYG+qPMEwN9UeYII/4Y0z9Mpv71n1p8MaZ+mU396z61IYG+qPMEwN9UeYII/wCGNM/TKb+9Z9afDGmfplN/es+tSGBvqjzBMDfVHmCCP+GNM/TKb+9Z9afDGmfplN/es+tSGBvqjzBMDfVHmCCP+GNM/TKb+9Z9a5ea3V6lrY3B9LTlsj3tN2TTDNkYIyIj9N+/pYRwKmsDfVHmC+gAbskH1ERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB8O4qL0P+E0H4tD8wKUO4qL0L+E0H4tD8wIJVERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQfDuKitC/hNB+LQ/MClTuKitC/hNB+LQ/MCCWREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREHw7iovQ/4TQfi0PzApQ7iovQv4TQfi0PzAglUREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERB8O4qK0L+E0H4tD8wKVO4qK0L+E0H4tD8wIJZERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREHA7VNPaS01dMCDYgzRggjgRiX1uqae9wa2rpiSQABNHck7gBi3rTfjbwHpul6ZXarFPVOm5jX4XOj5d5ZgDkIwbDEbZqzwX4D0zUNO07VnzVTZsfNwtdHy8UUxtkYybHCL5oN3ItaVfvnaXR1VZSvpKx0tLK+ENYGO5rmPLSW9LogWv0uHBSlL45op9Em1eSkrYYYX4MJjDjIcv2bmnCW3Ni52EA5IM3Ratp/fU0t80bKmiraRkhsJnta5g+kQDe20txLM9e8Saf4eoBW1LnOY8gRNjs58pcLgMuQN2dyQEEzNUQUzcU0scTSbYpHNYL7LuIC8y1dNAxr5Joo2P9Fz3ta11xfokkA5Z5L8/wDjPxvReJtIjgjp6mmlbUMkaJQC2SPA8Esc08LjeBvyWbeKZNFh8M6M7VoKqeLDTNjbTOa1wf5Kczic0YbA9aDaIcHAEEEEXBGYI2jaF5kljhYXyOaxrc3OcQ1oHeTkFp7x/wCIDp+jaXTUElXSvljgnjexxbanERaI5Htd6Xo5ZjJTlP4g03XfCVZJUxVkkNNAyKqBwsmlc1jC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/kxfMC6lXFGIo2MbuY1rR2NFlYgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIOWsoqXUIHU9VCyeJ9sUbxdpwkEXHcQCvtJR01BC2GmhjgjbuZG0MaOocTxK6UQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREHiSOOVpbIxr2ne1wDh5jkvQaGgAAADcBkAvqICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIg//Z" alt="Two cut-away rack servers. Left, traditional system: regular NIC, system memory, CPU and internal drives. Right, accelerated system: the same CPU, system memory and internal drives, plus a gold GPU card and a DPU in place of the regular NIC." loading="lazy" width="1200" height="560"></div>
+  <figcaption>From the course slide "Anatomy of an Accelerated System" (3:55). Kept as a screenshot because the labelled hardware is clearer than a redraw. Notice the DPU replaces the regular NIC.</figcaption></figure>
+
+  <h3>Compare the parts list</h3>
+  <div class="seg" role="group" aria-label="Server type"><button class="on" data-s="acc">Accelerated system</button><button data-s="trad">Traditional system</button></div>
+  <div class="srv" id="srv"></div>
+  <p class="small" id="srvNote"></p>
+
+  <h3>Example</h3>
+  <p>A bank replaces ten CPU-only fraud-scoring servers with two accelerated servers. The GPUs score transactions in parallel. The DPUs encrypt traffic and enforce firewall rules at line speed, so the CPUs only run the banking application. The bank gets the same work done with fewer servers, less floor space and less power.</p>
+</section>
+
+<!-- ================= PLATFORMS ================= -->
+<section id="platforms" data-nav="Where to get compute">
+  <h2>Three ways to get accelerated compute: cloud, OEM servers or DGX</h2>
+  <p class="why"><b>Why this matters:</b> the blueprint asks you to weigh on-prem against cloud, and to pick the right NVIDIA solution for a customer.</p>
+  <p><span class="src" style="margin:0">From the video · 4:00–4:48</span></p>
+
+  <div class="plat" id="plat">
+    <div class="card" data-c="cloud"><span class="k">Option 1</span><h4>Cloud service providers (CSPs)</h4><p>GPU computing from AWS, Microsoft Azure, Google Cloud, Oracle Cloud, Alibaba Cloud, Baidu AI Cloud, Tencent Cloud, IBM Cloud and others. You use the infrastructure <b>without managing or maintaining it</b>. The course covers cloud in a later unit.</p></div>
+    <div class="card" data-c="oem"><span class="k">Option 2</span><h4>OEM systems</h4><p>GPU-accelerated servers from your <b>OEM (original equipment manufacturer)</b> of choice, such as Dell, HPE and Lenovo. NVIDIA works with many established, certified vendors, so you can build from readily available parts.</p></div>
+    <div class="card" data-c="dgx"><span class="k">Option 3</span><h4>NVIDIA DGX systems</h4><p><b>Purpose-built</b> with optimised compute, networking and storage, scaling from single DGX systems to <b>DGX BasePOD</b><span class="nu" title="The slide's icon says DGX POD; the official name is DGX BasePOD">Name update</span> and <b>DGX SuperPOD</b> clusters. Customers also get <b>NVIDIA's expertise</b> for deployment and maintenance.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Compute Platforms for Accelerated AI". Logos omitted.</p>
+
+  <h3>Try it: which option fits best?</h3>
+  <div class="seg" role="group" aria-label="Customer scenario" id="scen"></div>
+  <div class="panel" aria-live="polite"><div class="small" id="scenQ"></div><div class="verdict" id="scenV"></div><div id="scenW" style="font-size:15px"></div></div>
+
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Question</th><th>Cloud (CSP)</th><th>OEM server</th><th>DGX</th></tr></thead>
+    <tbody>
+      <tr><td>Who runs the hardware?</td><td>The provider</td><td>You (with OEM support)</td><td>You, backed by NVIDIA expertise</td></tr>
+      <tr><td>Time to first GPU</td><td>Minutes</td><td>Weeks (procure, install)</td><td>Weeks, but pre-integrated</td></tr>
+      <tr><td>Main strength</td><td>No build, pay as you go, anywhere</td><td>Choice of vendor, fits existing estate</td><td>Fully optimised stack, single vendor</td></tr>
+      <tr><td>Watch out for</td><td>Ongoing cost, data location rules</td><td>Integration effort is yours</td><td>Highest up-front investment</td></tr>
+    </tbody></table></div>
+  <p class="small">Summary table built from the video's three options; the "time" and "watch out for" rows are general industry reasoning, not course figures.</p>
+
+  <div class="extra"><b>Added context: BasePOD vs SuperPOD, and certified systems</b>
+    <p><b>DGX BasePOD</b> is NVIDIA's prescriptive reference architecture for enterprises, showing how compute, networking, storage and software fit together (<a href="https://docs.nvidia.com/dgx-basepod/index.html">docs.nvidia.com</a>). <b>DGX SuperPOD</b> is built from <b>scalable units (SUs)</b> of DGX systems with InfiniBand and Ethernet networking, management nodes and storage, and scales to thousands of nodes (<a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/dgx-superpod-architecture.html">docs.nvidia.com</a>). For OEM servers, NVIDIA keeps a list of <b>NVIDIA-Certified Systems</b> that passed its tests (<a href="https://docs.nvidia.com/certification-programs/latest/nvidia-certified-systems.html">docs.nvidia.com</a>); Lesson 7.5 covers this.</p>
+  </div>
+  <div class="tip"><b>Exam angle:</b> "no need to build or maintain a data center" → <b>cloud</b>. "Wants NVIDIA's own turnkey, fully optimised system plus NVIDIA expertise" → <b>DGX</b>. "Must buy from its existing server vendor" → <b>OEM (NVIDIA-Certified)</b>.</div>
+</section>
+
+<!-- ================= LIFECYCLE ================= -->
+<section id="lifecycle" data-nav="Development to production">
+  <h2>From idea to production, AI moves from the cloud to the edge</h2>
+  <p class="why"><b>Why this matters:</b> it links each stage of an AI project to the right type of compute: experiment, train, scale, then infer.</p>
+  <p><span class="src" style="margin:0">From the video · 4:48–6:24</span></p>
+  <p>An AI application starts as an idea and ends as a trained model running in production. A team works on it together: <b>data scientists, data engineers, business analysts, DevOps</b> and often <b>application developers</b>. The course stresses that the workflow below is an <b>idealised</b> example: real projects may skip or repeat stages.</p>
+
+  <div class="flow" id="flow" aria-label="Development to production stages"></div>
+  <div class="loop">↺ the dashed loop on the slide: production results feed back into new experiments and retraining</div>
+  <div class="steps" id="flowSteps" role="group" aria-label="Choose a stage"></div>
+  <div class="panel" id="flowOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slides "Development to Production" and "AI from Development to Production". Product names on the stages follow the slide, with current names noted.</p>
+
+  <h3>Example: a shelf-monitoring camera for a supermarket chain</h3>
+  <ol>
+    <li>A data scientist tries ideas on <b>cloud GPUs</b> with a small set of shelf photos.</li>
+    <li>The team iterates on a <b>GPU workstation</b> in the office.</li>
+    <li>They train the real model on a <b>DGX system</b> in the data center.</li>
+    <li>As the dataset grows to millions of images from every store, they scale training to a <b>DGX BasePOD or SuperPOD</b>.</li>
+    <li>The finished model runs <b>inference at the edge</b> on small devices in each store, flagging empty shelves in real time. New images flow back to improve the next model.</li>
+  </ol>
+
+  <div class="extra"><b>Added context: edge platforms today</b>
+    <p>The video's narration names <b>Jetson</b> as NVIDIA's platform for edge deployments, while the slide labels the inference stage "EGX". NVIDIA now describes Jetson as its GPU-accelerated edge AI platform for robotics and embedded systems, from Jetson Orin Nano to Jetson Thor (<a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/">nvidia.com</a>). For industrial and medical edge systems that need functional safety, NVIDIA offers <b>IGX</b> (<a href="https://www.nvidia.com/en-us/edge-computing/products/igx/">nvidia.com</a>). Inference is not edge-only: it also runs in the data center and the cloud.</p>
+  </div>
+  <div class="tip"><b>Exam angle:</b> match the stage to the compute. Experimentation → workstation or cloud. Large training → DGX / data center. Training at scale → BasePOD / SuperPOD. Real-time decisions near the data source → edge (Jetson, IGX).</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: six names in this video need care</h2>
+  <p class="why"><b>Why this matters:</b> the exam can lag product renames, so recognise both the old and the new names.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed, when</th><th>NVIDIA source</th><th>Exam note</th></tr></thead>
+    <tbody id="nwBody"></tbody>
+  </table></div>
+  <p class="small">All rows checked on NVIDIA websites on 3 Dec 2026. No other names in this lesson (CUDA, CUDA-X, DOCA, Magnum IO, Riva, DRIVE, Merlin, DGX, HGX, OVX, AGX, RTX, Jetson) showed a rename; DOCA and Riva have broader descriptions today but keep their names.</p>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>NVIDIA treats <b>the data center as the new unit of computing</b>: one AI application spans many servers, so the whole data center must be optimised.</div></div>
+    <div class="take"><div>Accelerated computing is a <b>full-stack</b> problem: hardware, system software, libraries, frameworks and applications must be tuned together.</div></div>
+    <div class="take"><div><b>CUDA</b> is the programming model for GPUs; <b>DOCA</b> is the programming model for DPUs; <b>CUDA-X</b> is a set of libraries built on CUDA.</div></div>
+    <div class="take"><div><b>Magnum IO</b>, DOCA, Base Command and Forge sit in the <b>system software</b> layer; Riva, DRIVE and Merlin are <b>application frameworks</b>.</div></div>
+    <div class="take"><div><b>Riva</b> = conversational / speech AI · <b>DRIVE</b> = autonomous vehicles · <b>Merlin</b> = recommender systems.</div></div>
+    <div class="take"><div>The three pillars: <b>GPU</b> = parallel accelerated computing · <b>CPU</b> = general-purpose and single-threaded work · <b>DPU</b> = data-intensive infrastructure (networking, security, storage).</div></div>
+    <div class="take"><div>An <b>accelerated server</b> adds GPUs and a DPU (in place of a regular NIC) to the CPU, memory and drives of a traditional server.</div></div>
+    <div class="take"><div>Three ways to get compute: <b>CSPs</b> (no infrastructure to manage), <b>OEM servers</b> (vendor choice, certified systems), <b>DGX</b> (purpose-built, plus NVIDIA expertise; scales to BasePOD and SuperPOD).</div></div>
+    <div class="take"><div>The idealised path: <b>cloud GPUs → workstation experimentation → DGX training → BasePOD/SuperPOD training at scale → inference at the edge</b>, with a feedback loop.</div></div>
+    <div class="take"><div><b>Jetson</b> is NVIDIA's platform for edge AI deployments; inference also runs in data centers and the cloud.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <p class="why"><b>Why this matters:</b> it tells you where to spend revision time.</p>
+
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective (domain, weight)</th><th>Where on this page</th><th>Expected depth</th><th>Priority</th></tr></thead>
+    <tbody id="objBody"></tbody>
+  </table></div>
+
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a task (encryption, parallel maths, OS logic), can you <b>pick the pillar</b> that should run it?</li>
+    <li>Given an NVIDIA name, can you <b>place it in the stack</b> (hardware, system software, library, framework) and say what it does?</li>
+    <li>Given a customer's constraints (no data center, existing vendor, wants turnkey), can you <b>choose cloud, OEM or DGX</b>?</li>
+    <li>Given a project stage, can you <b>pick the right compute</b> (workstation, DGX, SuperPOD, edge)?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the full list of CSP logos, the 12 application tiles on the stack slide, and the "Forge" box.</p>
+
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>offload networking, security or storage from the CPU</td><td>DPU (BlueField) + DOCA</td></tr>
+      <tr><td>programming model for GPUs</td><td>CUDA (libraries on top: CUDA-X)</td></tr>
+      <tr><td>programming model / SDK for DPUs</td><td>DOCA</td></tr>
+      <tr><td>IO subsystem, data movement for multi-GPU, multi-node</td><td>Magnum IO</td></tr>
+      <tr><td>speech recognition, text-to-speech, conversational AI</td><td>Riva</td></tr>
+      <tr><td>recommender system</td><td>Merlin</td></tr>
+      <tr><td>autonomous vehicle</td><td>DRIVE (DRIVE AGX in the car)</td></tr>
+      <tr><td>no need to build or maintain a physical data center</td><td>Cloud service provider</td></tr>
+      <tr><td>purpose-built, NVIDIA expertise, turnkey</td><td>DGX (BasePOD / SuperPOD at scale)</td></tr>
+      <tr><td>real-time decisions at the point of action, embedded, robots</td><td>Edge inference · Jetson</td></tr>
+    </tbody></table></div>
+
+  <h3>d. Likely question patterns</h3>
+  <ol>
+    <li><i>Scenario choice:</i> "A hospital wants to run image analysis but has no IT staff to run servers. Which option is most appropriate?"</li>
+    <li><i>Which component is responsible:</i> "Which processor in an accelerated data center offloads encryption and packet processing?"</li>
+    <li><i>Compare / contrast:</i> "What is the difference between CUDA and DOCA?"</li>
+    <li><i>Order the steps:</i> "Put these stages in order: inference at edge, experimentation, training at scale, training."</li>
+    <li><i>Best practice:</i> "Why does NVIDIA describe accelerated computing as a full-stack challenge?"</li>
+  </ol>
+
+  <h3>e. Memorize vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorize</h4><ul>
+      <li>GPU / CPU / DPU roles in one line each</li>
+      <li>CUDA ↔ GPU, DOCA ↔ DPU, CUDA-X = libraries</li>
+      <li>Riva, DRIVE, Merlin domains</li>
+      <li>Three platform options and one strength each</li>
+      <li>Jetson = edge; DGX BasePOD / SuperPOD = scale</li>
+    </ul></div>
+    <div class="side c"><h4>Understand</h4><ul>
+      <li>Why the data center is "the computer"</li>
+      <li>Why one fast layer cannot make a slow stack fast</li>
+      <li>Why offloading to a DPU frees CPU cycles</li>
+      <li>Trade-offs between renting (cloud) and owning (OEM, DGX)</li>
+      <li>Why inference moves close to where data is created</li>
+    </ul></div>
+  </div>
+
+  <h3>f. Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> Unit 1's NVIDIA software stack and the training-vs-inference comparison.</li>
+    <li><b>Next in Unit 7:</b> 7.2 GPUs and CPUs, 7.3 multi-GPU systems and NVLink, 7.4 DPUs and DOCA, 7.5 NVIDIA-Certified Systems.</li>
+    <li><b>Reappears:</b> under AI Infrastructure (networking options: the Mellanox / NVIDIA Networking products; on-prem vs cloud), and under AI Operations (cluster management with Base Command Manager; orchestration and scheduling).</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="why"><b>Why this matters:</b> these are the distractors most likely to cost you points on this topic.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see why it is right and why each other option is wrong.</p>
+  <div class="btns" style="margin-bottom:6px"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. DOCA" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Course: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 7, video "Data Center Platform" (transcript and slides). Every Added context item and name check comes from an NVIDIA website, checked on 3 Dec 2026.</p>
+  <ol class="src-list" id="srcList"></ol>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero concept map ---------- */
+const MAP=[
+  ['Full stack','Speed comes from tuning every layer together: chips and systems, system software (Magnum IO, DOCA, Base Command), CUDA and CUDA-X libraries, and frameworks such as Riva, DRIVE and Merlin.','#fullstack'],
+  ['Three pillars','The GPU does parallel accelerated computing, the CPU does general-purpose work, and the DPU offloads networking, security and storage.','#pillars'],
+  ['Accelerated server','Take a traditional server (CPU, memory, drives, NIC), add GPUs, and swap the regular NIC for a DPU.','#anatomy'],
+  ['Where to get it, and the path to production','Rent from a cloud provider, buy an OEM server, or buy NVIDIA DGX. Projects move from cloud and workstation experiments to DGX training, SuperPOD scale and edge inference.','#platforms']
+];
+const setMap=k=>{$$('.node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));
+  const m=MAP[k];$('#mapOut').innerHTML=`<b style="font-family:'Inter Tight',sans-serif;font-size:18px">${esc(m[0])}</b><p style="margin:4px 0 8px;font-size:15px">${esc(m[1])}</p><a href="${m[2]}">Go to the section →</a>${k===3?' · <a href="#lifecycle">Path to production →</a>':''}`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)setMap(+n.dataset.k)});
+setMap(0);
+
+/* ---------- stack explorer ---------- */
+const STACK=[
+  ['Applications','',[
+    ['Medical imaging, speech AI, conversational AI, customer service, recommenders, physics ML, cybersecurity, communications, video analytics, logistics, robotics, autonomous vehicles','Applications','The twelve example domains on the slide. These are what customers build. Everything below exists to make them run fast.']]],
+  ['Application frameworks','',[
+    ['Riva','Framework · conversational AI','A set of GPU-accelerated speech and translation AI tools: automatic speech recognition (ASR), text-to-speech (TTS) and translation, for building voice assistants and chatbots.'],
+    ['DRIVE','Framework · autonomous vehicles','NVIDIA\'s platform for self-driving vehicles. DRIVE AGX is the in-vehicle AI computer; the DRIVE software stack runs on it.'],
+    ['Merlin','Framework · recommender systems','An open-source framework for building, training and deploying recommender systems ("customers also bought…") at scale.']]],
+  ['Platform','',[
+    ['RTX','Platform · graphics','NVIDIA\'s platform for real-time ray tracing and AI-powered graphics, used for visualisation and design.'],
+    ['CUDA-X','Acceleration libraries','A large collection of libraries (and microservices) built on CUDA. They accelerate data processing, AI and HPC without developers writing low-level GPU code.'],
+    ['CUDA','Programming model · GPU','NVIDIA\'s parallel computing platform and programming model for GPUs. The foundation that CUDA-X libraries and AI frameworks build on.']]],
+  ['System software','',[
+    ['Magnum IO','System software · IO','The IO subsystem of the accelerated data center. It speeds up storage IO, network IO and data movement between GPUs, nodes and storage.'],
+    ['DOCA','System software · DPU','The software framework and programming model for NVIDIA BlueField DPUs (and now ConnectX SuperNICs). The DPU equivalent of CUDA.'],
+    ['Base Command','System software · management','NVIDIA\'s management software for DGX infrastructure. Today it appears as two products: Base Command Manager (cluster management, formerly Bright Cluster Manager) and Base Command Platform (cloud-hosted AI workflow management).','nu'],
+    ['Forge','System software (as shown on slide)','Shown on the slide but not explained in the video. We could not verify a current NVIDIA product by this name on NVIDIA\'s websites. Low exam yield.','nu']]],
+  ['Hardware · systems','hw',[
+    ['RTX','Hardware family','RTX GPUs and workstations for graphics and AI; professional cards are sold as RTX PRO.'],
+    ['DGX','Hardware family','NVIDIA\'s own purpose-built AI systems, with hardware and software integrated, e.g. DGX B300.'],
+    ['HGX','Hardware family','A GPU baseboard platform (GPUs linked by NVLink) that server makers build their own AI servers around.'],
+    ['EGX','Hardware family','An accelerated platform from data center to edge. Its pages still exist on nvidia.com, but current edge pages lead with Jetson and IGX.','nu'],
+    ['OVX','Hardware family','Computing systems built for NVIDIA Omniverse: digital twins and 3D simulation.'],
+    ['AGX','Hardware family','Systems for autonomous machines: DRIVE AGX for cars, Jetson AGX modules for robots and embedded AI.'],
+    ['MLNX','Hardware family · networking','Mellanox, the networking company NVIDIA acquired in 2020. Mellanox is now NVIDIA\'s networking brand (ConnectX, BlueField, Quantum InfiniBand, Spectrum Ethernet).','nu']]],
+  ['Hardware · chips','hw',[
+    ['GPU','Chip','Graphics processing unit: massively parallel processor for AI and graphics.'],
+    ['CPU','Chip','Central processing unit: general-purpose processor for application logic and the OS.'],
+    ['DPU','Chip','Data processing unit: offloads networking, security and storage work.'],
+    ['NIC','Chip','Network interface card: connects a server to the network.'],
+    ['Switch','Chip','Network switch silicon that connects servers to each other.'],
+    ['SoC','Chip','System on a chip: CPU, GPU and other blocks on one chip, as used in Jetson and DRIVE.']]]
+];
+let sid=0;const SI=[];
+$('#stack').innerHTML=STACK.map(L=>`<div class="layer ${L[1]}"><b>${esc(L[0])}</b><div class="chips">${L[2].map(it=>{SI.push(it);const i=sid++;const label=it[0].length>40?'12 example application domains':it[0];return `<button class="pc" data-i="${i}">${esc(label)}${it[3]?'<i aria-label="name note">●</i>':''}</button>`}).join('')}</div></div>`).join('');
+const setStack=i=>{$$('.pc').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));const it=SI[i];
+  $('#stackOut').innerHTML=`<h4>${esc(it[0].length>40?'Applications':it[0])} <span class="small" style="font-weight:500">· ${esc(it[1])}</span>${it[3]?' <a class="nu" href="#naming">Name update</a>':''}</h4><p style="margin:0;font-size:15px">${esc(it[2])}</p>`};
+$('#stack').addEventListener('click',e=>{const p=e.target.closest('.pc');if(p)setStack(+p.dataset.i)});
+setStack(SI.findIndex(x=>x[0]==='CUDA'));
+
+/* ---------- pillar sorter ---------- */
+const TASKS=[
+  ['Train a neural network on millions of images','gpu','Training is huge amounts of the same matrix maths done in parallel: the GPU\'s speciality.'],
+  ['Encrypt all traffic leaving the server','dpu','Encryption is a data-intensive infrastructure task. The DPU does it in hardware so the CPU stays free.'],
+  ['Run the web shop\'s checkout logic','cpu','Branching, sequential business logic is general-purpose work: the CPU.'],
+  ['Compress data before writing it to storage','dpu','Compression of data in flight is one of the DPU examples named in the video.'],
+  ['Render a 3D scene for a design review','gpu','Graphics is parallel processing at scale, the GPU\'s original job.'],
+  ['Run the operating system and a single-threaded legacy app','cpu','The video says the CPU stays best at basic single-thread applications.'],
+  ['Enforce firewall rules and isolate tenants on the network','dpu','Networking and security services are DPU work; this is the "software-defined, hardware-accelerated" pillar.'],
+  ['Run inference for thousands of chatbot users at once','gpu','Many parallel model calculations at once: accelerated computing on the GPU.']
+];
+const done=new Set();
+$('#tasks').innerHTML=TASKS.map((t,i)=>`<button class="task" data-t="${i}">${esc(t[0])}</button>`).join('');
+const setTask=i=>{done.add(i);const t=TASKS[i];
+  $$('.task').forEach(b=>{const j=+b.dataset.t;b.classList.toggle('on',j===i);b.classList.toggle('done',done.has(j))});
+  $$('.pil').forEach(p=>{const hit=p.dataset.p===t[1];p.classList.toggle('hit',hit);p.querySelector('.say').textContent=hit?'← this one':''});
+  $('#pilOut').innerHTML=`<b>${esc(t[1].toUpperCase())}.</b> ${esc(t[2])} <span class="small">(${done.size} of ${TASKS.length} tried)</span>`};
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(b)setTask(+b.dataset.t)});
+setTask(0);
+
+/* ---------- anatomy toggle ---------- */
+const SRV={
+  acc:[['CPU','General-purpose processing',''],['System memory','RAM for the CPU',''],['Internal drives','Local storage',''],['GPU','Accelerated computing','new'],['DPU','Replaces the regular NIC; accelerates network, storage, security','new']],
+  trad:[['CPU','Does everything, including infrastructure work','old'],['System memory','RAM for the CPU',''],['Internal drives','Local storage',''],['Regular NIC','Just connects to the network; the CPU does the processing','old']]
+};
+const setSrv=k=>{$$('#anatomy .seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
+  $('#srv').innerHTML=SRV[k].map(p=>`<div class="${p[2]}">${esc(p[0])}<small>${esc(p[1])}</small></div>`).join('');
+  $('#srvNote').textContent=k==='acc'?'Green = what the accelerated system adds. The CPU is freed from infrastructure work and parallel maths.':'Blue = where the traditional system is weak: the CPU carries every job, and the NIC only passes packets.'};
+$('#anatomy .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSrv(b.dataset.s)});
+setSrv('acc');
+
+/* ---------- platform chooser ---------- */
+const SCEN=[
+  ['Start-up','A 6-person start-up wants GPUs this week, has no server room and expects usage to swing month to month.','cloud','Cloud service provider','No data center to build or maintain, and you pay only for what you use. The video\'s point: access to infrastructure without management and maintenance.'],
+  ['Bank','A bank must keep data on its own premises and already runs Dell servers everywhere, with a team that knows them well.','oem','OEM system (NVIDIA-Certified)','It needs on-prem and wants its existing vendor. GPU-accelerated servers from an OEM of choice fit, ideally from NVIDIA\'s certified list.'],
+  ['Research lab','A national lab wants a turnkey, fully optimised AI supercomputer and NVIDIA\'s help to deploy and run it.','dgx','NVIDIA DGX (BasePOD / SuperPOD)','Purpose-built compute, networking and storage, plus access to NVIDIA\'s expertise for deployment and maintenance: exactly the DGX pitch.'],
+  ['Retailer','A retailer\'s data scientists want to try a few models before committing to any hardware purchase.','cloud','Cloud service provider (for now)','Early experimentation is the first stage on the development-to-production path. Cloud GPUs let them start without buying anything.']
+];
+$('#scen').innerHTML=SCEN.map((s,i)=>`<button data-i="${i}">${esc(s[0])}</button>`).join('');
+const setScen=i=>{const s=SCEN[i];$$('#scen button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $$('#plat .card').forEach(c=>c.classList.toggle('hit',c.dataset.c===s[2]));
+  $('#scenQ').textContent=s[1];$('#scenV').textContent='Best fit: '+s[3];$('#scenW').textContent=s[4]};
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScen(+b.dataset.i)});
+setScen(0);
+
+/* ---------- lifecycle stepper ---------- */
+const FLOW=[
+  ['From the cloud','Cloud-based GPU solutions','Explore','Cloud GPUs and virtual workstations','Access high-density computing and powerful virtual workstations at any time, from anywhere, with no physical data center to build.','Trying ideas cheaply before buying hardware.','Unchanged.'],
+  ['To office','Experimentation','GPU-enabled workstation','GPU-enabled workstation at the desk','Data scientists, researchers and developers run GPU-accelerated AI and data analytics from their desks: virtual desktops, apps, workstations and optimised containers.','Fast iteration on models and data prep.','Workstation GPUs are now sold under the RTX PRO name (added context).'],
+  ['To data center','Training','DGX A100 / DGX H100','DGX systems in the data center','GPU-accelerated data centers deliver breakthrough performance for compute and graphics at any scale with fewer servers, giving faster insights and lower costs. Sensitive data can be stored, processed and analysed while security is maintained.','Training the production model on the full dataset.','The slide names DGX A100 / DGX H100. Newer generations such as DGX B200 and DGX B300 (Blackwell Ultra) now exist; DGX H100 is still supported.'],
+  ['To data center','Training at scale','DGX BasePOD / SuperPOD','Clusters of DGX systems','The same data-center benefits, scaled out to many DGX systems working as one.','Very large models and datasets that one system cannot handle in time.','Slide icon says "DGX POD"; the official name is DGX BasePOD.'],
+  ['To edge','Inference','EGX (slide) · Jetson (narration)','Edge devices at the point of action','AI at the edge needs a scalable, accelerated platform that makes real-time decisions where things happen: stores, factories, hospitals, smart cities.','Running the trained model on live data, close to where it is created.','Narration names Jetson; NVIDIA also offers IGX for industrial and medical edge. EGX status: see Naming Watch.']
+];
+$('#flow').innerHTML=FLOW.map((f,i)=>`<button class="box" data-i="${i}"><span class="n">${i+1}</span><span class="w">${esc(f[0])}</span><b>${esc(f[1])}</b><small>${esc(f[2])}</small></button>`).join('');
+$('#flowSteps').innerHTML=FLOW.map((f,i)=>`<button class="btn ghost" data-i="${i}">${i+1}. ${esc(f[1])}</button>`).join('');
+const setFlow=i=>{const f=FLOW[i];$$('.box').forEach(b=>b.classList.toggle('hot',+b.dataset.i===i));
+  $$('#flowSteps button').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('ghost',!on)});
+  $('#flowOut').innerHTML=`<h4>${i+1}. ${esc(f[1])} · ${esc(f[0].toLowerCase())}</h4><dl><dt>Compute</dt><dd>${esc(f[3])}</dd><dt>What the video says</dt><dd>${esc(f[4])}</dd><dt>Good for</dt><dd>${esc(f[5])}</dd><dt>Name note</dt><dd>${esc(f[6])}</dd></dl>`};
+const flowClick=e=>{const b=e.target.closest('[data-i]');if(b)setFlow(+b.dataset.i)};
+$('#flow').addEventListener('click',flowClick);$('#flowSteps').addEventListener('click',flowClick);
+setFlow(0);
+
+/* ---------- naming watch ---------- */
+const NW=[
+  ['MLNX (Mellanox) on the hardware layer','NVIDIA Networking','NVIDIA completed the Mellanox acquisition on 27 Apr 2020; Mellanox became NVIDIA\'s networking brand and business unit.','https://blogs.nvidia.com/blog/building-the-new-nvidia-together/','Recognise both. Current product names: ConnectX, BlueField, Quantum InfiniBand, Spectrum Ethernet.'],
+  ['Base Command (system software)','NVIDIA Base Command Manager and NVIDIA Base Command Platform','Base Command Manager 10 (2023) merged Bright Cluster Manager into Base Command Manager (BCM). Base Command Platform is the cloud-hosted AI workflow service used with DGX Cloud.','https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html','Know the split: Manager = cluster provisioning, workload management, monitoring; Platform = hosted AI workflow management. "Bright Cluster Manager" may appear in older questions.'],
+  ['"DGX POD" (icon on the platforms slide)','NVIDIA DGX BasePOD','The slide\'s own caption already says DGX BasePOD; BasePOD is the current reference-architecture name.','https://docs.nvidia.com/dgx-basepod/index.html','Use DGX BasePOD. Pair it with DGX SuperPOD for larger, scalable-unit deployments.'],
+  ['DGX A100 / DGX H100 (training stage)','Superseded by newer generations','NVIDIA now lists DGX B200 and DGX B300 (Blackwell Ultra), and SuperPOD reference architectures for Rubin-based systems; DGX H100 is still supported in DGX OS 8.','https://www.nvidia.com/en-us/data-center/dgx-b300/','The concept is unchanged: DGX = training in the data center. Recognise generation names; don\'t memorise specs.'],
+  ['EGX (inference at edge, hardware layer)','Status unclear: could not verify a rename or retirement','EGX pages are still on nvidia.com, but NVIDIA\'s current edge pages lead with Jetson (embedded, robotics) and IGX (industrial, medical). The video\'s narration itself names Jetson.','https://www.nvidia.com/en-eu/data-center/products/egx/','Associate edge inference with Jetson (and IGX). Recognise EGX as an older edge platform name.'],
+  ['Forge (system software layer)','Could not verify','No NVIDIA product named "Forge" for system software was found on NVIDIA\'s websites. The video does not explain it.','—','Low exam yield. Don\'t guess a meaning for it.']
+];
+$('#nwBody').innerHTML=NW.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${r[3]==='—'?'—':`<a href="${esc(r[3])}">${esc(new URL(r[3]).hostname)}</a>`}</td><td>${esc(r[4])}</td></tr>`).join('');
+
+/* ---------- objective map ---------- */
+const OBJ=[
+  ['Describe the NVIDIA software stack used in an AI environment.','Essential AI Knowledge · 38%','#fullstack','Full stack','Explain','High'],
+  ['Explain the purpose and use case of various NVIDIA solutions.','Essential AI Knowledge · 38%','#fullstack','Full stack, Platforms, Lifecycle','Choose-for-a-scenario','High'],
+  ['Explain the purpose and benefits of a DPU in a data center.','AI Infrastructure · 40%','#pillars','Three pillars, Accelerated system','Explain','High'],
+  ['Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.','AI Infrastructure · 40%','#platforms','Where to get compute','Choose-for-a-scenario','High'],
+  ['Identify key components and considerations of a cluster of an accelerated infrastructure.','AI Infrastructure · 40%','#anatomy','Accelerated system, Platforms','Recognize','Medium'],
+  ['Scale a GPU infrastructure for different use cases.','AI Infrastructure · 40%','#lifecycle','Development to production','Recognize','Medium'],
+  ['Compare and contrast training and inference architecture requirements and considerations.','Essential AI Knowledge · 38%','#lifecycle','Development to production','Recognize','Medium'],
+  ['Describe the software components related to the life cycle of AI development and deployment.','Essential AI Knowledge · 38%','#lifecycle','Development to production','Recognize','Medium'],
+  ['Compare and contrast GPU and CPU architectures.','Essential AI Knowledge · 38%','#pillars','Three pillars (deeper in 7.2)','Recognize','Medium'],
+  ['Describe AI data center management and monitoring essentials.','AI Operations · 22%','#fullstack','Full stack (Base Command)','Recognize','Low']
+];
+$('#objBody').innerHTML=OBJ.map(o=>`<tr><td>${esc(o[0])} <span class="small">(${esc(o[1])})</span></td><td><a href="${o[2]}">${esc(o[3])}</a></td><td>${esc(o[4])}</td><td><b style="color:${o[5]==='High'?'var(--gt)':o[5]==='Low'?'var(--mute)':'var(--ink)'}">${esc(o[5])}</b></td></tr>`).join('');
+
+/* ---------- traps ---------- */
+const TRAPS=[
+  ['GPU vs CPU vs DPU','"The DPU speeds up AI model training."','The DPU is also an accelerator and also NVIDIA, so it feels like an AI chip.','The DPU accelerates infrastructure: networking, security and storage. Model maths runs on the GPU. General logic runs on the CPU.','GPU = parallel maths · CPU = general logic · DPU = moving, securing and storing data.','A customer wants IPsec encryption and a virtual switch offloaded from the host CPU. Which processor?','The DPU (BlueField), programmed with DOCA.'],
+  ['CUDA vs DOCA vs CUDA-X','"DOCA is a CUDA library for data science." / "CUDA-X is the newer version of CUDA."','The names sound alike and all sit in the same stack slide.','CUDA = GPU programming model. DOCA = DPU programming model. CUDA-X = libraries built on CUDA.','Ask "which processor?" GPU → CUDA (+ CUDA-X libraries); DPU → DOCA.','A developer wants to write software that runs firewall rules on a BlueField card. Which SDK?','DOCA.'],
+  ['Wrong layer: Magnum IO and Base Command','"Magnum IO is the scheduler that assigns GPUs to jobs."','Both are "system software" boxes on the same row of the slide.','Magnum IO moves data (storage IO, network IO). Base Command Manager provisions and manages clusters and workloads.','Data movement → Magnum IO · cluster and workload management → Base Command Manager.','Which product removes IO bottlenecks between storage and multi-node GPUs?','Magnum IO.'],
+  ['Base Command Manager vs Base Command Platform (and Bright)','"Bright Cluster Manager and Base Command Platform are the same product."','The slide just says "Base Command", and Bright was renamed recently.','Bright Cluster Manager was renamed Base Command Manager (BCM 10). Base Command Platform is a separate hosted AI workflow service.','Manager = runs your cluster. Platform = hosted service for AI jobs (e.g. on DGX Cloud).','What is the current name of Bright Cluster Manager?','NVIDIA Base Command Manager.'],
+  ['DGX vs HGX vs OEM','"HGX is NVIDIA\'s complete turnkey AI system with NVIDIA expertise."','Both are NVIDIA hardware families with similar names.','DGX is NVIDIA\'s own purpose-built system. HGX is the GPU baseboard platform that OEMs build into their own servers.','Turnkey from NVIDIA → DGX. OEM server built on NVIDIA GPUs → HGX inside an OEM system.','A customer wants a Lenovo server with eight NVLink-connected GPUs. What platform is likely inside?','HGX (an OEM system built on the HGX platform).'],
+  ['Training vs inference, and an oversimplification in the video','"Inference only happens at the edge."','The video\'s lifecycle puts inference at the edge as the last step.','The slide is an idealised flow. Inference also runs in data centers and the cloud (for example, chatbots). Training at scale belongs in the data center.','Edge = real-time decisions near the data source. Data center = training and large-scale inference.','A company serves an LLM chatbot to millions of web users. Where does that inference most likely run?','In the data center or cloud, not on edge devices.'],
+  ['"Possible" vs BEST: cloud for everything','"Cloud is always the best choice because there is nothing to manage."','The video lists "no management and maintenance" as the cloud\'s benefit.','Cloud is often best for fast starts and variable demand. On-prem OEM or DGX can be best when data must stay on site or usage is steady and heavy.','Look for the constraint in the question (data location, vendor, timeline, expertise).','A bank must keep data in its own building. Is a public CSP the BEST answer?','No. On-prem (OEM NVIDIA-Certified or DGX) fits better.']
+];
+$('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, type, [options], correct, why-right, [why each option wrong or ''], section, objective]
+const Q0=[
+  ['In NVIDIA\'s view of the accelerated data center, which processor is mainly responsible for networking, security and storage tasks such as encryption and compression?','Recall',
+   ['GPU','CPU','DPU','SoC'],2,'The DPU handles data-intensive infrastructure work so the CPU and GPU can focus on applications.',
+   ['The GPU does parallel accelerated computing, such as AI maths and graphics.','The CPU does general-purpose application processing; offloading infrastructure work from it is the point of the DPU.','','An SoC combines several processors on one chip, as in Jetson; it is not one of the three pillars.'],'#pillars','AI Infrastructure · DPU purpose and benefits'],
+  ['A start-up with no server room wants GPU capacity within days, and its usage will rise and fall each month. Which option is MOST appropriate?','Scenario',
+   ['Buy a DGX SuperPOD','Use a cloud service provider','Buy OEM servers from its preferred vendor','Deploy Jetson modules'],1,'Cloud gives access to infrastructure without building, managing or maintaining it, and scales up and down.',
+   ['A SuperPOD is a large on-prem investment needing a data center and weeks to deploy.','','OEM servers still need a place to run, staff to manage them and procurement time.','Jetson is an edge platform for embedded inference, not general data-center capacity.'],'#platforms','AI Infrastructure · on-prem vs cloud'],
+  ['A developer wants to program a BlueField card to run firewall rules at line rate. Which NVIDIA software should they use?','Scenario',
+   ['CUDA','CUDA-X','Magnum IO','DOCA'],3,'DOCA is the software framework and programming model for NVIDIA DPUs such as BlueField.',
+   ['CUDA is the programming model for GPUs, not DPUs.','CUDA-X is a set of GPU libraries built on CUDA.','Magnum IO accelerates data movement (storage and network IO); it is not the DPU programming model.',''],'#fullstack','Essential AI Knowledge · NVIDIA software stack'],
+  ['An online retailer wants to build a GPU-accelerated "customers also bought" engine. Which NVIDIA application framework fits?','Scenario',
+   ['Merlin','Riva','DRIVE','OVX'],0,'Merlin is NVIDIA\'s framework for building recommender systems at scale.',
+   ['','Riva is for speech and conversational AI.','DRIVE is for autonomous vehicles.','OVX is a hardware system family for Omniverse digital twins, not a framework.'],'#fullstack','Essential AI Knowledge · purpose of NVIDIA solutions'],
+  ['Why does NVIDIA call accelerated computing a "full-stack" challenge?','Recall',
+   ['Because it only needs faster GPUs','Because every layer, from chips to system software, libraries and applications, must be optimised together','Because it requires a full rack of servers','Because CPUs are no longer needed'],1,'Performance comes from integrating and tuning all layers together; one fast layer cannot make a slow stack fast.',
+   ['A faster GPU alone leaves bottlenecks in IO, software and libraries.','','"Full stack" refers to software and hardware layers, not to rack size.','The CPU remains one of the three pillars.'],'#fullstack','Essential AI Knowledge · NVIDIA software stack'],
+  ['A national lab wants a purpose-built AI supercomputer with optimised compute, networking and storage, plus NVIDIA\'s help to deploy and maintain it. What should it choose?','Scenario',
+   ['A public cloud GPU instance','A GPU workstation','NVIDIA DGX SuperPOD','HGX baseboards bought separately'],2,'DGX systems, scaling to BasePOD and SuperPOD, are purpose-built and include access to NVIDIA expertise.',
+   ['Cloud avoids owning hardware but is not a purpose-built system the lab owns with NVIDIA deployment help.','A workstation is for experimentation at a desk, not a supercomputer.','','HGX is a GPU baseboard for OEM servers; the lab would still need to integrate everything itself.'],'#platforms','Essential AI Knowledge · purpose of NVIDIA solutions'],
+  ['Put the idealised development-to-production stages in order.','Order',
+   ['Training → experimentation → inference → training at scale','Experimentation → training → training at scale → inference','Inference → experimentation → training → training at scale','Experimentation → inference → training at scale → training'],1,'Cloud/workstation experimentation comes first, then DGX training, then training at scale on BasePOD/SuperPOD, then inference at the edge.',
+   ['You cannot train a production model before experimenting with it.','','Inference needs a trained model, so it comes last.','Inference before training is impossible; scale comes after single-system training.'],'#lifecycle','Essential AI Knowledge · AI life cycle software'],
+  ['A smart-city project must detect traffic incidents in real time from cameras at each intersection. Where should the trained model run, and on what kind of NVIDIA platform?','Scenario',
+   ['At the edge, on Jetson devices','In a DGX SuperPOD, sending all video there','On a GPU workstation in the office','On the CPU of a cloud VM'],0,'Real-time decisions at the point of action call for edge inference; Jetson is NVIDIA\'s edge platform.',
+   ['','Shipping all video to a central SuperPOD adds latency and bandwidth cost; SuperPOD is for training at scale.','A workstation is for experimentation, not deployment at hundreds of intersections.','A cloud CPU adds network latency and lacks GPU acceleration.'],'#lifecycle','Essential AI Knowledge · training vs inference'],
+  ['Which statement about the products on the full-stack slide is correct?','Trap',
+   ['CUDA-X is the newest version of the CUDA programming model','Magnum IO schedules jobs onto GPUs','HGX is NVIDIA\'s own turnkey system sold with NVIDIA expertise','Bright Cluster Manager is now called Base Command Manager'],3,'Base Command Manager 10 merged Bright Cluster Manager under the new name.',
+   ['CUDA-X is a collection of libraries built on CUDA, not a new version of it.','Magnum IO is the data center IO subsystem; it moves data rather than scheduling jobs.','That describes DGX. HGX is the GPU baseboard platform used inside OEM servers.',''],'#naming','AI Operations · management and monitoring'],
+  ['A bank must keep all customer data inside its own building and already standardises on one server vendor. Which choice is BEST?','Trap',
+   ['A public cloud provider, because there is nothing to maintain','NVIDIA-Certified GPU servers from its existing OEM','Jetson modules in each branch','Any server with a regular NIC and more CPUs'],1,'On-prem servers from its current vendor meet both constraints; NVIDIA-Certified systems are tested for accelerated workloads.',
+   ['"Nothing to maintain" is a real cloud benefit, but it breaks the keep-data-on-site rule.','','Jetson is for edge inference, not the bank\'s central workloads.','A CPU-only server with a regular NIC is the traditional system, not accelerated computing.'],'#platforms','AI Infrastructure · on-prem vs cloud']
+];
+let Q=Q0.map(q=>({q:q[0],t:q[1],o:q[2].map((x,j)=>({x,j})),a:q[3],r:q[4],w:q[5],s:q[6],obj:q[7]}));
+let answered=0,right=0;
+const render=()=>{answered=0;right=0;$('#quizBox').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.t)} · ${esc(q.obj)}</div>${q.o.map((o,k)=>`<button class="opt" data-q="${i}" data-k="${k}">${String.fromCharCode(65+k)}. ${esc(o.x)}</button>`).join('')}<div class="ans"></div></div>`).join('');upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,k=+b.dataset.k,q=Q[i],box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=q.o[k].j===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,m)=>{if(q.o[m].j===q.a)x.classList.add('right');else if(m===k)x.classList.add('wrong')});
+  const wl=q.o.map((o,m)=>o.j===q.a?'':`<li><b>${String.fromCharCode(65+m)}</b> is wrong: ${esc(q.w[o.j])}</li>`).join('');
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q.r)}<ul>${wl}</ul><a href="${q.s}">Review the section →</a>`;upd()});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',render);
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q.slice()).map(q=>({...q,o:shuf(q.o.slice())}));render()});
+render();
+
+/* ---------- glossary ---------- */
+const GL=[
+  ['Accelerated computing','Using specialised processors such as GPUs and DPUs alongside the CPU to run suitable work much faster.','Industry concept','#fullstack'],
+  ['AGX','NVIDIA system family for autonomous machines, e.g. DRIVE AGX for cars and Jetson AGX modules for robots.','NVIDIA product','#fullstack'],
+  ['Application framework','A ready-made, domain-specific toolkit (e.g. Riva, Merlin, DRIVE) that sits on top of NVIDIA libraries.','Industry concept','#fullstack'],
+  ['Base Command Manager (BCM)','NVIDIA cluster-management software for provisioning, workload management and monitoring. Formerly Bright Cluster Manager.','NVIDIA product','#naming'],
+  ['Base Command Platform','NVIDIA\'s cloud-hosted service for managing AI training workflows, used with DGX Cloud and DGX SuperPOD.','NVIDIA product','#naming'],
+  ['BlueField','NVIDIA\'s line of DPUs, programmed with DOCA.','Hardware','#pillars'],
+  ['CPU (central processing unit)','General-purpose processor that runs the OS and application logic, strong at single-threaded work.','Hardware','#pillars'],
+  ['CSP (cloud service provider)','A company such as AWS, Azure or Google Cloud that rents computing infrastructure, so customers need not manage or maintain it.','Industry concept','#platforms'],
+  ['CUDA','NVIDIA\'s parallel computing platform and programming model for GPUs.','NVIDIA product','#fullstack'],
+  ['CUDA-X','A collection of NVIDIA libraries and microservices built on CUDA that accelerate data processing, AI and HPC.','NVIDIA product','#fullstack'],
+  ['Data-center-scale computing','Treating the whole data center as one computer, because one application spans many servers, networks and storage.','Industry concept','#fullstack'],
+  ['DGX','NVIDIA\'s own purpose-built AI systems with integrated hardware and software (e.g. DGX B300).','NVIDIA product','#platforms'],
+  ['DGX BasePOD','NVIDIA\'s prescriptive reference architecture for enterprise AI clusters of DGX systems. The slide icon says "DGX POD".','NVIDIA product','#platforms'],
+  ['DGX SuperPOD','Large-scale DGX cluster design built from scalable units, with InfiniBand/Ethernet networking, management nodes and storage.','NVIDIA product','#platforms'],
+  ['DOCA','NVIDIA\'s software framework and programming model for DPUs (BlueField) and ConnectX SuperNICs.','NVIDIA product','#fullstack'],
+  ['DPU (data processing unit)','Processor that offloads and accelerates networking, security and storage tasks from the CPU.','Hardware','#pillars'],
+  ['DRIVE','NVIDIA\'s platform for autonomous vehicles; DRIVE AGX is the in-vehicle computer.','NVIDIA product','#fullstack'],
+  ['Edge AI','Running AI where data is created (stores, factories, hospitals, cities) to make real-time decisions.','Industry concept','#lifecycle'],
+  ['EGX','NVIDIA accelerated platform from data center to edge, shown on the slides for edge inference. Current edge pages lead with Jetson and IGX.','NVIDIA product','#naming'],
+  ['Forge','A box on the slide\'s system software layer. Not explained in the video; could not verify on NVIDIA\'s sites.','NVIDIA product','#naming'],
+  ['Full stack','All layers of a computing solution, from chips and systems to system software, libraries, frameworks and applications.','Industry concept','#fullstack'],
+  ['GPU (graphics processing unit)','Massively parallel processor for graphics and AI: the accelerated computing pillar.','Hardware','#pillars'],
+  ['Grace','NVIDIA\'s Arm-based data center CPU.','Hardware','#pillars'],
+  ['HGX','NVIDIA GPU baseboard platform (GPUs joined by NVLink) that OEMs build AI servers around.','NVIDIA product','#fullstack'],
+  ['HPC (high-performance computing)','Using large amounts of computing power to solve big scientific and engineering problems.','Industry concept','#fullstack'],
+  ['IGX','NVIDIA\'s industrial-grade edge AI platform with functional safety, for industrial and medical use.','NVIDIA product','#lifecycle'],
+  ['Inference','Using a trained model to make predictions on new data.','Industry concept','#lifecycle'],
+  ['Jetson','NVIDIA\'s edge AI platform for robotics and embedded systems (Orin Nano to Thor).','NVIDIA product','#lifecycle'],
+  ['Magnum IO','NVIDIA\'s IO subsystem for the data center: accelerates storage IO, network IO and data movement for multi-GPU, multi-node systems.','NVIDIA product','#fullstack'],
+  ['Merlin','NVIDIA open-source framework for building recommender systems at scale.','NVIDIA product','#fullstack'],
+  ['NVIDIA Networking','NVIDIA\'s networking brand, formerly Mellanox (MLNX on the slide).','NVIDIA product','#naming'],
+  ['NIC (network interface card)','Card that connects a server to the network. In accelerated servers a DPU takes its place.','Hardware','#anatomy'],
+  ['NVIDIA-Certified Systems','OEM servers that passed NVIDIA\'s tests for accelerated workloads.','NVIDIA product','#platforms'],
+  ['OEM (original equipment manufacturer)','A server maker such as Dell, HPE or Lenovo that builds GPU-accelerated systems.','Industry concept','#platforms'],
+  ['OVX','NVIDIA computing systems for Omniverse digital twins and simulation.','NVIDIA product','#fullstack'],
+  ['Riva','NVIDIA GPU-accelerated speech and translation AI (ASR, TTS, translation) for conversational AI.','NVIDIA product','#fullstack'],
+  ['RTX','NVIDIA platform for ray tracing and AI-powered graphics; professional GPUs are sold as RTX PRO.','NVIDIA product','#fullstack'],
+  ['Scalable unit (SU)','A repeatable building block of DGX systems used to grow a DGX SuperPOD.','Industry concept','#platforms'],
+  ['SoC (system on a chip)','A single chip combining CPU, GPU and other blocks, as in Jetson and DRIVE.','Hardware','#fullstack'],
+  ['Switch','Network device (and its silicon) that connects servers to one another.','Hardware','#fullstack'],
+  ['Training','Teaching a model by adjusting its parameters on large datasets; the most compute-hungry stage.','Industry concept','#lifecycle'],
+  ['Training at scale','Spreading training across many systems (e.g. a DGX BasePOD or SuperPOD) for very large models or datasets.','Industry concept','#lifecycle'],
+  ['Virtual workstation','A GPU-powered desktop delivered from the cloud or data center, usable from anywhere.','Industry concept','#lifecycle']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const drawGl=f=>{const s=f.trim().toLowerCase();const rows=GL.filter(g=>!s||(g[0]+' '+g[1]).toLowerCase().includes(s));
+  $('#gl').innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">see section</a></dd>`).join('');
+  $('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>drawGl(e.target.value));drawGl('');
+
+/* ---------- sources ---------- */
+const SRC=[
+  ['Magnum IO: IO subsystem for accelerated data centers','https://www.nvidia.com/en-us/data-center/magnum-io/'],
+  ['NVIDIA DOCA software platform','https://www.nvidia.com/en-us/networking/products/software/doca/'],
+  ['DOCA software framework overview (developer)','https://developer.nvidia.com/networking/doca/overview'],
+  ['NVIDIA CUDA-X','https://www.nvidia.com/en-us/technologies/cuda-x/'],
+  ['NVIDIA Riva','https://www.nvidia.com/en-us/ai-data-science/products/riva-enterprise/'],
+  ['NVIDIA Merlin','https://developer.nvidia.com/merlin'],
+  ['NVIDIA DRIVE AGX','https://developer.nvidia.com/drive/agx'],
+  ['NVIDIA AGX systems','https://www.nvidia.com/en-us/deep-learning-ai/products/agx-systems/'],
+  ['NVIDIA RTX technology','https://www.nvidia.com/en-us/technologies/rtx/'],
+  ['NVIDIA HGX platform','https://www.nvidia.com/en-us/data-center/hgx/'],
+  ['NVIDIA EGX platform','https://www.nvidia.com/en-eu/data-center/products/egx/'],
+  ['Third-generation OVX systems (blog)','https://blogs.nvidia.com/blog/third-generation-ovx-computing-systems/'],
+  ['NVIDIA DGX B300','https://www.nvidia.com/en-us/data-center/dgx-b300/'],
+  ['DGX OS 8 release notes: supported DGX systems','https://docs.nvidia.com/dgx/dgx-os-8-user-guide/8.0.0/release-notes.html'],
+  ['NVIDIA DGX BasePOD documentation','https://docs.nvidia.com/dgx-basepod/index.html'],
+  ['NVIDIA DGX SuperPOD documentation','https://docs.nvidia.com/dgx-superpod/index.html'],
+  ['DGX SuperPOD architecture (DGX H100 reference architecture)','https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/dgx-superpod-architecture.html'],
+  ['Base Command Manager 10 release notes (Bright merged into BCM)','https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html'],
+  ['NVIDIA Base Command Platform announcement','https://nvidianews.nvidia.com/news/nvidia-base-command-platform-provides-enterprises-with-fast-path-to-scale-production-ai'],
+  ['NVIDIA completes acquisition of Mellanox','https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers'],
+  ['Letter from Jensen: Mellanox becomes NVIDIA\'s networking brand','https://blogs.nvidia.com/blog/building-the-new-nvidia-together/'],
+  ['BlueField networking platform','https://www.nvidia.com/en-us/networking/products/data-processing-unit/'],
+  ['NVIDIA data center CPUs (Grace)','https://docs.nvidia.com/dccpu/index.html'],
+  ['NVIDIA Jetson edge AI modules','https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/'],
+  ['NVIDIA IGX','https://www.nvidia.com/en-us/edge-computing/products/igx/'],
+  ['List of NVIDIA-Certified Systems','https://docs.nvidia.com/certification-programs/latest/nvidia-certified-systems.html']
+];
+$('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a> <span class="small">· ${esc(new URL(s[1]).hostname)}</span></li>`).join('');
+
+/* ---------- label stacked table cells for phones ---------- */
+$$('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+/* ---------- nav ---------- */
+const secs=$$('section[data-nav]');
+const groups={fullstack:'The course',naming:'Name check',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

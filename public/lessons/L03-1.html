@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L03.1 · Generative AI Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard
+   IDEA: a study guide that lets the learner watch a language model write
+   PICTURE: next-token race in the hero; redrawn slides as live diagrams
+   COLOUR and TYPE: NCA-AIIO design system v1.0 (green subject, blue baseline, amber added)
+   LAYOUT: sticky contents rail, 900px sections, pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);
+  --ink:light-dark(#121614,#e9eeea);
+  --mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);
+  --panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;
+  --gt:light-dark(#3d6b00,#9bd43a);
+  --gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);
+  --bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);
+  --asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);font-weight:700;line-height:1.1;margin:0 0 14px}
+h3{font-size:20px;font-weight:700;line-height:1.1;margin:28px 0 10px}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 18px}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{padding-left:22px;max-width:70ch}
+li{margin:3px 0}
+.small{font-size:14px;color:var(--mute)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.card p{font-size:15px;margin:0}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:16px}
+.use svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.use .k{font-size:13px;color:var(--gt);font-weight:600}
+.use h4{margin:2px 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.use p{font-size:15px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+.vs p{font-size:15px;margin:6px 0 0}
+.hb{display:grid;grid-template-columns:minmax(6em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .35s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.hb .on{font-weight:700;color:var(--gt)}
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;margin:6px 0 12px}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+input[type=text]{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.seg button:focus-visible,.wbtn:focus-visible,.stp:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:12px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+
+/* hero: next-token demo */
+.gen{background:var(--panel);border-radius:16px;padding:20px;margin:20px 0}
+.gen .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.plabel{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.toks{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.toks span{font-size:15px;padding:4px 8px;border-radius:7px;background:var(--bg);border:1px solid var(--line);white-space:pre}
+.toks.out span{background:var(--gsoft);border-color:transparent;color:var(--gt);font-weight:600}
+.toks.out span.new{background:var(--g);color:#0b1400}
+.toks.out span.stop{background:var(--bg);color:var(--mute);border:1px dashed var(--mute);font-weight:500}
+.toks .cursor{border:1.5px dashed var(--g);background:transparent;color:var(--mute);font-weight:500}
+.stepline{font-size:14px;color:var(--mute);margin:10px 0 0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.toks.out span.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.2}to{transform:none;opacity:1}}}
+
+/* flow diagrams */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:6px;margin:18px 0}
+.box{border-radius:12px;padding:14px;background:var(--panel);border:1.5px solid var(--line)}
+.box h4{margin:0 0 6px;font:700 16px "Inter Tight",Inter,sans-serif}
+.box ul{margin:0;padding-left:18px;font-size:14.5px}
+.box.hot{background:var(--gsoft);border-color:var(--g)}
+.box.hot h4{color:var(--gt)}
+.box.mid{text-align:center}
+.box.mid svg{width:54px;height:54px;stroke:var(--gt);fill:none;stroke-width:1.6;margin:4px auto}
+.arr{height:3px;background:var(--g);position:relative}
+.arr:after{content:"";position:absolute;right:-2px;top:-5px;border-left:9px solid var(--g);border-top:6.5px solid transparent;border-bottom:6.5px solid transparent}
+
+/* tokenizer and attention */
+.tokout{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.tokout span{font-size:15px;padding:4px 7px;border-radius:6px;white-space:pre;font-variant-numeric:tabular-nums}
+.tokout span:nth-child(odd){background:var(--gsoft);color:var(--gt)}
+.tokout span:nth-child(even){background:var(--bsoft);color:var(--b)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+.stats b{font:800 24px "Inter Tight",sans-serif;color:var(--gt);display:block;font-variant-numeric:tabular-nums}
+.attn{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;margin:12px 0}
+.attn .col{display:grid;grid-template-rows:110px auto auto;gap:4px;text-align:center}
+.attn .well{display:flex;align-items:flex-end;justify-content:center;background:var(--bg);border-radius:6px}
+.attn .well i{display:block;width:70%;background:var(--g);border-radius:4px 4px 0 0;transition:height .35s}
+.attn .pct{font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.wbtn{font:600 14px Inter,sans-serif;min-height:44px;padding:6px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.wbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* process steps */
+.proc{display:grid;gap:10px;margin:16px 0;counter-reset:p}
+.proc>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:12px;padding:14px}
+.proc>div:before{counter-increment:p;content:counter(p);font:800 20px/40px "Inter Tight",sans-serif;width:40px;height:40px;border-radius:50%;text-align:center;background:var(--g);color:#0b1400}
+.proc h4{margin:0 0 4px;font:700 17px "Inter Tight",Inter,sans-serif}
+.proc p{margin:0;font-size:15px}
+
+/* venn as three columns */
+.venn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr);margin:18px 0;border-radius:14px;overflow:hidden}
+.venn>div{padding:16px}
+.venn .t{background:var(--bsoft)}
+.venn .o{background:linear-gradient(90deg,var(--bsoft),var(--gsoft));text-align:center}
+.venn .gg{background:var(--gsoft)}
+.venn h4{margin:0 0 4px;font:700 18px "Inter Tight",Inter,sans-serif}
+.venn .t h4{color:var(--b)}.venn .gg h4{color:var(--gt)}
+.venn p{font-size:14.5px;color:var(--mute);margin:0 0 8px}
+.venn ul{margin:0;padding-left:18px;font-size:15px}
+.venn .o ul{list-style:none;padding:0}
+
+/* customisation spectrum */
+.spec{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;margin:14px 0 4px}
+.yax{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--mute);text-align:center}
+.stairs{display:flex;align-items:flex-end;gap:8px;height:200px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);padding:0 6px}
+.stairs button{flex:1;border-radius:10px 10px 0 0;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px "Inter Tight",Inter,sans-serif;cursor:pointer;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;min-height:44px}
+.stairs button.on{background:var(--g);border-color:var(--g);color:#0b1400}
+.xax{font-size:13px;color:var(--mute);text-align:center;margin-left:36px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}
+.facts div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.facts span{font-weight:600}
+
+/* workflow stepper */
+.wf{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,.8fr);gap:10px;margin:16px 0}
+.ph{background:var(--panel);border-radius:12px;padding:10px}
+.ph>b{display:block;font-size:14px;color:var(--mute);margin:0 0 8px 2px}
+.stp{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:600 15px Inter,sans-serif;min-height:44px;padding:8px 10px;margin:0 0 6px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.stp i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:13px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.stp.on{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.stp.on i{background:var(--g);color:#0b1400}
+.wfd{background:var(--panel);border-radius:14px;padding:18px}
+.wfd h4{margin:0 0 6px;font:700 19px "Inter Tight",Inter,sans-serif}
+.wfd dl{grid-template-columns:minmax(7em,10em) minmax(0,1fr)}
+
+/* status badges */
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.st.cur{background:var(--gsoft);color:var(--gt);border-color:transparent}
+.st.chg{background:var(--bsoft);color:var(--b);border-color:transparent}
+.st.old{color:var(--r);border-color:var(--r)}
+
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:16px 0}
+.trap{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.trap h4{margin:0 0 6px;font:700 16px "Inter Tight",Inter,sans-serif}
+.trap p{font-size:15px;margin:0 0 6px}
+.trap .no{color:var(--r);font-weight:600}
+.trap .yes{color:var(--gt);font-weight:600}
+
+/* takeaways, quiz, glossary */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter,sans-serif}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;flex-wrap:wrap}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+.src li{margin:6px 0;font-size:15px}
+
+/* navigation */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail>b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.gen .row,.wf{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .arr{width:3px;height:22px;margin:0 auto}
+  .arr:after{right:-5px;top:auto;bottom:-6px;border-top:9px solid var(--g);border-left:6.5px solid transparent;border-right:6.5px solid transparent;border-bottom:0}
+  .venn{grid-template-columns:minmax(0,1fr)}
+  .venn .o{background:linear-gradient(180deg,var(--bsoft),var(--gsoft))}
+  table{font-size:13px}
+  dl,.wfd dl{grid-template-columns:minmax(0,1fr)}
+  dt{border-bottom:0;padding-bottom:0}
+  .layer{grid-template-columns:minmax(0,1fr)}
+  .attn{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+  .attn .col{grid-template-rows:90px auto auto}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l03-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L02-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L02.1</a><a href="L04-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L04.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 3 contents</b></nav>
+<main>
+
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 3 study guide</div>
+  <h1>Generative AI overview</h1>
+  <p class="lead">What generative AI is, how large language models write text one token at a time, why GPUs make it practical, and the steps an enterprise follows to put it to work. Everything the video covers, plus what has changed in NVIDIA's product names since it was recorded.</p>
+
+  <div class="gen" id="genDemo">
+    <div class="row">
+      <div>
+        <p class="plabel">Input prompt (already split into tokens)</p>
+        <div class="toks" id="promptToks"></div>
+        <p class="plabel">Model output so far</p>
+        <div class="toks out" id="outToks" aria-live="polite"></div>
+        <div class="btns">
+          <button class="btn" id="gNext">Predict next token</button>
+          <button class="btn ghost" id="gPlay">Play to the end</button>
+          <button class="btn ghost" id="gReset">Start over</button>
+        </div>
+        <p class="stepline" id="gStep"></p>
+      </div>
+      <div>
+        <p class="plabel" id="candTitle">The model's top guesses for the next token</p>
+        <div class="hb" id="cands"></div>
+        <p class="small">The model scores every token it knows, then picks one (here, the most likely). That token is added to the input and the whole loop runs again. Probabilities are illustrative.</p>
+      </div>
+    </div>
+  </div>
+  <p class="small">The example prompt and output come from the course slide "Transformer Architecture".</p>
+
+  <h3>By the end of this unit you can</h3>
+  <div class="cols">
+    <div class="card"><h4>Explain generative AI</h4><p>Say what it is, what it creates, and how the technology works under the hood (foundation models, transformers, tokens).</p></div>
+    <div class="card"><h4>Discuss LLMs and the market</h4><p>Describe large language models at a high level, the industries adopting them, and the risks to manage.</p></div>
+    <div class="card"><h4>Plan enterprise adoption</h4><p>List the steps, customisation choices and building blocks an enterprise needs to deploy generative AI.</p></div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> This unit feeds mostly <b>Essential AI Knowledge (38%)</b>: AI use cases and industries, why AI adoption accelerated, the AI development life cycle, and what NVIDIA solutions are for. The customisation levels and "why GPUs" parts also touch <b>AI Infrastructure (40%)</b>, which asks you to match hardware to training needs.</div>
+  <p class="small"><b>How to read this page:</b> green panels are definitions, dashed green panels are exam tips, amber panels are <span class="tag" style="margin:0">Added context</span> from outside the course. In comparisons, green is generative AI or the NVIDIA option and blue is the traditional baseline.</p>
+</section>
+
+<section id="what" data-nav="What generative AI is">
+  <h2>Generative AI creates new content from patterns it has learned</h2>
+  <p>Most AI you met before this unit <b>recognises</b> things: is this transaction fraud, is this photo a cat. Generative AI does the opposite job. It studies a large set of examples, learns their patterns, then <b>produces something new</b> that fits those patterns.</p>
+  <div class="def"><b>Definition: Generative AI</b>A subset of artificial intelligence that focuses on creating data or content, such as images, text and multimedia, based on patterns and examples from a given dataset.</div>
+  <div class="flow" aria-label="Diagram: training data, generative model, new content">
+    <div class="box"><h4>Examples it learns from</h4><ul><li>Books, web pages, code</li><li>Photos and drawings</li><li>Audio and video</li></ul></div>
+    <div class="arr" aria-hidden="true"></div>
+    <div class="box mid hot"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="10" cy="14" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="10" cy="40" r="4"/><circle cx="27" cy="20" r="4"/><circle cx="27" cy="34" r="4"/><circle cx="44" cy="27" r="4"/><path d="M14 14l9 6M14 27l9-7M14 27l9 7M14 40l9-6M31 20l9 7M31 34l9-7"/></svg><h4>Generative model</h4><p class="small" style="margin:0">learns patterns, then synthesises</p></div>
+    <div class="arr" aria-hidden="true"></div>
+    <div class="box"><h4>New content it creates</h4><ul><li>Text and chat answers</li><li>Realistic images and video</li><li>Music, 3D, whole virtual worlds</li></ul></div>
+  </div>
+  <p>What sets generative AI apart is <b>versatility</b>. The same family of techniques handles text, pictures, sound and 3D, so it can do far more than chatbots. That adaptability is why the course expects it to transform many industries and augment, rather than replace, what people do.</p>
+  <div class="tip"><b>Remember:</b> "Generative" = <b>creates new data</b>. "Traditional" or "predictive" AI = <b>analyses existing data</b> to classify or predict. You will meet this contrast again in the enterprise section.</div>
+</section>
+
+<section id="industries" data-nav="Industry use cases">
+  <h2>Every industry is finding uses for it</h2>
+  <p>The course gives four industries as examples of generative AI making inroads, bringing new efficiency and innovation. Pick one to see the use cases the speaker names.</p>
+  <div class="seg" id="indSeg" role="tablist" aria-label="Industry"></div>
+  <div class="uses" id="indCards"></div>
+  <p class="small">The course slide also shows telecommunications, media and entertainment, federal and energy in its industry carousel, but the speaker narrates only the four above.</p>
+  <div class="tip"><b>Exam angle:</b> Expect "which industry use case is this?" questions. Hook words: <b>fraud detection</b> → finance, <b>drug discovery / molecule simulation</b> → healthcare, <b>catalogue descriptions / price optimisation</b> → retail, <b>factory simulation / predictive maintenance</b> → manufacturing.</div>
+</section>
+
+<section id="foundation" data-nav="Foundation models">
+  <h2>Foundation models are the base everything else is built on</h2>
+  <p>Training a model from nothing for every task would be hugely wasteful. Instead, the industry trains one very large, general model first, then reuses it for many jobs. That general model is the <b>foundation model</b>.</p>
+  <div class="def"><b>Definition: Foundation model</b>An AI neural network trained on massive unlabelled datasets to handle a wide variety of jobs, such as generating text and images, summarising documents and translating languages. It provides the initial framework for understanding complex language structures, semantics and context.</div>
+  <h3>The breakthrough: no labels needed</h3>
+  <p>Older models mostly needed <b>labelled</b> data: a human tags each example with the right answer. Foundation models instead use <b>unsupervised or semi-supervised learning</b>: they find patterns and structure in raw data on their own. Raw data is abundant (the internet, social media, company archives), so models can learn from far more of it.</p>
+  <div class="vs">
+    <div class="side c"><h4>Labelled data</h4><p>Each example carries a predefined category or annotation.</p><ul><li>Photo → "cat"</li><li>Email → "spam"</li><li>Slow and costly to create</li></ul><p>Used by <b>supervised</b> learning.</p></div>
+    <div class="side g2"><h4>Unlabelled data</h4><p>Raw text, images, audio or video with no tags at all.</p><ul><li>Web pages, books, forum posts</li><li>Call recordings, video archives</li><li>Abundant and diverse</li></ul><p>Used by <b>unsupervised / semi-supervised</b> learning in foundation models.</p></div>
+  </div>
+  <h3>How a foundation model turns data into many tasks</h3>
+  <div class="flow" aria-label="Diagram: data types into a foundation model, out to tasks">
+    <div class="box"><h4>Data</h4><ul><li>Text</li><li>Image</li><li>Speech</li><li>Code</li><li>3D objects</li></ul></div>
+    <div class="arr" aria-hidden="true"></div>
+    <div class="box mid hot"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 6l18 10v22L27 48 9 38V16z"/><path d="M9 16l18 10 18-10M27 26v22"/></svg><h4>Foundation model</h4><p class="small" style="margin:0">one model, pretrained once</p></div>
+    <div class="arr" aria-hidden="true"></div>
+    <div class="box"><h4>Tasks</h4><ul><li>Question answering</li><li>Image generation</li><li>Audio generation</li><li>UI generation</li><li>3D generation</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the course slide "How Generative AI Works: foundation models provide the groundwork for large language models".</p>
+  <p>A foundation model trained on text can solve natural language processing problems such as question answering or information extraction. What else it gets used for depends on the creativity of the people applying it.</p>
+
+  <h3>The example models the course shows</h3>
+  <figure><div class="shot"><img src="img/L03-1/foundation_models.jpg" alt="Course slide with five foundation model cards: DALL-E painting a robot, eDiff-I photorealistic dog in a space suit, Llama 2 explaining generative AI, NVIDIA-GPT, and OpenAI ChatGPT 4.0 answering a question" loading="lazy" width="1300" height="563"></div>
+  <figcaption>From the course slide "Foundation Models". Note the mix: two image generators, three text models.</figcaption></figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Model in the course</th><th>Maker</th><th>Makes</th><th>What the course says</th></tr></thead>
+    <tbody>
+      <tr><td><b>DALL·E</b></td><td>OpenAI</td><td>Images</td><td>Realistic images from text descriptions; image captioning, editing and manipulation</td></tr>
+      <tr><td><b>Edify</b> (eDiff-I on the slide)</td><td>NVIDIA</td><td>Images</td><td>A <b>diffusion model</b> that generates photorealistic images for any text prompt</td></tr>
+      <tr><td><b>Llama 2</b></td><td>Meta</td><td>Text</td><td>Diverse, high-quality natural language for content creation and conversational AI</td></tr>
+      <tr><td><b>NVIDIA GPT</b></td><td>NVIDIA</td><td>Text</td><td>Family of production-ready LLMs tuned to build enterprise apps: product descriptions, customer answers, code</td></tr>
+      <tr><td><b>GPT-4</b></td><td>OpenAI</td><td>Text and more</td><td>Human-like text and content, answers questions conversationally</td></tr>
+    </tbody>
+  </table></div>
+  <div class="extra"><b>Added context: most of these names are out of date</b><p>DALL·E has been replaced by OpenAI's GPT Image models, GPT-4 has been retired from ChatGPT, Llama 2 has been followed by Llama 4, and NVIDIA's own model family is now called Nemotron. The <a href="#names">product names section</a> has the details and dates.</p></div>
+</section>
+
+<section id="llm" data-nav="How LLMs work">
+  <h2>Large language models write by predicting the next token</h2>
+  <p>Large language models (LLMs) power most of today's generative AI. They have learned context, can infer what you mean, generate original text, and can be fine-tuned for many different tasks.</p>
+  <div class="def"><b>Definition: Large language model (LLM)</b>A language model that uses a specialised neural network called the transformer to grasp patterns and relationships in text. It is pre-trained on extensive text datasets and can be fine-tuned for specific tasks.</div>
+  <p>The goal of a language model is surprisingly simple: <b>given the words so far, predict the next word</b>. The same idea works for English, another human language, or a programming language.</p>
+  <h3>The generation loop</h3>
+  <div class="proc">
+    <div><div><h4>You write a prompt</h4><p>"Write a review about an Italian restaurant I visited and enjoyed."</p></div></div>
+    <div><div><h4>The prompt is broken into tokens</h4><p>Small units the model can work with: words, pieces of words, punctuation.</p></div></div>
+    <div><div><h4>The model predicts the next token</h4><p>It scores every possible next token using everything it has seen so far.</p></div></div>
+    <div><div><h4>The new token is fed back in</h4><p>The output becomes part of the input, and the model predicts again.</p></div></div>
+    <div><div><h4>Repeat until a stopping point</h4><p>The loop ends when the model reaches a predetermined stop (an end token or a length limit).</p></div></div>
+  </div>
+  <p class="small">You can watch this loop run in the demo at the top of the page.</p>
+
+  <h3>Tokens: the smallest units of meaning</h3>
+  <div class="def"><b>Definition: Token</b>The smallest unit of meaning an LLM works with. Tokens can be words, characters, sub-words or other symbols that represent parts of a language.</div>
+  <div class="panel">
+    <label for="tokIn">Type a sentence to see it split into tokens</label>
+    <input type="text" id="tokIn" value="Generative AI is transforming manufacturing and healthcare!" autocomplete="off" spellcheck="false">
+    <div class="tokout" id="tokOut" aria-live="polite"></div>
+    <div class="stats"><div><b id="sC">0</b>characters</div><div><b id="sW">0</b>words</div><div><b id="sT">0</b>tokens</div></div>
+    <p class="small" style="margin:10px 0 0">Illustrative splitter: common words stay whole, long words split into a stem and an ending. Real tokenisers learn their pieces from data, so their splits differ, but the idea is the same: tokens are often smaller than words.</p>
+  </div>
+
+  <h3>Self-attention: how the transformer links tokens</h3>
+  <p>The <b>transformer</b> architecture lets the model understand how tokens and concepts relate, using a <b>self-attention mechanism</b>. For each token, attention gives every other token a <b>score, commonly called a weight</b>. A high weight means "this other token matters a lot for understanding me".</p>
+  <div class="panel">
+    <p class="plabel">Pick a word to see what it pays attention to</p>
+    <div class="attn" id="attn"></div>
+    <p class="small" id="attnNote" style="margin:0"></p>
+  </div>
+  <p class="small">Conceptual shape with illustrative weights. Real models run many attention "heads" in parallel across dozens of layers.</p>
+  <div class="tip"><b>Don't mix these up:</b> an <b>attention weight</b> is a score computed on the fly for each token pair in your prompt. A model's <b>weights or parameters</b> are the billions of numbers fixed during training. The course uses "weight" for the attention score.</div>
+</section>
+
+<section id="gpus" data-nav="Why GPUs">
+  <h2>GPUs make generative AI fast enough to be practical</h2>
+  <p>Generative models are built on huge amounts of maths, mostly <b>matrix multiplications</b> repeated billions of times. These calculations are independent of each other, so they can all run at once. That is exactly what GPUs are designed for, and why they give much faster training and inference than traditional CPUs.</p>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 8h26M6 15h26M6 22h26M6 29h26"/><path d="M30 5l3 3-3 3M30 12l3 3-3 3M30 19l3 3-3 3M30 26l3 3-3 3"/></svg><div class="k">Strength 1</div><h4>Parallel processing</h4><p>Thousands of cores work on different pieces of the job at the same moment.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="5" y="5" width="28" height="28" rx="2"/><path d="M5 14h28M5 24h28M14 5v28M24 5v28"/></svg><div class="k">Strength 2</div><h4>Matrix operations</h4><p>Tensor Cores are built specifically to multiply grids of numbers quickly.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="7" y="6" width="24" height="7" rx="2"/><rect x="7" y="16" width="24" height="7" rx="2"/><rect x="7" y="26" width="24" height="7" rx="2"/></svg><div class="k">Strength 3</div><h4>Memory capacity</h4><p>Big models need their billions of parameters close to the compute.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 12h22M4 19h30M4 26h22"/><path d="M27 8l7 11-7 11"/></svg><div class="k">Strength 4</div><h4>Memory bandwidth</h4><p>Data must stream to the cores fast enough to keep them busy.</p></div>
+  </div>
+  <p>Together these let GPUs accelerate both training and inference, work with very large models, and support real-time applications. The course's headline example: <b>ChatGPT was trained on 10,000 NVIDIA GPUs for weeks.</b></p>
+  <div class="extra"><b>Added context: where the 10,000-GPU figure comes from</b><p>In 2020 Microsoft described the Azure supercomputer it built exclusively for OpenAI as having more than 285,000 CPU cores and 10,000 GPUs (NVIDIA V100s), and that system trained GPT-3, the ancestor of ChatGPT. Bloomberg later reported that ChatGPT itself relied on a supercomputer of tens of thousands of NVIDIA A100 GPUs. Treat "10,000 GPUs" as the course's round number for "a very large cluster".</p></div>
+
+  <h3>Feel the scale: estimate a training run <span class="tag">Added context</span></h3>
+  <p>A widely used rule of thumb says training a transformer takes about <b>6 × parameters × training tokens</b> floating-point operations. Divide by what your GPUs can deliver and you get the training time.</p>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="cModel">Model size</label><select id="cModel"></select></div>
+      <div class="f"><label for="cTok">Training tokens</label><select id="cTok"></select></div>
+      <div class="f"><label for="cGpu">GPU type</label><select id="cGpu"></select></div>
+      <div class="f" style="margin:0"><label for="cN">Number of GPUs: <span id="cNv"></span></label><input type="range" id="cN" min="0" max="8" step="1"></div>
+    </div>
+    <div>
+      <div class="small">Estimated training time</div>
+      <div class="big" id="cOut">–</div>
+      <p class="small" id="cSub" style="margin:8px 0 0"></p>
+      <div class="hb" id="cBars" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <p class="small">Assumes the GPUs sustain 40% of their peak dense FP16/BF16 Tensor Core throughput (V100 125, A100 312, H100 989 TFLOPS). Real runs vary with networking, software and failures; treat results as order-of-magnitude.</p>
+  <div class="tip"><b>Exam angle:</b> Why did AI adoption take off? The blueprint wants three factors: <b>accelerated computing (GPUs)</b>, <b>huge amounts of data</b>, and <b>better algorithms (the transformer)</b>. This unit gives you all three.</div>
+</section>
+
+<section id="risks" data-nav="Risks and guardrails">
+  <h2>Five risks to manage with trustworthy AI</h2>
+  <p>Generative AI brings efficiency and cost savings, but adopting it means tackling technical, ethical and regulatory issues. The course's answer is <b>guardrails</b>: rules built into the system to stop inappropriate outcomes.</p>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="8" y="17" width="22" height="16" rx="3"/><path d="M13 17v-5a6 6 0 0 1 12 0v5M19 23v4"/></svg><div class="k">Prevent privacy breaches</div><h4>Data privacy and security</h4><p>Watch healthcare and finance use cases very closely so money-related or sensitive data does not leak.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="14"/><path d="M24 14.5a7 7 0 1 0 0 9"/></svg><div class="k">Mitigate infringement</div><h4>IP rights and copyright</h4><p>Platforms should avoid infringing on creators' work in what they train on and what they output.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 5l16 28H3z"/><path d="M19 15v8M19 27v.5"/></svg><div class="k">Minimise bias</div><h4>Bias, errors and limitations</h4><p>Models learn from human-made data, so they inherit our biases and can be confidently wrong.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 6v26M10 32h18M6 12h26"/><path d="M10 12l-5 10h10zM28 12l-5 10h10z"/></svg><div class="k">Ensure accountability</div><h4>Ethical implications</h4><p>If an AI produces harmful content, who is responsible: the developer, the user, or the technology?</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M12 20V9a2 2 0 0 1 4 0v9M16 17V7a2 2 0 0 1 4 0v10M20 17V8a2 2 0 0 1 4 0v11M24 19v-6a2 2 0 0 1 4 0v9c0 7-4 11-10 11s-9-4-11-9l-2-5a2 2 0 0 1 4-1l3 4"/></svg><div class="k">Prevent nefarious use</div><h4>Malevolent activities</h4><p>Any powerful technology gets misused; generative AI enables new kinds of fraudulent scams.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Addressing Generative AI Risks with Trustworthy AI". The kicker line on each card is the slide's mitigation goal.</p>
+  <div class="extra"><b>Added context: guardrails as a product</b><p>NVIDIA's tool for this is <b>NeMo Guardrails</b>, which adds safety checks and content moderation around an LLM endpoint to protect against hallucinations, harmful content and security vulnerabilities.</p></div>
+</section>
+
+<section id="enterprise" data-nav="Traditional vs generative">
+  <h2>Traditional and generative AI work together, not against each other</h2>
+  <p>Many companies first used AI for <b>traditional</b> tasks such as classification, named entity recognition (NER) and natural language processing (NLP). There is a gradual migration to LLMs even for these familiar jobs, and as teams get comfortable with LLMs they expand generative AI to more workloads.</p>
+  <div class="venn">
+    <div class="t"><h4>Traditional AI</h4><p>Understands historical data and makes accurate predictions</p><ul><li>Classification</li><li>Pattern recognition</li><li>Text to speech</li><li>Optical character recognition (OCR)</li></ul></div>
+    <div class="o"><h4>Both</h4><p>Either approach can do these</p><ul><li>Sentiment analysis</li><li>Language translation</li></ul></div>
+    <div class="gg"><h4>Generative AI</h4><p>Creates new data based on patterns and trends learned from training data</p><ul><li>Unsupervised learning</li><li>Chatbot</li><li>Summarisation</li><li>Knowledgeable copilot</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the course slide "When to Use Generative AI to Solve Enterprise Challenges" (a Venn diagram, laid out here as three columns).</p>
+  <div class="vs">
+    <div class="side c"><h4>Traditional AI</h4><h5>Focuses on</h5><ul><li>Detecting patterns</li><li>Making decisions, honing analytics</li><li>Classifying data, detecting fraud</li></ul><h5>Why keep it</h5><ul><li>Still handles many use cases well</li><li><b>Less compute-intensive</b></li></ul></div>
+    <div class="side g2"><h4>Generative AI</h4><h5>Focuses on</h5><ul><li>Producing new content from learned patterns</li><li>Conversation, summaries, drafting</li></ul><h5>Why add it</h5><ul><li>Unlocks new possibilities</li><li>One model can cover many tasks</li></ul></div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> In a scenario question, if the job is to <b>sort, label, detect or read</b> existing data and compute is limited, traditional AI is the sensible answer. If the job is to <b>write, summarise, converse or create</b>, it is generative AI.</div>
+</section>
+
+<section id="customize" data-nav="Levels of customisation">
+  <h2>Enterprises choose how much to customise</h2>
+  <p>Not every company needs its own model. The course shows a spectrum: the more you customise, the more it costs and the fewer companies do it. Click a level.</p>
+  <div class="panel">
+    <div class="spec"><div class="yax">Number of adopters</div><div class="stairs" id="stairs"></div></div>
+    <div class="xax">Generative AI customisation →</div>
+    <h4 id="lvTitle" style="font:700 19px 'Inter Tight',Inter,sans-serif;margin:16px 0 4px"></h4>
+    <p id="lvText" style="margin:0"></p>
+    <div class="facts" id="lvFacts"></div>
+  </div>
+  <p class="small">Redrawn from the course slide "How Enterprises are Using Generative AI". Bar heights show relative number of adopters (conceptual shape).</p>
+
+  <h3>Build from scratch or customise a pre-trained model?</h3>
+  <div class="vs">
+    <div class="side c"><h4>Train a model from scratch</h4><p>Pre-training data → new foundation model.</p><ul><li>Needs a lot of data and compute: <b>very costly</b></li><li>Done mainly by large tech companies, research institutions and well-funded start-ups</li></ul></div>
+    <div class="side g2"><h4>Customise a pre-trained model</h4><p>Existing foundation model + your domain-specific data → custom model.</p><ul><li>Needs less data, resources and expertise</li><li>Still needs knowledge of the model's capabilities, data format and evaluation metrics</li><li>The <b>cost-effective</b> choice most organisations make</li></ul></div>
+  </div>
+
+  <h3>What building a custom LLM requires</h3>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><ellipse cx="19" cy="9" rx="12" ry="4"/><path d="M7 9v20c0 2 5 4 12 4s12-2 12-4V9M7 19c0 2 5 4 12 4s12-2 12-4"/></svg><div class="k">1</div><h4>Training data</h4><p>A huge, diverse, high-quality corpus, plus the work to collect, curate, store and manage it.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="8" y="4" width="22" height="8" rx="2"/><rect x="8" y="15" width="22" height="8" rx="2"/><rect x="8" y="26" width="22" height="8" rx="2"/><path d="M12 8h2M12 19h2M12 30h2"/></svg><div class="k">2</div><h4>Accelerated computing</h4><p>Robust, large-scale, expensive infrastructure for the immense computation.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M13 11l-8 8 8 8M25 11l8 8-8 8M22 7l-6 24"/></svg><div class="k">3</div><h4>Training and inference tools</h4><p>Software from algorithm development through to accelerating inference on distributed infrastructure.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="16" cy="12" r="6"/><path d="M5 33c0-7 5-11 11-11"/><circle cx="27" cy="27" r="5"/><path d="M27 19v3M27 32v3M19 27h3M32 27h3"/></svg><div class="k">4</div><h4>AI expertise</h4><p>Teams skilled in AI, machine learning and data science, which are hard to find and keep.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Requirements for Building Custom LLMs".</p>
+</section>
+
+<section id="start" data-nav="Five steps to start">
+  <h2>Five steps to get started with generative AI</h2>
+  <p>Deploying generative AI is not just a technology project. It means aligning the technology with business goals, team capabilities, data strategy, infrastructure readiness and a commitment to responsible AI. The course lists five steps.</p>
+  <div class="proc">
+    <div><div><h4>Identify the business opportunity</h4><p>Target use cases with meaningful business impact that can be enhanced with your own unique data. These form the bedrock of the strategy.</p></div></div>
+    <div><div><h4>Build out domain and AI teams</h4><p>Identify internal people and pair them with AI expertise from partners and application providers: an interdisciplinary team that knows the business and the AI landscape.</p></div></div>
+    <div><div><h4>Analyse data for training and customisation</h4><p>Acquire, refine and safeguard your data to build data-intensive foundation models or customise existing ones.</p></div></div>
+    <div><div><h4>Invest in accelerated infrastructure</h4><p>Assess current infrastructure, architecture and operating model, considering costs and energy consumption.</p></div></div>
+    <div><div><h4>Develop a plan for responsible AI</h4><p>Use tools and best practices so models and applications uphold ethical standards and responsible AI principles are adopted across the company.</p></div></div>
+  </div>
+  <p class="small">From the course slide "Getting Started with Generative AI".</p>
+  <div class="tip"><b>Remember the order:</b> Opportunity → Teams → Data → Infrastructure → Responsible AI. Business first, technology fourth. A tempting wrong answer puts "buy GPUs" first.</div>
+</section>
+
+<section id="workflow" data-nav="Build workflow">
+  <h2>From raw data to a guarded application in seven steps</h2>
+  <p>The course then zooms in on how a generative AI application is actually built, from data preparation to deploying an LLM into production. Click each step.</p>
+  <div class="wf" id="wf"></div>
+  <div class="wfd" id="wfd" aria-live="polite"></div>
+  <p class="small">Steps and phases redrawn from the course slide "Workflow to Build a Generative AI Solution". The "NVIDIA tool today" rows are added context.</p>
+  <div class="tip"><b>Exam angle:</b> The blueprint asks you to "describe the software components related to the life cycle of AI development and deployment". Know the three phases (data preparation → training and customisation → deployment) and which NVIDIA tool sits at each step.</div>
+</section>
+
+<section id="platform" data-nav="NVIDIA platform">
+  <h2>NVIDIA's generative AI platform has three layers</h2>
+  <p>The course closes with NVIDIA's own offering, built on robust hardware, versatile software and enterprise-grade support, so enterprises can build custom LLMs for language, multimodal, healthcare and life sciences, and visual content use cases.</p>
+  <div class="layers" aria-label="Three-layer stack">
+    <div class="layer"><b>Top: AI Foundations</b><div class="chips"><span>NeMo · language</span><span>BioNeMo · life sciences</span><span>Picasso · visual content</span></div></div>
+    <div class="layer"><b>Middle: software suite</b><div class="chips"><span>NVIDIA AI Enterprise</span></div></div>
+    <div class="layer hw"><b>Base: accelerated compute</b><div class="chips"><span>DGX and DGX Cloud</span><span>Cloud: AWS, Azure, Google Cloud, Oracle</span><span>On-prem: Dell, HPE, Lenovo, Supermicro</span></div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h4>AI Foundations</h4><p>Tools and services to advance enterprise generative AI, customisable per use case: text with <b>NeMo</b>, visual content with <b>Picasso</b>, biology with <b>BioNeMo</b>.</p></div>
+    <div class="card"><h4>NVIDIA AI Enterprise</h4><p>A software suite that streamlines building and deploying generative AI, computer vision and speech AI, so teams spend less time on maintenance and tuning.</p></div>
+    <div class="card"><h4>Accelerated compute infrastructure</h4><p>Flexible and versatile: runs anywhere, in the cloud or on-premises.</p></div>
+  </div>
+  <figure><div class="shot"><img src="img/L03-1/nvidia_ai_platform.jpg" alt="Course slide NVIDIA AI Platform: three product tiles NeMo Language, BioNeMo Life Sciences, Picasso Visual Content, above an NVIDIA AI Enterprise bar, above Accelerated Compute Infrastructure with DGX and DGX Cloud, cloud provider logos AWS Microsoft Azure Google Cloud Oracle, and on-prem logos Dell Technologies HPE Lenovo Supermicro" loading="lazy" width="1300" height="671"></div>
+  <figcaption>From the course slide "NVIDIA AI Platform: the end-to-end software platform for production AI". Kept as a screenshot for the partner logos.</figcaption></figure>
+  <div class="extra"><b>Added context: this stack looks different in 2026</b><p>The three-layer idea still holds, but the top layer's names have changed. "AI Foundations" was a 2023 brand for cloud services; Picasso's Edify models are no longer offered; NeMo has grown into a whole suite; and NVIDIA AI Enterprise now packages NIM and NeMo microservices. See the next section.</p></div>
+</section>
+
+<section id="names" data-nav="Product names in 2026">
+  <h2>Many names in this video have changed since it was recorded <span class="tag">Added context</span></h2>
+  <p>The course was recorded around 2023. Generative AI products move fast, so here is where each name stands as of December 2026. The exam may still use the course's names, so learn both.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Name in the course</th><th>Status</th><th>What to know now</th></tr></thead>
+    <tbody id="namesBody"></tbody>
+  </table></div>
+  <h3>The updated NVIDIA stack, mapped to the course's layers</h3>
+  <div class="layers">
+    <div class="layer"><b>Models</b><div class="chips"><span>Nemotron (language, speech, reasoning)</span><span>Cosmos (world models, physical AI)</span><span>Clara and BioNeMo (biology)</span></div></div>
+    <div class="layer"><b>Build and deploy tools</b><div class="chips"><span>NeMo Curator</span><span>NeMo Customizer</span><span>NeMo Evaluator</span><span>NeMo Retriever</span><span>NeMo Guardrails</span><span>NIM microservices</span></div></div>
+    <div class="layer"><b>Software suite</b><div class="chips"><span>NVIDIA AI Enterprise</span></div></div>
+    <div class="layer hw"><b>Compute</b><div class="chips"><span>DGX systems</span><span>DGX Cloud Lepton marketplace</span><span>Cloud and OEM partners</span></div></div>
+  </div>
+  <p class="small">Redrawn after NVIDIA's current product pages for NeMo, NIM, Nemotron, Cosmos, Clara and AI Enterprise.</p>
+</section>
+
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div><b>Generative AI creates new content</b> (text, images, video, music, 3D) from patterns learned in data; traditional AI analyses existing data to classify or predict.</div></div>
+    <div class="take"><div><b>Foundation models</b> are large neural networks trained on massive <b>unlabelled</b> data with unsupervised or semi-supervised learning, then reused for many tasks.</div></div>
+    <div class="take"><div><b>LLMs use the transformer</b>. They are pre-trained on huge text sets, fine-tuned for tasks, and generate text by <b>predicting the next token</b> in a loop.</div></div>
+    <div class="take"><div><b>Tokens</b> are the smallest units of meaning (words, sub-words, characters, symbols). <b>Self-attention</b> scores (weights) how strongly tokens relate.</div></div>
+    <div class="take"><div><b>GPUs</b> win on parallel processing, matrix operations, memory capacity and memory bandwidth. ChatGPT-scale training used about <b>10,000 GPUs for weeks</b>.</div></div>
+    <div class="take"><div>Manage <b>five risks</b> with guardrails: data privacy and security, IP and copyright, bias and errors, ethical accountability, malevolent use.</div></div>
+    <div class="take"><div>Customisation spectrum: <b>as a service</b> (pay per inference, fastest) → <b>moderate</b> (fine-tune, $M+, weeks to months) → <b>extensive</b> (custom foundation model, $10M+, 6+ months).</div></div>
+    <div class="take"><div>Most firms <b>customise a pre-trained model</b> rather than train from scratch. Custom LLMs need <b>data, accelerated computing, software tools and AI expertise</b>.</div></div>
+    <div class="take"><div>Get started in order: <b>opportunity → teams → data → infrastructure → responsible AI</b>. Build workflow: acquire → curate → pre-train → customise → evaluate → infer → guardrails.</div></div>
+    <div class="take"><div>NVIDIA's stack: model services (course: <b>NeMo, BioNeMo, Picasso</b>) on <b>NVIDIA AI Enterprise</b> on <b>accelerated compute</b> in cloud or on-prem. Today: Nemotron, NeMo microservices and NIM.</div></div>
+  </div>
+</section>
+
+<section id="exam-angle" data-nav="Exam angle">
+  <h2>Where this unit shows up on the exam</h2>
+  <p>The NCA-AIIO exam has 50 questions in 60 minutes. This unit maps to these blueprint topics:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Domain (weight)</th><th>Blueprint topic</th><th>What this unit gives you</th></tr></thead>
+    <tbody>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Explain the key AI use cases and industries</td><td>Finance, healthcare, retail and manufacturing use cases; traditional vs generative tasks</td></tr>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Explain the factors behind rapid AI improvement and adoption</td><td>GPUs, unlabelled data at scale, transformer architecture</td></tr>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Differentiate AI, machine learning and deep learning</td><td>Generative AI as a subset of AI built on deep neural networks</td></tr>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Describe software components of the AI development and deployment life cycle</td><td>Seven-step workflow and the NVIDIA tool at each step</td></tr>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Explain the purpose and use case of various NVIDIA solutions</td><td>NeMo, BioNeMo, Picasso, AI Enterprise, DGX, DGX Cloud (and their 2026 successors)</td></tr>
+      <tr><td>Essential AI Knowledge (38%)</td><td>Compare training and inference requirements</td><td>Pre-training needs huge clusters for weeks; inference serves users in real time</td></tr>
+      <tr><td>AI Infrastructure (40%)</td><td>Identify hardware requirements for specific AI training use cases</td><td>Customisation level drives infrastructure: service → $M+ → $10M+</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Question shapes to expect</h3>
+  <div class="cols">
+    <div class="card"><h4>Definition recall</h4><p>"Foundation models are typically trained on what kind of data?" → unlabelled.</p></div>
+    <div class="card"><h4>Scenario matching</h4><p>"A pharma firm wants to generate candidate molecules. Which NVIDIA offering?" → BioNeMo.</p></div>
+    <div class="card"><h4>Process order</h4><p>"What comes right after data curation?" → pre-training.</p></div>
+    <div class="card"><h4>Cost and effort trade-off</h4><p>"Fastest time to market, pay per use?" → generative AI as a service.</p></div>
+  </div>
+</section>
+
+<section id="traps" data-nav="Exam traps">
+  <h2>Exam traps: the mix-ups that cost marks</h2>
+  <div class="traps">
+    <div class="trap"><h4>Labelled vs unlabelled</h4><p class="no">Trap: foundation models need labelled data.</p><p class="yes">Truth: they learn from massive unlabelled data via unsupervised or semi-supervised learning.</p></div>
+    <div class="trap"><h4>Token vs word</h4><p class="no">Trap: one token equals one word.</p><p class="yes">Truth: a token can be a word, sub-word, character or symbol.</p></div>
+    <div class="trap"><h4>Attention weight vs model weight</h4><p class="no">Trap: self-attention "weights" are the trained parameters.</p><p class="yes">Truth: attention assigns a score (weight) to each token pair at run time to find relationships.</p></div>
+    <div class="trap"><h4>Translation and sentiment</h4><p class="no">Trap: they belong only to generative AI.</p><p class="yes">Truth: the course puts them in the overlap; both kinds of AI can do them.</p></div>
+    <div class="trap"><h4>Traditional AI is obsolete</h4><p class="no">Trap: generative AI replaces traditional AI.</p><p class="yes">Truth: they are complementary, and traditional AI is less compute-intensive.</p></div>
+    <div class="trap"><h4>Moderate vs extensive</h4><p class="no">Trap: mixing up the price tags.</p><p class="yes">Truth: moderate = fine-tune, $M+, weeks to months. Extensive = custom foundation model, $10M+, 6+ months.</p></div>
+    <div class="trap"><h4>Pre-training vs customisation</h4><p class="no">Trap: customisation teaches the model language.</p><p class="yes">Truth: pre-training learns general language from a vast corpus; customisation adapts it to a task or domain.</p></div>
+    <div class="trap"><h4>Evaluation data</h4><p class="no">Trap: evaluate on the training data.</p><p class="yes">Truth: evaluation measures accuracy on unseen or new data.</p></div>
+    <div class="trap"><h4>Software vs hardware</h4><p class="no">Trap: NVIDIA AI Enterprise is a server.</p><p class="yes">Truth: it is the software suite; DGX is the hardware. AI Enterprise sits between the model services and the compute.</p></div>
+    <div class="trap"><h4>NeMo, BioNeMo, Picasso</h4><p class="no">Trap: swapping their domains.</p><p class="yes">Truth: NeMo = language, BioNeMo = biology and drug discovery, Picasso = images, video and 3D.</p></div>
+    <div class="trap"><h4>Edify is not an LLM</h4><p class="no">Trap: every foundation model is a language model.</p><p class="yes">Truth: Edify and DALL·E generate images; Edify is a diffusion model.</p></div>
+    <div class="trap"><h4>Guardrails appear twice</h4><p class="no">Trap: responsible AI is a one-off checkbox.</p><p class="yes">Truth: it is step 5 of getting started and the final step (guardrails) of the build workflow.</p></div>
+  </div>
+</section>
+
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. token" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources">
+  <h2>Sources for added context</h2>
+  <ul class="src" id="srcList"></ul>
+  <p class="small">Course content: NVIDIA, "Generative AI Overview" (Unit 3 of the AI Infrastructure and Operations Fundamentals course). Added context checked 3 December 2026.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero: next-token demo ---------- */
+const PROMPT=['Write',' a',' review',' about',' an',' Italian',' restaurant',' I',' visited',' and',' enjoyed','.'];
+const STEPS=[
+ ['Had',[['Had',.41],['What',.22],['I',.18],['This',.12]]],
+ [' a',[[' a',.63],[' an',.14],[' the',.11],[' such',.07]]],
+ [' fantastic',[[' fantastic',.34],[' great',.30],[' lovely',.17],[' wonderful',.12]]],
+ [' time',[[' time',.71],[' meal',.16],[' evening',.08],[' dinner',.03]]],
+ [' savoring',[[' savoring',.29],[' enjoying',.27],[' eating',.19],[' at',.15]]],
+ [' delicious',[[' delicious',.48],[' fresh',.21],[' homemade',.17],[' the',.08]]],
+ [' pasta',[[' pasta',.52],[' pizza',.19],[' risotto',.14],[' food',.09]]],
+ [' at',[[' at',.44],[' and',.26],[' with',.15],[' in',.09]]],
+ [' an',[[' an',.58],[' this',.21],[' a',.12],[' the',.06]]],
+ [' Italian',[[' Italian',.66],[' authentic',.14],[' amazing',.09],[' local',.06]]],
+ [' restaurant',[[' restaurant',.73],[' place',.12],[' trattoria',.08],[' bistro',.04]]],
+ ['.',[['.',.61],[',',.18],['!',.12],[' in',.05]]],
+ ['[end]',[['[end]',.55],[' The',.20],[' I',.13],[' We',.07]]]
+];
+let k=4,timer=null;
+$('#promptToks').innerHTML=PROMPT.map(t=>`<span>${esc(t)}</span>`).join('');
+const show=t=>t.trim()===''?'␣':t;
+const drawGen=(fresh)=>{
+  const out=STEPS.slice(0,k).map((s,i)=>{const stop=s[0]==='[end]';return `<span class="${stop?'stop':''}${fresh&&i===k-1&&!stop?' new':''}">${esc(stop?'end of text':s[0])}</span>`}).join('');
+  const done=k>=STEPS.length;
+  $('#outToks').innerHTML=out+(done?'':'<span class="cursor">?</span>');
+  if(done){$('#candTitle').textContent='The model chose to stop';
+    $('#cands').innerHTML=`<div style="grid-column:1/-1;font-size:15px">It predicted an end-of-text token, a predetermined stopping point, so generation ends. Full output: <b>${esc(STEPS.slice(0,-1).map(s=>s[0]).join(''))}</b></div>`;}
+  else{$('#candTitle').textContent='The model’s top guesses for the next token';
+    const c=STEPS[k][1];
+    $('#cands').innerHTML=c.map((r,i)=>`<div class="${i===0?'on':''}">${esc(show(r[0]==='[end]'?'end of text':r[0]))}</div><div class="bar"><i class="${i===0?'g':''}" style="width:${Math.max(1.5,r[1]*100)}%"></i></div><div class="v">${Math.round(r[1]*100)}%</div>`).join('');}
+  $('#gStep').textContent=done?`Finished after ${k} predictions.`:`Prediction ${k+1} of ${STEPS.length}. Each prediction uses the prompt plus every token generated so far.`;
+  $('#gNext').disabled=done;$('#gPlay').disabled=done;
+};
+const stopPlay=()=>{if(timer){clearInterval(timer);timer=null;$('#gPlay').textContent='Play to the end'}};
+$('#gNext').addEventListener('click',()=>{stopPlay();if(k<STEPS.length){k++;drawGen(true)}});
+$('#gPlay').addEventListener('click',()=>{
+  if(timer){stopPlay();return}
+  if(reduce){k=STEPS.length;drawGen(false);return}
+  $('#gPlay').textContent='Pause';
+  timer=setInterval(()=>{if(k<STEPS.length){k++;drawGen(true)}if(k>=STEPS.length)stopPlay()},700);
+});
+$('#gReset').addEventListener('click',()=>{stopPlay();k=0;drawGen(false)});
+drawGen(false);
+
+/* ---------- industries ---------- */
+const IC={
+ fin:'<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="14"/><path d="M23 13h-6a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-6M19 10v3M19 25v3"/></svg>',
+ shield:'<svg viewBox="0 0 38 38"><path d="M19 4l13 5v9c0 8-6 13-13 16C12 31 6 26 6 18V9z"/><path d="M13 19l4 4 8-8"/></svg>',
+ user:'<svg viewBox="0 0 38 38"><circle cx="19" cy="13" r="6"/><path d="M7 33c1-7 6-11 12-11s11 4 12 11"/></svg>',
+ chart:'<svg viewBox="0 0 38 38"><path d="M5 33h28M9 27l7-8 6 5 10-12"/><path d="M26 12h6v6"/></svg>',
+ mol:'<svg viewBox="0 0 38 38"><circle cx="10" cy="10" r="4"/><circle cx="28" cy="12" r="4"/><circle cx="18" cy="28" r="4"/><path d="M14 11l10 1M12 14l5 10M26 15l-6 10"/></svg>',
+ pill:'<svg viewBox="0 0 38 38"><rect x="5" y="13" width="28" height="12" rx="6" transform="rotate(-35 19 19)"/><path d="M15 13l8 12"/></svg>',
+ doc:'<svg viewBox="0 0 38 38"><path d="M10 4h13l7 7v23H10z"/><path d="M23 4v7h7M14 18h12M14 23h12M14 28h8"/></svg>',
+ bag:'<svg viewBox="0 0 38 38"><path d="M7 13h24l-2 20H9z"/><path d="M13 13v-2a6 6 0 0 1 12 0v2"/></svg>',
+ tag:'<svg viewBox="0 0 38 38"><path d="M5 19V6h13l15 15-13 12z"/><circle cx="12" cy="12" r="2"/></svg>',
+ fac:'<svg viewBox="0 0 38 38"><path d="M4 33V18l8-5v5l8-5v5l8-5v20z"/><path d="M28 13V5h4v28"/></svg>',
+ cube:'<svg viewBox="0 0 38 38"><path d="M19 4l13 7v16l-13 7-13-7V11z"/><path d="M6 11l13 7 13-7M19 18v16"/></svg>',
+ gear:'<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="5"/><path d="M19 4v5M19 29v5M4 19h5M29 19h5M8 8l4 4M26 26l4 4M8 30l4-4M26 12l4-4"/></svg>'
+};
+const IND=[
+ ['Finance',[['fin','Fraud detection','Spot unusual transactions and patterns that point to fraud.'],['user','Personalised banking','Tailor advice, offers and service to each customer.'],['chart','Investment insights','Summarise markets and research into usable insight.']]],
+ ['Healthcare',[['mol','Molecule simulation','Model how molecules behave and interact.'],['pill','Drug discovery','Generate and screen candidate drug compounds faster.'],['doc','Clinical trial analysis','Make sense of large volumes of trial data.']]],
+ ['Retail',[['bag','Personalised shopping','Recommend and present products per shopper.'],['doc','Automated catalogue descriptions','Write product descriptions at scale.'],['tag','Automatic price optimisation','Adjust prices to demand and stock.']]],
+ ['Manufacturing',[['fac','Factory simulation','Simulate lines and plants before changing them.'],['cube','Product design','Generate and iterate design options.'],['gear','Predictive maintenance','Anticipate failures before they stop the line.']]]
+];
+let ind=0;
+const drawInd=()=>{
+  $('#indSeg').innerHTML=IND.map((r,i)=>`<button role="tab" aria-selected="${i===ind}" class="${i===ind?'on':''}" data-i="${i}">${esc(r[0])}</button>`).join('');
+  $('#indCards').innerHTML=IND[ind][1].map(c=>`<div class="use">${IC[c[0]]}<div class="k">${esc(IND[ind][0])}</div><h4>${esc(c[1])}</h4><p>${esc(c[2])}</p></div>`).join('');
+};
+$('#indSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ind=+b.dataset.i;drawInd()});
+drawInd();
+
+/* ---------- tokenizer ---------- */
+const SUF=['ization','ation','tion','ing','ment','ness','able','ive','ers','ed','ly','er','es'];
+const splitWord=w=>{
+  const lead=w.match(/^\s*/)[0],core=w.slice(lead.length);
+  if(core.length<=6||!/^[A-Za-z]+$/.test(core))return [w];
+  for(const s of SUF){if(core.toLowerCase().endsWith(s)&&core.length-s.length>=3){
+    const stem=core.slice(0,core.length-s.length);
+    const parts=stem.length>7?[stem.slice(0,5),stem.slice(5)]:[stem];
+    parts[0]=lead+parts[0];return [...parts,s]}}
+  const out=[];for(let i=0;i<core.length;i+=6)out.push(core.slice(i,i+6));out[0]=lead+out[0];return out;
+};
+const tokenize=t=>(t.match(/\s*[A-Za-z]+|\s*\d{1,3}|\s*[^\sA-Za-z\d]/g)||[]).flatMap(splitWord);
+const drawTok=()=>{
+  const v=$('#tokIn').value,toks=tokenize(v);
+  $('#tokOut').innerHTML=toks.length?toks.map(t=>`<span>${esc(t.replace(/^ /,'␣'))}</span>`).join(''):'<span>Type something above</span>';
+  $('#sC').textContent=v.length;$('#sW').textContent=(v.trim().match(/\S+/g)||[]).length;$('#sT').textContent=toks.length;
+};
+$('#tokIn').addEventListener('input',drawTok);drawTok();
+
+/* ---------- attention ---------- */
+const AW=['The','pasta','was','delicious','because','it','was','fresh'];
+const AWT={
+ 5:[.03,.58,.04,.10,.05,.12,.03,.05],
+ 7:[.02,.46,.05,.08,.03,.20,.06,.10],
+ 3:[.03,.52,.12,.15,.04,.04,.02,.08],
+ 2:[.05,.40,.20,.15,.05,.05,.04,.06]
+};
+const NOTE={5:'"it" attends most to "pasta": the model works out what "it" refers to.',7:'"fresh" links back to "pasta" (what is fresh) and to "it".',3:'"delicious" describes "pasta", so that gets the highest weight.',2:'"was" connects its subject "pasta" with what follows.'};
+let aSel=5;
+const weightsFor=i=>{if(AWT[i])return AWT[i];const w=AW.map((_,j)=>j===i?.35:Math.abs(j-i)===1?.18:.04);const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)};
+const drawAttn=()=>{
+  const w=weightsFor(aSel),mx=Math.max(...w);
+  $('#attn').innerHTML=AW.map((word,j)=>`<div class="col"><div class="well" aria-hidden="true"><i style="height:${Math.max(3,w[j]/mx*100)}%"></i></div><div class="pct">${Math.round(w[j]*100)}%</div><button class="wbtn${j===aSel?' on':''}" data-j="${j}" aria-pressed="${j===aSel}">${esc(word)}</button></div>`).join('');
+  $('#attnNote').textContent=NOTE[aSel]||`"${AW[aSel]}" mostly attends to itself and its neighbours. Try "it", "delicious" or "fresh".`;
+};
+$('#attn').addEventListener('click',e=>{const b=e.target.closest('.wbtn');if(!b)return;aSel=+b.dataset.j;drawAttn()});
+drawAttn();
+
+/* ---------- training calculator ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  document.querySelector(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+const MODELS=[['7 billion parameters',7e9],['70 billion parameters',70e9],['175 billion (GPT-3 size)',175e9],['405 billion parameters',405e9]];
+const TOKS=[['300 billion (GPT-3, 2020)',3e11],['2 trillion (Llama 2, 2023)',2e12],['15 trillion (Llama 3, 2024)',15e12]];
+const GPUS=[['NVIDIA V100 (2017)',125e12],['NVIDIA A100 (2020)',312e12],['NVIDIA H100 (2022)',989e12]];
+const NS=[8,64,256,1024,2048,4096,10000,16384,32768];
+const fill=(sel,arr,d)=>{$(sel).innerHTML=arr.map((r,i)=>`<option value="${i}"${i===d?' selected':''}>${esc(r[0])}</option>`).join('')};
+fill('#cModel',MODELS,2);fill('#cTok',TOKS,0);fill('#cGpu',GPUS,0);$('#cN').value=6;
+const fmtT=s=>{const d=s/86400;if(d>=730)return (d/365).toFixed(1)+' years';if(d>=60)return Math.round(d/30.4)+' months';if(d>=2)return Math.round(d)+' days';const h=s/3600;return h>=2?Math.round(h)+' hours':Math.max(1,Math.round(s/60))+' minutes'};
+const calc=()=>{
+  const N=MODELS[+$('#cModel').value][1],D=TOKS[+$('#cTok').value][1],gi=+$('#cGpu').value,n=NS[+$('#cN').value];
+  $('#cNv').textContent=n.toLocaleString('en-US');
+  const flops=6*N*D,t=g=>flops/(n*g*0.4);
+  $('#cOut').textContent=fmtT(t(GPUS[gi][1]));
+  const [mant,ex]=flops.toExponential(1).split('e+');
+  $('#cSub').innerHTML=`${esc(mant)} × 10<sup>${esc(ex)}</sup> operations in total · about ${esc(Math.round(t(GPUS[gi][1])*n/3600).toLocaleString('en-US'))} GPU-hours`;
+  bars('#cBars',GPUS.map((g,i)=>[g[0].replace('NVIDIA ','').replace(/ \(.*/,''),t(g[1])/86400,i===gi?'g':'',fmtT(t(g[1]))]),'');
+};
+['#cModel','#cTok','#cGpu','#cN'].forEach(s=>$(s).addEventListener('input',calc));calc();
+
+/* ---------- customisation spectrum ---------- */
+const LV=[
+ ['Less customisation',100,'Generative AI as a service, the kind most people know from ChatGPT. You type a prompt and get a response; if it is not good enough you rework the prompt. The model itself never changes; only your input is refined.',[['Examples on the slide','ChatGPT, Google Bard, Amazon Bedrock, existing services'],['Pricing','Consumption model: $\u00a0per inference'],['Speed','Fastest time to market'],['Who does this','The largest group of adopters']]],
+ ['Moderate customisation',68,'Enterprises take an existing pre-trained model, add parameters and tune it slightly with their own data. It still needs infrastructure expertise and investment.',[['Approach','Fine-tuning a pre-trained model'],['Cost','$M+ for infrastructure and resources'],['Time','Weeks to months of development'],['Who does this','A smaller group with AI infrastructure skills']]],
+ ['Extensive customisation',42,'Customers build their own foundation models or fine-tune extensively. This needs even more investment in infrastructure and AI expertise.',[['Approach','Custom foundation models or extensive fine-tuning'],['Cost','$10M+ for infrastructure and resources'],['Time','6+ months of development'],['Who does this','Large tech firms, research institutions, well-funded start-ups']]]
+];
+let lv=0;
+const drawLv=()=>{
+  $('#stairs').innerHTML=LV.map((r,i)=>`<button class="${i===lv?'on':''}" style="height:${r[1]}%" data-i="${i}" aria-pressed="${i===lv}">${esc(r[0].split(' ')[0])}</button>`).join('');
+  $('#lvTitle').textContent=LV[lv][0];$('#lvText').textContent=LV[lv][2];
+  $('#lvFacts').innerHTML=LV[lv][3].map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+};
+$('#stairs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;drawLv()});
+drawLv();
+
+/* ---------- workflow stepper ---------- */
+const WF=[
+ ['Data preparation',[
+  ['Data acquisition','Collect and prepare the data used to train and fine-tune the LLM. Sources include public datasets, web scraping, user-generated content and proprietary data. The data must be diverse and representative of the target domain.','A bank gathers years of customer-service chat transcripts and its product manuals.','NeMo Curator; NeMo Data Designer for synthetic data'],
+  ['Data curation','Once enough data is gathered, clean, filter and organise it for training and fine-tuning.','Remove duplicates, strip account numbers and personal data, filter out toxic or off-topic text.','NeMo Curator (GPU-accelerated cleaning, deduplication, filtering)']]],
+ ['Training and customisation',[
+  ['Pre-training','Expose the model to a vast text corpus so it learns language patterns, relationships and representations. This phase typically starts from a foundation model.','Start from an open foundation model already pretrained on trillions of tokens.','NeMo framework; Nemotron open models as a starting point'],
+  ['Customisation','Adapt the generic model to the specific requirements of a task or domain, improving accuracy, efficiency and effectiveness.','Fine-tune on the bank’s transcripts so answers use its products and tone.','NeMo Customizer (full and parameter-efficient fine-tuning)'],
+  ['Model evaluation','Assess performance: how well the model learned from training data and how accurately it predicts on unseen or new data.','Test on held-out customer questions the model has never seen; score accuracy.','NeMo Evaluator (benchmarks, custom tests, LLM-as-a-judge)']]],
+ ['Deployment',[
+  ['Inference','Deploy the trained model so it processes input data and produces output: classifications, predictions or recommendations, depending on the task.','The chatbot answers live customer questions in the banking app.','NVIDIA NIM microservices (built on Triton Inference Server and TensorRT-LLM)'],
+  ['Guardrails','Add guardrails to foster responsible AI and reduce the risk of misuse or misinterpretation of generated text, ensuring ethical, safe and responsible use.','Block requests for other customers’ data and keep the bot on banking topics.','NeMo Guardrails']]]
+];
+const FLAT=WF.flatMap((p,pi)=>p[1].map(s=>[...s,p[0]]));
+let ws=0;
+const drawWf=()=>{
+  let n=0;
+  $('#wf').innerHTML=WF.map(p=>`<div class="ph"><b>${esc(p[0])}</b>${p[1].map(s=>{const i=n++;return `<button class="stp${i===ws?' on':''}" data-i="${i}" aria-pressed="${i===ws}"><i>${i+1}</i>${esc(s[0])}</button>`}).join('')}</div>`).join('');
+  const s=FLAT[ws];
+  $('#wfd').innerHTML=`<div class="small">Step ${ws+1} of 7 · ${esc(s[4])}</div><h4>${esc(s[0])}</h4><dl><dt>What happens</dt><dd>${esc(s[1])}</dd><dt>Example</dt><dd>${esc(s[2])}</dd><dt>NVIDIA tool today <span class="tag">Added context</span></dt><dd>${esc(s[3])}</dd></dl><div class="btns" style="margin-top:12px"><button class="btn ghost" id="wPrev"${ws===0?' disabled':''}>Previous step</button><button class="btn" id="wNext"${ws===6?' disabled':''}>Next step</button></div>`;
+};
+$('#wf').addEventListener('click',e=>{const b=e.target.closest('.stp');if(!b)return;ws=+b.dataset.i;drawWf()});
+$('#wfd').addEventListener('click',e=>{if(e.target.id==='wPrev'&&ws>0){ws--;drawWf()}if(e.target.id==='wNext'&&ws<6){ws++;drawWf()}});
+drawWf();
+
+/* ---------- product names table ---------- */
+const NAMES=[
+ ['NVIDIA AI Foundations','chg','Legacy brand','Launched in 2023 as a set of cloud services (NeMo, Picasso, BioNeMo) running on DGX Cloud. NVIDIA no longer presents its offering under this name; models are now delivered as NIM microservices and listed at build.nvidia.com.'],
+ ['NVIDIA NeMo','cur','Current, expanded','Grew from a framework and cloud service into a software suite for the whole AI agent life cycle: Data Designer, Curator, Customizer and Evaluator to build; Retriever, Guardrails and NIM to deploy; plus the NeMo Agent Toolkit.'],
+ ['NVIDIA Picasso','old','No longer offered','Its visual models, NVIDIA Edify, stopped being available as a NIM preview on 6 June 2025; NVIDIA points developers to build.nvidia.com instead. For generative video and world simulation NVIDIA now focuses on Cosmos, aimed at robots and autonomous vehicles rather than marketing imagery.'],
+ ['NVIDIA BioNeMo','cur','Current','Still NVIDIA’s generative AI platform for drug discovery, now described as an open development platform. It sits within the NVIDIA Clara family of biomedical models and tools.'],
+ ['NVIDIA GPT','chg','Superseded','NVIDIA’s own language models are now the Nemotron family of open models, with open weights, data and recipes. Nemotron 3 comes in Nano, Super and Ultra sizes for agentic AI.'],
+ ['NVIDIA AI Enterprise','cur','Current, expanded','Still the commercial software suite. It now includes NIM and NeMo microservices and is split into an application layer and an infrastructure layer (GPU, network and NIM operators).'],
+ ['DGX Cloud','chg','Shifted','NVIDIA’s cloud focus moved to DGX Cloud Lepton (2025), a marketplace connecting developers to GPU capacity from partner clouds rather than NVIDIA renting capacity itself.'],
+ ['Llama 2','chg','Superseded','Meta’s latest Llama is Llama 4 (April 2025). In April 2026 Meta also launched Muse Spark, a proprietary model outside the Llama line.'],
+ ['GPT-4','old','Retired in ChatGPT','GPT-4o and GPT-4.1 were retired from ChatGPT in February 2026. OpenAI’s current models are in the GPT-5 and GPT-6 generations.'],
+ ['DALL·E','old','Retired','Replaced in ChatGPT by native GPT Image generation from March 2025. DALL·E 2 and 3 were retired in May 2026.'],
+ ['Google Bard','chg','Renamed','Renamed Gemini in February 2024.']
+];
+$('#namesBody').innerHTML=NAMES.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td><span class="st ${r[1]}">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ ['What best describes generative AI?',['AI that classifies existing data into predefined categories','A subset of AI that creates new content such as text, images and multimedia from patterns in a dataset','A rules engine that follows hand-written if-then logic','A database technique for retrieving stored documents'],1,'Generative AI creates new data or content based on learned patterns. Classifying existing data is what traditional AI does.'],
+ ['Foundation models are typically trained on what kind of data?',['Small, hand-labelled datasets','Only structured database tables','Massive unlabelled datasets, using unsupervised or semi-supervised learning','Synthetic data generated by the model itself'],2,'The breakthrough is learning patterns from raw, unlabelled data without needing humans to tag every example.'],
+ ['What is the core goal of a language model when generating text?',['Given the preceding tokens, predict the next token','Translate every prompt into English first','Look up the answer in a stored table of responses','Classify the prompt into a sentiment category'],0,'An LLM predicts the next word (token) from the context so far, adds it, and repeats until it reaches a stopping point.'],
+ ['In the transformer architecture, what does self-attention do?',['Compresses the model so it fits on one GPU','Assigns a score (weight) to tokens to determine how they relate to each other','Removes biased words from the training data','Splits the prompt into tokens'],1,'Self-attention scores the relationships between tokens. Splitting text into tokens is the tokeniser’s job, not attention’s.'],
+ ['A logistics firm wants to read printed delivery forms and sort them into five categories. Compute budget is tight. What is the most sensible approach?',['Train a custom foundation model','Use generative AI as a service for every form','Traditional AI: OCR plus classification','Extensive customisation of an LLM'],2,'OCR and classification sit on the traditional AI side of the course’s Venn diagram, and traditional AI is less compute-intensive.'],
+ ['A company wants the fastest time to market and is happy to pay per inference. Which level fits?',['Generative AI as a service (less customisation)','Moderate customisation','Extensive customisation','Training a model from scratch'],0,'Generative AI as a service uses a consumption model ($ per inference) and offers the fastest time to market.'],
+ ['Which describes extensive customisation in the course?',['Prompt refinement only; the model stays constant','Fine-tuning a pre-trained model; $M+; weeks to months','Custom foundation models or extensive fine-tuning; $10M+; 6+ months','Pay-as-you-go API access with no development'],2,'Extensive customisation means building custom foundation models, costing $10M+ and taking 6+ months. The $M+ option is moderate customisation.'],
+ ['Which set lists the GPU strengths the course gives for generative AI?',['Sequential speed, large caches, branch prediction, low clock rates','Parallel processing, matrix operations, memory capacity, memory bandwidth','Lower power draw, smaller chips, no cooling, cheaper licences','Built-in labelled datasets, automatic guardrails, copyright filtering'],1,'GPUs excel at parallel processing, matrix operations, memory capacity and memory bandwidth. Strong sequential speed and big caches are CPU traits.'],
+ ['In the workflow to build a generative AI solution, which step comes immediately after data curation?',['Inference','Model evaluation','Guardrails','Pre-training'],3,'Order: data acquisition → data curation → pre-training → customisation → model evaluation → inference → guardrails.'],
+ ['A pharmaceutical company wants to customise generative models for protein and molecule design. Which offering from the course fits?',['NVIDIA Picasso','NVIDIA NeMo','NVIDIA BioNeMo','NVIDIA AI Enterprise alone'],2,'BioNeMo covers biology and drug discovery. NeMo is for language and Picasso was for images, video and 3D. AI Enterprise is the software suite underneath.']
+];
+let answered=0,right=0;const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});upd();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['Attention weight','A score self-attention gives each token pair to show how strongly they relate.'],
+ ['BioNeMo','NVIDIA’s generative AI platform for drug discovery and biology, now part of the NVIDIA Clara family.'],
+ ['Bias','Systematic unfairness a model picks up from the human-made data it was trained on.'],
+ ['ChatGPT','OpenAI’s chat application, the best-known example of generative AI as a service.'],
+ ['Classification','A traditional AI task that sorts data into predefined categories, such as spam or not spam.'],
+ ['Cosmos','NVIDIA’s family of open world foundation models that generate physics-aware video for robots and autonomous vehicles.'],
+ ['CPU (central processing unit)','A general-purpose processor that runs tasks largely in sequence; the baseline GPUs are compared against.'],
+ ['Customisation','Adapting a generic pre-trained model to a specific task or domain to improve accuracy and efficiency.'],
+ ['DALL·E','OpenAI’s former text-to-image model, now replaced by GPT Image.'],
+ ['Data acquisition','The first workflow step: collecting data from public, scraped, user-generated or proprietary sources.'],
+ ['Data curation','Cleaning, filtering and organising collected data before training.'],
+ ['DGX','NVIDIA’s integrated AI server systems, the hardware base of its platform.'],
+ ['DGX Cloud','NVIDIA’s AI computing service in the cloud; its focus has shifted to the DGX Cloud Lepton marketplace.'],
+ ['DGX Cloud Lepton','A 2025 NVIDIA platform and marketplace that connects developers to GPU capacity across partner clouds.'],
+ ['Diffusion model','An image-generating model that builds a picture by gradually removing noise; Edify is one.'],
+ ['Edify','NVIDIA’s diffusion-based visual generation models, once offered through Picasso; no longer offered since June 2025.'],
+ ['Fine-tuning','Further training a pre-trained model on smaller, task-specific data.'],
+ ['Foundation model','A large neural network trained on massive unlabelled data that serves as the base for many tasks.'],
+ ['Generative AI','A subset of AI that creates new content such as text, images and multimedia from learned patterns.'],
+ ['Generative AI as a service','Using a hosted model through prompts and paying per inference, with no change to the model.'],
+ ['GPT','Generative pre-trained transformer: OpenAI’s family of language models.'],
+ ['GPU (graphics processing unit)','A processor with thousands of cores built for parallel maths, ideal for training and running AI models.'],
+ ['Guardrails','Rules built around a model to prevent harmful, unsafe or off-topic outputs.'],
+ ['Inference','Running a trained model on new input to produce output.'],
+ ['IP rights','Intellectual property rights, such as copyright, that generative AI must not infringe.'],
+ ['Labelled data','Data in which each example carries a predefined category or annotation.'],
+ ['Large language model (LLM)','A transformer-based model pre-trained on huge text collections that generates and understands language.'],
+ ['Llama','Meta’s family of openly available language models; Llama 4 (2025) is the latest.'],
+ ['Matrix operations','Calculations on grids of numbers, the core maths of neural networks, which GPUs accelerate.'],
+ ['Memory bandwidth','How fast data moves between a processor’s memory and its compute cores.'],
+ ['Model evaluation','Measuring how well a trained model performs on unseen data.'],
+ ['NeMo','NVIDIA’s software suite for building, customising and deploying language models and AI agents.'],
+ ['NeMo Guardrails','NVIDIA’s tool that adds safety checks and content moderation around an LLM.'],
+ ['Nemotron','NVIDIA’s family of open models with open weights, data and recipes; successor to NVIDIA GPT.'],
+ ['NER (named entity recognition)','A traditional NLP task that finds names of people, places and organisations in text.'],
+ ['NIM','NVIDIA inference microservices: pre-built containers that deploy optimised AI models anywhere.'],
+ ['NLP (natural language processing)','The field of AI that works with human language.'],
+ ['NVIDIA AI Enterprise','NVIDIA’s commercial, supported software suite for developing and deploying AI.'],
+ ['NVIDIA AI Foundations','A 2023 brand for NVIDIA’s generative AI cloud services: NeMo, Picasso and BioNeMo.'],
+ ['OCR (optical character recognition)','A traditional AI task that reads printed or handwritten text from images.'],
+ ['Parallel processing','Running many calculations at the same time rather than one after another.'],
+ ['Parameters','The learned numbers inside a model, also called model weights.'],
+ ['Picasso','NVIDIA’s former cloud service for image, video and 3D generation; no longer offered.'],
+ ['Pre-training','The first large training phase where a model learns general patterns from a vast corpus.'],
+ ['Prompt','The input text a user gives a generative model.'],
+ ['Responsible AI','Practices that keep AI ethical, safe, fair and accountable.'],
+ ['Self-attention','The transformer mechanism that scores how each token relates to every other token.'],
+ ['Semi-supervised learning','Training on a mix of a little labelled data and a lot of unlabelled data.'],
+ ['Sentiment analysis','Judging whether text is positive, negative or neutral; both traditional and generative AI can do it.'],
+ ['Token','The smallest unit of meaning an LLM works with: a word, sub-word, character or symbol.'],
+ ['Traditional AI','AI that analyses historical data to classify, detect patterns or predict.'],
+ ['Transformer','The neural network architecture behind LLMs, built around self-attention.'],
+ ['Unlabelled data','Raw data with no predefined categories or annotations, such as plain text or images.'],
+ ['Unsupervised learning','Training in which a model finds patterns in data without labelled answers.']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const drawGl=()=>{const f=$('#gq').value.trim().toLowerCase();const rows=G.filter(g=>!f||g[0].toLowerCase().includes(f)||g[1].toLowerCase().includes(f));
+  $('#gl').innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',drawGl);drawGl();
+
+/* ---------- sources ---------- */
+const SRC=[
+ ['NVIDIA: NVIDIA Brings Generative AI to World’s Enterprises (AI Foundations launch, 2023)','https://nvidianews.nvidia.com/news/nvidia-brings-generative-ai-to-worlds-enterprises-with-cloud-services-for-creating-large-language-and-visual-models'],
+ ['NVIDIA blog: Edify, Shutterstock and Getty Images (editor’s note on June 2025 change)','https://blogs.nvidia.com/blog/edify-shutterstock-getty-images/'],
+ ['NVIDIA: Ways to get started with NeMo','https://www.nvidia.com/en-au/ai-data-science/products/nemo/get-started/'],
+ ['NVIDIA docs: Overview of NeMo microservices','https://docs.nvidia.com/nemo/microservices/latest/about/index.html'],
+ ['NVIDIA developer blog: NeMo Curator, Customizer, Evaluator, Retriever and Guardrails','https://developer.nvidia.com/blog/?p=80360'],
+ ['NVIDIA: NIM microservices','https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/'],
+ ['NVIDIA newsroom: generative AI microservices (NIM on Triton and TensorRT-LLM)','https://nvidianews.nvidia.com/news/generative-ai-microservices-for-developers'],
+ ['NVIDIA docs: NVIDIA AI Enterprise overview','https://docs.nvidia.com/ai-enterprise/overview.html'],
+ ['NVIDIA developer: Nemotron','https://developer.nvidia.com/nemotron'],
+ ['NVIDIA newsroom: NVIDIA Debuts Nemotron 3 Family of Open Models','https://nvidianews.nvidia.com/news/nvidia-debuts-nemotron-3-family-of-open-models'],
+ ['NVIDIA: Cosmos','https://www.nvidia.com/en-us/ai/cosmos/'],
+ ['NVIDIA: Biopharma (Clara and BioNeMo)','https://www.nvidia.com/en-au/industries/healthcare-life-sciences/biopharma/'],
+ ['NVIDIA newsroom: BioNeMo platform expansion','https://nvidianews.nvidia.com/news/nvidia-bionemo-platform-adopted-by-life-sciences-leaders-to-accelerate-ai-driven-drug-discovery'],
+ ['NVIDIA: DGX Cloud Lepton','https://www.nvidia.com/en-us/data-center/dgx-cloud-lepton/'],
+ ['Tom’s Hardware: Nvidia steps back from DGX Cloud','https://www.tomshardware.com/tech-industry/nvidia-steps-back-from-dgx-cloud'],
+ ['Microsoft: OpenAI Azure supercomputer (10,000 GPUs, 2020)','https://blogs.microsoft.com/ai/openai-azure-supercom'],
+ ['Glenn K. Lockwood: Microsoft supercomputers (V100 system trained GPT-3)','https://www.glennklockwood.com/garden/Microsoft-supercomputers'],
+ ['TechSpot (reporting Bloomberg): ChatGPT and tens of thousands of NVIDIA GPUs','https://techspot.com/news/97919-chatgpt-possible-due-tens-thousands-nvidia-gpus-which.html'],
+ ['InfoQ: Google renames Bard to Gemini','https://www.infoq.com/news/2024/02/google-bard-gemini'],
+ ['OpenAI Help: Images in ChatGPT','https://help.openai.com/en/articles/9055440-generating-images-with-chatgpt'],
+ ['The Next Web: OpenAI’s new image model (DALL·E retirement)','https://thenextweb.com/news/openai-chatgpt-images-2-0-reasoning-image-generation'],
+ ['OpenAI Help: Model release notes','https://help.openai.com/en/articles/9624314-model-release-notes'],
+ ['Wikipedia: Llama (language model)','https://en.wikipedia.org/wiki/Llama_(language_model)'],
+ ['Constellation Research: Meta releases Muse Spark','https://www.constellationr.com/index%2Ephp/insights/news/meta-releases-muse-spark-model-aims-get-back-llm-race'],
+ ['Kaplan et al. (2020): Scaling Laws for Neural Language Models (the 6 × N × D estimate)','https://arxiv.org/abs/2001.08361'],
+ ['NVIDIA: H100 Tensor Core GPU specifications','https://www.nvidia.com/en-us/data-center/h100/'],
+ ['NVIDIA: A100 Tensor Core GPU specifications','https://www.nvidia.com/en-us/data-center/a100/'],
+ ['NVIDIA: V100 Tensor Core GPU specifications','https://www.nvidia.com/en-us/data-center/v100/']
+];
+$('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={what:'The course',names:'Beyond the video',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

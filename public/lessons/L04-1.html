@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L04.1 · Accelerating AI with GPUs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm, thorough study guide for an exam candidate
+   IDEA the NVIDIA course deck turned into a field guide, keeping the deck's own colour code: CPU = blue, GPU = green
+   PICTURE a live race: a 4-core CPU and a many-core GPU painting the same picture pixel by pixel
+   COLOUR white ground, near-black ink, NVIDIA green for GPU things, slide blue for CPU things, amber only for "added context"
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT laptop: sticky contents rail left, reading column right; phone: title, race, then a scrolling row of section links */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);--line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);--g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);--b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);--a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);--r:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);margin:0 0 10px}
+h3{font-size:20px;margin:28px 0 8px}
+p{margin:0 0 14px}
+a{color:var(--gt)}
+img{max-width:100%;height:auto;display:block}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.hero{padding-top:36px;max-width:none}
+.unit{display:inline-block;font-weight:600;color:var(--gt);margin-bottom:8px}
+.race{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:22px 0 8px;background:var(--panel);border-radius:16px;padding:18px}
+.lane h3{margin:0 0 4px;font-size:18px}
+.lane .sub{font-size:14px;color:var(--mute);margin-bottom:10px}
+.cores{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;min-height:22px}
+.cores i{display:block;border-radius:3px}
+.cpu .cores i{width:40px;height:22px;background:var(--b)}
+.gpu .cores i{width:9px;height:9px;background:var(--g)}
+.pix{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;aspect-ratio:1;max-width:300px;background:var(--bg);padding:6px;border-radius:10px;border:1px solid var(--line)}
+.pix span{background:var(--line);border-radius:2px}
+.clock{font:700 26px "Inter Tight",sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+.clock small{font:500 14px Inter;color:var(--mute)}
+.cpu h3{color:var(--b)}.gpu h3{color:var(--gt)}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",sans-serif}
+.card p{font-size:15px;margin:0}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--g))}
+.ev{position:relative;margin:0 0 14px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.ev.add:before{border-color:var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px;white-space:nowrap}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+/* GPU package diagram */
+.pkg{display:grid;grid-template-columns:1fr 3.2fr 1fr;gap:10px;background:light-dark(#2b302d,#0a0c0b);border-radius:14px;padding:14px;max-width:620px}
+.hbm{display:grid;gap:8px}
+.hbm i{display:block;background:repeating-linear-gradient(0deg,#8f9893 0 6px,#b9c1bc 6px 8px);border-radius:4px;min-height:40px}
+.die{background:#1d2a12;border:2px solid var(--g);border-radius:8px;padding:8px;display:grid;gap:6px}
+.sms{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.sms i{aspect-ratio:1;background:var(--g);border-radius:2px;opacity:.85}
+.l2{background:#4b8bd8;color:#fff;text-align:center;font-size:13px;font-weight:600;border-radius:4px;padding:3px}
+.plabels{display:grid;grid-template-columns:1fr 3.2fr 1fr;gap:10px;max-width:620px;font-size:13.5px;color:var(--mute);text-align:center;margin-top:6px}
+/* hierarchy */
+.hier{display:grid;gap:6px;margin:14px 0}
+.hier div{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.hier span{display:block;height:26px;border-radius:6px;background:var(--g);color:#0b1400;font-size:13px;font-weight:600;padding:4px 8px;white-space:nowrap;overflow:hidden}
+/* silicon */
+.sil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:18px 0}
+.chip{border:2px solid var(--line);border-radius:12px;padding:12px}
+.chip h4{margin:0 0 8px;font:700 17px "Inter Tight",Inter,sans-serif}
+.cg{display:grid;gap:4px}
+.cg .ctl{background:#f2b84b;color:#3a2600}.cg .cch{background:#8fb7e8;color:#0c2440}.cg .alu{background:var(--g);color:#0b1400}.cg .dram{background:var(--mute);color:var(--bg)}
+.cg div{border-radius:4px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.cpuchip .cg{grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:58px 58px 44px 30px}
+.gpuchip .cg{grid-template-columns:repeat(13,1fr);grid-auto-rows:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* compare */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+/* latency */
+.lat{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.lgrid{display:grid;gap:3px;margin-top:14px}
+.lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(30,1fr);gap:2px}
+.cells i{height:16px;border-radius:2px;background:var(--line)}
+.cells i.run{background:var(--g)}
+.cells i.wait{background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px);opacity:.6}
+.cells i.busy{background:var(--g)}.cells i.idle{background:var(--r);opacity:.35}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+/* amdahl */
+.stackbar{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 0 10px}
+.stackbar i{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.stackbar .s{background:var(--b)}.stackbar .p{background:var(--g);color:#0b1400}
+/* code offload */
+.offload{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center;margin:18px 0}
+.code{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:5px;background:var(--panel)}
+.code i{display:block;height:9px;border-radius:3px;background:var(--b);opacity:.75}
+.code i.hot{background:var(--g);opacity:1;height:13px}
+.dest{border-radius:12px;padding:14px;text-align:center;font-weight:600}
+.dest small{display:block;font-weight:400;font-size:13.5px;color:var(--mute)}
+.dest.g3{background:var(--gsoft);color:var(--gt)}.dest.c3{background:var(--bsoft);color:var(--b)}
+/* flow */
+.flow{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.fsys{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,.6fr) minmax(0,1.5fr);gap:10px;align-items:stretch;margin:14px 0}
+.box{border-radius:10px;padding:10px;border:2px solid var(--line);background:var(--bg);font-size:14px;transition:border-color .3s,box-shadow .3s}
+.box b{display:block;font-size:15px}
+.box.hot{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.bus{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;font-weight:600;text-align:center;color:var(--mute);position:relative}
+.bus .wire{width:100%;height:6px;border-radius:3px;background:var(--line);position:relative;margin:6px 0}
+.bus .tok{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--g);left:0;opacity:0;transition:left .9s ease,top .9s ease,opacity .2s}
+.gpuside{display:grid;gap:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{border-radius:10px;padding:12px;background:var(--bg);border:2px solid var(--line);cursor:pointer;text-align:left;font:15px/1.45 Inter;color:var(--ink)}
+.step b{display:block;font:800 24px "Inter Tight",Inter,sans-serif;color:var(--mute)}
+.step.on{border-color:var(--g)}.step.on b{color:var(--gt)}
+/* stack */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+/* consumption */
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:14px}
+.use svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.use h4{margin:6px 0 4px;font:700 16px "Inter Tight",Inter,sans-serif}
+.use p{font-size:14.5px;margin:0;color:var(--mute)}
+.use .k{font-size:13px;font-weight:600;color:var(--gt)}
+/* gens */
+.gens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:16px 0}
+.gen{border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.gen .yr{font:800 28px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.gen h4{margin:0 0 6px;font:700 18px "Inter Tight",Inter,sans-serif}
+.gen ul{font-size:14.5px;margin:0}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.src li{font-size:15px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}nav.rail{display:none}.toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}.toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}}
+@media(max-width:640px){body{font-size:16px}.race{gap:10px;padding:12px}.cpu .cores i{width:26px;height:18px}.lane .sub{font-size:13px}.lane h3{font-size:16px}.clock{font-size:22px}.calc,.sil,.vs,.offload{grid-template-columns:minmax(0,1fr)}.fsys{grid-template-columns:minmax(0,1fr)}.bus .wire{height:30px;width:6px}.steps{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}.layer{grid-template-columns:minmax(0,1fr);gap:4px}.hier div{grid-template-columns:minmax(0,1fr);gap:2px}.cells i{height:12px}.lrow{grid-template-columns:4.6em minmax(0,1fr);gap:4px}table{font-size:13px}th,td{padding:6px 5px}.gpuchip .cg{grid-template-columns:repeat(9,1fr)}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l04-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L03-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L03.1</a><a href="L05-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L05.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 4 contents</b></nav>
+<main>
+
+<section class="hero" id="overview" data-nav="Overview">
+<span class="unit">NVIDIA NCA-AIIO prep · Unit 4 study guide</span>
+<h1>Accelerating AI with GPUs</h1>
+<p class="lead">Why AI runs on GPUs, how a GPU differs from a CPU, how work moves between them, and which NVIDIA servers and GPU families you will meet in a data center. Everything from the 22-minute video, plus extra context where the video was thin.</p>
+
+<div class="race" aria-label="CPU versus GPU painting a picture">
+  <div class="lane cpu">
+    <h3>CPU: 4 powerful cores</h3>
+    <div class="sub">Each core is fast, but only 4 pixels get done per step.</div>
+    <div class="cores" id="cpuCores"></div>
+    <div class="pix" id="cpuPix"></div>
+    <div class="clock" id="cpuClock">0 <small>time steps</small></div>
+  </div>
+  <div class="lane gpu">
+    <h3>GPU: 64 simple cores</h3>
+    <div class="sub">Each core is half as fast, but 64 pixels get done at once.</div>
+    <div class="cores" id="gpuCores"></div>
+    <div class="pix" id="gpuPix"></div>
+    <div class="clock" id="gpuClock">0 <small>time steps</small></div>
+  </div>
+</div>
+<div class="btns"><button class="btn" id="raceGo">Render the picture</button><span class="small">The same 256-pixel picture, the same job for every pixel. That is the kind of work GPUs were born for, and it is exactly what AI math looks like too.</span></div>
+
+<h3>What you should be able to do after this unit</h3>
+<div class="cols">
+  <div class="card"><h4>Recall GPU history</h4><p>Key milestones and why GPUs were invented in the first place.</p></div>
+  <div class="card"><h4>Explain GPU architecture</h4><p>Cores, cache and GPU memory, and what each one does.</p></div>
+  <div class="card"><h4>Compare CPUs and GPUs</h4><p>Strengths and limits of each, and when each one wins.</p></div>
+  <div class="card"><h4>Apply GPU server knowledge</h4><p>Form factors, server types and how GPUs are deployed.</p></div>
+  <div class="card"><h4>Evaluate NVIDIA GPU families</h4><p>Which family suits which AI use case. <span class="tag">Added below</span></p></div>
+</div>
+<div class="tip"><b>Where this sits in the exam.</b> The NCA-AIIO blueprint lists "Compare and contrast GPU and CPU architectures" under Essential AI Knowledge (38% of the exam), and "Identify hardware requirements" and "Scale a GPU infrastructure" under AI Infrastructure (40%). This unit is the foundation for both.</div>
+<p class="small">How to read this page: green panels are definitions, dashed panels are exam tips, and amber panels marked <span class="tag">Added context</span> are explanations from NVIDIA documentation and other sources that go beyond the video.</p>
+</section>
+
+<section id="history" data-nav="GPU history">
+<h2>GPUs started as pixel machines</h2>
+<p>Everything you see on a screen is made of <b>pixels</b>, the smallest dot a display can show. Each pixel has three properties: a <b>position</b>, a <b>colour</b> and a <b>brightness</b>. To show a smooth image, every pixel must be recalculated many times per second, fast enough that your eye never notices a delay.</p>
+<div class="def"><b>Definition: GPU (graphics processing unit)</b>A specialised electronic circuit designed to rapidly manipulate and alter memory to accelerate the creation of images in a frame buffer intended for output to a display.</div>
+<p>As screens gained more pixels (higher <b>resolution</b>, meaning higher pixel density), the processing needed grew with them. The trick is that every pixel needs the same kind of calculation, so the job can be split across many small workers. Try it:</p>
+<div class="calc">
+  <div>
+    <label for="res">Screen resolution</label>
+    <select id="res"><option value="640x480">640 × 480 (VGA, late 1980s)</option><option value="1280x720">1280 × 720 (HD)</option><option value="1920x1080" selected>1920 × 1080 (Full HD)</option><option value="3840x2160">3840 × 2160 (4K)</option><option value="7680x4320">7680 × 4320 (8K)</option></select>
+    <label for="fps" style="margin-top:12px">Frames per second</label>
+    <select id="fps"><option>30</option><option selected>60</option><option>120</option><option>240</option></select>
+  </div>
+  <div>
+    <div class="small">Pixels to compute every second</div>
+    <div class="big" id="pps">124 million</div>
+    <div class="small" id="ppsNote"></div>
+  </div>
+</div>
+<h3>Milestones</h3>
+<div class="timeline">
+  <div class="ev"><b>1970s</b>Computer graphics begin evolving rapidly. Humans rely mainly on vision to take in information from computers, so graphics matter.</div>
+  <div class="ev"><b>1980s</b>Individual graphics display processors are developed.</div>
+  <div class="ev"><b>1990s</b>Graphics move onto separate boards or cards that can be swapped in and out of a computer.</div>
+  <div class="ev add"><b>1999</b>NVIDIA launches the GeForce 256 and markets it as the world's first GPU: it moved transform and lighting work off the CPU onto the graphics chip. <span class="tag">Added context</span></div>
+  <div class="ev add"><b>2006</b>NVIDIA introduces CUDA, a programming model that lets developers use the GPU for general-purpose (non-graphics) computing. <span class="tag">Added context</span></div>
+  <div class="ev add"><b>2012</b>AlexNet, trained on two NVIDIA gaming GPUs, wins the ImageNet image-recognition contest by a wide margin and kicks off the deep learning boom. <span class="tag">Added context</span></div>
+  <div class="ev"><b>Today</b>GPUs are a fundamental building block of computer architecture and the engine of accelerated computing in the modern data center.</div>
+</div>
+<div class="tip"><b>Remember:</b> GPUs were built for graphics because graphics is massively parallel (the same operation on millions of pixels). AI turned out to be massively parallel too, which is why the same chip design now powers AI.</div>
+</section>
+
+<section id="architecture" data-nav="GPU architecture">
+<h2>Inside a GPU: cores, cache, memory</h2>
+<p>The course uses a photo of an NVIDIA data center GPU board to point out the three parts you need to know:</p>
+<figure><div class="shot"><img src="img/L04-1/gpu_board.jpg" alt="Photo of an NVIDIA data center GPU module with labels for GPU cores, cache memory and GPU specific memory" loading="lazy" width="1300" height="590"></div><figcaption>From the course slide. The coloured centre is the GPU chip; the stacks right next to it are the high-speed GPU memory.</figcaption></figure>
+<div class="cols">
+  <div class="card"><h4>GPU cores</h4><p>Thousands of them sit at the heart of the chip. A core is the part that actually processes data. Many cores working at once is what makes <b>parallel processing</b> possible.</p></div>
+  <div class="card"><h4>Cache memory</h4><p>Small, very fast on-chip memory that keeps copies of data the cores are using, so they can reach it quickly and reliably.</p></div>
+  <div class="card"><h4>GPU memory</h4><p>High-speed memory placed closest to the cores, designed specifically for GPU use. It can be shared with other GPUs.</p></div>
+</div>
+<h3>The same thing, redrawn as a diagram</h3>
+<div class="pkg" aria-hidden="true">
+  <div class="hbm"><i></i><i></i><i></i></div>
+  <div class="die"><div class="sms" id="sms1"></div><div class="l2">L2 cache (shared by all cores)</div><div class="sms" id="sms2"></div></div>
+  <div class="hbm"><i></i><i></i><i></i></div>
+</div>
+<div class="plabels"><span>HBM memory stacks</span><span>GPU die: groups of cores (SMs), each with its own L1 cache</span><span>HBM memory stacks</span></div>
+<div class="extra"><b>Added context: how NVIDIA organises those cores</b>
+<p>NVIDIA groups cores into <b>Streaming Multiprocessors (SMs)</b>. Each SM contains many <b>CUDA cores</b> (general maths), <b>Tensor Cores</b> (special units for the matrix maths at the heart of AI), its own scheduler and a fast L1 cache. Threads are run in bundles of 32 called <b>warps</b>; all 32 threads in a warp execute the same instruction on different data. For example, an H100 has 16,896 FP32 CUDA cores and 528 Tensor Cores.</p>
+<p style="margin:0">The GPU memory on modern data center GPUs is <b>HBM (high-bandwidth memory)</b>: memory chips stacked vertically and placed on the same package as the GPU, so data has only millimetres to travel.</p></div>
+<h3>Memory hierarchy: the closer, the faster (and smaller)</h3>
+<div class="hier">
+  <div><b>Registers</b><span style="width:100%">fastest · per thread</span></div>
+  <div><b>L1 / shared memory</b><span style="width:86%">very fast · per SM</span></div>
+  <div><b>L2 cache</b><span style="width:68%">fast · whole chip</span></div>
+  <div><b>GPU memory (HBM)</b><span style="width:46%">terabytes per second · tens to hundreds of GB</span></div>
+  <div><b>CPU memory (via PCIe)</b><span style="width:16%;background:var(--b);color:#fff">slowest path</span></div>
+</div>
+<p class="small">Bar length shows relative speed, not exact numbers. The point: GPUs work best when data stays as close to the cores as possible.</p>
+</section>
+
+<section id="rise" data-nav="Rise of GPU computing">
+<h2>Why AI needs GPU computing</h2>
+<p>AI models are growing at an astonishing rate. In roughly three years, state-of-the-art model size grew by <b>three orders of magnitude</b> (about 1,000 times), and the course expects that pace to continue. More parameters mean more computation, which GPUs can supply and CPUs cannot.</p>
+<figure><div class="fig" id="growth" style="min-height:360px"></div><figcaption>Model size on a log scale (each gridline is 10× bigger). Redrawn from the course slide "Exponential AI model growth".</figcaption></figure>
+<p>Hardware alone is not enough. Fast GPUs also need a mature set of frameworks and tools to get full performance and deploy quickly. NVIDIA positions itself at the centre of the whole AI stack, and keeps tuning hardware and software together, which produces ongoing performance gains.</p>
+<h3>NVIDIA's full AI stack (redrawn, simplified)</h3>
+<div class="layers">
+  <div class="layer"><b>Platform & libraries</b><div class="chips"><span>CUDA</span><span>CUDA-X libraries</span><span>RTX</span><span>Frameworks</span><span>Triton Inference Server</span><span>NGC catalog</span></div></div>
+  <div class="layer"><b>System software</b><div class="chips"><span>Magnum IO</span><span>DOCA</span><span>Base Command</span><span>Forge</span></div></div>
+  <div class="layer"><b>Hardware platforms</b><div class="chips"><span>RTX</span><span>DGX</span><span>HGX</span><span>EGX</span><span>OVX</span><span>AGX</span><span>Mellanox networking</span></div></div>
+  <div class="layer hw"><b>Chips</b><div class="chips"><span>GPU</span><span>CPU</span><span>DPU</span><span>NIC</span><span>Switch</span><span>SoC</span></div></div>
+</div>
+<div class="tip"><b>Exam angle:</b> "Full stack" is a recurring NVIDIA idea. Acceleration needs hardware (GPU, CPU, DPU), system software and acceleration libraries working together. Unit 5 covers the software side in detail.</div>
+</section>
+
+<section id="trends" data-nav="Data center trends">
+<h2>Demand is soaring, but power is limited</h2>
+<p>AI is speeding up how fast new services reach people, which drives demand for computing power. Look at how many months each app needed to reach 100 million users:</p>
+<div class="hb" id="users"></div>
+<p>At the same time, data centers face hard limits. They need to be greener, compute is hard to get, and data centers are <b>power-limited</b> and take years to plan and build.</p>
+<div class="cols">
+  <div class="card"><h4>More than 200 TWh a year</h4><p>Data center electricity use, as stated in the course.</p></div>
+  <div class="card"><h4>About 2%</h4><p>Data centers' share of global energy use (course figure).</p></div>
+  <div class="card"><h4>5% by 2030</h4><p>The course's forecast share.</p></div>
+</div>
+<div class="extra"><b>Added context: newer figures</b>The International Energy Agency's 2025 <i>Energy and AI</i> report estimates data centers used about 415 TWh in 2024 (around 1.5% of world electricity) and projects about 945 TWh by 2030, just under 3% of global electricity. The numbers differ, but the message is the same: demand is rising fast. For the exam, learn the course's message: operators must get more work out of the power they already have, and <b>accelerated computing</b> is how.</div>
+<p>So the logic of the unit is: demand up + power capped = you must do more work per watt. GPUs deliver far more work per watt on parallel tasks than CPUs.</p>
+</section>
+
+<section id="moore" data-nav="Moore's law & acceleration">
+<h2>Moore's law has slowed, so acceleration is the path forward</h2>
+<p>NVIDIA CEO Jensen Huang has repeatedly said "Moore's Law is dead", going back to 2017 and again in his GTC 2023 keynote.</p>
+<div class="def"><b>Definition: the end of Moore's law</b>The slowing of the exponential growth in how many transistors fit on a chip. It is essentially a physics problem: transistors are reaching the limits of how small they can be made, so traditional chips no longer get regular, large performance gains for free.</div>
+<figure><div class="fig" id="moorefig" style="min-height:260px"></div><figcaption>Transistor density growth flattening out (conceptual shape, redrawn from the course slide).</figcaption></figure>
+<p>CPUs cannot keep up with the workloads of accelerated computing, and that gap widens as models get bigger. The answer is <b>accelerated computing</b>: a full-stack approach where hardware, software and frameworks are designed together to get the most out of accelerators like GPUs.</p>
+<div class="layers">
+  <div class="layer"><b>Application</b><div class="chips"><span>Your AI or HPC workload</span></div></div>
+  <div class="layer"><b>Acceleration library</b><div class="chips"><span>Optimised maths and communication libraries</span></div></div>
+  <div class="layer"><b>System</b><div class="chips"><span>Servers, networking, system software</span></div></div>
+  <div class="layer hw"><b>Processors</b><div class="chips"><span>DPU</span><span>GPU</span><span>CPU</span></div></div>
+</div>
+<h3>Example: H100 versus A100 training time</h3>
+<p>In industry benchmarks, an NVIDIA platform with H100 GPUs set time-to-train records across every workload. Training times for large language models dropped from days to hours, and for the largest LLMs from about a month to about a week.</p>
+<div class="hb" id="ttt"></div>
+<p class="small">Approximate values read off the course chart (4,000 A100s versus 4,000 H100s, training time in weeks by model size in billions of parameters). Lower is better.</p>
+<div class="cols">
+  <figure style="margin:0"><div class="shot"><img src="img/L04-1/gh200.jpg" alt="Photo of the NVIDIA GH200 Grace Hopper Superchip board" loading="lazy" width="690" height="480"></div><figcaption>GH200 Grace Hopper Superchip: an NVIDIA Grace CPU and a Hopper GPU on one module. Covered in Unit 7.</figcaption></figure>
+  <div class="extra" style="margin:0"><b>Added context: why a "superchip"?</b>In GH200, the CPU and GPU talk over NVLink-C2C at 900 GB/s, about 7 times faster than PCIe Gen5. That removes the slow PCIe hop you will see in the processing flow below.</div>
+</div>
+</section>
+
+<section id="cpu-gpu" data-nav="CPU vs GPU">
+<h2>CPU versus GPU: built for different jobs</h2>
+<div class="vs">
+  <div class="side c"><h4>CPU</h4><div>Central processing unit. Optimised for <b>serial</b> tasks.</div><p style="margin:8px 0 0;font-size:15px">Designed to process complex instruction sets. Originally one core ran instructions one at a time; multicore CPUs now run several at once.</p></div>
+  <div class="side g2"><h4>GPU</h4><div>Graphics processing unit. Optimised for <b>parallel</b> tasks.</div><p style="margin:8px 0 0;font-size:15px">Designed for simple instruction sets, so many more cores fit in the same silicon area and many simple instructions run simultaneously.</p></div>
+</div>
+<p>They are not rivals: both are system components that <b>work together</b> to process code and data.</p>
+<h3>Where the silicon goes</h3>
+<div class="sil">
+  <div class="chip cpuchip"><h4 style="color:var(--b)">CPU</h4><div class="cg"><div class="ctl" style="grid-column:1/3;grid-row:1/3">Control logic</div><div class="alu">Core</div><div class="alu">Core</div><div class="alu">Core</div><div class="alu">Core</div><div class="cch" style="grid-column:1/5">Large cache</div><div class="dram" style="grid-column:1/5">Main memory (DRAM)</div></div></div>
+  <div class="chip gpuchip"><h4 style="color:var(--gt)">GPU</h4><div class="cg" id="gpuSil"></div></div>
+</div>
+<div class="legend"><span><i style="background:#f2b84b"></i>Control</span><span><i style="background:#8fb7e8"></i>Cache</span><span><i style="background:var(--g)"></i>Compute cores</span><span><i style="background:var(--mute)"></i>DRAM</span></div>
+<p class="small" style="margin-top:6px">Redrawn after the classic figure in NVIDIA's CUDA Programming Guide. CPUs spend much of their chip on control and cache to keep a few threads fast; GPUs spend most of it on compute.</p>
+
+<h3>Strengths and weaknesses (from the course)</h3>
+<div class="vs">
+  <div class="side c"><h4>CPU</h4>
+    <h5>Strengths</h5><ul><li>Very fast clock speeds</li><li>Very large main memory</li><li>A small number of threads can run very quickly</li><li>Low latency, thanks to large caches</li></ul>
+    <h5>Weaknesses</h5><ul><li>Relatively low memory bandwidth</li><li>Low performance per watt</li><li>Cache misses are very costly</li></ul></div>
+  <div class="side g2"><h4>GPU</h4>
+    <h5>Strengths</h5><ul><li>Significantly more compute resources</li><li>Tolerates latency by using parallelism</li><li>High performance per watt</li><li>High-bandwidth main memory</li><li>High throughput</li></ul>
+    <h5>Weaknesses</h5><ul><li>Low per-thread performance</li><li>Relatively small memory capacity</li></ul></div>
+</div>
+
+<h3>How a CPU works</h3>
+<ul>
+<li>Modern CPUs have many cores (the course cites up to 128) with fast clock speeds.</li>
+<li>They run many <b>different</b> applications at once. Each gets one or a few threads, and the CPU time-slices between them.</li>
+<li>That needs <b>low latency</b>: little delay between asking for data and using it. So CPUs carry large caches and complex control logic to have data ready in advance.</li>
+<li>Consequence: a lot of silicon and energy goes into <b>moving data</b> instead of calculating, so performance per watt is relatively low. And when data is not in cache yet (a <b>cache miss</b>), performance suffers badly.</li>
+</ul>
+<h3>How a GPU works</h3>
+<ul>
+<li>It comes from graphics, where the same operation is applied to millions of pixels many times a second.</li>
+<li>Modern GPUs have a huge number of cores, over 10,000 on the latest cards, but those cores lack complex logic such as data prefetching.</li>
+<li>Instead of avoiding latency, a GPU <b>hides it with computation</b>: it is deliberately given far more threads than it has cores, and switches between them while some wait for memory. See the simulator below.</li>
+<li>A very large <b>register file</b> holds every thread's state, so switching costs nothing, even every clock cycle.</li>
+<li>Result: most of the silicon does computation, giving excellent <b>performance per watt</b>.</li>
+</ul>
+
+<h3>Memory: fast but small versus big but slow</h3>
+<p>Many applications are <b>bandwidth-bound</b> (limited by how fast data can be fed in) rather than <b>compute-bound</b>, so the GPU's much higher memory bandwidth gives big speedups. The trade-off: GPU memory is much faster but smaller. The course's example is an 80 GB H100 running at about 2 TB/s, roughly ten times faster than CPU memory.</p>
+<div class="hb" id="membw"></div>
+<p class="small">The CPU row is a typical server with 8 channels of DDR5-4800 (8 × 38.4 GB/s ≈ 307 GB/s). H100 PCIe 80 GB: 2 TB/s; H100 SXM 80 GB: 3.35 TB/s (NVIDIA datasheet). A CPU server can hold terabytes of memory, while a single GPU holds tens to a few hundred gigabytes.</p>
+<div class="extra"><b>Added context: an analogy that sticks</b>A CPU is like a few expert chefs: each can cook any complicated dish quickly, one or two at a time. A GPU is like a stadium kitchen with thousands of line cooks: each is slower and can only follow simple steps, but give them 10,000 identical burgers and they finish long before the chefs. AI training is 10,000 identical burgers, over and over.</div>
+</section>
+
+<section id="latency" data-nav="Latency hiding">
+<h2>How a GPU hides memory latency</h2>
+<p>This is the most important "how it works" idea in the unit. When a thread needs data from memory, it has to wait. The GPU scheduler launches a thread; if its data is not ready, the thread issues a fetch and <b>stalls</b>. The scheduler immediately switches to another thread, and another, building a pipeline. Eventually the first thread's data arrives and it carries on.</p>
+<div class="lat">
+  <div class="btns"><span style="font-weight:600;font-size:14px">Threads per core:</span><div class="seg" id="thr"><button data-n="1">1 (CPU style)</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8" class="on">8 (GPU style)</button></div></div>
+  <div class="lgrid" id="lgrid"></div>
+  <div class="legend" style="margin-top:10px"><span><i style="background:var(--g)"></i>Computing</span><span><i style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px)"></i>Waiting for memory</span><span><i style="background:var(--line)"></i>Ready, waiting its turn</span><span><i style="background:var(--r);opacity:.35"></i>Core idle (wasted)</span></div>
+  <p style="margin:12px 0 0"><b>Core busy: <span id="util" class="big" style="font-size:30px">100%</span></b> <span class="small" id="utilNote"></span></p>
+</div>
+<p class="small">Simple model: each compute step takes 1 time unit, then the thread waits 5 units for memory. Real GPUs keep dozens of warps in flight per SM.</p>
+<div class="tip"><b>Key takeaway:</b> the more work you give a GPU, the easier it is for the scheduler to hide latency. GPUs need many overlapping, concurrent threads. CPUs are typically programmed with one or two threads per core.</div>
+</section>
+
+<section id="acceleration" data-nav="How acceleration works">
+<h2>How GPU acceleration speeds up an application</h2>
+<p>A typical application has parts that must run <b>sequentially</b> and parts that can run <b>in parallel</b>. The parallel parts may be a small share of the code, but they are usually the most compute-intensive and time-consuming. Run those on the GPU and the whole application can become orders of magnitude faster.</p>
+<div class="offload">
+  <div class="dest g3">GPU<small>Compute-intensive functions: a small % of the code</small></div>
+  <div class="code" id="code" aria-label="Application code with a few highlighted compute-intensive lines"></div>
+  <div class="dest c3">CPU<small>The rest of the sequential code</small></div>
+</div>
+<p>This pattern works across a huge range of fields: anywhere an algorithm can be parallelised.</p>
+<div class="extra"><b>Added context: Amdahl's law (why the sequential part still matters)</b>
+<p>The overall speedup is limited by the part you cannot parallelise. Overall speedup = 1 ÷ ((1 − p) + p ÷ s), where p is the share of runtime that is parallel and s is how much faster the GPU runs that part.</p>
+<div class="calc" style="background:var(--bg);margin:10px 0 0">
+  <div>
+    <label for="pp">Parallel share of runtime: <span id="ppv">90%</span></label><input type="range" id="pp" min="0" max="99" value="90">
+    <label for="ss">GPU speedup on that part: <span id="ssv">50×</span></label><input type="range" id="ss" min="1" max="200" value="50">
+  </div>
+  <div>
+    <div class="small">Before (all on CPU)</div><div class="stackbar" id="before"></div>
+    <div class="small">After (parallel part on GPU)</div><div class="stackbar" id="after"></div>
+    <div class="small">Overall speedup</div><div class="big" id="amd">8.5×</div>
+  </div>
+</div></div>
+</section>
+
+<section id="flow" data-nav="Processing flow">
+<h2>The simple processing flow: CPU to GPU and back</h2>
+<p>The CPU and GPU are two separate devices, and <b>each has its own memory</b>. Keep that in mind when programming for GPUs. Click each step:</p>
+<div class="flow">
+  <div class="fsys">
+    <div class="box" id="fCpu"><b>CPU</b>with its own<br><span id="fCpuMem">CPU memory</span></div>
+    <div class="bus"><span>PCIe bus</span><div class="wire"><span class="tok" id="tok"></span></div></div>
+    <div class="gpuside">
+      <div class="box" id="fGpu"><b>GPU cores</b>thousands of cores with layers of cache (L1, L2)</div>
+      <div class="box" id="fMem"><b>GPU memory (DRAM)</b>fast, local to the GPU</div>
+    </div>
+  </div>
+  <div class="steps">
+    <button class="step on" data-s="1"><b>1</b>Copy the input data from CPU memory to GPU memory over the PCIe bus.</button>
+    <button class="step" data-s="2"><b>2</b>Copy the GPU program over, launch it and execute. Data is cached on-chip for speed.</button>
+    <button class="step" data-s="3"><b>3</b>Copy the results from GPU memory back to CPU memory for any further processing.</button>
+  </div>
+</div>
+<div class="def"><b>Definition: PCIe (Peripheral Component Interconnect Express)</b>The standard data path between a CPU and expansion devices such as GPUs. In the basic flow, data travels to and from the GPU over PCIe.</div>
+<p>PCIe is not the only option. Alternatives such as <b>NVLink</b> connect GPUs to each other (and to CPUs) much faster; a later unit covers them.</p>
+<div class="extra"><b>Added context: the numbers</b>PCIe Gen5 gives an H100 about 128 GB/s. Fourth-generation NVLink on the H100 SXM gives 900 GB/s of GPU-to-GPU bandwidth, about 7 times PCIe Gen5. This is why copying data back and forth is often the bottleneck, and why NVIDIA invests so heavily in interconnects.</div>
+</section>
+
+<section id="servers" data-nav="GPU server systems">
+<h2>GPU server systems</h2>
+<div class="def"><b>Definition: GPU server</b>A specialised computer system equipped with GPUs, designed to accelerate complex computations through high-performance computing, parallel processing and workload optimisation.</div>
+<div class="cols">
+  <div class="card"><h4>High-performance computing</h4><p>GPUs excel at parallel tasks such as deep learning, scientific simulation and data analysis.</p></div>
+  <div class="card"><h4>Parallel processing</h4><p>Thousands of cores perform many calculations at once, much faster than CPUs on huge datasets and complex algorithms.</p></div>
+  <div class="card"><h4>Workload optimisation</h4><p>Tuned for AI, machine learning and graphics rendering, cutting processing time dramatically.</p></div>
+</div>
+<h3>GPU form factors</h3>
+<p>NVIDIA data center GPUs most often come as <b>PCIe</b> cards, but also as <b>SXM</b> or <b>MXM</b> modules.</p>
+<div class="scroll"><table>
+<thead><tr><th>Form factor</th><th>What it is</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><b>PCIe</b></td><td>A standard add-in card that plugs into a PCIe slot. Talks to other GPUs through the CPU, or through an optional NVLink bridge for pairs.</td><td>Mainstream servers, inference, fine-tuning, flexible deployments</td></tr>
+<tr><td><b>SXM</b></td><td>An NVIDIA module that mounts directly on a baseboard (socket), with power and NVLink built in.</td><td>Multi-GPU training, HGX and DGX systems</td></tr>
+<tr><td><b>MXM</b></td><td>Mobile PCI Express Module: a small module standard for compact systems. <span class="tag">Added context</span></td><td>Embedded, edge and mobile systems</td></tr>
+</tbody></table></div>
+<div class="extra"><b>Added context: H100 in two form factors</b>
+<div class="scroll"><table>
+<thead><tr><th></th><th>H100 SXM</th><th>H100 PCIe</th></tr></thead>
+<tbody>
+<tr><td>Memory</td><td>80 GB</td><td>80 GB</td></tr>
+<tr><td>Memory bandwidth</td><td>3.35 TB/s</td><td>2 TB/s</td></tr>
+<tr><td>Max power</td><td>up to 700 W</td><td>300–350 W</td></tr>
+<tr><td>GPU-to-GPU link</td><td>NVLink 900 GB/s</td><td>NVLink bridge 600 GB/s</td></tr>
+<tr><td>Host link</td><td>PCIe Gen5 128 GB/s</td><td>PCIe Gen5 128 GB/s</td></tr>
+</tbody></table></div>
+<p style="margin:8px 0 0">Rule of thumb: for one GPU the difference is small; the SXM advantage appears when many GPUs must exchange data quickly, as in large-model training.</p></div>
+
+<h3>Flagship NVIDIA GPU systems</h3>
+<figure><div class="shot"><img src="img/L04-1/servers.jpg" alt="Course slide images of DGX H100, HGX H100, H100 PCIe and MGX systems" loading="lazy" width="1300" height="267"></div><figcaption>From the course slide: DGX H100, HGX H100, H100 PCIe, MGX.</figcaption></figure>
+<div class="cols">
+  <div class="card"><h4>DGX H100</h4><p>A <b>fully integrated hardware and software</b> solution from NVIDIA, on which to build an AI center of excellence. Turnkey.</p></div>
+  <div class="card"><h4>HGX H100</h4><p>H100 Tensor Core GPUs combined with high-speed interconnects to form the most powerful servers. A <b>platform that server makers build on</b>.</p></div>
+  <div class="card"><h4>H100 PCIe</h4><p>A PCIe card with the highest PCIe-card memory bandwidth at launch, over 2,000 GB/s. Speeds up the largest models and datasets in standard servers.</p></div>
+  <div class="card"><h4>MGX</h4><p>A <b>modular reference design</b> for many use cases, from remote visualisation to supercomputing at the edge. Improves ROI and time to market.</p></div>
+</div>
+<div class="tip"><b>Don't mix these up:</b> <b>DGX</b> = NVIDIA's own complete system (hardware + software). <b>HGX</b> = the GPU baseboard platform (GPUs + NVLink/NVSwitch) that partners such as Dell, HPE or Supermicro build their own servers around. <b>MGX</b> = a modular reference architecture for building many server configurations.</div>
+
+<h3>The ecosystem</h3>
+<p>NVIDIA relies on a broad partner and cloud ecosystem. Every major server vendor (NVIDIA, Cisco, Dell, HPE, IBM, Lenovo and others) sells GPU-based AI systems with <b>2 to 16 GPUs per server</b>, and servers can be connected to form multi-server parallel systems. Every major cloud provider offers NVIDIA GPUs, extending accelerated computing into the cloud.</p>
+<figure><div class="shot"><img src="img/L04-1/ecosystem.jpg" alt="Course slide showing cloud providers and server manufacturers that offer NVIDIA GPU systems" loading="lazy" width="1300" height="559"></div><figcaption>From the course slide "NVIDIA GPU platform ecosystem": cloud providers on top, server makers below.</figcaption></figure>
+</section>
+
+<section id="consumption" data-nav="Where GPUs are used">
+<h2>How GPUs are consumed, from data center to laptop</h2>
+<p>An ever-wider range of workloads benefits from GPU acceleration. The course groups them into seven deployment types:</p>
+<div class="uses" id="uses"></div>
+<div class="tip"><b>Exam angle:</b> be ready to match a scenario to a deployment type. "Virtual desktops for 500 engineers" is high-density virtualization; "quality inspection on a factory floor" is industrial edge; "training a large model" is the compute data center.</div>
+</section>
+
+<section id="generations" data-nav="NVIDIA GPU families">
+<h2>NVIDIA GPU families and which to choose <span class="tag">Added context</span></h2>
+<p>The video lists "evaluate NVIDIA's AI GPU families" as an objective but does not walk through them, so here is a summary from NVIDIA's own documentation. Each family is named after a scientist and brings new features.</p>
+<div class="gens">
+  <div class="gen"><div class="yr">2020</div><h4>Ampere · A100</h4><ul><li>Third-generation Tensor Cores with TF32 (big speedups with no code changes)</li><li><b>Multi-Instance GPU (MIG)</b>: split one GPU into up to 7 isolated instances</li><li>Third-gen NVLink, 600 GB/s</li><li>40 or 80 GB, about 2 TB/s</li></ul></div>
+  <div class="gen"><div class="yr">2022</div><h4>Hopper · H100, H200</h4><ul><li>Fourth-generation Tensor Cores</li><li><b>Transformer Engine</b> with FP8 precision for LLMs</li><li>HBM3, 3.35 TB/s (H100 SXM); H200 has 141 GB at 4.8 TB/s</li><li>Fourth-gen NVLink 900 GB/s, second-gen MIG</li></ul></div>
+  <div class="gen"><div class="yr">2023</div><h4>Ada Lovelace · L4, L40S</h4><ul><li>L4: 24 GB, 72 W, low-profile card for efficient inference, video and edge</li><li>L40S: 48 GB, 350 W, a "universal" GPU for generative AI inference plus graphics and 3D</li><li>PCIe only</li></ul></div>
+  <div class="gen"><div class="yr">2024</div><h4>Blackwell · B200, GB200</h4><ul><li>Two dies acting as one GPU</li><li>192 GB HBM3e at 8 TB/s</li><li>Fifth-gen NVLink 1.8 TB/s, FP4 precision</li><li>GB200 NVL72: 72 GPUs in one liquid-cooled rack-scale NVLink domain</li></ul></div>
+  <div class="gen"><div class="yr">2026</div><h4>Rubin · Vera Rubin</h4><ul><li>288 GB of HBM4 at 22 TB/s</li><li>Paired with the new Vera CPU</li><li>Vera Rubin NVL72 rack systems, second half of 2026</li></ul></div>
+</div>
+<h3>Memory bandwidth per GPU, generation by generation</h3>
+<div class="hb" id="gbw"></div>
+<h3>Which GPU for which job?</h3>
+<div class="scroll"><table>
+<thead><tr><th>Need</th><th>Good fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Training large models, many GPUs</td><td>Hopper or Blackwell SXM in HGX/DGX</td><td>Highest memory bandwidth and NVLink between GPUs</td></tr>
+<tr><td>Sharing one GPU among many small jobs or users</td><td>A100 / H100 with MIG</td><td>Hardware-isolated slices with their own memory and compute</td></tr>
+<tr><td>Generative AI inference plus graphics</td><td>L40S</td><td>Tensor Cores and RT cores in a standard PCIe server</td></tr>
+<tr><td>Low-power inference, video, edge</td><td>L4</td><td>72 W, fits almost any server</td></tr>
+<tr><td>Huge models needing CPU and GPU memory together</td><td>GH200 / GB200 superchips</td><td>Fast, coherent CPU-GPU link (NVLink-C2C)</td></tr>
+</tbody></table></div>
+<p class="small">The exam was written around the Hopper/Ampere generation, so know A100, H100, GH200 and MIG best. Blackwell and Rubin are here so you recognise them.</p>
+</section>
+
+<section id="takeaways" data-nav="Key takeaways">
+<h2>Key takeaways</h2>
+<div class="takes">
+  <div class="take"><div>GPUs were invented to process pixels in parallel. AI workloads are also massively parallel, which is why GPUs became the engine of AI.</div></div>
+  <div class="take"><div>A GPU has three parts to know: <b>thousands of cores</b>, <b>cache</b> and <b>high-speed GPU memory</b> placed close to the cores.</div></div>
+  <div class="take"><div>Model sizes grew about 1,000× in three years, while data centers are power-limited and Moore's law has slowed. <b>Accelerated computing</b> is the way to get more work per watt.</div></div>
+  <div class="take"><div>CPUs: few fast cores, big caches, huge but slower memory, optimised for <b>low latency</b> on serial tasks. GPUs: thousands of simple cores, smaller but much faster memory, optimised for <b>throughput</b> on parallel tasks.</div></div>
+  <div class="take"><div>GPUs <b>hide memory latency</b> by running far more threads than cores and switching between them at no cost, so they need lots of concurrent work.</div></div>
+  <div class="take"><div>Offload the compute-intensive parallel parts to the GPU; keep the sequential rest on the CPU. Both work together.</div></div>
+  <div class="take"><div>Basic flow: copy data CPU → GPU over <b>PCIe</b>, run the GPU program, copy results back. <b>NVLink</b> is the faster alternative.</div></div>
+  <div class="take"><div>Form factors: <b>PCIe</b>, <b>SXM</b>, <b>MXM</b>. Systems: <b>DGX</b> (turnkey), <b>HGX</b> (platform for partners), <b>H100 PCIe</b> (card), <b>MGX</b> (modular design). Servers hold 2–16 GPUs.</div></div>
+  <div class="take"><div>GPUs serve seven deployment types: compute data center, general-purpose data center, high-density virtualization, enterprise edge, industrial edge, workstation and mobile workstation.</div></div>
+</div>
+</section>
+
+<section id="quiz" data-nav="Quiz">
+<h2>Check your understanding</h2>
+<p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+<div id="quizBox"></div>
+<div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<section id="glossary" data-nav="Glossary">
+<h2>Glossary</h2>
+<label for="gq">Filter terms</label>
+<input id="gq" type="search" placeholder="Type a term, e.g. NVLink" autocomplete="off">
+<dl id="gl"></dl>
+<p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources" style="border-bottom:0">
+<h2>Sources for the added context</h2>
+<p class="small">Course content comes from the NVIDIA "Accelerating AI with GPUs" (Unit 4) video and its transcript. Extra material comes from:</p>
+<ul class="src">
+<li><a href="https://www.nvidia.com/en-us/data-center/h100/">NVIDIA H100 Tensor Core GPU product page and datasheet</a></li>
+<li><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/">NVIDIA Hopper Architecture In-Depth (NVIDIA Technical Blog)</a></li>
+<li><a href="https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth">NVIDIA Ampere Architecture In-Depth (NVIDIA Technical Blog)</a></li>
+<li><a href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/">NVIDIA GB200 NVL72 product page</a></li>
+<li><a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era">Inside NVIDIA Blackwell Ultra (NVIDIA Technical Blog)</a></li>
+<li><a href="https://www.tomshardware.com/pc-components/gpus/nvidia-launches-vera-rubin-nvl72-ai-supercomputer-at-ces-promises-up-to-5x-greater-inference-performance-and-10x-lower-cost-per-token-than-blackwell-coming-2h-2026">Tom's Hardware: Vera Rubin NVL72 announced</a></li>
+<li><a href="https://www.nvidia.com/en-us/data-center/l40s/">NVIDIA L40S product page</a></li>
+<li><a href="https://docs.nvidia.com/cuda/archive/13.3.1/cuda-programming-guide/01-introduction/programming-model.html">CUDA Programming Guide: programming model (SMs, warps)</a></li>
+<li><a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai">NVIDIA Blog: how the world's first GPU ignited the AI era</a></li>
+<li><a href="https://www.nvidia.com/en-eu/about-nvidia/ai-computing/">NVIDIA: AI computing history (CUDA 2006, AlexNet 2012)</a></li>
+<li><a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">IEA Energy and AI: energy demand from AI</a></li>
+<li><a href="https://www.servethehome.com/nvidia-dgx-versus-nvidia-hgx-what-is-the-difference/">ServeTheHome: NVIDIA DGX versus HGX</a></li>
+</ul>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* navigation */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={history:'The course',generations:'Beyond the video',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))}}},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+
+/* hero race */
+const N=256;
+const col=i=>{const x=i%16,y=Math.floor(i/16);const dx=x-11,dy=y-4;if(dx*dx+dy*dy<6)return'#ffc531';const hill=10+Math.round(2.2*Math.sin(x/2.6));if(y>=hill)return y>=hill+3?'#3d6b00':'#76b900';return `hsl(${205-y*3} ${70}% ${78-y*3}%)`};
+const mk=id=>{const el=$(id);el.innerHTML=Array.from({length:N},()=>'<span></span>').join('');return [...el.children]};
+const cpuPx=mk('#cpuPix'),gpuPx=mk('#gpuPix');
+$('#cpuCores').innerHTML='<i></i>'.repeat(4);$('#gpuCores').innerHTML='<i></i>'.repeat(64);
+let raceT=null;
+const race=()=>{clearInterval(raceT);cpuPx.forEach(p=>p.style.background='');gpuPx.forEach(p=>p.style.background='');let t=0,c=0,g=0;
+  const paint=(arr,from,n)=>{for(let k=from;k<Math.min(N,from+n);k++)arr[k].style.background=col(k)};
+  const tick=()=>{t++;if(c<N){paint(cpuPx,c,4);c+=4;$('#cpuClock').firstChild.nodeValue=t+' '}if(g<N&&t%2===0){paint(gpuPx,g,64);g+=64;$('#gpuClock').firstChild.nodeValue=t+' '}if(c>=N&&g>=N)clearInterval(raceT)};
+  if(reduce){while(c<N||g<N)tick();return}raceT=setInterval(tick,90)};
+$('#raceGo').addEventListener('click',race);
+gpuPx.forEach((p,i)=>p.style.background=col(i));cpuPx.forEach((p,i)=>p.style.background=col(i));
+$('#cpuClock').firstChild.nodeValue='64 ';$('#gpuClock').firstChild.nodeValue='8 ';
+
+/* pixel calc */
+const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' billion':Math.round(n/1e6)+' million';
+const pc=()=>{const [w,h]=$('#res').value.split('x').map(Number);const f=+$('#fps').value;const px=w*h;$('#pps').textContent=fmt(px*f);$('#ppsNote').textContent=`${px.toLocaleString()} pixels per frame × ${f} frames, each needing position, colour and brightness work.`};
+$('#res').addEventListener('change',pc);$('#fps').addEventListener('change',pc);pc();
+
+/* GPU package SMs */
+$('#sms1').innerHTML='<i></i>'.repeat(16);$('#sms2').innerHTML='<i></i>'.repeat(16);
+
+/* bars helper */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));$(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#users',[['ChatGPT',2,'g'],['TikTok',13],['Instagram',26],['Snapchat',39],['Facebook',42],['WhatsApp',49]],' months');
+bars('#ttt',[['70B · A100',0.35,'',''],['70B · H100',0.08,'g',''],['530B · A100',2.4,''],['530B · H100',0.6,'g'],['1T · A100',4.3,'','≈4.3 weeks'],['1T · H100',1.1,'g','≈1.1 weeks']],' weeks');
+document.querySelectorAll('#ttt .v').forEach(v=>{if(!v.textContent.includes('≈'))v.textContent='≈'+v.textContent});
+bars('#membw',[['CPU server (DDR5)',0.307,'b','≈0.3 TB/s'],['H100 PCIe',2,'g','2 TB/s'],['H100 SXM',3.35,'g','3.35 TB/s']],'');
+bars('#gbw',[['A100 80GB',2.0,'g','≈2.0 TB/s'],['H100 SXM',3.35,'g','3.35 TB/s'],['H200',4.8,'g','4.8 TB/s'],['B200',8,'g','8 TB/s'],['Rubin',22,'g','22 TB/s']],'');
+
+/* growth chart */
+const models=[['Transformer',2017,0.065],['ELMo',2018,0.094],['BERT-Large',2018,0.34],['GPT-2',2019,1.5],['Megatron-LM',2019,8.3],['T5',2019,11],['Turing-NLG',2020,17.2],['GPT-3',2020,175]];
+const gEl=$('#growth');gEl.innerHTML='<svg></svg>';const gs=gEl.firstChild;
+const drawG=()=>{const W=gEl.clientWidth,H=gEl.clientHeight,narrow=W<520;const L=narrow?44:62,R=narrow?14:30,T=16,B=40;const x=y=>L+(y-2016.6)/(2021.4-2016.6)*(W-L-R);const ly=v=>T+(1-(Math.log10(v)+2)/(Math.log10(1000)+2))*(H-T-B);
+  let s='';[0.01,0.1,1,10,100,1000].forEach(v=>{const yy=ly(v);s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v>=1?v+'B':Math.round(v*1000)+'M'}</text>`});
+  [2017,2018,2019,2020,2021].forEach(y=>{s+=`<text x="${x(y)}" y="${H-14}" text-anchor="middle">${narrow?"'"+String(y).slice(2):y}</text>`});
+  s+=`<line x1="${x(2017)}" y1="${ly(0.05)}" x2="${x(2021.2)}" y2="${ly(900)}" stroke="var(--g)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>`;
+  const off={'ELMo':[-1,-1],'BERT-Large':[1,1],'GPT-2':[1,1],'Megatron-LM':[-1,-1],'T5':[1,1],'Turing-NLG':[1,1],'GPT-3':[-1,-1],'Transformer':[1,1]};
+  models.forEach(m=>{const cx=x(m[1]+(m[0]==='ELMo'?-0.15:m[0]==='BERT-Large'?0.15:m[0]==='Megatron-LM'?-0.12:m[0]==='T5'?0.12:0)),cy=ly(m[2]);const o=off[m[0]];const label=narrow?m[0].replace('Megatron-LM','Megatron').replace('Turing-NLG','T-NLG').replace('Transformer','Transf.'):m[0];s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--g)"/><text x="${cx+o[0]*10}" y="${cy+(o[1]>0?16:-9)}" text-anchor="${o[0]>0?'start':'end'}">${label} ${m[2]>=1?m[2]+'B':Math.round(m[2]*1000)+'M'}</text>`});
+  if(!narrow)s+=`<text x="${L+6}" y="${T+14}" fill="var(--mute)">Parameters (log scale)</text>`;gs.innerHTML=s};
+const growthRO=new ResizeObserver(drawG);growthRO.observe(gEl);
+
+/* moore curve */
+const mEl=$('#moorefig');mEl.innerHTML='<svg></svg>';const ms=mEl.firstChild;
+const drawM=()=>{const W=mEl.clientWidth,H=mEl.clientHeight,L=20,R=20,T=24,B=36;let d='';for(let i=0;i<=60;i++){const t=i/60;const y=1/(1+Math.exp(-9*(t-0.45)));d+=(i?'L':'M')+(L+t*(W-L-R)).toFixed(1)+','+(H-B-y*(H-T-B)).toFixed(1)}
+  ms.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round"/><text x="${L}" y="${H-12}">1985</text><text x="${W-R}" y="${H-12}" text-anchor="end">2020</text><text x="${W*0.34}" y="${H*0.42}" text-anchor="end">steady exponential gains</text><text x="${W-R}" y="${T+36}" text-anchor="end" fill="var(--r)">flattening: physics limits</text>`};
+const mooreRO=new ResizeObserver(drawM);mooreRO.observe(mEl);
+
+/* GPU silicon */
+const fixSil=()=>{const nar=innerWidth<=640;const cols=nar?9:13;let h='';for(let r=0;r<8;r++){h+='<div class="ctl"></div><div class="cch"></div>'+'<div class="alu"></div>'.repeat(cols-2)}h+='<div class="dram" style="grid-column:1/-1;height:26px">Main memory (DRAM)</div>';$('#gpuSil').innerHTML=h};
+fixSil();addEventListener('resize',fixSil);
+
+/* latency sim */
+const T=30,WAIT=5;
+const sim=n=>{const ready=Array(n).fill(0),rows=Array.from({length:n},()=>Array(T).fill('')),core=Array(T).fill('idle');let last=-1;
+  for(let t=0;t<T;t++){let pick=-1;for(let k=1;k<=n;k++){const i=(last+k)%n;if(ready[i]<=t){pick=i;break}}
+    for(let i=0;i<n;i++){if(i===pick){rows[i][t]='run'}else if(ready[i]>t){rows[i][t]='wait'}}
+    if(pick>=0){core[t]='busy';ready[pick]=t+1+WAIT;last=pick}}
+  return{rows,core}};
+const drawL=n=>{const r=sim(n);const cell=a=>a.map(c=>`<i class="${c}"></i>`).join('');
+  $('#lgrid').innerHTML=r.rows.map((row,i)=>`<div class="lrow"><span>Thread ${i+1}</span><div class="cells">${cell(row)}</div></div>`).join('')+`<div class="lrow" style="margin-top:6px"><b>Core</b><div class="cells">${cell(r.core)}</div></div>`;
+  const u=Math.round(r.core.filter(c=>c==='busy').length/T*100);$('#util').textContent=u+'%';
+  $('#utilNote').textContent=u<100?'The core sits idle while its thread waits for memory.':'Some thread is always ready, so waiting is completely hidden.';
+  document.querySelectorAll('#thr button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n))};
+document.querySelectorAll('#thr button').forEach(b=>b.addEventListener('click',()=>drawL(+b.dataset.n)));drawL(8);
+
+/* code offload */
+$('#code').innerHTML=Array.from({length:18},(_,i)=>`<i class="${[5,6,7].includes(i)?'hot':''}" style="width:${55+((i*37)%45)}%"></i>`).join('');
+
+/* amdahl */
+const amd=()=>{const p=+$('#pp').value/100,s=+$('#ss').value;$('#ppv').textContent=Math.round(p*100)+'%';$('#ssv').textContent=s+'×';const after=(1-p)+p/s;const sp=1/after;
+  $('#before').innerHTML=`<i class="s" style="width:${(1-p)*100}%">${1-p>0.12?'sequential':''}</i><i class="p" style="width:${p*100}%">${p>0.12?'parallel':''}</i>`;
+  $('#after').innerHTML=`<i class="s" style="width:${(1-p)*100}%">${1-p>0.12?'sequential':''}</i><i class="p" style="width:${p/s*100}%"></i>`;
+  $('#amd').textContent=(sp<10?sp.toFixed(1):Math.round(sp))+'×'};
+$('#pp').addEventListener('input',amd);$('#ss').addEventListener('input',amd);amd();
+
+/* processing flow */
+const flow=n=>{document.querySelectorAll('.step').forEach(b=>b.classList.toggle('on',+b.dataset.s===n));['#fCpu','#fGpu','#fMem'].forEach(i=>$(i).classList.remove('hot'));const tok=$('#tok');const vert=innerWidth<=640;
+  const place=pct=>{tok.style.opacity=1;if(vert){tok.style.left='-5px';tok.style.top=`calc(${pct}% - 8px)`}else{tok.style.top='-5px';tok.style.left=`calc(${pct}% - 8px)`}};
+  const move=(a,b)=>{tok.style.transition='none';place(a);void tok.offsetWidth;tok.style.transition='';place(b)};
+  if(n===1){$('#fCpu').classList.add('hot');$('#fMem').classList.add('hot');move(0,100)}
+  if(n===2){$('#fGpu').classList.add('hot');$('#fMem').classList.add('hot');tok.style.opacity=0}
+  if(n===3){$('#fMem').classList.add('hot');$('#fCpu').classList.add('hot');move(100,0)}};
+document.querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>flow(+b.dataset.s)));flow(1);
+
+/* uses */
+const ic={dc:'<rect x="6" y="4" width="26" height="9" rx="2"/><rect x="6" y="15" width="26" height="9" rx="2"/><rect x="6" y="26" width="26" height="8" rx="2"/><path d="M11 8.5h2M11 19.5h2M11 30h2"/>',gp:'<rect x="4" y="6" width="30" height="20" rx="2"/><path d="M14 32h10M19 26v6"/><circle cx="19" cy="16" r="4"/>',vd:'<rect x="3" y="5" width="17" height="12" rx="2"/><rect x="18" y="13" width="17" height="12" rx="2"/><path d="M9 30h20"/>',ee:'<path d="M5 30 19 8l14 22z"/><circle cx="19" cy="22" r="3"/>',ie:'<path d="M8 33h22M12 33V20l6-6 5 5-4 4M23 19l6-8"/><circle cx="29" cy="10" r="2"/>',ws:'<rect x="4" y="5" width="22" height="16" rx="2"/><path d="M10 27h10M15 21v6"/><rect x="28" y="7" width="6" height="22" rx="1"/>',mw:'<rect x="8" y="7" width="22" height="15" rx="2"/><path d="M4 28h30l-3-6H7z"/>'};
+const uses=[['dc','Compute data center','AI training and inference, data analytics, HPC','Compute-intensive'],['gp','General-purpose data center','Visualisation, rendering, virtual workstations, deep learning','General purpose'],['vd','High-density virtualization','Virtual desktops and virtual workstations','Many users per GPU'],['ee','Enterprise edge','Edge solutions in controlled environments such as stores or branch offices','Edge'],['ie','Industrial edge','Edge solutions in industrial or rugged environments','Rugged'],['ws','Workstation','Design, content creation, data science on a desktop','Desk'],['mw','Mobile workstation','Design, content creation, data science, software development on the go','Laptop']];
+$('#uses').innerHTML=uses.map(u=>`<div class="use"><svg viewBox="0 0 38 38" aria-hidden="true">${ic[u[0]]}</svg><div class="k">${u[3]}</div><h4>${u[1]}</h4><p>${u[2]}</p></div>`).join('');
+
+/* quiz */
+const Q=[
+['Why does a GPU deliberately run many more threads than it has physical cores?',['To reduce the size of its register file','To hide memory latency by switching to another thread while one waits for data','Because each GPU core can only run one instruction per second','To avoid using cache memory altogether'],1,'When a thread stalls waiting for memory, the scheduler instantly switches to a ready thread. With enough threads, the cores never sit idle, so latency is hidden behind computation.'],
+['Which of these is a strength of the CPU, according to the course?',['High-bandwidth main memory','High performance per watt','Very fast clock speeds and low latency through large caches','Latency tolerance through parallelism'],2,'CPUs have very fast clocks, very large main memory and are latency-optimised with big caches. The other options are GPU strengths.'],
+['What is the correct order of the simple CPU-GPU processing flow?',['Execute on GPU, copy input to GPU, copy results to CPU','Copy input to GPU memory, load and execute the GPU program, copy results back to CPU memory','Copy results to CPU, copy input to GPU, execute','Load program on CPU, execute on CPU, copy to GPU'],1,'Step 1 moves input data from CPU memory to GPU memory (usually over PCIe), step 2 loads and runs the GPU program using on-chip cache, step 3 copies results back.'],
+['Why do GPUs achieve high performance per watt?',['They run at higher clock speeds than CPUs','Most of their silicon is devoted to computation rather than data movement and control logic','They have larger main memory than CPUs','They never experience memory latency'],1,'CPUs spend a large share of silicon and energy on caches and control for moving data. GPUs give most of the chip to compute, so more of each watt does useful maths.'],
+['The course gives the 80 GB H100 as an example. How does its memory compare with CPU memory?',['Larger and slower','Smaller but roughly an order of magnitude faster, about 2 TB/s','The same size and speed','Larger and faster'],1,'GPU memory trades capacity for speed: 80 GB is small next to a CPU server, but around 2 TB/s is about ten times faster than CPU memory.'],
+['A customer wants a fully integrated NVIDIA hardware and software system to build an AI center of excellence. Which product fits?',['NVIDIA MGX','NVIDIA HGX H100','NVIDIA DGX H100','An MXM module'],2,'DGX is NVIDIA\'s turnkey, fully integrated system. HGX is a platform partners build servers on, and MGX is a modular reference design.'],
+['Which NVIDIA offering is a modular reference design used by server makers for use cases from remote visualisation to edge supercomputing?',['DGX','MGX','H100 PCIe','GH200'],1,'MGX is the modular reference architecture that improves ROI and reduces time to market across many server configurations.'],
+['What does "the end of Moore\'s law" refer to?',['GPUs replacing CPUs entirely','The slowing growth of transistor density on chips as they approach physical limits','Data centers running out of floor space','The end of PCIe as an interconnect'],1,'Moore\'s law described transistor density doubling regularly. That growth has slowed because transistors are reaching miniaturisation limits, so accelerated computing is needed for further gains.'],
+['In a GPU-accelerated application, which part is typically offloaded to the GPU?',['The entire application, always','Only the user interface','The compute-intensive, parallelisable parts, often a small share of the code','Only the file input and output'],2,'The parallel parts may be a small share of the code but consume most of the runtime. Offloading those gives large speedups while the CPU runs the sequential rest.'],
+['Which A100/H100 feature lets one physical GPU be split into up to seven isolated instances for different users?',['Transformer Engine','NVLink','Multi-Instance GPU (MIG)','Tensor Float 32'],2,'MIG partitions the GPU into up to 7 hardware-isolated instances, each with its own memory, cache and compute. Useful for sharing GPUs and in virtualised environments.']];
+let answered=0,right=0;
+const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});upd();
+
+/* glossary */
+const G=[
+['Accelerated computing','Using specialised processors such as GPUs, together with optimised software, to run demanding workloads far faster and more efficiently than CPUs alone.'],
+['Amdahl\'s law','The overall speedup of a program is limited by the part that cannot be parallelised.'],
+['Bandwidth','How much data can move per second, for example 2 TB/s of GPU memory bandwidth.'],
+['Bandwidth-bound','A workload limited by how fast data can be fed to the processor, not by how fast it can calculate.'],
+['Cache','Small, very fast memory near the cores that keeps copies of data in use.'],
+['Cache miss','When needed data is not in the cache and must be fetched from slower memory, causing a delay.'],
+['Compute-bound','A workload limited by calculation speed rather than data movement.'],
+['Core','The part of a processor that actually processes data and executes instructions.'],
+['CPU','Central processing unit. Processes complex instruction sets; optimised for low-latency serial work.'],
+['CUDA','NVIDIA\'s parallel computing platform and programming model (2006) for using GPUs for general-purpose work.'],
+['CUDA core','A general-purpose arithmetic unit inside an NVIDIA GPU\'s streaming multiprocessor.'],
+['Data center power limits','Data centers can only draw so much electricity and take years to build, so work per watt matters.'],
+['DGX','NVIDIA\'s fully integrated AI system combining GPUs, CPUs, networking, storage and software.'],
+['DPU','Data processing unit. A processor that offloads networking, storage and security tasks from the CPU.'],
+['DRAM','Dynamic random-access memory: the main memory of a CPU or GPU.'],
+['Frame buffer','Memory that holds the image being sent to a display.'],
+['GH200 Grace Hopper','An NVIDIA superchip that combines a Grace CPU and a Hopper GPU linked by NVLink-C2C.'],
+['GPU','Graphics processing unit. A specialised circuit that rapidly manipulates memory to accelerate image creation; now the main engine of AI.'],
+['HBM','High-bandwidth memory: stacked memory chips on the GPU package, giving terabytes per second of bandwidth.'],
+['HGX','NVIDIA GPU baseboard platform (GPUs plus NVLink/NVSwitch) that server makers build systems around.'],
+['HPC','High-performance computing: large-scale scientific and engineering calculations.'],
+['Inference','Running a trained AI model to make predictions or generate output.'],
+['Latency','The delay between requesting data or an action and getting it.'],
+['Latency hiding','The GPU technique of switching between many threads so that waiting for memory does not leave cores idle.'],
+['MGX','NVIDIA modular server reference design supporting many configurations and use cases.'],
+['MIG','Multi-Instance GPU: splits one GPU into up to seven isolated instances.'],
+['Moore\'s law','The observation that transistor density doubled roughly every two years; that growth has now slowed.'],
+['MXM','Mobile PCI Express Module: a compact GPU module form factor for small systems.'],
+['NGC','NVIDIA GPU Cloud catalog of GPU-optimised software, containers and models.'],
+['NVLink','NVIDIA\'s high-speed interconnect between GPUs (and CPUs), much faster than PCIe.'],
+['NVLink-C2C','Chip-to-chip NVLink connecting a CPU and GPU in a superchip at 900 GB/s.'],
+['Parallel processing','Splitting work into many pieces handled at the same time by many cores.'],
+['PCIe','Peripheral Component Interconnect Express: the standard bus between CPU and GPU, and a common GPU card form factor.'],
+['Performance per watt','How much useful work a processor does for each unit of energy.'],
+['Pixel','The smallest element of a digital image; has position, colour and brightness.'],
+['Register file','Very fast storage on the GPU holding the state of every running thread, enabling instant thread switching.'],
+['Resolution','The number of pixels on a screen, i.e. pixel density.'],
+['Streaming multiprocessor (SM)','A building block of an NVIDIA GPU containing CUDA cores, Tensor Cores, schedulers and L1 cache.'],
+['SXM','NVIDIA socketed GPU module that mounts on a baseboard, with higher power and full NVLink connectivity.'],
+['Tensor Core','A unit in NVIDIA GPUs specialised for the matrix maths used in AI.'],
+['Thread','A sequence of instructions that can be scheduled to run on a core.'],
+['Throughput','The total amount of work completed per unit of time.'],
+['Training','Teaching an AI model by adjusting its parameters on large amounts of data.'],
+['Transformer Engine','Hopper and later feature that mixes FP8 and 16-bit precision to speed up transformer models.'],
+['Triton Inference Server','NVIDIA open-source software for serving AI models in production.'],
+['TWh','Terawatt-hour: one billion kilowatt-hours, used for national or global energy figures.'],
+['Warp','A group of 32 threads that an NVIDIA GPU executes together on the same instruction.']];
+$('#gl').innerHTML=G.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');
+$('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();const dts=[...document.querySelectorAll('#gl dt')];let shown=0;dts.forEach(dt=>{const dd=dt.nextElementSibling;const ok=!v||dt.textContent.toLowerCase().includes(v)||dd.textContent.toLowerCase().includes(v);dt.style.display=dd.style.display=ok?'':'none';if(ok)shown++});$('#glEmpty').style.display=shown?'none':'block'});
+}
+</script>
+</body>
+</html>

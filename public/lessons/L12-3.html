@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L12.3 · AI Use Cases in the Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: the cloud as rented, elastic capacity that grows and shrinks with bursty AI work
+   PICTURE: elasticity simulator in the hero; concept map; 2x2 management grid; dev-cycle stepper; use-case tile grid; scenario matcher; NVIDIA cloud stack
+   COLOUR and TYPE: design-system tokens; green = cloud / elastic / NVIDIA path, blue = fixed on-prem baseline; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.extra ul{margin:4px 0 8px;padding-left:20px;font-size:15.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.box:focus-visible,.mc:focus-visible,.uc:focus-visible,.mb:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.panel p{font-size:15.5px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.b{color:var(--b)}.big.r{color:var(--r)}
+/* elasticity simulator */
+.el{background:var(--panel);border-radius:16px;padding:18px;margin:18px 0}
+.elc{position:relative;height:230px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;border-bottom:1.5px solid var(--mute);margin-top:30px}
+.col{position:relative;height:100%}
+.col i{position:absolute;left:0;right:0;border-radius:4px 4px 0 0}
+@media (prefers-reduced-motion:no-preference){.col i{transition:height .35s,bottom .35s}}
+.col i.sv{background:var(--b)}
+.el.cloud .col i.sv{background:var(--g)}
+.col i.sh{background:repeating-linear-gradient(45deg,var(--r) 0 4px,transparent 4px 8px);border:1.5px solid var(--r);border-bottom:0}
+.col i.id{border:1.5px dashed var(--mute);border-bottom:0;background:transparent}
+.capl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);pointer-events:none}
+.capl span{position:absolute;right:0;bottom:4px;font-size:13px;font-weight:700;background:var(--panel);padding:0 6px;border-radius:6px;white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px;font-variant-numeric:tabular-nums}
+.phases{display:grid;grid-template-columns:3fr 5fr 2fr 2fr 2fr;gap:4px;font-size:13px;color:var(--mute);margin-top:4px}
+.phases span{border-top:2px solid var(--line);padding-top:2px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.stats div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.stats .small{margin-bottom:6px}
+.elctl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px 20px;align-items:end}
+/* concept map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.add{border-color:var(--a)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+/* management grid */
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0 0}
+.mc{font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;min-height:76px}
+.mc svg,.uc svg,.ic{width:40px;height:40px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mc b{font:700 16px/1.25 "Inter Tight",sans-serif}
+.mc.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.mc.on b{color:var(--gt)}
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.chips span.k{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.chips span.am{background:var(--asoft);border-color:transparent;color:var(--a)}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.cross{border:1.5px dashed var(--g);border-radius:10px;padding:6px 10px;font-size:14px;font-weight:600;color:var(--gt);text-align:center}
+/* building blocks diagram */
+.bb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:12px 0}
+.bb div{border-radius:10px;padding:10px;text-align:center;font-size:14px;font-weight:600;background:var(--bg);border:1.5px solid var(--line)}
+.bb div small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bb div.k{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.flowrow span{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}
+.flowrow span.k{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.flowrow i{font-style:normal;color:var(--mute);font-weight:800}
+/* dev cycle */
+.cyc{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);grid-template-rows:auto 30px auto;gap:0;margin:16px 0 0;align-items:stretch}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:64px;position:relative}
+.box b{display:block;font:700 16px/1.25 "Inter Tight",sans-serif;padding-right:24px}
+.box small{display:block;color:var(--mute);font-size:13px}
+.box .n{position:absolute;top:10px;right:12px;font:800 16px "Inter Tight",sans-serif;color:var(--gt)}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hot b{color:var(--gt)}
+.ar{display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:800;font-size:18px}
+/* use cases */
+.ucg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.uc{font:inherit;cursor:pointer;text-align:center;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 8px;min-height:104px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.uc b{font:700 15px/1.2 "Inter Tight",sans-serif}
+.uc.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.uc.on b{color:var(--gt)}
+.kv{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:6px 12px;font-size:15px;margin:8px 0}
+.kv>b{color:var(--mute);font-size:14px}
+.kv .am{color:var(--a);font-weight:600}
+/* matcher */
+.mrow{background:var(--panel);border-radius:12px;padding:14px 16px;margin:10px 0}
+.mrow p{margin:0 0 8px;font-size:15.5px}
+.mb{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mb.right{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.mb.wrong{border-color:var(--r);color:var(--r)}
+.mrow .fb{font-size:15px;margin-top:8px;display:none}
+.mrow.done .fb{display:block}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .ucg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.trap .row,.mg,.kv,.elctl{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .layer{grid-template-columns:minmax(0,1fr)}
+  .cyc{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .cyc>*{grid-column:auto!important;grid-row:auto!important}
+  .cyc .ar{height:26px;font-size:0}
+  .cyc .ar::after{content:"↓";font-size:18px}
+  .cyc .ar.lp::after{content:"↺ back to 1. Data prep";font-size:14px}
+  .phases{display:none}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l12-3" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L12-2.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L12.2</a><a href="L12-4.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L12.4 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 12.3 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 12 study guide · Lesson 12.3</div>
+  <h1>AI in the cloud: rent the power when the work spikes</h1>
+  <p class="lead">AI work is bursty: a huge training run, then steady serving, then a traffic spike. This lesson answers three questions: what the cloud helps you manage, why AI development fits it so well, and which AI use cases people most often run there.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 12 · AI in the Cloud</span>
+    <span class="chip">Video: "AI Use Cases in the Cloud", 4 min 29 s</span>
+    <span class="chip">Reading time: about 15 min</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Explain the key AI use cases and industries · Describe the software components related to the life cycle of AI development and deployment · Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures · Describe AI cluster orchestration and job scheduling essentials · Explain the purpose and use case of various NVIDIA solutions. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Try it: fixed cluster vs elastic cloud</h3>
+  <p>The speaker keeps repeating three words: <b>scalability, flexibility, cost-effectiveness</b>. This simulator shows what they mean. Two weeks of AI work: light serving, a five-day training burst, then a product-launch spike. Switch modes and move the slider.</p>
+  <div class="el" id="el">
+    <div class="elctl">
+      <div class="seg" id="elSeg" role="group" aria-label="Infrastructure model"><button data-m="0">Fixed on-prem cluster</button><button data-m="1" class="on">Elastic cloud</button></div>
+      <div id="capWrap"><label for="cap">Fixed cluster size <span id="capV" style="float:right;font-variant-numeric:tabular-nums"></span></label><input id="cap" type="range" min="4" max="32" step="2" value="12"></div>
+    </div>
+    <div class="elc" id="elc" aria-hidden="true"></div>
+    <div class="days" aria-hidden="true" id="days"></div>
+    <div class="phases" aria-hidden="true"><span>Serving</span><span>Training burst</span><span>Serving</span><span>Launch</span><span>Serving</span></div>
+    <div class="legend" id="elLegend"></div>
+    <div class="stats" aria-live="polite">
+      <div><div class="small">GPU-days you pay for</div><div class="big" id="sPaid">–</div></div>
+      <div><div class="small">Idle GPU-days (paid, unused)</div><div class="big b" id="sIdle">–</div></div>
+      <div><div class="small">Unmet demand (GPU-days)</div><div class="big r" id="sShort">–</div></div>
+    </div>
+    <p id="elNote" style="margin:12px 0 0;font-size:15px" aria-live="polite"></p>
+  </div>
+  <p class="small">Conceptual model with made-up demand numbers, not from the course. It ignores price: a cloud GPU-hour usually costs more than an owned one, so "elastic" is not automatically "cheaper". Those trade-offs are the subject of the next lesson, 12.4.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>The cloud gives AI teams four kinds of help: <b>model deployment management</b> (ship and version models at scale), <b>cloud-native management and orchestration</b> (containers, service meshes, serverless), <b>cluster management</b> (run containerised apps across distributed cloud resources) and <b>infrastructure acceleration libraries</b> (pre-built parts for fast deployment and scaling). Because developing and training AI models is <b>resource-intensive</b>, the course calls the cloud an ideal place for AI development, across the whole cycle of <b>data preparation → model training → simulate and test → deploy at scale</b>. The same tools from Unit 5 work in the cloud. Finally, the course lists common cloud AI use cases: <b>large language models, speech AI, recommendation engines, fraud detection and cybersecurity, sentiment analysis, supply chain optimisation and predictive maintenance</b>, and says these are only the tip of the iceberg.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Given a cloud task (roll out model versions, run containers across regions, burst a training job), which of the four management areas covers it?</li>
+      <li>What happens in each phase of the AI development cycle, in order, and why does the cloud suit it?</li>
+      <li>Given a business problem, which AI use case is it, and which NVIDIA software is built for it?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>AI in the cloud</b><span>Scalable, flexible, cost-effective capacity for resource-hungry, bursty AI work</span></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>Manage</b><span>4 areas: deployment, cloud-native, cluster, libraries</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>Build</b><span>Data prep → training → simulate and test → deploy</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>Apply</b><span>LLMs, speech, recommenders, fraud, sentiment, supply chain, maintenance</span></button>
+    <button class="node add" data-k="3" style="grid-area:e"><b>NVIDIA in the cloud</b><span>Added context: NIM, AI Enterprise, GPU Operator, DGX Cloud</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <div class="tip"><b>Exam angle:</b> this short lesson feeds three blueprint areas. <b>Essential AI Knowledge (38%)</b>: key AI use cases and the AI development life cycle. <b>AI Infrastructure (40%)</b>: why the cloud suits some AI work (the on-prem vs cloud objective). <b>AI Operations (22%)</b>: orchestration and cluster management. Expect "which use case / which phase / which management area fits this scenario" questions.</div>
+  <p class="small"><b>How to read this page:</b> green = the cloud, elastic or NVIDIA path · blue = the fixed on-prem baseline it is compared with · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · <span class="nu" style="margin:0">Name update</span> = a product now has a newer name · grey <span class="src" style="margin:0">From the video</span> = content from the course.</p>
+</section>
+
+<!-- ================= MANAGE ================= -->
+<section id="manage" data-nav="Four management areas">
+  <h2>Four ways the cloud helps you run AI workloads</h2>
+  <p class="why"><b>Why this matters:</b> as AI drives more of the business, managing workloads and infrastructure well is what keeps cloud AI efficient, scalable and fast.</p>
+  <p><span class="src">From the video</span></p>
+  <p>The course groups the cloud's help under one heading, <b>workload and infrastructure management</b>: solutions that optimise the efficiency, scalability and performance of AI-powered services. It names four areas. Think of a busy restaurant chain: one team decides which recipes go on the menu and when they change (deployment), another runs each kitchen's workflow (orchestration), another manages the fleet of kitchens (cluster), and a supplier ships ready-made sauces so new branches open fast (libraries). Click each area.</p>
+  <div class="mg" id="mg" aria-label="Four workload and infrastructure management areas"></div>
+  <div class="panel" id="mgOut" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slide "Workload &amp; Infrastructure Management" (0:14–1:30). The NVIDIA examples in each panel are added context.</figcaption>
+
+  <h3>Where each area sits</h3>
+  <p>The slide shows the four areas as equal tiles. It helps to see them as layers: models on top, services in the middle, machines at the bottom, with libraries helping every layer.</p>
+  <figure>
+    <div class="layers" aria-hidden="true">
+      <div class="layer"><b>Models</b><div class="chips"><span class="k">Model deployment management</span><span>versions</span><span>rollouts</span><span>updates</span></div></div>
+      <div class="layer"><b>Services</b><div class="chips"><span class="k">Cloud-native management and orchestration</span><span>containers</span><span>service mesh</span><span>serverless</span></div></div>
+      <div class="layer hw"><b>Machines</b><div class="chips"><span>Cluster management</span><span>nodes</span><span>GPUs</span><span>regions</span></div></div>
+      <div class="cross">Infrastructure acceleration libraries: pre-built parts used at every layer</div>
+    </div>
+    <figcaption>This page's conceptual layering of the four areas; the slide itself shows four equal tiles.</figcaption>
+  </figure>
+
+  <h3>Three cloud-native building blocks the course names</h3>
+  <p>The course says cloud-native management uses <b>containerisation, service meshes and serverless computing</b> to get scalability, agility and high availability. Pick one.</p>
+  <div class="seg" id="bbSeg" role="group" aria-label="Cloud-native building block"><button data-b="0" class="on">Containers</button><button data-b="1">Service mesh</button><button data-b="2">Serverless</button></div>
+  <div class="panel" id="bbOut" aria-live="polite"></div>
+  <div class="tip"><b>Don't mix these up:</b> <b>cluster management</b> runs the <i>fleet of machines</i> and places containers on them; <b>cloud-native orchestration</b> is the <i>way the application is built and run</i> (containers, mesh, serverless); <b>model deployment management</b> is about the <i>model itself</i>: shipping it, versioning it, updating it.</div>
+  <details><summary>Go deeper: "infrastructure acceleration libraries" is vague in the video</summary><p style="margin:0">The course describes these as libraries "such as those for containerisation and serverless computing" that give pre-built components for fast deployment and scaling, improving resource use, latency and scalability. It names no product. On NVIDIA's side, the closest match is its accelerated libraries and operators: the GPU Operator automates the GPU software on Kubernetes nodes, and the CUDA-X libraries (for example RAPIDS for data science) speed up the work itself. <span class="tag">Added context</span> <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">GPU Operator</a> · <a href="https://blogs.nvidia.com/blog/ai-blueprint-fraud-detection/">CUDA-X Data Science</a>. Nice to know, low exam yield.</p></details>
+</section>
+
+<!-- ================= DEVELOP ================= -->
+<section id="develop" data-nav="AI development cycle">
+  <h2>AI development is resource-hungry, so it suits the cloud</h2>
+  <p class="why"><b>Why this matters:</b> the exam expects you to name the phases of the AI life cycle, in order, and to know which phase a task belongs to.</p>
+  <p><span class="src">From the video</span></p>
+  <p>The course's argument is short: developing and training AI models is <b>notoriously resource-intensive</b>, so the cloud is a natural home for it. Cloud resources give the scalability and flexibility to train and deploy models efficiently. It is like renting a fleet of trucks for moving day instead of buying them: you need lots of capacity for a short time, then almost none.</p>
+  <p>The slide shows <b>end-to-end AI development</b> as a loop of four phases. Click each one.</p>
+  <div class="cyc" id="cyc" aria-label="AI development cycle">
+    <button class="box" data-i="0" style="grid-column:1;grid-row:1"><span class="n">1</span><b>Data prep</b><small>make raw data usable</small></button>
+    <div class="ar h" style="grid-column:2;grid-row:1" aria-hidden="true">→</div>
+    <button class="box" data-i="1" style="grid-column:3;grid-row:1"><span class="n">2</span><b>Model training</b><small>learn from the data</small></button>
+    <div class="ar" style="grid-column:3;grid-row:2" aria-hidden="true">↓</div>
+    <button class="box" data-i="2" style="grid-column:3;grid-row:3"><span class="n">3</span><b>Simulate and test</b><small>improve accuracy, cut error</small></button>
+    <div class="ar h" style="grid-column:2;grid-row:3" aria-hidden="true">←</div>
+    <button class="box" data-i="3" style="grid-column:1;grid-row:3"><span class="n">4</span><b>Deploy at scale</b><small>serve predictions</small></button>
+    <div class="ar lp" style="grid-column:1;grid-row:2" aria-hidden="true">↑</div>
+  </div>
+  <div class="panel" id="cycOut" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slide "AI Development: end-to-end AI development from data preparation to deployment at scale" (1:31–2:41). The arrow from Deploy back to Data prep closes the loop: new data keeps arriving.</figcaption>
+
+  <h3>Why the cloud fits this cycle</h3>
+  <div class="vs">
+    <div class="side c"><h4>Fixed on-prem cluster</h4><ul>
+      <li>Sized once, for one guess at peak demand</li>
+      <li>Training bursts queue up if the cluster is too small</li>
+      <li>GPUs sit idle between bursts if it is too big</li>
+      <li>New hardware takes weeks or months to arrive</li>
+    </ul></div>
+    <div class="side g2"><h4>Cloud resources</h4><ul>
+      <li>Scale up for a training run, scale down after</li>
+      <li>Flexible: pick the GPU type each phase needs</li>
+      <li>Pay for what you use (cost-effectiveness)</li>
+      <li>The same tools from Unit 5 run there too</li>
+    </ul></div>
+  </div>
+  <p class="small">The left column is this page's summary of the contrast the course implies; the course itself only lists the cloud's benefits. Lesson 12.4 covers the cloud's own downsides.</p>
+  <p><b>Example:</b> a start-up preparing a customer-support model rents 32 GPUs for a week to fine-tune it, tests it, then serves it on 4 GPUs that scale up only at busy hours. Buying 32 GPUs for one week of use would leave them idle most of the year.</p>
+  <div class="tip"><b>Remember:</b> the course points back to <b>Unit 5, "AI Software Ecosystem"</b>, for the tools in each phase, and says the <b>same tools can be used in the cloud</b>. The cloud changes where the work runs, not which software you use.</div>
+</section>
+
+<!-- ================= USE CASES ================= -->
+<section id="usecases" data-nav="Cloud AI use cases">
+  <h2>Seven common AI use cases that run well in the cloud</h2>
+  <p class="why"><b>Why this matters:</b> "Explain the key AI use cases and industries" is a named exam objective. You should recognise each use case from a one-line business description.</p>
+  <p><span class="src">From the video</span></p>
+  <p>Because of the cloud's scalability, flexibility and cost-effectiveness, many AI use cases are a good fit for cloud deployment. The course lists the most common ones and stresses that this is only "the tip of the iceberg". Click a tile for what it does, why it fits the cloud, and which NVIDIA software is built for it.</p>
+  <div class="ucg" id="ucg" aria-label="AI use cases in the cloud"></div>
+  <div class="panel" id="ucOut" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slide "AI Use Cases in the Cloud: which AI use cases are appropriate to deploy in the cloud?" (2:42–4:17). Icons are this page's own. "Why it fits the cloud" and the NVIDIA software rows are added context.</figcaption>
+  <div class="extra"><b>Added context: the slide and the narration differ on one tile</b><p>The slide's tile says <b>Cybersecurity</b>, but the narration describes <b>cloud-based fraud detection and prevention</b> at that point. Both are about spotting malicious activity in real time, so this page treats them as one tile and gives the NVIDIA tool for each: NVIDIA Morpheus for cybersecurity and the NVIDIA AI Blueprint for financial fraud detection. <a href="https://developer.nvidia.com/morpheus-cybersecurity">Morpheus</a> · <a href="https://build.nvidia.com/nvidia/financial-fraud-detection">Fraud detection blueprint</a></p></div>
+
+  <h3>Training-heavy or serving-heavy?</h3>
+  <p>Every use case needs both training and inference, but where the cloud's elasticity helps most differs. <b>Inference</b> means running a trained model to get predictions. A chatbot or fraud check is <b>real-time inference</b>: thousands of small, fast requests whose volume rises and falls. A recommender or LLM also needs heavy <b>retraining</b> from time to time. Elastic cloud capacity helps both patterns.</p>
+  <div class="def"><b>Definition: NLP (natural language processing)</b>The branch of AI that lets computers read, understand and generate human language. LLMs, chatbots and sentiment analysis are all NLP.</div>
+  <div class="def"><b>Definition: LLM (large language model)</b>A very large neural network trained on huge amounts of text, able to understand and generate language: answer questions, summarise, draft messages.</div>
+
+  <h3>Try it: name the use case</h3>
+  <p>Each scenario below is a real business need. Pick the use case that fits best.</p>
+  <div id="match"></div>
+  <p class="small">Scenarios written for this page.</p>
+  <div class="tip"><b>Exam angle:</b> match the <b>input data</b> first. Text with opinions → sentiment analysis. Audio → speech AI. Click and purchase history → recommender. Transactions or network logs → fraud detection / cybersecurity. Sensor readings from machines → predictive maintenance. Orders, stock and routes → supply chain optimisation.</div>
+</section>
+
+<!-- ================= BEYOND: NVIDIA IN THE CLOUD ================= -->
+<section id="nvidia-cloud" data-nav="NVIDIA in the cloud">
+  <h2>How NVIDIA's software shows up in the cloud <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the video names no NVIDIA products, but the exam objective "Explain the purpose and use case of various NVIDIA solutions" expects you to link cloud AI tasks to NVIDIA software.</p>
+  <p>NVIDIA describes <b>NVIDIA AI Enterprise</b> as a complete software platform for developing, deploying and managing AI applications across cloud, data center and edge. Its documentation covers cloud deployment on standard instances, NVIDIA virtual machine images, managed Kubernetes and Red Hat OpenShift on AWS, Google Cloud, Azure, Oracle Cloud and more. Here is how the pieces line up against the four management areas.</p>
+  <figure>
+    <div class="layers" aria-hidden="true">
+      <div class="layer"><b>Ways to get GPUs</b><div class="chips"><span class="am">Cloud GPU instances</span><span class="am">DGX Cloud Lepton</span><span class="am">NVIDIA Cloud Functions (serverless)</span></div></div>
+      <div class="layer"><b>Model serving</b><div class="chips"><span class="am">NVIDIA NIM</span><span class="am">Speech NIM</span><span class="am">Dynamo-Triton</span><span class="am">TensorRT</span></div></div>
+      <div class="layer"><b>Use-case frameworks</b><div class="chips"><span class="am">NeMo</span><span class="am">Merlin</span><span class="am">Morpheus</span><span class="am">RAPIDS</span><span class="am">cuOpt</span></div></div>
+      <div class="layer"><b>Orchestration</b><div class="chips"><span class="am">Kubernetes + GPU Operator</span><span class="am">NIM Operator</span><span class="am">NVIDIA Run:ai</span></div></div>
+      <div class="layer hw"><b>Hardware</b><div class="chips"><span>NVIDIA GPUs in the provider's data center</span></div></div>
+    </div>
+    <figcaption>Conceptual stack assembled from NVIDIA's product pages listed in Sources. Not a slide from the course.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card"><h4>NVIDIA NIM</h4><p>Prebuilt, optimised inference microservices for deploying AI models on any NVIDIA-accelerated infrastructure: cloud, data center, workstation and edge. They expose industry-standard APIs and scale on Kubernetes. This is model deployment management, packaged. Part of NVIDIA AI Enterprise. <a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">source</a></p></div>
+    <div class="card"><h4>NVIDIA GPU Operator</h4><p>Uses the Kubernetes operator framework to automate all the NVIDIA software a node needs for GPUs: drivers, the Kubernetes device plugin, the NVIDIA Container Toolkit, node labelling and DCGM-based monitoring. Cluster management for GPUs. <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">source</a></p></div>
+    <div class="card"><h4>NIM Operator</h4><p>Lets Kubernetes administrators deploy and manage NIM microservices and their model caches at scale. NIM for LLMs can also be deployed with Helm charts or KServe, and on managed Kubernetes such as GKE, EKS and AKS. <a href="https://docs.nvidia.com/nim-operator/latest/index.html">source</a></p></div>
+    <div class="card"><h4>NVIDIA Cloud Functions (NVCF)</h4><p>A serverless platform for running AI workloads on GPUs: you deploy a containerised model as an API endpoint and get auto-scaling, load balancing and GPU orchestration without managing servers. It powers DGX Cloud Serverless Inference. <a href="https://docs.nvidia.com/dsx/ncp/part-2-software-components/nvidia-software-for-ai-platform">source</a></p></div>
+    <div class="card"><h4>DGX Cloud Lepton</h4><p>An NVIDIA AI platform and compute marketplace, announced May 2025, that connects developers to GPU capacity from a network of cloud providers through one experience for development, training and inference. <a href="https://www.nvidia.com/en-us/data-center/dgx-cloud-lepton/">source</a></p></div>
+    <div class="card"><h4>NVIDIA Run:ai</h4><p>GPU scheduling and quota management for shared Kubernetes environments with many teams. NVIDIA's reference guide contrasts it with NVCF: Run:ai for shared multi-team scheduling, NVCF for serverless inference. <a href="https://docs.nvidia.com/dsx/ncp/part-1-software-reference-guide/ai-platform-as-a-service">source</a></p></div>
+  </div>
+  <p><b>Example:</b> NVIDIA's developer blog describes one-click deployment of NIM on Google Kubernetes Engine through the Google Cloud Marketplace. A team picks a model from a drop-down, and NIM serves it on GKE's GPU nodes. <a href="https://developer.nvidia.com/blog/scale-high-performance-ai-inference-with-google-kubernetes-engine-and-nvidia-nim/">source</a></p>
+  <div class="tip"><b>Don't mix these up:</b> <b>GPU Operator</b> prepares the <i>nodes</i> (drivers, toolkit, monitoring). <b>NIM Operator</b> manages the <i>model services</i> running on them. <b>NVIDIA Run:ai</b> decides <i>which team's job gets which GPUs</i>. <b>NVCF</b> hides the servers entirely (serverless).</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch</h2>
+  <p><b>No naming changes found in this lesson.</b> The video names no NVIDIA products. Checked on NVIDIA's websites on 3 Dec 2026.</p>
+  <p>Some names in this page's <span class="tag" style="margin:0">Added context</span> have changed recently, so you may meet the older names in other course units or practice questions:</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Older name</th><th>Current name / status</th><th>What changed and when</th><th>NVIDIA source</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>Triton Inference Server</td><td>NVIDIA Dynamo-Triton</td><td>NVIDIA now writes "NVIDIA Dynamo-Triton (formerly Triton Inference Server)". Exact date: could not verify</td><td><a href="https://build.nvidia.com/nvidia/financial-fraud-detection">fraud blueprint</a></td><td>Recognise both; older exam items likely say Triton</td></tr>
+      <tr><td>Riva ASR, TTS and NMT NIMs</td><td>NVIDIA Speech NIM microservices (Nemotron Speech models; Riva client still used)</td><td>Release 26.02.0 consolidated the separate Riva NIMs into one re-branded collection</td><td><a href="https://docs.nvidia.com/nim/speech/26.02.0/about/release-notes.html">release notes</a></td><td>"Riva" = NVIDIA speech AI; recognise both</td></tr>
+      <tr><td>Run:ai</td><td>NVIDIA Run:ai</td><td>NVIDIA's documentation now uses "NVIDIA Run:ai"</td><td><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/workloads-in-nvidia-run-ai/using-inference/nvcf">docs</a></td><td>Same product</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Caption notes, not renames: the auto-captions say "server list computing" (meaning <b>serverless computing</b>) and "modeling training" (meaning <b>model training</b>). NVIDIA Morpheus, Merlin, NeMo, RAPIDS, cuOpt, NIM and DGX Cloud Lepton are current names; Morpheus's latest documentation is version 25.06, and I could not verify anything newer.</p>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>The cloud's case for AI rests on three words: <b>scalability, flexibility and cost-effectiveness</b>.</div></div>
+    <div class="take"><div><b>Model deployment management</b> = deploy ML models at scale, automate deployment, and manage model <b>versions and updates</b>.</div></div>
+    <div class="take"><div><b>Cloud-native management and orchestration</b> uses <b>containers, service meshes and serverless computing</b> for scalability, agility and high availability.</div></div>
+    <div class="take"><div><b>Cluster management</b> deploys, manages and scales <b>containerised applications across distributed cloud environments</b>.</div></div>
+    <div class="take"><div><b>Infrastructure acceleration libraries</b> give pre-built components for rapid deployment and scaling: better resource use, lower latency, more scalability.</div></div>
+    <div class="take"><div>AI development is <b>resource-intensive</b>, which is why the course calls the cloud a natural fit for it.</div></div>
+    <div class="take"><div>The AI development cycle runs <b>data prep → model training → simulate and test → deploy at scale</b>, then loops; the same Unit 5 tools work in the cloud.</div></div>
+    <div class="take"><div><b>Simulate and test</b> iteratively improves model accuracy to reduce error; <b>deployment</b> makes the model available so other systems can send data and get predictions.</div></div>
+    <div class="take"><div>Common cloud AI use cases: <b>LLMs, speech AI, recommenders, fraud detection / cybersecurity, sentiment analysis, supply chain optimisation, predictive maintenance</b>.</div></div>
+    <div class="take"><div>Match the use case by its input: <b>text opinions → sentiment</b>, <b>audio → speech AI</b>, <b>sensor data → predictive maintenance</b>, <b>transactions → fraud detection</b>.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: turning this lesson into points</h2>
+  <p class="why"><b>Why this matters:</b> the lesson is short and descriptive, so exam questions test recognition and scenario matching rather than depth.</p>
+  <h3>Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Essential AI Knowledge (38%): Explain the key AI use cases and industries.</td><td><a href="#usecases">Use cases</a></td><td>Choose-for-a-scenario</td><td>High</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Describe the software components related to the life cycle of AI development and deployment.</td><td><a href="#develop">Development cycle</a> · <a href="#manage">Deployment management</a></td><td>Explain</td><td>High</td></tr>
+      <tr><td>AI Infrastructure (40%): Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.</td><td><a href="#overview">Elasticity simulator</a> · <a href="#develop">Why the cloud fits</a></td><td>Explain</td><td>High</td></tr>
+      <tr><td>AI Operations (22%): Describe AI cluster orchestration and job scheduling essentials.</td><td><a href="#manage">Four management areas</a> · <a href="#nvidia-cloud">GPU Operator, Run:ai</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Explain the purpose and use case of various NVIDIA solutions.</td><td><a href="#usecases">Use-case tools</a> · <a href="#nvidia-cloud">NVIDIA in the cloud</a></td><td>Choose-for-a-scenario</td><td>Medium</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Compare and contrast training and inference architecture requirements and considerations.</td><td><a href="#develop">Training vs deploy</a> · <a href="#usecases">Training- or serving-heavy</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>AI Infrastructure (40%): Scale a GPU infrastructure for different use cases.</td><td><a href="#overview">Elasticity simulator</a></td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>AI Operations (22%): Identify the key considerations for virtualizing accelerated infrastructure.</td><td><a href="#manage">Containers and serverless</a></td><td>Recognise</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given a business problem (personalised suggestions, transcribing calls, spotting failing machines), can you <b>identify the AI use case</b>?</li>
+    <li>Given a task (clean data, tune accuracy, serve predictions), can you <b>place it in the right life-cycle phase</b>, in order?</li>
+    <li>Given a bursty or uncertain workload, can you <b>pick the cloud for its scalability and flexibility</b>, and recognise when a fixed cluster sits idle or runs short?</li>
+    <li>Given a cloud task (version models, run containers, scale across regions), can you <b>name the management area</b> or the NVIDIA tool that covers it?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the exact wording of each management tile; "infrastructure acceleration libraries" (the video gives no concrete product); DGX Cloud Lepton's partner list; NIM deployment options such as Helm or KServe.</p>
+
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>Model versions, rollouts, automated deployment, updates</td><td>Model deployment management</td></tr>
+      <tr><td>Containers, service mesh, serverless, agility, high availability</td><td>Cloud-native management and orchestration</td></tr>
+      <tr><td>Containerised apps across distributed cloud environments, scale the fleet</td><td>Cluster management</td></tr>
+      <tr><td>Pre-built components for rapid deployment and scaling</td><td>Infrastructure acceleration libraries</td></tr>
+      <tr><td>Raw data cleaned and made suitable for ML</td><td>Data preparation (phase 1)</td></tr>
+      <tr><td>Iteratively improve accuracy, reduce error</td><td>Simulate and test (phase 3)</td></tr>
+      <tr><td>Other systems send data and receive predictions</td><td>Deploy at scale (phase 4) / inference</td></tr>
+      <tr><td>Emotional tone or opinions in text</td><td>Sentiment analysis</td></tr>
+      <tr><td>Demand forecasting, inventory, route planning</td><td>Supply chain optimisation (NVIDIA cuOpt)</td></tr>
+      <tr><td>Predict equipment failure, prevent unplanned downtime</td><td>Predictive maintenance</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Likely question patterns</h3>
+  <ol>
+    <li><b>Scenario-choice:</b> "An online retailer wants to suggest products based on each shopper's browsing history. Which AI use case is this?"</li>
+    <li><b>Which component is responsible:</b> "Which cloud capability automates the rollout of new model versions and manages updates?"</li>
+    <li><b>Order the steps:</b> "Place these phases of AI development in order: deploy at scale, data preparation, simulate and test, model training."</li>
+    <li><b>Compare/contrast:</b> "Why is the cloud often chosen for AI model development rather than a fixed on-prem cluster?"</li>
+    <li><b>Best fit NVIDIA solution:</b> "A contact centre wants to transcribe calls in real time. Which NVIDIA software is designed for this?"</li>
+  </ol>
+
+  <h3>Memorise vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorise</h4><ul>
+      <li>The four management areas</li>
+      <li>Cloud-native = containers, service mesh, serverless</li>
+      <li>Cycle: data prep → training → simulate and test → deploy</li>
+      <li>The seven use cases on the slide</li>
+      <li>Use case → NVIDIA tool: Merlin (recommenders), Speech NIM/Riva (speech), Morpheus (cyber), cuOpt (routing), NIM (LLM serving)</li>
+    </ul></div>
+    <div class="side c"><h4>Understand</h4><ul>
+      <li>Why bursty, resource-hungry AI work fits elastic capacity</li>
+      <li>Why simulate and test loops back to training</li>
+      <li>Which use cases are serving-heavy vs training-heavy</li>
+      <li>That "cloud is ideal" has limits (cost, data, latency) covered next</li>
+      <li>How the four areas relate as layers</li>
+    </ul></div>
+  </div>
+
+  <h3>Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> Lesson 5.1 (AI Software Ecosystem: the tools in each phase), Lesson 6.1 (Data Center and Cloud) and Lesson 1.1 (AI across industries).</li>
+    <li><b>Next:</b> Lesson 12.4, key considerations when deploying AI in the cloud (the trade-offs this lesson skips).</li>
+    <li><b>Reappears under:</b> AI Operations: orchestration and job scheduling (Kubernetes, Run:ai) and Unit 13, AI data center management and monitoring.</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="why"><b>Why this matters:</b> these distractors use real terms from this lesson in the wrong place.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Eight exam-style questions. Pick an answer to see why it's right and why the others are wrong.</p>
+  <div class="btns"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 8 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. serverless" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course: NVIDIA, "AI Use Cases in the Cloud" (Unit 12, sub-unit 12.3), Coursera video and transcript. Every <span class="tag" style="margin:0">Added context</span> item comes from these NVIDIA pages, checked on 3 Dec 2026:</p>
+  <ul class="src-list">
+    <li><a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">NVIDIA NIM Microservices for Accelerated AI Inference</a> · nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nim/large-language-models/latest/deployment/kubernetes-deployment/index.html">NIM for LLM and VLM: Kubernetes deployment</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nim-operator/latest/index.html">NVIDIA NIM Operator</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/scale-high-performance-ai-inference-with-google-kubernetes-engine-and-nvidia-nim/">Scale High-Performance AI Inference with GKE and NVIDIA NIM</a> · developer.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/index.html">NVIDIA AI Enterprise documentation</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">About the NVIDIA GPU Operator</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dsx/ncp/part-2-software-components/nvidia-software-for-ai-platform">NVIDIA Software References for AI Platform (NVCF)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dsx/ncp/part-1-software-reference-guide/ai-platform-as-a-service">AI Platform-as-a-Service (Run:ai vs NVCF)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/workloads-in-nvidia-run-ai/using-inference/nvcf">Deploy NVIDIA Cloud Functions in NVIDIA Run:ai</a> · docs.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-cloud-lepton/">NVIDIA DGX Cloud Lepton</a> · nvidia.com</li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-dgx-cloud-lepton-to-connect-developers-to-nvidias-global-compute-ecosystem">NVIDIA Announces DGX Cloud Lepton (May 2025)</a> · nvidianews.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nim/speech/26.02.0/about/release-notes.html">NVIDIA Speech NIM Microservices release notes (26.02.0)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nim/speech/latest/get-started/index.html">Getting Started with NVIDIA Speech NIM Microservices</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/merlin">NVIDIA Merlin</a> · developer.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/morpheus-cybersecurity">NVIDIA Morpheus</a> · developer.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/morpheus/index.html">Morpheus documentation (25.06)</a> · docs.nvidia.com</li>
+    <li><a href="https://build.nvidia.com/nvidia/financial-fraud-detection">NVIDIA AI Blueprint: Financial Fraud Detection</a> · build.nvidia.com</li>
+    <li><a href="https://blogs.nvidia.com/blog/ai-blueprint-fraud-detection/">New NVIDIA AI Blueprint Detects Fraudulent Credit Card Transactions</a> · blogs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/launchpad/data-science/sentiment/latest/sentiment-analysis-overview.html">Sentiment Analysis Overview (LaunchPad lab)</a> · docs.nvidia.com</li>
+    <li><a href="https://catalog.ngc.nvidia.com/orgs/nvidia/-/models/nemonlpmodels/-?_lr=1">NeMo Natural Language Processing models</a> · catalog.ngc.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/ai-data-science/products/cuopt/">NVIDIA cuOpt</a> · nvidia.com</li>
+    <li><a href="https://blogs.nvidia.com/blog/cuopt-open-source/">NVIDIA Open-Sources cuOpt</a> · blogs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/accelerating-predictive-maintenance-in-manufacturing-with-rapids-ai/">Accelerating Predictive Maintenance in Manufacturing with RAPIDS AI</a> · developer.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/deep-learning/deep-learning-education/DLI-Workshop-Applications-of-AI-for-Predictive-Maintenance-2.pdf">DLI workshop: Applications of AI for Predictive Maintenance</a> · nvidia.com</li>
+  </ul>
+  <p class="small">Not covered on NVIDIA's sites, so explained from general knowledge and marked as this page's own: the plain-language definitions of containers, service meshes and serverless computing, and the fixed-vs-elastic simulator model.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- elasticity simulator ---------- */
+const DEM=[4,4,4,32,32,32,32,32,4,4,12,12,4,4];
+const MAXY=36;
+let elMode=1;
+const elc=$('#elc');
+$('#days').innerHTML=DEM.map((d,i)=>`<span>${i+1}</span>`).join('');
+const pct=v=>(v/MAXY*100)+'%';
+const drawEl=()=>{
+  const cap=+$('#cap').value;$('#capV').textContent=cap+' GPUs';
+  document.querySelectorAll('#elSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===elMode));
+  $('#el').classList.toggle('cloud',elMode===1);
+  $('#capWrap').style.opacity=elMode?'.45':'1';$('#cap').disabled=!!elMode;
+  let paid=0,idle=0,short=0;
+  const cols=DEM.map(d=>{
+    if(elMode){paid+=d;return `<div class="col"><i class="sv" style="bottom:0;height:${pct(d)}"></i></div>`}
+    const s=Math.min(d,cap),id=cap-s,sh=d-s;paid+=cap;idle+=id;short+=sh;
+    return `<div class="col"><i class="sv" style="bottom:0;height:${pct(s)}"></i>${id?`<i class="id" style="bottom:${pct(s)};height:${pct(id)}"></i>`:''}${sh?`<i class="sh" style="bottom:${pct(s)};height:${pct(sh)}"></i>`:''}</div>`});
+  elc.innerHTML=cols.join('')+(elMode?'':`<div class="capl" style="bottom:${pct(cap)}"><span>Capacity: ${cap} GPUs</span></div>`);
+  $('#elLegend').innerHTML=elMode
+    ?'<span><i style="background:var(--g)"></i>GPUs rented, following demand day by day</span>'
+    :'<span><i style="background:var(--b)"></i>Demand served</span><span><i style="border:1.5px dashed var(--mute)"></i>Idle (paid, unused)</span><span><i style="background:repeating-linear-gradient(45deg,var(--r) 0 3px,transparent 3px 6px);border:1.5px solid var(--r)"></i>Unmet: jobs wait</span>';
+  $('#sPaid').textContent=paid;$('#sIdle').textContent=idle;$('#sShort').textContent=short;
+  $('#elNote').textContent=elMode
+    ?'Capacity follows demand: 32 GPUs during the training burst, 12 at launch, 4 the rest of the time. Nothing sits idle and no job waits. This is the scalability and flexibility the course means.'
+    :(short&&idle?`A ${cap}-GPU cluster is too small for the training burst (jobs wait) yet sits partly idle on quiet days. You can't size a fixed cluster right for both.`
+      :short?`At ${cap} GPUs nothing is wasted on quiet days, but the training burst and launch spike can't be served: work queues for days.`
+      :`At ${cap} GPUs every peak is covered, but you pay for ${idle} idle GPU-days across the two weeks.`);
+};
+$('#elSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){elMode=+b.dataset.m;drawEl()}});
+$('#cap').addEventListener('input',drawEl);drawEl();
+
+/* ---------- concept map ---------- */
+const MAP=[
+  ['Manage','Four areas of workload and infrastructure management: model deployment management, cloud-native management and orchestration, cluster management, infrastructure acceleration libraries.','#manage','Four management areas'],
+  ['Build','AI development is resource-intensive, so it suits scalable cloud resources. The cycle: data prep → model training → simulate and test → deploy at scale, using the same Unit 5 tools.','#develop','AI development cycle'],
+  ['Apply','Common cloud AI use cases: LLMs, speech AI, recommenders, fraud detection / cybersecurity, sentiment analysis, supply chain optimisation, predictive maintenance, and many more.','#usecases','Cloud AI use cases'],
+  ['NVIDIA in the cloud','Added context: NVIDIA AI Enterprise runs on the major clouds; NIM serves models, the GPU Operator prepares Kubernetes nodes, NVCF offers serverless GPU inference and DGX Cloud Lepton connects developers to GPU capacity.','#nvidia-cloud','NVIDIA in the cloud']
+];
+const showMap=k=>{document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));const m=MAP[k];
+  $('#mapOut').innerHTML=`<h4>${esc(m[0])}</h4><p style="margin:0 0 8px">${esc(m[1])}</p><a href="${m[2]}">Go to: ${esc(m[3])} →</a>`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showMap(+n.dataset.k)});
+showMap(2);
+
+/* ---------- management grid ---------- */
+const IC={
+  dep:'<path d="M6 8h8v6H6zM24 8h8v6h-8zM15 26h8v6h-8z"/><path d="M10 14v5h18v-5M19 19v7"/>',
+  cloud:'<path d="M11 28h17a7 7 0 0 0 0-14 9 9 0 0 0-17-2 7 7 0 0 0 0 16z"/><circle cx="20" cy="22" r="3"/>',
+  rack:'<rect x="8" y="5" width="22" height="9" rx="1"/><rect x="8" y="16" width="22" height="9" rx="1"/><path d="M12 9.5h6M12 20.5h6M12 30v3M26 30v3M8 30h22"/>',
+  gauge:'<path d="M7 27a12 12 0 1 1 24 0"/><path d="M19 27l6-8"/><circle cx="19" cy="27" r="2"/>'
+};
+const svg=p=>`<svg viewBox="0 0 38 38" aria-hidden="true">${p}</svg>`;
+const MG=[
+  ['Model deployment management','dep','Deploy machine learning models at scale, automate the deployment process, and manage model versions and updates, using the cloud’s scalability and flexibility.','Like an app store pushing a new version of an app to millions of phones, with the option to roll back if the update is bad.','A bank releases fraud model v7 to 5% of traffic first, watches its accuracy, then rolls it out everywhere, keeping v6 ready as a fallback.','NVIDIA NIM packages models as optimised inference microservices; the NIM Operator, Helm charts or KServe deploy them on Kubernetes.','https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/'],
+  ['Cloud-native management and orchestration','cloud','Use cloud-native tools and technologies to manage and orchestrate cloud-based applications and services, including containerisation, service meshes and serverless computing, to achieve scalability, agility and high availability.','Like shipping containers plus a port’s traffic control: every box has a standard shape, and a control system decides where each goes and reroutes around problems.','A chatbot app is split into small services (chat, search, billing), each in a container, talking through a service mesh, with a serverless function for rare PDF exports.','NVIDIA Cloud Functions (NVCF) offers serverless GPU inference; the NVIDIA Container Toolkit lets containers use GPUs.','https://docs.nvidia.com/dsx/ncp/part-2-software-components/nvidia-software-for-ai-platform'],
+  ['Cluster management','rack','Easily deploy, manage and scale containerised applications and services across distributed cloud environments, ensuring high availability, scalability and cost-effectiveness.','Like a fleet manager for delivery vans: adds vans in peak season, retires them after, and reassigns routes when one breaks down.','A managed Kubernetes cluster on a cloud provider adds GPU nodes automatically when inference queues grow, and removes them overnight.','The NVIDIA GPU Operator automates GPU drivers and software on Kubernetes nodes; NVIDIA Run:ai schedules GPUs between teams.','https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html'],
+  ['Infrastructure acceleration libraries','gauge','Libraries, such as those for containerisation and serverless computing, that provide pre-built components and tools for rapid deployment and scaling, giving better resource utilisation, reduced latency and increased scalability.','Like a flat-pack kitchen with pre-drilled holes: you assemble quickly instead of cutting every board yourself.','A team uses ready-made, GPU-optimised containers and libraries instead of building and tuning its own serving stack from scratch.','NVIDIA’s accelerated libraries (for example the CUDA-X Data Science libraries such as RAPIDS) and pre-built containers from the NGC catalog.','https://blogs.nvidia.com/blog/ai-blueprint-fraud-detection/']
+];
+const mg=$('#mg');
+mg.innerHTML=MG.map((m,i)=>`<button class="mc" data-i="${i}">${svg(IC[m[1]])}<b>${esc(m[0])}</b></button>`).join('');
+const showMg=i=>{mg.querySelectorAll('.mc').forEach((b,j)=>b.classList.toggle('on',j===i));const m=MG[i];
+  $('#mgOut').innerHTML=`<h4>${esc(m[0])}</h4><p><b>What the course says:</b> ${esc(m[2])}</p><p><b>Think of it as:</b> ${esc(m[3])}</p><p><b>Example:</b> ${esc(m[4])}</p><p style="margin:0"><span class="tag" style="margin:0 6px 0 0">Added context</span>${esc(m[5])} <a href="${m[6]}">NVIDIA source</a></p>`};
+mg.addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)showMg(+b.dataset.i)});
+showMg(0);
+
+/* ---------- building blocks ---------- */
+const BB=[
+  ['Containers','A container packages an application with everything it needs (code, libraries, settings) so it runs the same on a laptop, an on-prem server or any cloud. Many containers share one machine’s operating system, so they start fast and pack tightly.','<div class="bb"><div class="k">Model server<small>+ its libraries</small></div><div class="k">Web API<small>+ its libraries</small></div><div class="k">Data job<small>+ its libraries</small></div></div><div class="bb"><div>Container runtime<small>shared</small></div></div><div class="bb"><div>Host machine with GPUs<small>any cloud or on-prem</small></div></div>','Definition: container'],
+  ['Service mesh','A service mesh is a layer that handles communication between the many small services of an application: routing, retries, encryption and traffic splitting, without changing each service’s code. It helps keep the app highly available when one service fails.','<div class="flowrow"><span>Chat service</span><i>⇄</i><span class="k">mesh proxy</span><i>⇄</i><span class="k">mesh proxy</span><i>⇄</i><span>Model service</span></div><div class="flowrow"><span class="k">Mesh control</span><i>→</i><span>routing rules, security, 5% canary traffic</span></div>','Definition: service mesh'],
+  ['Serverless','Serverless computing means you hand the cloud a function or container and it runs it on demand, scaling from zero to many copies and back. Servers still exist, but the provider manages them; you pay per use.','<div class="flowrow"><span>Request arrives</span><i>→</i><span class="k">Provider starts a copy</span><i>→</i><span class="k">More copies as traffic grows</span><i>→</i><span>Back to zero when idle</span></div>','Definition: serverless computing']
+];
+const showBb=i=>{document.querySelectorAll('#bbSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.b===i));const b=BB[i];
+  $('#bbOut').innerHTML=`<div class="def" style="margin-top:0"><b>${esc(b[3])}</b>${esc(b[1])}</div><div aria-hidden="true">${b[2]}</div><p class="small" style="margin:0">Plain-language definition and diagram written for this page; the course names these three without defining them.</p>`};
+$('#bbSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showBb(+b.dataset.b)});
+showBb(0);
+
+/* ---------- dev cycle ---------- */
+const CYC=[
+  ['Data prep','The process of preparing raw data and making it more suitable for machine learning models.','Cleaning, labelling, joining and transforming large datasets. Heavy on storage and data processing; GPUs help when datasets are big.','Spin up a large processing cluster for a few hours, then shut it down.','NVIDIA RAPIDS (cuDF) accelerates data preparation on GPUs; in one NVIDIA case study it sped feature engineering by over 600×.','https://developer.nvidia.com/blog/accelerating-predictive-maintenance-in-manufacturing-with-rapids-ai/'],
+  ['Model training','Teaching AI to accurately interpret and learn from data so it can perform a task with accuracy.','The most resource-intensive phase: many GPUs for hours to weeks, then nothing.','Rent many GPUs for the run, release them afterwards. The classic case for cloud elasticity.','Frameworks such as PyTorch and NVIDIA NeMo, from GPU-optimised containers in the NGC catalog.','https://catalog.ngc.nvidia.com/orgs/nvidia/-/models/nemonlpmodels/-?_lr=1'],
+  ['Simulate and test','Iteratively improving machine learning model accuracy to reduce error.','Repeated evaluation runs, tuning and retraining. Loops back to training until the model is good enough.','Run many experiments in parallel instead of one after another.','Evaluation can reuse the training stack; serving tests can use the same inference server you will deploy with.','https://docs.nvidia.com/launchpad/data-science/sentiment/latest/sentiment-analysis-overview.html'],
+  ['Deploy at scale','Making models available to other systems so they can send data and receive predictions.','Inference: many small requests, often real-time, with traffic that rises and falls.','Scale serving copies up at peak and down at night; serve users in several regions.','NVIDIA NIM microservices; NVIDIA Dynamo-Triton (formerly Triton Inference Server) and TensorRT for optimised inference.','https://build.nvidia.com/nvidia/financial-fraud-detection']
+];
+const cyc=$('#cyc');
+const showCyc=i=>{cyc.querySelectorAll('.box').forEach(b=>b.classList.toggle('hot',+b.dataset.i===i));const c=CYC[i];
+  $('#cycOut').innerHTML=`<h4>${i+1}. ${esc(c[0])}</h4><div class="kv"><b>Course definition</b><span>${esc(c[1])}</span><b>Resource profile</b><span>${esc(c[2])}</span><b>Why the cloud helps</b><span>${esc(c[3])}</span><b>NVIDIA tools</b><span><span class="am">Added context:</span> ${esc(c[4])} <a href="${c[5]}">source</a>${i===3?' <a class="nu" href="#naming">Name update</a>':''}</span></div>`};
+cyc.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showCyc(+b.dataset.i)});
+showCyc(1);
+
+/* ---------- use cases ---------- */
+const UI={
+  llm:'<circle cx="19" cy="19" r="3"/><circle cx="8" cy="9" r="2.5"/><circle cx="30" cy="9" r="2.5"/><circle cx="8" cy="29" r="2.5"/><circle cx="30" cy="29" r="2.5"/><circle cx="19" cy="5" r="2"/><path d="M10 11l7 6M28 11l-7 6M10 27l7-6M28 27l-7-6M19 7v9"/>',
+  sp:'<path d="M5 19h3M10 14v10M14 10v18M18 15v8M22 8v22M26 13v12M30 17v4M33 19h1"/>',
+  rec:'<rect x="5" y="6" width="12" height="12" rx="2"/><rect x="21" y="20" width="12" height="12" rx="2"/><path d="M21 10h7v6M28 16l-3-3M17 28h-7v-6M10 22l3 3"/>',
+  sh:'<path d="M19 4l13 5v9c0 8-6 14-13 16C12 32 6 26 6 18V9z"/><path d="M19 12v8M19 24v1"/>',
+  sen:'<circle cx="19" cy="19" r="13"/><circle cx="14" cy="16" r="1"/><circle cx="24" cy="16" r="1"/><path d="M13 23c3 4 9 4 12 0"/>',
+  sc:'<circle cx="8" cy="29" r="3"/><circle cx="30" cy="9" r="3"/><path d="M11 29h8a5 5 0 0 0 0-10h-2a5 5 0 0 1 0-10h10"/><path d="M5 5l6 6M11 5l-6 6"/>',
+  pm:'<path d="M23 6a6 6 0 0 0-7 8L6 24a3 3 0 0 0 4 4l10-10a6 6 0 0 0 8-7l-4 4-3-1-1-3z"/>',
+  more:'<circle cx="9" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="29" cy="19" r="2"/>'
+};
+const UC=[
+  ['Large language models (LLMs)','llm','Deploying an LLM in the cloud accelerates natural language processing tasks, so businesses can use advanced language abilities, automate communication and improve customer interactions on a scalable, cost-effective platform.','Text: questions, documents, chat history','Serving-heavy (inference), with occasional large fine-tuning runs','Huge models need many GPUs; user traffic varies by hour and season.','NVIDIA NIM for LLMs: optimised inference microservices that scale on Kubernetes.','https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/',''],
+  ['Speech AI','sp','Chatbots and virtual assistants that automate customer support and other business processes, plus speech recognition services that transcribe audio and video recordings to improve the customer experience.','Audio: calls, meetings, videos','Real-time inference; latency matters','Call volume peaks and dips; scale transcription with it.','NVIDIA Speech NIM microservices for speech recognition (ASR), text-to-speech (TTS) and translation (NMT), built on NVIDIA Riva technology.','https://docs.nvidia.com/nim/speech/latest/get-started/index.html','nu'],
+  ['Recommendation engines','rec','Personalise customer experiences and improve customer satisfaction.','User behaviour: clicks, purchases, ratings','Both: frequent retraining on huge tables, plus high-volume inference','Massive data and frequent retraining; traffic spikes on sale days.','NVIDIA Merlin: an open-source framework for building high-performing recommender systems at scale.','https://developer.nvidia.com/merlin',''],
+  ['Fraud detection / cybersecurity','sh','Cloud-based fraud detection and prevention services identify and prevent fraudulent activity in real time. (The slide labels this tile “Cybersecurity”.)','Transactions, logins, network traffic and logs','Real-time inference at high volume, with regular retraining as fraud changes','Transaction and log volumes are huge and grow fast.','NVIDIA AI Blueprint for financial fraud detection (graph neural networks plus XGBoost, served with Dynamo-Triton); NVIDIA Morpheus for cybersecurity pipelines.','https://build.nvidia.com/nvidia/financial-fraud-detection',''],
+  ['Sentiment analysis','sen','Using natural language processing and machine learning to identify and quantify the emotional tone and subjective opinions expressed in text data.','Text: reviews, social posts, survey answers','Mostly batch or near-real-time inference','Analyse millions of posts after a campaign, then scale down.','NLP models such as BERT from the NeMo collection on NGC; an NVIDIA lab trains one and serves it with Triton.','https://docs.nvidia.com/launchpad/data-science/sentiment/latest/sentiment-analysis-overview.html','nu'],
+  ['Supply chain optimisation','sc','Optimise supply chain operations such as demand forecasting, inventory management and route planning.','Orders, stock levels, locations, constraints','Optimisation and forecasting runs, often re-planned many times a day','Big solves on demand; re-plan quickly when conditions change.','NVIDIA cuOpt: an open-source, GPU-accelerated decision optimisation engine for vehicle routing, supply chain and scheduling.','https://www.nvidia.com/en-us/ai-data-science/products/cuopt/',''],
+  ['Predictive maintenance','pm','Predict equipment failures and prevent unplanned downtime.','Sensor and log data from machines (time series)','Training on large sensor histories, then continuous scoring','Sensor data piles up fast; training needs bursts of compute.','NVIDIA RAPIDS (cuDF, GPU-accelerated XGBoost) for preparing time-series data and training failure-prediction models.','https://developer.nvidia.com/blog/accelerating-predictive-maintenance-in-manufacturing-with-rapids-ai/',''],
+  ['More','more','“Just the tip of the iceberg”: the course stresses there are many more applicable use cases.','Any','Varies','The same elasticity applies to most AI workloads.','See Lesson 1.1 for AI across industries.','#usecases','']
+];
+const ucg=$('#ucg');
+ucg.innerHTML=UC.map((u,i)=>`<button class="uc" data-i="${i}">${svg(UI[u[1]])}<b>${esc(u[0])}</b></button>`).join('');
+const showUc=i=>{ucg.querySelectorAll('.uc').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));const u=UC[i];
+  $('#ucOut').innerHTML=`<h4>${esc(u[0])}</h4><div class="kv"><b>What the course says</b><span>${esc(u[2])}</span><b>Input data</b><span>${esc(u[3])}</span><b>Main workload</b><span>${esc(u[4])}</span><b>Why it fits the cloud</b><span>${esc(u[5])}</span><b>NVIDIA software</b><span><span class="am">Added context:</span> ${esc(u[6])} <a href="${u[7]}">source</a>${u[8]?' <a class="nu" href="#naming">Name update</a>':''}</span></div>`};
+ucg.addEventListener('click',e=>{const b=e.target.closest('.uc');if(b)showUc(+b.dataset.i)});
+showUc(1);
+
+/* ---------- scenario matcher ---------- */
+const MT=[
+  ['A hotel group wants to know whether guests’ online reviews about a new spa are mostly positive or negative.',['Speech AI','Sentiment analysis','Recommendation engine'],1,'Opinions in text → sentiment analysis. Speech AI would apply only if the reviews were audio.'],
+  ['A wind-farm operator streams vibration readings from turbines and wants a warning weeks before a gearbox breaks.',['Predictive maintenance','Supply chain optimisation','Fraud detection'],0,'Sensor data used to forecast equipment failure and avoid unplanned downtime → predictive maintenance.'],
+  ['A courier company must re-plan 2,000 delivery routes every morning as orders and traffic change.',['Recommendation engine','LLM','Supply chain optimisation'],2,'Route planning, inventory and demand forecasting are all supply chain optimisation (NVIDIA cuOpt targets routing).'],
+  ['A card issuer must decide in milliseconds whether each payment looks suspicious.',['Fraud detection','Sentiment analysis','Predictive maintenance'],0,'Transactions checked in real time for malicious activity → fraud detection and prevention.'],
+  ['A streaming service wants each viewer’s home page to show shows they are likely to watch next.',['Speech AI','Recommendation engine','Supply chain optimisation'],1,'Personalising what each user sees from their behaviour → recommendation engine (NVIDIA Merlin).'],
+  ['An insurer wants every customer phone call turned into searchable text.',['Sentiment analysis','LLM','Speech AI'],2,'Audio to text is speech recognition, part of speech AI. You might then run sentiment analysis on the transcript, but the first step is speech AI.']
+];
+const match=$('#match');
+match.innerHTML=MT.map((m,i)=>`<div class="mrow" id="m${i}"><p><b>${i+1}.</b> ${esc(m[0])}</p><div class="btns">${m[1].map((o,j)=>`<button class="mb" data-m="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+match.addEventListener('click',e=>{const b=e.target.closest('.mb');if(!b)return;const i=+b.dataset.m,o=+b.dataset.o,row=$('#m'+i);if(row.classList.contains('done'))return;
+  row.classList.add('done');const ok=o===MT[i][2];
+  row.querySelectorAll('.mb').forEach((x,j)=>{if(j===MT[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  row.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(MT[i][3])}`});
+
+/* ---------- traps ---------- */
+const TRAPS=[
+  ['Three management areas that sound alike','“To roll out a new version of a fraud model and roll back if it fails, use cluster management.”','Cluster management also “deploys” and “scales” things, and the words overlap on the slide.','Versioning and updating models is model deployment management. Cluster management runs the fleet of containerised apps and machines. Cloud-native orchestration is how the app is built and run (containers, mesh, serverless).','Model versions → deployment management. Machines and containers across regions → cluster management. Containers, mesh, serverless → cloud-native orchestration.','Which area manages model versions and updates?','Model deployment management.'],
+  ['“Serverless” means no servers','“Serverless computing runs AI without any servers or GPUs.”','The name literally says server-less.','Servers (and GPUs) still exist; the cloud provider manages and scales them for you, often down to zero when idle, and you pay per use.','Serverless = someone else’s servers, managed and scaled for you.','In serverless computing, who manages the servers?','The cloud provider; you only supply the function or container.'],
+  ['Phases in the wrong order','“Simulate and test comes after deployment, to check the live model.”','Testing in production is a real practice, and “simulate” sounds like a final check.','In the course’s cycle, simulate and test comes after model training and before deploy at scale. It iteratively improves accuracy and loops back to training.','Order: data prep → model training → simulate and test → deploy at scale (then loop).','Which phase directly follows model training in the course’s cycle?','Simulate and test.'],
+  ['“The cloud is always the ideal choice”','“Because AI is resource-intensive, every AI workload should run in the cloud.”','The video itself calls cloud deployment “an ideal choice” for AI development.','The cloud wins for bursty, uncertain or fast-growing demand. Steady, always-busy workloads, very large datasets that are costly to move, strict data-location rules or tight latency can favour on-prem or hybrid. Lesson 12.4 covers these considerations. Distrust “always” and “every”.','Bursty or uncertain → cloud elasticity shines. Steady and fully used → compare cost with owning.','A cluster runs at full use 24/7 for three years. Is the cloud automatically cheaper?','No. Elasticity adds little when demand never drops; compare total cost.'],
+  ['Right use case, wrong NVIDIA tool','“For a product-recommendation engine, use NVIDIA Morpheus.”','All of NVIDIA’s frameworks are GPU-accelerated AI pipelines with code-like names.','Merlin = recommenders. Morpheus = cybersecurity. Speech NIM / Riva = speech AI. cuOpt = routing and supply-chain optimisation. NIM = serving models such as LLMs. RAPIDS = data science, e.g. predictive maintenance.','Match the framework to the data: clicks → Merlin; logs and traffic → Morpheus; audio → Speech NIM; routes → cuOpt.','Which NVIDIA framework is built for recommender systems?','NVIDIA Merlin.'],
+  ['Predictive vs preventive maintenance','“Predictive maintenance means servicing machines on a fixed schedule.”','Both aim to stop breakdowns, and the words look alike.','Preventive maintenance follows a routine or time-based schedule. Predictive maintenance uses sensor data and AI to forecast failures before they happen, so you act only when needed.','Schedule → preventive. Sensor data + forecast → predictive (the AI use case).','A factory replaces belts every 90 days regardless of wear. Predictive or preventive?','Preventive.'],
+  ['Text vs audio use cases','“Analysing the emotional tone of product reviews is a speech AI use case.”','Speech AI and sentiment analysis both deal with language.','Sentiment analysis works on text data with NLP and machine learning. Speech AI works on audio: recognising, transcribing or generating speech. A call can be transcribed by speech AI and then scored by sentiment analysis.','Audio in → speech AI. Text opinions in → sentiment analysis.','Customer reviews typed on a website: which use case finds their tone?','Sentiment analysis.']
+];
+$('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>How to tell them apart</b><span>${esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, [opts], correct, [why per option], section, objective]
+const Q0=[
+  ['Which of these is NOT one of the four workload and infrastructure management areas the course describes?',['Model deployment management','Cluster management','Infrastructure acceleration libraries','Data center cooling management'],3,['This is one of the four: deploying, automating and versioning models.','This is one of the four: deploying and scaling containerised apps across distributed cloud environments.','This is one of the four: pre-built components for rapid deployment and scaling.','Right: cooling is a facility topic from the infrastructure units, not one of the cloud management areas in this lesson.'],'#manage','AI Operations · Orchestration and job scheduling'],
+  ['An ML team needs to push new model versions automatically, track which version serves traffic, and roll back quickly if accuracy drops. Which cloud capability fits best?',['Infrastructure acceleration libraries','Model deployment management','Sentiment analysis','Cluster management'],1,['Libraries speed building and scaling, but don’t manage model versions.','Right: the course defines it as deploying models at scale, automating deployment and managing model versions and updates.','Sentiment analysis is an AI use case, not a management capability.','Trap: cluster management runs the containers and machines, not the model’s version history.'],'#manage','Essential AI Knowledge · AI life cycle software'],
+  ['Which order matches the AI development cycle in the course?',['Data prep → model training → simulate and test → deploy at scale','Model training → data prep → deploy at scale → simulate and test','Data prep → simulate and test → model training → deploy at scale','Deploy at scale → data prep → model training → simulate and test'],0,['Right: prepare data, train, iteratively test and improve, then deploy, and loop.','You can’t train before the data is prepared.','Simulate and test improves a trained model, so it must follow training.','Deployment is the last phase before the loop restarts, not the first.'],'#develop','Essential AI Knowledge · AI life cycle software'],
+  ['A start-up needs 64 GPUs for a two-week training run, then only 4 GPUs to serve the model for the rest of the year. Which approach best fits the course’s argument?',['Buy a 64-GPU on-prem cluster sized for the training peak','Run the training on CPUs to avoid GPU costs','Rent elastic cloud GPUs for the burst, then scale down to serving capacity','Use a single serverless function to run the whole training job'],2,['Possible, but most of those GPUs would sit idle for the rest of the year.','Training is resource-intensive; CPUs would make it far slower, not cheaper overall.','Right: resource-intensive, bursty development is exactly where the cloud’s scalability, flexibility and cost-effectiveness pay off.','Serverless suits short, on-demand requests like inference, not a two-week multi-GPU training run.'],'#develop','AI Infrastructure · On-prem vs cloud'],
+  ['A contact centre wants every customer call transcribed to text in real time. Which NVIDIA software is designed for this?',['NVIDIA Merlin','NVIDIA cuOpt','NVIDIA Morpheus','NVIDIA Speech NIM microservices (Riva speech recognition)'],3,['Merlin is for recommender systems.','cuOpt is for routing and supply-chain optimisation.','Trap: Morpheus is a cybersecurity framework, not speech recognition.','Right: Speech NIM microservices (built on Riva) provide speech recognition (ASR), text-to-speech and translation.'],'#usecases','Essential AI Knowledge · Purpose of NVIDIA solutions'],
+  ['Which statement about serverless computing is correct?',['It runs workloads with no servers or GPUs involved','The cloud provider manages and scales the servers, often down to zero when idle','It is the same thing as a service mesh','It is mainly used to manage model versions'],1,['Trap: servers still exist; you just don’t manage them.','Right: you supply a function or container; the provider runs and scales it on demand.','A service mesh manages communication between services; serverless is a way to run code on demand.','Version management is model deployment management.'],'#manage','AI Operations · Orchestration and job scheduling'],
+  ['A mining company replaces conveyor bearings every 60 days regardless of condition. It wants to use sensor data to replace them only when failure is likely. Which AI use case is it moving to?',['Predictive maintenance','Preventive maintenance','Supply chain optimisation','Fraud detection'],0,['Right: using sensor data to predict equipment failure and prevent unplanned downtime.','Trap: preventive maintenance is the fixed 60-day schedule it is moving away from.','Supply chain covers forecasting, inventory and routes, not machine health.','Fraud detection looks for malicious transactions or activity.'],'#usecases','Essential AI Knowledge · AI use cases'],
+  ['A brand wants to measure how customers feel about a new product from thousands of written social media posts. Which use case is this?',['Speech AI','Recommendation engine','Sentiment analysis','Large language model training'],2,['Trap: speech AI works on audio, but these posts are written text.','Recommenders personalise suggestions; they don’t measure opinion.','Right: NLP and ML identify and quantify emotional tone and opinions in text.','An LLM could help, but the use case being described is sentiment analysis, and training an LLM is far more than needed.'],'#usecases','Essential AI Knowledge · AI use cases']
+];
+let Q=Q0.map(q=>q.slice());
+let answered=0,right=0;const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4><div class="qt">${esc(q[5])}</div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="ans"></div></div>`).join('')};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3][q[2]])}<ul>${q[1].map((opt,j)=>j===q[2]?'':`<li><b>${esc(opt)}:</b> ${esc(q[3][j])}</li>`).join('')}</ul><a href="${q[4]}">Review the section →</a>`;upd()});
+const reset=()=>{answered=0;right=0;renderQ();upd()};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',reset);
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q0.map(q=>{const idx=shuf([0,1,2,3]);return [q[0],idx.map(k=>q[1][k]),idx.indexOf(q[2]),idx.map(k=>q[3][k]),q[4],q[5]]}));reset()});
+reset();
+
+/* ---------- glossary ---------- */
+const G=[
+  ['ASR (automatic speech recognition)','Turning spoken audio into text; the core of transcription services.','Industry concept','#usecases'],
+  ['Cloud-native','Software designed to run in the cloud from the start: built from containers, managed by orchestration tools, and able to scale and recover automatically.','Industry concept','#manage'],
+  ['Cloud-native management and orchestration','Using cloud-native tools (containers, service meshes, serverless) to manage and coordinate cloud applications for scalability, agility and high availability.','Industry concept','#manage'],
+  ['Cluster management','Deploying, managing and scaling containerised applications and services across distributed cloud environments.','Industry concept','#manage'],
+  ['Container','A package holding an application and everything it needs, so it runs the same anywhere and starts quickly.','Industry concept','#manage'],
+  ['cuOpt (NVIDIA cuOpt)','An open-source, GPU-accelerated decision optimisation engine for vehicle routing, supply chain and scheduling problems.','NVIDIA product','#usecases'],
+  ['Data preparation','The first phase of AI development: preparing raw data and making it suitable for machine learning models.','Industry concept','#develop'],
+  ['Deploy at scale (deployment)','Making a trained model available to other systems so they can send data and receive predictions.','Industry concept','#develop'],
+  ['DGX Cloud Lepton','An NVIDIA AI platform and compute marketplace that connects developers to GPU capacity across a network of cloud providers.','NVIDIA product','#nvidia-cloud'],
+  ['Dynamo-Triton (formerly Triton Inference Server)','NVIDIA’s inference server for serving trained models in production.','NVIDIA product','#naming'],
+  ['Elasticity','The ability to add capacity when demand rises and release it when demand falls.','Industry concept','#overview'],
+  ['Fraud detection and prevention','Using AI to identify and stop fraudulent activity, such as suspicious payments, in real time.','Industry concept','#usecases'],
+  ['GNN (graph neural network)','A neural network that learns from connections between things, such as accounts, cards and merchants; used in NVIDIA’s fraud detection blueprint.','Industry concept','#usecases'],
+  ['GPU Operator (NVIDIA GPU Operator)','Automates installing and managing NVIDIA drivers, the device plugin, Container Toolkit and monitoring on Kubernetes nodes.','NVIDIA product','#nvidia-cloud'],
+  ['Helm','A package manager for Kubernetes; NIM can be deployed with Helm charts.','Industry concept','#nvidia-cloud'],
+  ['High availability','Keeping a service running even when parts of it fail.','Industry concept','#manage'],
+  ['Inference','Running a trained model on new data to get predictions; what happens after deployment.','Industry concept','#usecases'],
+  ['Infrastructure acceleration libraries','Pre-built components and tools that speed deployment and scaling of cloud applications, improving resource use, latency and scalability.','Industry concept','#manage'],
+  ['Kubernetes','The most widely used open-source system for running and scaling containers across clusters of machines.','Industry concept','#nvidia-cloud'],
+  ['LLM (large language model)','A very large neural network trained on huge amounts of text that understands and generates language.','Industry concept','#usecases'],
+  ['Merlin (NVIDIA Merlin)','An open-source NVIDIA framework for building high-performing recommender systems at scale.','NVIDIA product','#usecases'],
+  ['Model deployment management','Deploying ML models at scale, automating deployment and managing model versions and updates.','Industry concept','#manage'],
+  ['Model training','Teaching an AI model to interpret and learn from data so it performs a task accurately; the most resource-intensive phase.','Industry concept','#develop'],
+  ['Morpheus (NVIDIA Morpheus)','An NVIDIA GPU-accelerated AI framework for building cybersecurity pipelines that filter, process and classify large volumes of streaming data.','NVIDIA product','#usecases'],
+  ['NeMo (NVIDIA NeMo)','NVIDIA’s framework and model collection for building language and speech AI models.','NVIDIA product','#develop'],
+  ['NGC catalog','NVIDIA’s catalog of GPU-optimised containers, models and Helm charts.','NVIDIA product','#manage'],
+  ['NIM (NVIDIA NIM)','Prebuilt, optimised inference microservices for deploying AI models on NVIDIA GPUs in cloud, data center, workstation and edge.','NVIDIA product','#nvidia-cloud'],
+  ['NIM Operator','A Kubernetes operator that deploys and manages NIM microservices and their model caches.','NVIDIA product','#nvidia-cloud'],
+  ['NLP (natural language processing)','The branch of AI that lets computers understand and generate human language.','Industry concept','#usecases'],
+  ['NVIDIA AI Enterprise','NVIDIA’s software platform for developing, deploying and managing AI across cloud, data center and edge, including NIM, frameworks, drivers and Kubernetes operators.','NVIDIA product','#nvidia-cloud'],
+  ['NVIDIA Cloud Functions (NVCF)','NVIDIA’s serverless platform for running AI workloads on GPUs as auto-scaling API endpoints.','NVIDIA product','#nvidia-cloud'],
+  ['NVIDIA Run:ai (formerly Run:ai)','GPU scheduling and quota management for shared Kubernetes clusters used by many teams.','NVIDIA product','#nvidia-cloud'],
+  ['Predictive maintenance','Using sensor data and AI to forecast equipment failures and prevent unplanned downtime.','Industry concept','#usecases'],
+  ['Preventive maintenance','Servicing equipment on a fixed routine or time schedule, regardless of its condition.','Industry concept','#traps'],
+  ['RAPIDS (NVIDIA RAPIDS)','NVIDIA’s GPU-accelerated data science libraries, such as cuDF for data frames, used for data preparation and machine learning.','NVIDIA product','#develop'],
+  ['Recommendation engine (recommender)','An AI system that personalises suggestions, such as products or shows, from users’ behaviour.','Industry concept','#usecases'],
+  ['Scalability','The ability to grow capacity to match larger workloads.','Industry concept','#overview'],
+  ['Sentiment analysis','Using NLP and machine learning to identify and quantify the emotional tone and opinions in text.','Industry concept','#usecases'],
+  ['Serverless computing','Running functions or containers on demand while the cloud provider manages and scales the servers, often down to zero.','Industry concept','#manage'],
+  ['Service mesh','A layer that manages communication between an application’s services: routing, retries, security and traffic splitting.','Industry concept','#manage'],
+  ['Simulate and test','The phase that iteratively improves model accuracy to reduce error, looping back to training.','Industry concept','#develop'],
+  ['Speech AI','AI that works with spoken language: chatbots, virtual assistants, transcription and text-to-speech.','Industry concept','#usecases'],
+  ['Speech NIM microservices (formerly Riva ASR, TTS and NMT NIMs)','NVIDIA’s containerised speech AI services for speech recognition, text-to-speech and translation, built on Riva technology.','NVIDIA product','#naming'],
+  ['Supply chain optimisation','Using AI and optimisation to improve demand forecasting, inventory management and route planning.','Industry concept','#usecases'],
+  ['TensorRT (NVIDIA TensorRT)','NVIDIA’s library for optimising trained models for fast inference on GPUs.','NVIDIA product','#develop'],
+  ['TTS (text-to-speech)','Generating spoken audio from text.','Industry concept','#usecases'],
+  ['XGBoost','A popular machine learning algorithm based on decision trees; GPU-accelerated in RAPIDS and used in fraud and maintenance models.','Industry concept','#usecases']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const renderG=f=>{const t=f.trim().toLowerCase();const r=G.filter(g=>!t||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().includes(t));
+  gl.innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">See section</a></dd>`).join('');
+  $('#glEmpty').style.display=r.length?'none':'block'};
+$('#gq').addEventListener('input',e=>renderG(e.target.value));renderG('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={manage:'The course','nvidia-cloud':'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

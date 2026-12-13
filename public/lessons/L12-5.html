@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L12.5 · Supported CSPs and Consumption Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: the technology stack as a building; each cloud model moves the line between "you manage" and "the provider manages"
+   PICTURE: hero responsibility-stack toggle; layer explorer, scenario picker, marketplace benefits, license filter
+   COLOUR and TYPE: design-system tokens; blue = customer-managed / on-premises baseline, green = cloud-provider-managed; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.extra ul,.def ul{margin:4px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card .k{font-size:13px;font-weight:600;color:var(--gt);display:block;margin-bottom:2px}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:14px}
+.use svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.use h4{margin:6px 0 4px;font-size:16px}
+.use p{font-size:14.5px;margin:0;color:var(--mute)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ol,.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.yes{color:var(--gt);font-weight:600}.no{color:var(--r);font-weight:600}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.lyr:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.bl{color:var(--b)}
+/* hero concept flow */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px;position:relative}
+.node b{display:block;font:700 16px/1.2 "Inter Tight",sans-serif;margin-bottom:4px}
+.node span{font-size:14px;color:var(--mute);display:block}
+.node i{font-style:normal;font:800 14px "Inter Tight",sans-serif;color:var(--gt);display:block;margin-bottom:2px}
+.node.next{border-style:dashed}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+/* responsibility stack (signature) */
+.resp{background:var(--panel);border-radius:16px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.stk{display:grid;gap:5px}
+.stk div{border-radius:8px;padding:7px 12px;font-size:14.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px;transition:background .25s,color .25s}
+.stk div small{font-weight:500;font-size:13px;opacity:.9;white-space:nowrap}
+.stk .cu{background:var(--bsoft);color:var(--b);border:1.5px solid var(--b)}
+.stk .pv{background:var(--g);color:#0b1400;border:1.5px solid var(--g)}
+.stk .cut{height:0;padding:0;border-top:2px dashed var(--ink);margin:2px 0;border-radius:0}
+.resp .out h4{margin:10px 0 4px}
+.resp .out p{font-size:15px;margin:0 0 8px}
+.counts{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+.counts div{font-size:14px;color:var(--mute)}
+/* four-column redraw */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.colm{border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);transition:box-shadow .2s,border-color .2s}
+.colm.hi{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.colm h4{margin:2px 2px 8px;font-size:15px;text-align:center;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.colm div{font-size:13px;font-weight:600;border-radius:6px;padding:4px 6px;margin:3px 0;text-align:center}
+.colm .cu{background:var(--bsoft);color:var(--b)}
+.colm .pv{background:var(--g);color:#0b1400}
+/* layer explorer */
+.lx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin:16px 0;align-items:start}
+.lyrs{display:grid;gap:5px}
+.lyr{font:600 15px Inter,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--b);background:var(--bsoft);color:var(--b);cursor:pointer}
+.lyr.on{background:var(--b);color:#fff}
+.lxo{background:var(--panel);border-radius:14px;padding:16px 18px}
+.lxo h4{margin:0 0 6px;font-size:18px}
+.lxo p{font-size:15px}
+/* csp chips */
+.cspg{margin:14px 0}
+.cspg>b{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.csp{display:flex;flex-wrap:wrap;gap:8px}
+.csp span{border-radius:10px;padding:8px 14px;font-weight:700;font-family:"Inter Tight",sans-serif;font-size:16px;background:var(--panel);border:1.5px solid var(--line)}
+.csp.big4 span{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.csp span small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+/* flows */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0;counter-reset:f}
+.flow div{background:var(--panel);border-radius:12px;padding:14px;font-size:15px;position:relative}
+.flow div:before{counter-increment:f;content:counter(f);display:block;font:800 22px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:4px}
+.flow div b{display:block;font-family:"Inter Tight",sans-serif;font-size:16px;margin-bottom:2px}
+/* scenario picker */
+.scn{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.scn .q{background:var(--bg);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15.5px}
+.scn .a{display:none;font-size:15px;margin-top:10px}
+.scn.done .a{display:block}
+/* filter table */
+.ftab tr.hide{display:none}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.resp,.lx,.trap .row{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mute);font-size:13px}
+  .stack td:empty{display:none}
+}
+@media(max-width:420px){.map,.flow{grid-template-columns:minmax(0,1fr)}#respSeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.stk div,.colm{transition:none}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l12-5" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L12-4.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L12.4</a><a href="L12-6.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L12.6 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 12.5 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 12 study guide · Lesson 12.5</div>
+  <h1>Cloud for AI: pick a provider, then decide who manages what</h1>
+  <p class="lead">NVIDIA GPUs and software run on every major cloud. This lesson answers three questions: which cloud service providers you can use, how the cloud consumption models (IaaS, PaaS, SaaS) split the work between you and the provider, and why a cloud marketplace is often the easiest way to start.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 12 · AI in the Cloud</span>
+    <span class="chip">Video: "Supported Cloud Service Providers and Consumption Models", 4 min 27 s</span>
+    <span class="chip">Reading time: about 15 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures · Explain the purpose and use case of various NVIDIA solutions · Identify the key considerations for virtualizing accelerated infrastructure. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>NVIDIA has partnered with the leading <b>cloud service providers (CSPs)</b>, companies that rent out computing over the internet, so you can run AI on the one you prefer: AWS, Microsoft Azure, Google Cloud and Oracle Cloud Infrastructure, plus specialist GPU clouds. The course then uses <b>on-premises</b> (your own data center, where you manage every layer) as the baseline. Cloud <b>consumption models</b> differ in <b>how many layers of the stack the provider takes over</b>: IaaS takes the hardware and virtualization, PaaS adds the operating system and scaling, SaaS delivers the whole application. Before moving AI to the cloud, first learn your company's current cloud strategy and contracts. Finally, a <b>cloud marketplace</b> is a one-stop shop that makes discovery, buying and scaling faster.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul>
+      <li>Given a team's needs (full control, "just run my code", or "just give me the app"), which consumption model fits best?</li>
+      <li>In IaaS, PaaS and SaaS, which layers does the customer still manage, and which does the CSP manage?</li>
+      <li>What are the five benefits of a cloud marketplace, and what is the first step before using AI in the cloud?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <button class="node" data-k="0"><i>1</i><b>Supported CSPs</b><span>AWS · Azure · Google Cloud · OCI + specialist GPU clouds</span></button>
+    <button class="node" data-k="1"><i>2</i><b>Consumption models</b><span>On-prem baseline → IaaS → PaaS → SaaS</span></button>
+    <button class="node" data-k="2"><i>3</i><b>Cloud marketplace</b><span>One-stop shop: discover, buy, deploy, scale</span></button>
+    <button class="node next" data-k="3"><i>Next</i><b>NVIDIA in the cloud</b><span>Lesson 12.6 · NVIDIA solutions in the cloud</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <h3>Try it: who manages which layer?</h3>
+  <p class="small">Pick a model. Blue layers are yours; green layers belong to the cloud provider. Watch the dashed line move up.</p>
+  <div class="resp">
+    <div>
+      <div class="seg" id="respSeg" role="group" aria-label="Consumption model">
+        <button data-m="0">On-premises</button><button data-m="1" class="on">IaaS</button><button data-m="2">PaaS</button><button data-m="3">SaaS</button>
+      </div>
+      <div class="stk" id="stk" style="margin-top:12px"></div>
+      <div class="legend"><span><i style="background:var(--bsoft);border:1.5px solid var(--b)"></i>Customer manages</span><span><i style="background:var(--g)"></i>Cloud provider manages</span><span>- - - responsibility line</span></div>
+    </div>
+    <div class="out" id="respOut" aria-live="polite"></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Cloud Consumption Models" (01:00–02:20). The eight layers and their split are the course's.</p>
+
+  <div class="tip"><b>Exam angle:</b> this lesson feeds <b>AI Infrastructure (40%)</b>, the objective on <b>on-prem vs cloud</b> advantages and considerations. Expect "which model fits this team" and "who is responsible for layer X" questions, not cloud price lists.</div>
+  <p class="small"><b>How to read this page:</b> blue = what the customer manages, starting from the on-premises baseline · green = what the cloud provider manages · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · grey <span class="src" style="margin:0">From the video</span> = content from the course.</p>
+</section>
+
+<!-- ================= CSPs ================= -->
+<section id="csps" data-nav="Supported CSPs">
+  <h2>NVIDIA works with every major cloud, so the choice of provider is yours</h2>
+  <p class="why"><b>Why this matters:</b> an AI project rarely starts from zero. If NVIDIA's platform runs on the cloud your company already uses, you can start there instead of switching providers.</p>
+  <p><span class="src">From the video</span></p>
+  <p>A <b>cloud service provider (CSP)</b> is a company that rents computing resources (servers, GPUs, storage, networking and software) over the internet, billed by use. NVIDIA has partnered with the leading CSPs so you can deploy AI workflows on the provider of your choice. The narrator names four: <b>Amazon Web Services (AWS)</b>, <b>Microsoft Azure</b>, <b>Google Cloud</b> (called "Google Cloud Platform, GCP" in the video) and <b>Oracle Cloud Infrastructure (OCI)</b>. These four very large, general-purpose providers are often called <b>hyperscalers</b>.</p>
+  <p>The slide also shows five more providers. The course says the ecosystem keeps growing through ongoing collaboration, and that you can <b>scale AI workloads across different cloud environments</b> for flexibility, reliability and performance.</p>
+  <div class="cspg"><b>Named by the narrator (the four hyperscalers)</b>
+    <div class="csp big4"><span>AWS<small>Amazon Web Services</small></span><span>Microsoft Azure<small>Azure</small></span><span>Google Cloud<small>"GCP" in the video</small></span><span>Oracle Cloud<small>OCI</small></span></div>
+  </div>
+  <div class="cspg"><b>Also on the slide "Cloud Support for AI Innovation"</b>
+    <div class="csp"><span>IBM Cloud</span><span>CoreWeave</span><span>Cirrascale</span><span>Vultr</span><span>Lambda</span></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Cloud Support for AI Innovation" (00:13–00:50) as text; company logos are not reproduced.</p>
+
+  <div class="card"><span class="k">Example</span><h4>One model, two clouds</h4><p>A retailer runs its online shop on Azure but its data science team prefers AWS. Because NVIDIA's GPUs and software are offered on both, the team can train on AWS and serve the model inside the Azure environment that the shop already uses, without being locked to one provider for AI.</p></div>
+
+  <div class="extra"><b>Added context: hyperscalers vs NVIDIA Cloud Partners</b>
+    <p>The smaller names on the slide are GPU-focused clouds. NVIDIA runs an <b>NVIDIA Cloud Partner (NCP)</b> programme for such providers: IBM Cloud was listed among NCP programme companies for Blackwell in 2024, and by 2026 CoreWeave, Crusoe, Lambda, Nebius, Vultr and YTL had reached NVIDIA's top <b>Exemplar Cloud</b> status. Cirrascale Cloud Services is listed on NVIDIA's "Where to buy" page as a cloud service provider. NVIDIA's 2026 Rubin announcement still names AWS, Google Cloud, Microsoft and OCI first among cloud providers deploying its newest platform. <a href="https://blogs.nvidia.com/blog/ai-cloud-ecosystem/">NVIDIA blog</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing">NVIDIA newsroom</a> · <a href="https://www.nvidia.com/en-gb/data-center/where-to-buy/">Where to buy</a> · <a href="https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer">Rubin announcement</a></p>
+  </div>
+  <div class="tip"><b>Remember:</b> for the exam, know the four hyperscalers by name. The specialist GPU clouds and the partner tiers are nice to know, low exam yield.</div>
+</section>
+
+<!-- ================= ON-PREM ================= -->
+<section id="onprem" data-nav="On-premises baseline">
+  <h2>On-premises is the baseline: you manage all eight layers</h2>
+  <p class="why"><b>Why this matters:</b> every cloud model is described by what it takes away from this list, so you need the list first.</p>
+  <p><span class="src">From the video</span></p>
+  <p>In a traditional <b>on-premises</b> deployment, the company runs its own data center. The customer is responsible for the <b>entire technology stack</b>, which the course splits into eight layers, from the building up to the data. Nobody else patches the servers, replaces failed parts, or plans for growth: it is all your team.</p>
+  <div class="cpudef"><b>Definition: on-premises (on-prem)</b>Infrastructure that an organisation owns and runs in its own facility, where it manages everything from the data center to the data and configuration.</div>
+  <p class="small">Click a layer to see what it means in an AI data center. Layers are listed top (closest to the user) to bottom (the building).</p>
+  <div class="lx">
+    <div class="lyrs" id="lyrs" role="group" aria-label="Stack layers"></div>
+    <div class="lxo" id="lxo" aria-live="polite"></div>
+  </div>
+  <p class="small">Layer names from the course slide "Cloud Consumption Models". The AI examples are illustrations added for this page.</p>
+  <div class="card"><span class="k">Example</span><h4>A bank's own GPU cluster</h4><p>A bank buys GPU servers for fraud-detection models and keeps them in its own data center for data-control reasons. It must arrange power and cooling, cabling and storage, install and patch the OS and GPU drivers, add servers as demand grows, and look after the code and data. Full control, full responsibility.</p></div>
+  <div class="tip"><b>Don't mix these up:</b> <b>virtualization</b> is its own layer, sitting between the physical servers and the operating system. In IaaS it is the provider's job; on-premises it is yours. Unit 13 and the virtualization objective (AI Operations) build on this.</div>
+</section>
+
+<!-- ================= MODELS ================= -->
+<section id="models" data-nav="IaaS, PaaS, SaaS">
+  <h2>Cloud models differ in one thing: where the responsibility line sits</h2>
+  <p class="why"><b>Why this matters:</b> "who manages layer X?" is the core question behind every IaaS / PaaS / SaaS exam item.</p>
+  <p><span class="src">From the video</span></p>
+  <p>The course's key sentence: cloud delivery models <b>differ mainly in how responsibility is divided</b> between the customer and the CSP for the full stack a workload needs. The more the provider manages, the less your team has to run, and the less you can customise.</p>
+  <div class="cols">
+    <div class="card"><span class="k">Infrastructure as a Service</span><h4>IaaS</h4><p>The CSP provides infrastructure on demand: <b>data center, network and storage, physical servers and virtualization</b>. You manage everything above: OS, scaling, application code, data and configuration.</p></div>
+    <div class="card"><span class="k">Platform as a Service</span><h4>PaaS</h4><p>Builds on IaaS. The CSP also manages the <b>operating system and scaling</b>, so developers can <b>focus on code</b>. You manage the application code plus data and configuration.</p></div>
+    <div class="card"><span class="k">Software as a Service</span><h4>SaaS</h4><p>The CSP delivers a <b>complete application</b> and handles every hosting component, including the application code. You use the software and still own your <b>data and configuration</b>.</p></div>
+  </div>
+  <h3>The course slide, redrawn</h3>
+  <div class="grid4" id="grid4" aria-label="Responsibility by model"></div>
+  <div class="legend"><span><i style="background:var(--bsoft);border:1.5px solid var(--b)"></i>Customer manages</span><span><i style="background:var(--g)"></i>Cloud provider manages</span></div>
+  <p class="small" style="margin-top:6px">Redrawn from the course slide "Cloud Consumption Models: choosing the right consumption model for your business needs" (02:00–02:20).</p>
+
+  <div class="tip"><b>Read the slide carefully:</b> the narrator says SaaS has the CSP "handling all hosting components", but the slide still shows <b>Data &amp; Configuration as customer-managed</b> in SaaS. Both are true: the provider hosts everything, yet your data and your settings remain your responsibility.</div>
+
+  <h3>An everyday analogy: where you live</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Model</th><th>Housing version</th><th>What you still handle</th></tr></thead>
+    <tbody>
+      <tr><td><b>On-premises</b></td><td>Build and own your house</td><td>Land, walls, plumbing, furniture, everything</td></tr>
+      <tr><td><b>IaaS</b></td><td>Rent an empty flat</td><td>Furnishing, utilities set-up, your belongings</td></tr>
+      <tr><td><b>PaaS</b></td><td>Serviced apartment</td><td>Just your own things and how you live</td></tr>
+      <tr><td><b>SaaS</b></td><td>Hotel room</td><td>Only your luggage (your data and settings)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Scenario picker: which model fits?</h3>
+  <div class="scn" id="scn">
+    <label for="scnSel">Choose a scenario</label>
+    <select id="scnSel"></select>
+    <div class="q" id="scnQ"></div>
+    <button class="btn" id="scnBtn">Show best fit</button>
+    <div class="a" id="scnA" aria-live="polite"></div>
+  </div>
+  <p class="small">Scenarios written for this page to practise the course's model definitions.</p>
+</section>
+
+<!-- ================= STRATEGY ================= -->
+<section id="strategy" data-nav="Start with strategy">
+  <h2>Before any GPU: understand the cloud strategy you already have</h2>
+  <p class="why"><b>Why this matters:</b> the course calls this the first step for using AI in the cloud, so it is a likely "what should you do first?" answer.</p>
+  <p><span class="src">From the video</span></p>
+  <p>To use AI well in the cloud, the course says the <b>first step is to understand your company's current cloud strategy</b> and how the cloud is used today. That includes any <b>enterprise cloud contracts</b> already in place (long-term agreements a company signs with a CSP) and which <b>cloud services</b> are in use, such as IaaS or PaaS. This foundation shapes how AI can be added for the most benefit.</p>
+  <div class="flow">
+    <div><b>Map today's cloud use</b>Which providers, which teams, which workloads.</div>
+    <div><b>Check contracts</b>Enterprise cloud agreements already signed.</div>
+    <div><b>List the services used</b>IaaS? PaaS? SaaS? Each sets skills and tooling.</div>
+    <div><b>Fit AI to it</b>Choose where and how AI workloads run.</div>
+  </div>
+  <p class="small">Conceptual order based on the course's "first step" guidance (02:16–02:38).</p>
+  <div class="card"><span class="k">Example</span><h4>Reuse what is approved</h4><p>A manufacturer already has an enterprise agreement with one hyperscaler and its IT team runs everything on IaaS virtual machines. Starting its first AI pilot on GPU instances from that same provider builds on approved contracts and familiar skills, instead of opening a new vendor relationship from scratch.</p></div>
+</section>
+
+<!-- ================= MARKETPLACE ================= -->
+<section id="marketplace" data-nav="Cloud marketplace">
+  <h2>A cloud marketplace is a one-stop shop for getting started</h2>
+  <p class="why"><b>Why this matters:</b> the course presents the marketplace as one of the most popular ways to begin with AI in the cloud, and lists five benefits worth knowing by name.</p>
+  <p><span class="src">From the video</span></p>
+  <div class="def"><b>Definition: cloud marketplace</b>An online catalogue, run by a cloud provider, where you can discover, buy and deploy cloud services and software from many vendors in one place.</div>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><h4>One-stop shop</h4><p>Services from many providers in one place, so you can compare and choose.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><h4>Easy discovery</h4><p>A central place to explore services and find the right one for a project.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg><h4>Streamlined procurement</h4><p>Buy and deploy quickly, without lengthy procurement processes.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14M7 12l5 5 5-5"/><path d="M8 21h8"/></svg><h4>Cost savings</h4><p>Transparent pricing lets you compare costs across providers.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><h4>Increased agility</h4><p>Scale resources up or down as business needs change.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Cloud Marketplace: A New Frontier for Cloud Services" (02:47–03:58).</p>
+
+  <h3>Why "streamlined procurement" matters</h3>
+  <div class="vs">
+    <div class="side c"><h4>Traditional purchase</h4><ol><li>Find and vet a vendor</li><li>Request quotes</li><li>Negotiate contract, legal review</li><li>Raise a purchase order</li><li>Wait for delivery and installation</li></ol></div>
+    <div class="side g2"><h4>Cloud marketplace</h4><ol><li>Search the catalogue</li><li>Compare listings and published prices</li><li>Subscribe on your existing cloud account</li><li>Deploy, then scale up or down</li></ol></div>
+  </div>
+  <p class="small">Conceptual comparison illustrating the course's "streamlined procurement" and "increased agility" points; real steps vary by company.</p>
+  <div class="tip"><b>Watch the wording:</b> the course says marketplaces <b>can help</b> you save money through transparent pricing and comparison. It does not say they are always the cheapest option. Absolute claims ("always", "guarantees") are usually distractors.</div>
+  <div class="card"><span class="k">Example</span><h4>A two-day start instead of a two-month one</h4><p>A team wants NVIDIA's AI software stack on GPU instances. Instead of a separate software purchase, it finds an NVIDIA listing in its CSP's marketplace, subscribes on the company's cloud account and launches a ready-made image the same day. When the pilot ends, it scales the instances down to stop paying.</p></div>
+</section>
+
+<!-- ================= BEYOND: NVIDIA SOFTWARE ================= -->
+<section id="nvsw" data-nav="NVIDIA software in the cloud">
+  <h2>How NVIDIA's software reaches you on a cloud <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> it connects this lesson's two ideas (consumption models and marketplaces) to real NVIDIA offerings, which lesson 12.6 covers in depth.</p>
+  <div class="extra"><b>Added context: what NVIDIA documents</b>
+    <ul>
+      <li><b>NVIDIA AI Enterprise</b>, NVIDIA's supported software platform for AI, can run on AWS, Google Cloud, Microsoft Azure and OCI, as well as Alibaba Cloud and Tencent Cloud.</li>
+      <li>It can be bought three ways: as a <b>subscription</b>, on a <b>consumption basis through cloud marketplaces</b>, or as a <b>perpetual licence</b> with required 5-year support. It is licensed per GPU.</li>
+      <li>NVIDIA publishes <b>Virtual Machine Images (VMIs)</b>, ready-to-run machine images with drivers and tools, in CSP marketplaces, so you can build once and run the same environment on different clouds.</li>
+    </ul>
+    <p><a href="https://docs.nvidia.com/ai-enterprise/deployment/cloud/latest/overview.html">Cloud deployment guide</a> · <a href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/licensing.html">Licensing guide</a> · <a href="https://catalog.ngc.nvidia.com/orgs/nvidia/-/collections/nvidia_vmi">NGC VMI collection</a></p>
+  </div>
+  <h3>Ways to deploy NVIDIA AI Enterprise in the cloud</h3>
+  <div class="seg" id="licSeg" role="group" aria-label="Filter by licence"><button data-f="all" class="on">All</button><button data-f="yes">Licence included</button><button data-f="no">Bring your own licence</button></div>
+  <div class="scroll" style="margin-top:12px"><table class="ftab stack" id="licTab">
+    <thead><tr><th>Deployment method</th><th>CSPs</th><th>NVIDIA VMI</th><th>Licence included</th></tr></thead>
+    <tbody>
+      <tr data-f="no"><td><b>Standard GPU instance</b></td><td>AWS, Azure, Google Cloud, OCI, Alibaba, Tencent, ByteDance</td><td>No</td><td class="no">No (BYOL)</td></tr>
+      <tr data-f="yes"><td><b>NVIDIA Private Offer VMIs</b></td><td>AWS, Azure, Google Cloud, OCI</td><td>Yes</td><td class="yes">Yes</td></tr>
+      <tr data-f="yes"><td><b>NVIDIA AI Enterprise VMIs</b></td><td>AWS, Azure, Google Cloud, OCI</td><td>Yes</td><td class="yes">Yes (pay-as-you-go)</td></tr>
+      <tr data-f="no"><td><b>NVIDIA GPU-Optimized VMIs</b></td><td>AWS, Azure, Google Cloud, Alibaba</td><td>Yes</td><td class="no">No</td></tr>
+      <tr data-f="no"><td><b>Managed Kubernetes</b></td><td>AWS, Azure, Google Cloud</td><td>No</td><td class="no">No</td></tr>
+      <tr data-f="no"><td><b>Marketplace Red Hat OpenShift</b></td><td>AWS, Azure, Google Cloud</td><td>No</td><td class="no">No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">From NVIDIA AI Enterprise: Cloud Deployment Guide, checked 3 Dec 2026. BYOL = bring your own licence.</p>
+  <div class="card"><span class="k">Linking it to this lesson</span><h4>Where the models show up</h4><p>Launching a GPU virtual machine from a marketplace image and installing your own stack is classic <b>IaaS</b>: the CSP runs the hardware and virtualization; you run the OS image, software and data. Managed Kubernetes services (Amazon EKS, Azure AKS, Google GKE) move more of the platform to the provider, closer to <b>PaaS</b>. This mapping is our interpretation, not NVIDIA's wording.</p></div>
+  <div class="tip"><b>Exam angle:</b> you are unlikely to be asked for this table. What is testable: NVIDIA AI Enterprise is available <b>through the major cloud marketplaces</b>, and a cloud GPU instance does <b>not</b> automatically include an NVIDIA AI Enterprise licence.</div>
+</section>
+
+<!-- ================= NAMING ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch</h2>
+  <p><b>No naming changes found in this lesson.</b> The video names no NVIDIA products; NVIDIA AI Enterprise, NVIDIA NGC and NVIDIA VMIs on this page were checked on nvidia.com on 3 Dec 2026.</p>
+  <p class="small">Non-NVIDIA note: the video says "Google Cloud Platform (GCP)". Google and NVIDIA's current documents use <b>Google Cloud</b>; older NVIDIA docs still say "Google Cloud Platform". Recognise both on the exam.</p>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>NVIDIA supports <b>all major CSPs</b>: AWS, Microsoft Azure, Google Cloud and Oracle Cloud Infrastructure, so you can choose your provider and scale AI across clouds.</div></div>
+    <div class="take"><div>In an <b>on-premises</b> deployment, the customer manages <b>all eight layers</b>, from the data center building to the data and configuration.</div></div>
+    <div class="take"><div>Cloud consumption models differ mainly in the <b>division of responsibility</b> between customer and CSP.</div></div>
+    <div class="take"><div><b>IaaS</b>: the CSP manages data center, network and storage, physical servers and <b>virtualization</b>; the customer manages the OS and everything above.</div></div>
+    <div class="take"><div><b>PaaS</b>: the CSP also manages the <b>OS and scaling</b>, so developers focus on <b>application code</b>.</div></div>
+    <div class="take"><div><b>SaaS</b>: the CSP delivers the <b>complete application</b>; the customer still owns its <b>data and configuration</b>.</div></div>
+    <div class="take"><div>The <b>first step</b> for AI in the cloud is to understand the company's <b>current cloud strategy</b>, enterprise contracts and services in use.</div></div>
+    <div class="take"><div>A <b>cloud marketplace</b> offers five benefits: <b>one-stop shop, easy discovery, streamlined procurement, cost savings, increased agility</b>.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures <span class="gt">AI Infrastructure · 40%</span></td><td><a href="#onprem">On-premises</a>, <a href="#models">IaaS, PaaS, SaaS</a>, <a href="#strategy">Strategy</a></td><td>Choose-for-a-scenario</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions <span class="gt">Essential AI Knowledge · 38%</span></td><td><a href="#csps">Supported CSPs</a>, <a href="#nvsw">NVIDIA software in the cloud</a></td><td>Recognize</td><td>Medium</td></tr>
+      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure <span class="gt">AI Operations · 22%</span></td><td><a href="#onprem">Virtualization layer</a></td><td>Recognize</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a team that wants control of the OS and drivers but no hardware, can you pick <b>IaaS</b>?</li>
+    <li>Given a team that only wants to write code, can you pick <b>PaaS</b>; and for "just use the finished app", <b>SaaS</b>?</li>
+    <li>Given a layer (virtualization, OS, data), can you say <b>who manages it</b> in each model?</li>
+    <li>Given an organisation starting AI in the cloud, can you identify the <b>first step</b> (understand current cloud strategy and contracts)?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the specialist GPU clouds on the slide (CoreWeave, Lambda and others), partner tiers like Exemplar Cloud, and the exact deployment-method table.</p>
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>"Customer manages the entire stack", "own data center"</td><td>On-premises</td></tr>
+      <tr><td>"On-demand infrastructure", "VMs", "choose the OS"</td><td>IaaS</td></tr>
+      <tr><td>"Focus on code", "no OS patching", "managed scaling"</td><td>PaaS</td></tr>
+      <tr><td>"Complete application", "provider handles all hosting"</td><td>SaaS</td></tr>
+      <tr><td>"Still the customer's responsibility in every model"</td><td>Data and configuration</td></tr>
+      <tr><td>"Division of responsibilities"</td><td>The difference between cloud consumption models</td></tr>
+      <tr><td>"First step", "existing enterprise cloud contracts"</td><td>Understand current cloud strategy</td></tr>
+      <tr><td>"Without lengthy procurement"</td><td>Cloud marketplace, streamlined procurement</td></tr>
+      <tr><td>"Scale resources up or down"</td><td>Increased agility</td></tr>
+    </tbody>
+  </table></div>
+  <h3>d. Likely question patterns</h3>
+  <ul>
+    <li><b>Scenario choice:</b> "A data science team wants to deploy training code without managing operating systems or scaling. Which model…?"</li>
+    <li><b>Responsibility:</b> "In an IaaS model, which layer is managed by the customer?"</li>
+    <li><b>Compare:</b> "What primarily distinguishes IaaS, PaaS and SaaS?"</li>
+    <li><b>Best first step:</b> "What should an organisation do first when planning AI in the cloud?"</li>
+    <li><b>Benefit recall:</b> "Which cloud marketplace benefit lets a team purchase and deploy without a lengthy process?"</li>
+  </ul>
+  <h3>e. Memorize vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorize</h4><ul><li>The four hyperscalers: AWS, Azure, Google Cloud, OCI</li><li>The eight layers, bottom to top</li><li>IaaS line: above virtualization · PaaS: above scaling · SaaS: only data &amp; config left</li><li>Five marketplace benefits</li></ul></div>
+    <div class="side g2"><h4>Understand</h4><ul><li>More provider management = less work but less control</li><li>Why data and configuration never fully leave the customer</li><li>Why existing cloud strategy and contracts come first</li><li>Why marketplaces speed up a first AI pilot</li></ul></div>
+  </div>
+  <h3>f. Connections</h3>
+  <p>Builds on <b>L06.1 Data Center and Cloud</b> (on-prem vs cloud). Leads into <b>L12.6 NVIDIA solutions in the cloud</b>. The virtualization layer reappears under <b>AI Operations: virtualizing accelerated infrastructure</b>, and who-manages-what matters again for <b>AI Operations: data center management and monitoring</b> (Unit 13).</p>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Exam-style questions, one best answer each. Pick an option to see why it is right or wrong.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 answered</span><button class="btn" id="qReset">Retry</button><button class="btn" id="qShuf">Shuffle</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. IaaS" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Course video: "Supported Cloud Service Providers and Consumption Models" (NVIDIA NCA-AIIO course, Unit 12.5). Added context, all from NVIDIA domains, checked 3 Dec 2026:</p>
+  <ol class="src-list">
+    <li><a href="https://docs.nvidia.com/ai-enterprise/deployment/cloud/latest/overview.html">NVIDIA AI Enterprise: Cloud Deployment Guide, Cloud Overview</a> (supported CSPs, deployment methods table, BYOL)</li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/licensing.html">NVIDIA AI Enterprise Licensing Guide</a> (per-GPU licensing; subscription, marketplace consumption, perpetual)</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/products/ai-enterprise/get-started/">Get Started With NVIDIA AI Enterprise</a> (AWS, Azure, Google Cloud and Oracle Cloud marketplaces)</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/gpu-cloud-computing/">NVIDIA cloud computing solutions</a></li>
+    <li><a href="https://catalog.ngc.nvidia.com/orgs/nvidia/-/collections/nvidia_vmi">NGC catalog: NVIDIA Virtual Machine Images (VMI)</a></li>
+    <li><a href="https://blogs.nvidia.com/blog/ai-cloud-ecosystem/">NVIDIA blog: AI Cloud Ecosystem Expands Worldwide</a> (Exemplar Cloud partners)</li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing">NVIDIA newsroom: Blackwell platform arrives</a> (NVIDIA Cloud Partner programme companies incl. IBM Cloud)</li>
+    <li><a href="https://www.nvidia.com/en-gb/data-center/where-to-buy/">NVIDIA: Where to buy, cloud service providers</a> (Cirrascale Cloud Services)</li>
+    <li><a href="https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer">NVIDIA newsroom: Rubin platform</a> (AWS, Google Cloud, Microsoft, OCI among first cloud providers)</li>
+  </ol>
+  <p class="small">Not covered on NVIDIA's sites, so not added: general IaaS/PaaS/SaaS definitions beyond the course, and marketplace billing details (these vary by CSP).</p>
+</section>
+
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- shared stack data ---------- */
+const L=['Data & Configuration','Application Code','Scaling','Operating System','Virtualization','Physical Servers','Network & Storage','Data Center'];
+const M=[
+ {n:'On-premises',p:0,d:'Your organisation runs its own data center and manages every layer. Maximum control, maximum responsibility.',ai:'You buy GPU servers, build the network and storage, install drivers and frameworks, and run the models.'},
+ {n:'IaaS',p:4,d:'Infrastructure as a Service. The CSP provides the data center, network and storage, physical servers and virtualization on demand. You manage the OS and everything above it.',ai:'You rent a GPU virtual machine, choose the OS image, install drivers and AI frameworks, and run your training jobs.'},
+ {n:'PaaS',p:6,d:'Platform as a Service. Builds on IaaS: the CSP also manages the operating system and scaling, so developers focus on code.',ai:'You hand your training or inference code to a managed platform; it provides the runtime and scales it for you.'},
+ {n:'SaaS',p:7,d:'Software as a Service. The CSP delivers the complete application and handles all hosting. You use it and look after your own data and settings.',ai:'Your team uses a finished AI application in the browser; you supply only your data and configure it.'}
+];
+
+/* ---------- concept map ---------- */
+const MAPS=[
+ ['Supported CSPs','NVIDIA partners with AWS, Microsoft Azure, Google Cloud and Oracle Cloud Infrastructure (plus specialist GPU clouds), so you can run AI on the provider you choose.','#csps'],
+ ['Consumption models','On-premises is the baseline where you manage all eight layers. IaaS, PaaS and SaaS hand progressively more layers to the cloud provider.','#models'],
+ ['Cloud marketplace','A one-stop shop: easy discovery, streamlined procurement, cost savings and increased agility for getting started with AI in the cloud.','#marketplace'],
+ ['NVIDIA in the cloud (next)','Lesson 12.6 covers NVIDIA solutions in the cloud. A preview of how NVIDIA software is offered through marketplaces is on this page.','#nvsw']
+];
+const mapOut=$('#mapOut');
+const showMap=k=>{document.querySelectorAll('#map .node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));const m=MAPS[k];mapOut.innerHTML=`<h4>${esc(m[0])}</h4><p style="margin:0 0 6px;font-size:15px">${esc(m[1])}</p><a href="${m[2]}">Go to the section →</a>`};
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.node');if(b)showMap(+b.dataset.k)});
+showMap(1);
+
+/* ---------- signature responsibility stack ---------- */
+const stk=$('#stk'),respOut=$('#respOut');
+const showResp=m=>{
+  const md=M[m],cut=L.length-md.p;
+  document.querySelectorAll('#respSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+  stk.innerHTML=L.map((l,i)=>(i===cut&&md.p>0&&md.p<8?'<div class="cut" aria-hidden="true"></div>':'')+`<div class="${i>=cut?'pv':'cu'}">${esc(l)}<small>${i>=cut?'Provider':'You'}</small></div>`).join('');
+  respOut.innerHTML=`<div class="counts"><div><span class="big bl">${cut}</span><br>layers you manage</div><div><span class="big">${md.p}</span><br>layers the CSP manages</div></div><h4>${esc(md.n)}</h4><p>${esc(md.d)}</p><p><b>AI example:</b> ${esc(md.ai)}</p>`;
+};
+$('#respSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showResp(+b.dataset.m)});
+showResp(1);
+
+/* ---------- four-column redraw ---------- */
+$('#grid4').innerHTML=M.map((md,mi)=>`<div class="colm" data-m="${mi}"><h4>${esc(md.n==='On-premises'?'Traditional on-premises':md.n)}</h4>${L.map((l,i)=>`<div class="${i>=L.length-md.p?'pv':'cu'}">${esc(l)}</div>`).join('')}</div>`).join('');
+
+/* ---------- layer explorer ---------- */
+const LX=[
+ ['Data & Configuration','Your training datasets, trained model weights, settings and access rights. Even in SaaS, this stays your responsibility.'],
+ ['Application Code','Training scripts, inference services and data pipelines your team writes and maintains.'],
+ ['Scaling','Adding servers or GPUs as demand grows, and planning capacity so jobs are not left waiting.'],
+ ['Operating System','Installing and patching the OS on each server, together with the NVIDIA GPU driver the AI software depends on.'],
+ ['Virtualization','The layer that splits physical servers into virtual machines or other isolated environments. Virtualizing GPUs has its own considerations, covered under AI Operations.'],
+ ['Physical Servers','Buying, racking, repairing and refreshing the GPU servers themselves.'],
+ ['Network & Storage','Switches, cabling, the high-speed fabric between GPU servers, and the storage that feeds data to them.'],
+ ['Data Center','The building: space, power, cooling, racks and physical security. AI servers draw a lot of power and heat.']
+];
+const lyrs=$('#lyrs'),lxo=$('#lxo');
+lyrs.innerHTML=LX.map((x,i)=>`<button class="lyr" data-i="${i}">${esc(x[0])}</button>`).join('');
+const showLayer=i=>{lyrs.querySelectorAll('.lyr').forEach((b,j)=>b.classList.toggle('on',j===i));lxo.innerHTML=`<h4>${esc(LX[i][0])}</h4><p>${esc(LX[i][1])}</p><p class="small" style="margin:0">Who manages it in the cloud: IaaS ${i>=4?'<b>provider</b>':'you'} · PaaS ${i>=2?'<b>provider</b>':'you'} · SaaS ${i>=1?'<b>provider</b>':'you'}</p>`};
+lyrs.addEventListener('click',e=>{const b=e.target.closest('.lyr');if(b)showLayer(+b.dataset.i)});
+showLayer(4);
+
+/* ---------- scenario picker ---------- */
+const SC=[
+ ['Full control, no hardware','A start-up needs specific Linux and GPU driver versions for its training code, but does not want to buy servers.',1,'IaaS: the provider runs the hardware and virtualization, while the start-up keeps control of the OS, drivers and everything above.'],
+ ['Just run our code','A data science team wants to deploy inference code without patching operating systems or managing scaling.',2,'PaaS: the provider also manages the OS and scaling, so the team only looks after its application code and data.'],
+ ['Ready-made application','A sales department wants an AI meeting-notes tool it can sign up for and use straight away.',3,'SaaS: the provider delivers the complete application. The department still owns its data and configuration.'],
+ ['Own building, own rules','A government agency already has a modern data center with spare power and must keep data on its own premises.',0,'On-premises: the agency manages all eight layers itself, which fits its requirement to keep data in its own facility.'],
+ ['Lift a VM fleet to the cloud','An IT team moves its existing virtual machines to the cloud and wants to keep its OS images and tools.',1,'IaaS: the team rents virtualized infrastructure and keeps managing the operating systems and software exactly as before.']
+];
+const scnSel=$('#scnSel'),scn=$('#scn');
+scnSel.innerHTML=SC.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join('');
+const cols=()=>document.querySelectorAll('#grid4 .colm');
+const setScn=i=>{scn.classList.remove('done');$('#scnQ').textContent=SC[i][1];$('#scnA').innerHTML='';cols().forEach(c=>c.classList.remove('hi'))};
+scnSel.addEventListener('change',()=>setScn(+scnSel.value));
+$('#scnBtn').addEventListener('click',()=>{const s=SC[+scnSel.value];scn.classList.add('done');$('#scnA').innerHTML=`<b>Best fit: ${esc(M[s[2]].n)}.</b> ${esc(s[3])} The matching column is highlighted in the slide redraw above.`;cols().forEach(c=>c.classList.toggle('hi',+c.dataset.m===s[2]))});
+setScn(0);
+
+/* ---------- licence filter ---------- */
+$('#licSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;document.querySelectorAll('#licSeg button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#licTab tbody tr').forEach(r=>r.classList.toggle('hide',f!=='all'&&r.dataset.f!==f))});
+
+/* ---------- traps ---------- */
+const TR=[
+ ['"In SaaS the customer manages nothing"','Look-alike oversimplification (the narration says the CSP handles "all hosting components").','SaaS removes every hosting layer, but your data and configuration remain yours in every model.','On the slide, Data &amp; Configuration is white (customer) in all four columns.','In SaaS, who is responsible for the data and settings you put into the app?','The customer.'],
+ ['"In IaaS the provider manages the operating system"','IaaS feels "managed", and OS images are offered by the provider.','In IaaS the line sits just above virtualization: the OS, scaling, code and data are yours. The OS moves to the provider only in PaaS.','IaaS = provider up to virtualization · PaaS = provider up to scaling.','You must pick the Linux distribution and GPU driver version yourself. IaaS or PaaS?','IaaS.'],
+ ['"PaaS delivers a ready-to-use application"','Both PaaS and SaaS hide the OS and scaling, so they blur together.','PaaS gives developers a platform to run their own code; SaaS gives users finished software.','Who writes the application code? Customer → PaaS. Provider → SaaS.','Business users want a hosted transcription app with no coding. Which model?','SaaS.'],
+ ['"The first step is choosing the right GPU instance"','It is a real and important task, so it looks like a good answer.','The course\'s first step is understanding the company\'s current cloud strategy, contracts and services in use. Instance choice comes later.','"BEST first step" questions reward the strategic, foundational answer.','What should come before picking a CSP for a new AI project?','Understanding the current cloud strategy and existing contracts.'],
+ ['"Cloud marketplaces always give the lowest price"','"Cost savings" is one of the five listed benefits.','The course says marketplaces can help save money through transparent pricing and comparison. Nothing is guaranteed.','Watch for absolute words: always, guarantees, only, never.','True or false: a marketplace guarantees the cheapest option.','False. It helps you compare costs.'],
+ ['"Every cloud GPU instance includes NVIDIA AI Enterprise"','The GPUs are NVIDIA\'s, so the software seems bundled. (Added context.)','Standard GPU instances are bring-your-own-licence. Only NVIDIA AI Enterprise VMIs and private offers include the licence.','GPU hardware rental ≠ NVIDIA software licence.','Is the NVIDIA AI Enterprise licence included on a standard GPU instance?','No: bring your own licence (BYOL).']
+];
+$('#trapBox').innerHTML=TR.map((t,i)=>`<div class="trap"><h4>Trap ${i+1}: ${t[0]}</h4><div class="row bad"><b>The trap</b><span>${t[0]}</span></div><div class="row"><b>Why it's tempting</b><span>${t[1]}</span></div><div class="row"><b>Correct thinking</b><span>${t[2]}</span></div><div class="row"><b>How to tell apart</b><span>${t[3]}</span></div><details><summary>Quick check: ${t[4]}</summary>${t[5]}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, options, correct, per-option why, section, objective, type]
+const OBJ1='AI Infrastructure · on-prem vs cloud',OBJ2='Essential AI Knowledge · NVIDIA solutions',OBJ3='AI Operations · virtualization';
+const Q0=[
+ ['In an IaaS model, which layer does the customer manage?',['Virtualization','Physical servers','Operating system','Data center'],2,['The CSP manages virtualization in IaaS; the line sits just above it.','Physical servers are among the four layers the CSP provides in IaaS.','Correct. In IaaS the customer manages the OS, scaling, application code and data.','The data center is always the CSP\'s in every cloud model.'],'#models',OBJ1,'Recall'],
+ ['A research team wants to deploy its training code without patching operating systems or managing scaling. Which model fits best?',['IaaS','PaaS','SaaS','On-premises'],1,['IaaS would leave the OS and scaling with the team.','Correct. PaaS hands the OS and scaling to the CSP so developers focus on code.','SaaS is a finished application; the team wants to run its own code.','On-premises adds even more work: every layer.'],'#models',OBJ1,'Scenario'],
+ ['A company needs to choose its own OS image and GPU driver version for AI training but does not want to buy hardware. Which model is most appropriate?',['SaaS','PaaS','IaaS','On-premises'],2,['SaaS hides the OS completely.','PaaS manages the OS for you, removing that control.','Correct. IaaS gives on-demand infrastructure while the customer keeps control of the OS and above.','On-premises would mean buying hardware.'],'#models',OBJ1,'Scenario'],
+ ['Under SaaS, which responsibility still belongs to the customer?',['Application code','Scaling','Data and configuration','Nothing: the provider manages everything'],2,['The CSP delivers and maintains the application in SaaS.','Scaling is handled by the CSP from PaaS upward.','Correct. The course slide keeps data and configuration with the customer in every model.','Tempting, but your data and settings remain yours.'],'#models',OBJ1,'Trap'],
+ ['An organisation is planning its first AI workloads in the cloud. According to the course, what should it do first?',['Pick the fastest GPU instance available','Understand its current cloud strategy, contracts and services in use','Move all training data to a new provider','Build a new on-premises GPU cluster as a fallback'],1,['Instance choice matters, but comes after understanding the existing strategy.','Correct. This foundation shapes how AI can be added for the most benefit.','Moving data before knowing the strategy and contracts risks waste and lock-in.','Not suggested by the course and ignores the cloud plan.'],'#strategy',OBJ1,'Scenario'],
+ ['A team buys and deploys a cloud service in minutes instead of running a months-long purchase process. Which cloud marketplace benefit is this?',['Easy discovery','Streamlined procurement','Increased agility','One-stop shop'],1,['Easy discovery is about finding services in a central place.','Correct. Marketplaces remove lengthy procurement processes.','Agility is about scaling resources up or down as needs change.','One-stop shop is about many providers\' services in one place.'],'#marketplace',OBJ1,'Recall'],
+ ['An enterprise wants NVIDIA AI Enterprise on a public cloud with the licence included and billed pay-as-you-go. Which option fits best?',['A standard GPU instance','An NVIDIA GPU-Optimized VMI','An NVIDIA AI Enterprise VMI from the cloud marketplace','A perpetual licence with 5-year support'],2,['Standard instances are bring-your-own-licence.','GPU-Optimized VMIs come without the NVIDIA AI Enterprise licence.','Correct. NVIDIA AI Enterprise VMIs include the licence and are offered on-demand through cloud marketplaces.','A perpetual licence is an upfront purchase, not pay-as-you-go.'],'#nvsw',OBJ2,'Trap'],
+ ['Which statement about NVIDIA and cloud service providers is most accurate?',['NVIDIA AI runs only on AWS','NVIDIA partners with the major CSPs, including AWS, Azure, Google Cloud and OCI, so customers can choose','Using NVIDIA AI in the cloud requires an on-premises DGX system','Cloud marketplaces always offer the lowest price for NVIDIA software'],1,['"Only" is a red flag: NVIDIA supports all major CSPs.','Correct. This is the course\'s first message.','No on-premises system is required to use NVIDIA in the cloud.','The course says marketplaces can help save money, not that they always do.'],'#csps',OBJ2,'Recall'],
+ ['What mainly distinguishes on-premises, IaaS, PaaS and SaaS from each other?',['The type of GPU each one uses','How responsibility for the stack is divided between customer and provider','Whether virtualization exists at all','Whether AI workloads can run on them'],1,['All models can use the same GPUs; that is not the distinction.','Correct. The course says delivery models differ mainly in the division of responsibilities.','Virtualization exists in all of them; the question is who manages it.','AI can run in any of the models.'],'#models',OBJ3,'Compare']
+];
+let Q=Q0.map(q=>q),answered=0,right=0;
+const qb=$('#quizBox');
+const render=()=>{answered=0;right=0;qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4><div class="qt">${esc(q[6])} · ${esc(q[5])}</div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="ans"></div></div>`).join('');upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b><ul>${q[1].map((op,j)=>`<li><b>${esc(op)}</b>: ${esc(q[3][j])}</li>`).join('')}</ul><a href="${q[4]}">Review the section →</a>`;upd()});
+$('#qReset').addEventListener('click',render);
+$('#qShuf').addEventListener('click',()=>{Q=Q0.map(q=>{const idx=q[1].map((_,j)=>j);for(let k=idx.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[idx[k],idx[r]]=[idx[r],idx[k]]}return [q[0],idx.map(j=>q[1][j]),idx.indexOf(q[2]),idx.map(j=>q[3][j]),q[4],q[5],q[6]]});for(let k=Q.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[Q[k],Q[r]]=[Q[r],Q[k]]}render()});
+render();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['AWS (Amazon Web Services)','Amazon\'s cloud platform, one of the four hyperscalers NVIDIA supports.','Industry concept','#csps'],
+ ['BYOL (bring your own licence)','You buy a software licence separately and apply it to a cloud instance, rather than paying for it in the instance price.','Industry concept','#nvsw'],
+ ['Cloud marketplace','A provider-run online catalogue to discover, buy and deploy cloud services and software from many vendors.','Industry concept','#marketplace'],
+ ['Consumption model','How cloud resources are delivered and billed, defined by which layers the customer and provider each manage (IaaS, PaaS, SaaS).','Industry concept','#models'],
+ ['CSP (cloud service provider)','A company that rents computing resources such as servers, GPUs, storage and software over the internet.','Industry concept','#csps'],
+ ['Data & configuration','The top layer of the stack: your datasets, model weights and settings. Stays with the customer in every model.','Industry concept','#onprem'],
+ ['Enterprise cloud contract','A long-term agreement between a company and a CSP covering services and pricing.','Industry concept','#strategy'],
+ ['Exemplar Cloud','NVIDIA\'s top status for NVIDIA Cloud Partners that meet its performance bar.','NVIDIA product','#csps'],
+ ['Google Cloud','Google\'s cloud platform, called "Google Cloud Platform (GCP)" in the video.','Industry concept','#csps'],
+ ['Hyperscaler','A very large, general-purpose cloud provider; here AWS, Azure, Google Cloud and OCI.','Industry concept','#csps'],
+ ['IaaS (Infrastructure as a Service)','The CSP provides the data center, network and storage, servers and virtualization; the customer manages the OS and above.','Industry concept','#models'],
+ ['Managed Kubernetes','A provider-run Kubernetes service (Amazon EKS, Azure AKS, Google GKE) for running containers without managing the control plane.','Industry concept','#nvsw'],
+ ['Microsoft Azure','Microsoft\'s cloud platform, one of the four hyperscalers NVIDIA supports.','Industry concept','#csps'],
+ ['NCP (NVIDIA Cloud Partner)','A cloud provider in NVIDIA\'s partner programme for GPU clouds, such as CoreWeave or Lambda.','NVIDIA product','#csps'],
+ ['NGC (NVIDIA NGC catalog)','NVIDIA\'s hub of GPU-optimized containers, models and SDKs, including its cloud VMIs.','NVIDIA product','#nvsw'],
+ ['NVIDIA AI Enterprise','NVIDIA\'s supported software platform for AI, licensed per GPU and available through major cloud marketplaces.','NVIDIA product','#nvsw'],
+ ['OCI (Oracle Cloud Infrastructure)','Oracle\'s cloud platform, one of the four hyperscalers NVIDIA supports.','Industry concept','#csps'],
+ ['On-premises (on-prem)','Infrastructure an organisation owns and runs in its own facility, managing all layers.','Industry concept','#onprem'],
+ ['PaaS (Platform as a Service)','Builds on IaaS: the CSP also manages the OS and scaling, so developers focus on code.','Industry concept','#models'],
+ ['Pay-as-you-go','Paying only for what you use, billed by the cloud provider, instead of an upfront purchase.','Industry concept','#nvsw'],
+ ['Procurement','The process an organisation follows to select, approve and buy products or services.','Industry concept','#marketplace'],
+ ['SaaS (Software as a Service)','The CSP delivers a complete application and handles all hosting; the customer uses it and owns its data and settings.','Industry concept','#models'],
+ ['Scaling','Adding or removing computing resources as demand changes; managed by the CSP in PaaS and SaaS.','Industry concept','#onprem'],
+ ['Virtualization','The layer that divides physical servers into virtual machines; managed by the CSP from IaaS upward.','Industry concept','#onprem'],
+ ['VMI (virtual machine image)','A ready-to-run machine image; NVIDIA publishes VMIs with drivers and AI tools in CSP marketplaces.','NVIDIA product','#nvsw']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl'),glEmpty=$('#glEmpty');
+const drawG=f=>{const r=G.filter(g=>(g[0]+' '+g[1]).toLowerCase().includes(f));gl.innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">See section</a></dd>`).join('');glEmpty.style.display=r.length?'none':'block'};
+$('#gq').addEventListener('input',e=>drawG(e.target.value.trim().toLowerCase()));
+drawG('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={csps:'The course',nvsw:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+
+/* stack-table labels */
+document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+}
+</script>
+</body>
+</html>

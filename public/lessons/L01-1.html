@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L01.1 · AI Transformation Across Industries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard; calm, precise, plain English.
+   IDEA: a field guide that walks one industry at a time from problem to the computer that solves it.
+   PICTURE: the industry explorer in the hero; redrawn flows, maps and steppers in each section.
+   COLOUR and TYPE: NCA-AIIO design system. Green = AI / NVIDIA path, blue = traditional baseline, amber = added context.
+   LAYOUT: sticky contents rail, 900px reading column, pill nav under 1000px. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);
+  --ink:light-dark(#121614,#e9eeea);
+  --mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);
+  --panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;
+  --gt:light-dark(#3d6b00,#9bd43a);
+  --gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);
+  --bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);
+  --asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);
+  --rsoft:light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);font-weight:700;line-height:1.1;margin:0 0 14px}
+h3{font-size:20px;font-weight:700;line-height:1.1;margin:28px 0 10px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--gt)}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:3px 0}
+
+/* panels */
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;font-family:Inter,sans-serif;letter-spacing:0}
+blockquote{margin:18px 0;padding:16px 20px;background:var(--panel);border-radius:12px;font-size:17px}
+blockquote footer{font-size:14px;color:var(--mute);margin-top:6px}
+
+/* cards */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.cols.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:18px}
+.use svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.use .k{font-size:13px;color:var(--gt);font-weight:600}
+.use p{color:var(--mute)}
+
+/* comparison */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 6px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ul{font-size:15px;margin:0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:16px 0}
+.stat{background:var(--panel);border-radius:12px;padding:14px 16px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.b{color:var(--b)}.big.r{color:var(--r)}
+.stat .small{margin-top:6px}
+
+/* bar chart */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+
+/* flows */
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:stretch;margin:16px 0}
+.box{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:15px;position:relative;transition:background .2s,border-color .2s}
+.box b{display:block;font:700 16px "Inter Tight",Inter,sans-serif;margin-bottom:2px}
+.box.hot{background:var(--gsoft);border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 22%,transparent)}
+.box.base{background:var(--bsoft);border-color:transparent}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:20px}
+.flow3{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:stretch;margin:16px 0}
+.flow3 .colh{font-size:14px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.stack{display:grid;gap:6px}
+.chipg{background:var(--gsoft);color:var(--gt);border-radius:8px;padding:7px 10px;font-weight:600;font-size:15px}
+.chipn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-weight:600;font-size:15px}
+
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;max-width:100%}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.seg button:focus-visible,.svc:focus-visible,.stage:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .out{display:grid;gap:14px}
+.field{margin-bottom:12px}
+.field .val{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* hero explorer */
+.xp{background:var(--panel);border-radius:16px;padding:18px;margin:20px 0}
+.xp .seg{background:var(--bg);margin-bottom:14px}
+.xpgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.xpgrid h4{margin:0 0 4px;font:700 14px Inter,sans-serif;color:var(--mute)}
+.xpgrid p{font-size:15.5px;margin:0 0 12px}
+.xptitle{font:700 24px/1.15 "Inter Tight",sans-serif;margin:0 0 10px}
+.where{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+.where div{border-radius:10px;padding:10px 6px;text-align:center;font-size:14px;font-weight:600;background:var(--bg);border:1.5px solid var(--line);color:var(--mute)}
+.where svg{width:26px;height:26px;display:block;margin:0 auto 4px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.where .tr{background:var(--g);border-color:var(--g);color:#0b1400}
+.where .in{border-color:var(--g);color:var(--gt);background:var(--gsoft)}
+.where .both{background:var(--g);border-color:var(--g);color:#0b1400;box-shadow:inset 0 -6px 0 var(--gsoft)}
+.latency{font:700 18px "Inter Tight",sans-serif;color:var(--gt)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* role grid */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:16px 0}
+.role{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.role h4{margin:0 0 4px;font:700 18px "Inter Tight",sans-serif}
+.role h4 span{color:var(--gt)}
+.role p{font-size:15px;margin:0 0 6px}
+.role .ex{font-size:14px;color:var(--mute)}
+
+/* funnel dots */
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.dots i{width:30px;height:30px;border-radius:50%;background:var(--rsoft);border:2px solid var(--r);display:block}
+.dots i.ok{background:var(--g);border-color:var(--g)}
+
+/* bank map */
+.bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--panel);border-radius:14px;padding:14px;margin:16px 0 8px}
+.svc{font:600 15px/1.3 Inter,sans-serif;text-align:left;min-height:64px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:center}
+.svc .dot{flex:none;width:14px;height:14px;border-radius:50%;border:3px solid currentColor}
+.svc.cx .dot{color:var(--g)}.svc.risk .dot{color:var(--r)}.svc.ops .dot{color:var(--b)}
+.svc.on{border-color:var(--g);background:var(--gsoft)}
+.bankout{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-height:96px}
+.bankout b{font:700 18px "Inter Tight",sans-serif;display:block;margin-bottom:2px}
+
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0 10px;position:relative}
+.stage{font:600 14px/1.25 Inter,sans-serif;min-height:72px;padding:10px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
+.stage .n{font:800 18px "Inter Tight",sans-serif;color:var(--gt)}
+.stage.on{border-color:var(--g);background:var(--gsoft)}
+.phase{display:grid;grid-template-columns:2fr 1fr 3fr;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.phase div{border-top:3px solid var(--line);padding-top:4px}
+.stageout{background:var(--panel);border-radius:14px;padding:16px 18px;margin:12px 0}
+.stageout h4{margin:0 0 6px;font:700 20px "Inter Tight",sans-serif}
+
+/* timeline */
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--g))}
+.ev{position:relative;margin:0 0 14px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.ev.add:before{border-color:var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px}
+.ev .lab{display:inline-block;font-size:13px;font-weight:600;background:var(--gsoft);color:var(--gt);border-radius:99px;padding:1px 9px;margin-left:4px}
+
+/* loop */
+.loop{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center;margin:18px 0}
+.loop .side{border-radius:14px;padding:16px;min-height:150px}
+.loop .phys{background:var(--bsoft)}.loop .phys h4{color:var(--b)}
+.loop .twin{background:var(--gsoft)}.loop .twin h4{color:var(--gt)}
+.loop h4{margin:0 0 6px;font:700 18px "Inter Tight",sans-serif}
+.loop ul{font-size:15px;margin:0;padding-left:18px}
+.loop .mid{display:grid;gap:10px;text-align:center;font-size:14px;font-weight:600;color:var(--mute)}
+.loop .mid span{display:block;border-radius:99px;padding:6px 8px;background:var(--panel)}
+
+/* layers */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+
+/* three computers */
+.three{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:stretch;margin:16px 0 8px}
+.three .box{text-align:left}
+.halos{background:var(--asoft);color:var(--a);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;text-align:center}
+
+/* traps */
+.traps{display:grid;gap:10px;margin:16px 0}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.trap>div{padding:12px 14px;font-size:15px}
+.trap .t{background:var(--rsoft)}
+.trap .t b{color:var(--r)}
+.trap .f{background:var(--gsoft)}
+.trap .f b{color:var(--gt)}
+.trap b{display:block;font-size:13px;margin-bottom:2px}
+
+/* tables */
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.st{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.st.ren{background:var(--asoft);color:var(--a)}
+.st.cur{background:var(--gsoft);color:var(--gt)}
+.st.new{background:var(--bsoft);color:var(--b)}
+
+/* figures */
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter,sans-serif}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;max-width:100%;flex-wrap:wrap}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:12px}
+.key span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--sw)}
+.key span.dash:before{background:transparent;border:1.5px dashed var(--g)}
+
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+  .stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .phase{display:none}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.xpgrid,.trap,.loop{grid-template-columns:minmax(0,1fr)}
+  .loop .mid{grid-auto-flow:column}
+  .flow{grid-auto-flow:row}
+  .flow .arrow{transform:rotate(90deg)}
+  .flow3,.three{grid-template-columns:minmax(0,1fr)}
+  .flow3 .arrow,.three .arrow{transform:rotate(90deg);height:20px}
+  .bank{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .where{grid-template-columns:repeat(2,minmax(0,1fr))}
+  table{font-size:13px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td:before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:600}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dt{border-bottom:0;padding-bottom:0}
+  .layer{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l01-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L02-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L02.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 1 contents</b></nav>
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 1 study guide</div>
+  <h1>AI transformation across industries</h1>
+  <p class="lead">Why does every industry want AI, and what does it actually do once it gets there? This unit answers with real cases from healthcare, financial services and the car industry, and quietly sets up the rest of the course: every use case ends up needing GPUs somewhere, in the cloud, the data centre, a workstation or a device at the edge.</p>
+
+  <div class="xp" id="explorer">
+    <div class="seg" id="xpSeg" role="group" aria-label="Choose an industry"></div>
+    <div class="xpgrid">
+      <div>
+        <div class="xptitle" id="xpTitle"></div>
+        <h4>The problem</h4><p id="xpProb"></p>
+        <h4>What AI does</h4><p id="xpAi"></p>
+        <h4>The data it learns from</h4><p id="xpData"></p>
+      </div>
+      <div>
+        <h4>Where the computing happens</h4>
+        <div class="where" id="xpWhere"></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>Training (building the model)</span><span><i style="background:var(--gsoft);outline:1.5px solid var(--g)"></i>Inference (using the model)</span></div>
+        <h4 style="margin-top:14px">How fast it must answer</h4><p class="latency" id="xpLat"></p>
+        <h4>NVIDIA technology named in the course</h4><p id="xpNv"></p>
+      </div>
+    </div>
+  </div>
+  <p class="small">The industry explorer. Pick an industry to see the whole chain, from business problem to the place the GPUs sit. The "where the computing happens" row is added context: the course names the locations in its summary, and the training/inference split is the standard pattern you will meet in Units 2 to 4.</p>
+
+  <h3>By the end of this unit you can</h3>
+  <div class="cols">
+    <div class="card"><h4>List the impact of AI</h4><p>Give examples of what AI does in call centres, retail, manufacturing, healthcare, finance and automotive.</p></div>
+    <div class="card"><h4>Explain AI in healthcare</h4><p>Describe how AI is changing drug discovery and turning medical devices into real-time AI systems.</p></div>
+    <div class="card"><h4>Explain AI in finance</h4><p>Articulate how banks use AI for fraud detection, language models and customer experience.</p></div>
+    <div class="card"><h4>Trace AI in automotive</h4><p>Show how car makers use AI from design and simulation to factories and self-driving.</p></div>
+  </div>
+
+  <div class="tip"><b>Exam angle:</b> this unit maps to <b>Essential AI Knowledge (38% of the exam)</b>, especially "Explain the key AI use cases and industries", "Explain the factors contributing to recent rapid improvements and adoption of AI" and "Explain the purpose and use case of various NVIDIA solutions". Expect scenario questions such as "a bank needs fraud decisions in milliseconds: what kind of workload is this?"</div>
+  <div class="key"><span style="--sw:var(--gsoft)">Green panel: definition</span><span class="dash">Dashed: exam tip</span><span style="--sw:var(--asoft)">Amber: added context from outside the course</span><span style="--sw:var(--bsoft)">Blue: the traditional way, for comparison</span></div>
+</section>
+
+<!-- ============ I AM AI ============ -->
+<section id="iam-ai" data-nav="'I am AI': six roles">
+  <h2>AI already plays six roles in everyday work</h2>
+  <p>The unit opens with NVIDIA's "I am AI" film. It is a montage, but it carries a real message: AI is not one product, it is a capability that shows up in very different jobs. The narrator gives AI six roles. Each role below lists the examples shown on screen.</p>
+  <div class="roles" id="roles"></div>
+  <p class="small">Redrawn from the course film "I am AI". The partner names are the on-screen credits; you do not need to memorise them.</p>
+  <div class="tip"><b>Remember:</b> the film ends with "I am AI, brought to life by NVIDIA, deep learning, and brilliant minds everywhere". The three ingredients are the point: <b>accelerated computing</b> (NVIDIA GPUs), <b>deep learning</b> (the technique) and <b>people</b> (researchers and developers). Unit 2 explains deep learning properly.</div>
+</section>
+
+<!-- ============ WHY AI ============ -->
+<section id="why-ai" data-nav="Why every industry wants AI">
+  <h2>Every industry wants AI because it turns data into better decisions</h2>
+  <blockquote>"We are leveraging the capabilities of AI to perform intuitive tasks on a scale that is quite hard to imagine, and no industry can afford to or wants to miss out on the huge advantages that predictive analytics offers."<footer>Jensen Huang, founder and CEO of NVIDIA, quoted in the course</footer></blockquote>
+  <p>The course explains <i>why</i> AI spreads to every industry with three groups of ideas. Read the diagram left to right: three <b>techniques</b> are applied to data, they produce three <b>actions</b>, and those actions deliver three <b>benefits</b>.</p>
+
+  <div class="flow3" aria-label="Techniques lead to actions lead to benefits">
+    <div><div class="colh">Techniques</div><div class="stack"><div class="chipn">Data analytics</div><div class="chipn">Machine learning</div><div class="chipn">Advanced algorithms</div></div></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><div class="colh">What they do</div><div class="stack"><div class="chipn">Streamline processes</div><div class="chipn">Automate tasks</div><div class="chipn">Uncover insights in large data sets</div></div></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><div class="colh">Benefits</div><div class="stack"><div class="chipg">Efficiency</div><div class="chipg">Better decision-making</div><div class="chipg">Innovation</div></div></div>
+  </div>
+  <p class="small">Redrawn from the course's animated "AI benefits" slide (nine tiles).</p>
+
+  <div class="def"><b>Definition: predictive analytics</b>Using historical data and statistical or machine learning models to forecast what is likely to happen next, such as which transaction is fraud or which machine will fail.</div>
+
+  <h3>Three quick examples</h3>
+  <div class="cols c3">
+    <div class="card use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div class="k">Call centres</div><h4>Talk, listen, summarise</h4><ul><li>AI virtual agents</li><li>Insight extraction from calls</li><li>Sentiment analysis (is the caller happy or angry?)</li></ul></div>
+    <div class="card use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><div class="k">Retail</div><h4>Understand the store</h4><ul><li>Store traffic trends</li><li>Count of customers with baskets</li><li>Aisle occupancy</li></ul></div>
+    <div class="card use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6h6v15z"/><path d="M7 17h2M12 17h2M17 17h2"/></svg><div class="k">Manufacturing</div><h4>Build better, waste less</h4><ul><li>Design products</li><li>Optimise production</li><li>Improve quality control</li><li>Reduce waste, increase safety</li></ul></div>
+  </div>
+  <p>The course adds that many familiar technologies are already AI-powered, and the list keeps growing. Think of spam filters, map routing, recommendations on a streaming service, or face unlock on a phone.</p>
+</section>
+
+<!-- ============ GENAI ============ -->
+<section id="genai" data-nav="The generative AI wave">
+  <h2>Generative AI is the trend reshaping the computer industry right now</h2>
+  <p>The speaker calls out one trend above all others: <b>the explosion of generative AI</b>. Older AI mostly <i>classifies</i> or <i>predicts</i> (is this email spam?). Generative AI <i>creates</i> new content, and it can mix several kinds of input to produce rich, context-aware output.</p>
+  <div class="flow" aria-label="Inputs to generative model to outputs">
+    <div class="box base"><b>Diverse inputs</b>Text, images, sound, code, data</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box hot"><b>Generative AI model</b>Learns patterns across modalities</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>New outputs</b>Answers, images, audio, designs</div>
+  </div>
+  <p class="small">Conceptual shape, based on the course's "GenAI" slide.</p>
+  <div class="def"><b>Definition: modality</b>A type of data a model can take in or produce, such as text, images or sound. A model that handles several is called <b>multimodal</b>.</div>
+  <p>The course lists three areas where generative AI shows unprecedented capability: <b>natural language processing</b>, <b>content creation</b> and <b>problem-solving</b>. Generative AI gets a full unit of its own (Unit 3), so here you only need to recognise it as the headline trend.</p>
+</section>
+
+<!-- ============ DRUG DISCOVERY ============ -->
+<section id="drugs" data-nav="Healthcare: drug discovery">
+  <h2>Drug discovery is slow and costly, so AI attacks it with data</h2>
+  <p>Bringing a new medicine to market has traditionally been <b>expensive, long and laborious</b>. The course gives four numbers worth remembering:</p>
+  <div class="stats">
+    <div class="stat"><div class="big b">$1.2T</div><div class="small">size of the drug industry</div></div>
+    <div class="stat"><div class="big b">≈$2B</div><div class="small">research and development spend per drug</div></div>
+    <div class="stat"><div class="big b">10+ yrs</div><div class="small">development time per drug</div></div>
+    <div class="stat"><div class="big r">90%</div><div class="small">failure rate</div></div>
+  </div>
+  <p>What does a 90% failure rate look like? If ten drug candidates start the journey, about one makes it:</p>
+  <div class="dots" aria-label="Ten candidates, nine fail, one succeeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="ok"></i></div>
+  <div class="legend"><span><i style="background:var(--rsoft);outline:2px solid var(--r)"></i>Fails</span><span><i style="background:var(--g)"></i>Reaches patients</span></div>
+
+  <div class="extra"><b>Added context: other published estimates</b><p>Figures vary by study and by what they count. A widely cited Tufts Center for the Study of Drug Development analysis put the full cost per approved drug at about $2.6 billion (including failures and the cost of capital), and the 90% figure usually refers to candidates that fail once they enter clinical trials. If an exam question quotes the course's figures, use "≈$2B, 10+ years, 90% failure".</p></div>
+
+  <h3>Three data trends driving AI in drug discovery</h3>
+  <p>The slide's subtitle sums up the goal: <b>explore more, accelerate discovery, reduce cost, improve success</b>. Three trends feed data and models into that goal.</p>
+  <div class="cols c3">
+    <div class="card"><h4>Digital biology</h4><p class="small" style="margin-bottom:6px">Genomics and proteomics</p><ul><li>Model biological systems</li><li>Study disease</li><li>Find new drug targets</li><li>Personalised medicine</li></ul></div>
+    <div class="card"><h4>Lab automation</h4><p class="small" style="margin-bottom:6px">Sensors and robotics</p><ul><li>Design-make-test-analyse loops</li><li>High-throughput screening</li><li>Lead optimisation</li><li>Drug formulation</li></ul></div>
+    <div class="card"><h4>In silico drug discovery</h4><p class="small" style="margin-bottom:6px">AI and computing</p><ul><li>Molecular generation</li><li>Structure prediction</li><li>Virtual screening and docking</li><li>Predictive molecular dynamics</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Data Trends Driving AI in Drug Discovery".</p>
+  <div class="def"><b>Definition: in silico</b>"Done on a computer". In silico drug discovery tests and designs molecules in simulation before anyone mixes chemicals in a lab, which is cheaper and faster than doing every experiment physically.</div>
+  <p>In plain terms: <b>digital biology</b> uses computer models of how drugs interact with the body to find targets and predict whether a candidate will work (efficacy) or harm (toxicity). <b>Lab automation</b> runs thousands of robotic experiments and produces huge amounts of data, so machine learning is needed just to make sense of it. Put together, AI lets researchers analyse more data, build more accurate models and pick promising candidates sooner.</p>
+  <div class="extra"><b>Added context: NVIDIA's drug discovery software today</b><p>The course does not name a product here. NVIDIA's current offering is <b>NVIDIA BioNeMo</b>, an open-source framework plus NIM microservices and blueprints for drug discovery, sitting within the wider <b>NVIDIA Clara</b> family for healthcare and life sciences. Older material calls the collection <b>Clara Discovery</b>; that name has been superseded by BioNeMo.</p></div>
+</section>
+
+<!-- ============ MEDICAL DEVICES ============ -->
+<section id="devices" data-nav="Healthcare: medical devices">
+  <h2>Medical devices are becoming real-time AI computers</h2>
+  <p>The course's slide headline is bold: <b>"Every medical device will become robotic"</b>, meaning it will perform AI actions or skills in real time. Sensors were always part of medical devices; what is new is that software, advanced computing and AI now sit on top of them. That lets a device do four things continuously:</p>
+  <div class="flow" aria-label="Detect, measure, predict, guide">
+    <div class="box"><b>Detect</b>Spot something in the sensor stream</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>Measure</b>Quantify size, position, change</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>Predict</b>Forecast what happens next</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box hot"><b>Guide</b>Help the clinician act precisely</div>
+  </div>
+  <p class="small">Redrawn from the speaker's description of continuous sensing, computation and AI.</p>
+
+  <figure><div class="shot"><img src="img/L01-1/medical-devices.jpg" alt="Six product photos labelled Robotic Surgery (controls devices with precision and accuracy), Endoscopy (sees inside the body to diagnose), Ultrasound (guides procedures that produce real-time images), Diagnostic Imaging (moves around the body to diagnose), Radiation Therapy (adapts radiation dosage to target tumors) and Microscopy (finds microscopic details of disease and conditions)." loading="lazy" width="1195" height="488"></div>
+  <figcaption>From the course slide "Every Medical Device Will Become Robotic". Kept as a screenshot because the product photos show what each device class looks like.</figcaption></figure>
+  <p>Why does this matter? The course says it lets healthcare <b>augment clinical teams</b> to meet demand, <b>maximise efficiency</b> and <b>widen access to care</b>. The devices do not replace doctors; they help them.</p>
+
+  <h3>Case study: analysing cancer cells in the operating room</h3>
+  <p><b>Invenio Imaging</b> builds technology that lets surgeons evaluate tissue biopsies <i>in the operating room</i>, right after the sample is taken. Step through how it works:</p>
+  <div class="btns" id="invSteps" role="group" aria-label="Invenio steps"></div>
+  <div class="flow" id="invFlow" aria-hidden="true"></div>
+  <p id="invTxt" style="min-height:4.8em"></p>
+
+  <p>The difference in waiting time is the whole story:</p>
+  <div class="hb" id="invBars"></div>
+  <p class="small">Course figures: AI-accelerated result "in just three minutes" versus insights that "would otherwise take weeks" from a pathology lab. The lab bar is drawn at two weeks for illustration.</p>
+  <div class="tip"><b>Exam angle:</b> notice the split. Training happened on <b>a cluster of NVIDIA RTX GPUs</b> using models with <b>tens of millions of parameters</b> trained on <b>pathologist-annotated images</b> (labelled data). Inference happens <b>in real time at the point of care</b>. "Train centrally, infer at the edge" is a pattern the exam keeps returning to.</div>
+  <div class="extra"><b>Added context: NVIDIA's medical device platform today</b><p>The platform for this kind of device is now marketed as <b>NVIDIA Clara for Medical Devices</b>. Its real-time streaming engine is <b>NVIDIA Holoscan</b> (originally announced as <b>Clara Holoscan</b>), which runs on the industrial-grade <b>NVIDIA IGX</b> edge platform. Invenio's imaging system is called NIO and uses a laser technique (stimulated Raman histology) to image fresh, unstained tissue.</p></div>
+</section>
+
+<!-- ============ FINANCE ============ -->
+<section id="finance" data-nav="Financial services">
+  <h2>Banks use AI to find hidden patterns in vast amounts of data</h2>
+  <p>The course describes one of AI's biggest breakthroughs as the ability to <b>spot patterns hidden in huge data sets</b> with a precision, speed and scale that used to be impossible. For financial services that unlocks everything from <b>smarter trading</b> to <b>extending credit and services to underserved people</b>.</p>
+
+  <h3>Explore the AI-powered bank</h3>
+  <p>The course shows a bank branch with nine AI services. Tap one to see what it does. The dot colour shows its main purpose.</p>
+  <div class="bank" id="bank" role="group" aria-label="AI-powered bank services"></div>
+  <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--g)"></i>Customer experience</span><span><i style="background:var(--r)"></i>Risk and security</span><span><i style="background:var(--b)"></i>Operations and insight</span></div>
+  <div class="bankout" id="bankOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "Building the AI-Powered Bank". The three groupings are added to make the list easier to remember.</p>
+
+  <h3>Deutsche Bank: avatars and financial language models</h3>
+  <p>Frankfurt-based Deutsche Bank, a leading global investment bank, entered a multi-year partnership with NVIDIA to accelerate AI and machine learning. Two threads:</p>
+  <div class="cols">
+    <div class="card"><h4>3D avatars with Omniverse</h4><p>Using <b>NVIDIA Omniverse</b>, the bank explored 3D virtual avatars that help employees navigate internal systems and answer HR questions.</p></div>
+    <div class="card"><h4>Finformers (Financial Transformers)</h4><p>A collection of <b>large language models</b> aimed at financial data. Goals: early warning signs about the counterparty in a transaction, faster data retrieval, and spotting data quality issues.</p></div>
+  </div>
+  <div class="def"><b>Definition: counterparty</b>The other party in a financial transaction, for example the company on the other side of a trade. Early warning on counterparty risk means spotting signs that they might not pay or deliver.</div>
+
+  <h3>American Express: fraud detection in two milliseconds</h3>
+  <p>Credit and bank cards are a major target for fraud. American Express handles <b>more than 8 billion transactions a year</b> and uses deep learning on the NVIDIA GPU computing platform to <b>detect anomalous patterns</b> in transactions. Its real-time fraud detection system improved accuracy and protects customers and merchants, while working inside a <b>tight two-millisecond latency requirement</b>.</p>
+  <div class="def"><b>Definition: latency</b>The time between a request and its answer. For AmEx, the fraud model must return its verdict within about 2 ms per transaction so the card payment is not held up.</div>
+
+  <p>Feel what that means for infrastructure. Move the sliders:</p>
+  <div class="calc" id="amexCalc">
+    <div>
+      <div class="field"><label for="txY">Transactions per year: <span class="val" id="txYv"></span></label><input type="range" id="txY" min="1" max="20" step="1" value="8"></div>
+      <div class="field"><label for="pk">Busiest moment vs average: <span class="val" id="pkv"></span></label><input type="range" id="pk" min="1" max="10" step="1" value="5"></div>
+      <div class="field" style="margin:0"><label for="lat">Time allowed per decision: <span class="val" id="latv"></span></label><input type="range" id="lat" min="1" max="50" step="1" value="2"></div>
+    </div>
+    <div class="out">
+      <div><div class="small">Average decisions per second</div><div class="big" id="avg"></div></div>
+      <div><div class="small">At the busiest moment</div><div class="big" id="peak"></div></div>
+      <div class="small" id="calcNote"></div>
+    </div>
+  </div>
+  <p class="small">Added context: a back-of-the-envelope calculator. It opens on the course's figures (8 billion a year, 2 ms); the peak multiplier is an assumption for illustration.</p>
+  <div class="extra"><b>Added context: what was under the hood</b><p>NVIDIA's case study says American Express trained <b>long short-term memory (LSTM)</b> deep learning models, optimised them with <b>TensorRT</b>, and served them with <b>Triton Inference Server</b> on GPUs, reporting fraud-detection accuracy gains of up to 6% in specific segments. <b>Name change:</b> Triton Inference Server was renamed <b>NVIDIA Dynamo-Triton</b> in March 2025 and now sits within the NVIDIA Dynamo platform. NVIDIA also publishes an <b>AI Blueprint for financial fraud detection</b> as a reference workflow.</p></div>
+</section>
+
+<!-- ============ AUTOMOTIVE ============ -->
+<section id="auto" data-nav="Automotive: design to driving">
+  <h2>Car makers use AI at every stage, from design to self-driving</h2>
+  <p>The course describes AI's impact on the car industry as transformative: it changes how vehicles are <b>designed, manufactured and operated</b>. Six examples follow the life of a car. Tap a stage.</p>
+  <div class="phase" aria-hidden="true"><div>Design and engineer</div><div>Build</div><div>Sell and drive</div></div>
+  <div class="stages" id="stages" role="group" aria-label="Automotive AI stages"></div>
+  <div class="stageout" id="stageOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "AI in the Automotive Industry: from design to self-driving".</p>
+  <div class="def"><b>Definition: digital twin</b>A physically accurate virtual copy of a real thing, such as a factory, kept in sync with it. You test changes on the twin first, so the real thing keeps running undisturbed.</div>
+  <div class="def"><b>Definition: software-defined vehicle</b>A car whose features are mainly delivered by software on a central computer, so they can be improved after purchase through <b>over-the-air (OTA) updates</b>, the way a phone gets new features.</div>
+
+  <h3>Demo: a ride with an AI concierge</h3>
+  <p>The course plays an NVIDIA DRIVE demo. A passenger, Daniel, rides in an autonomous car whose on-screen assistant handles the whole trip. The captions on the video name the technology at each moment:</p>
+  <div class="timeline">
+    <div class="ev"><b>Greeting</b> The assistant welcomes Daniel and reads a text from Hubert asking to be picked up. <span class="lab">DRIVE Concierge built with Omniverse Avatar</span></div>
+    <div class="ev"><b>"Start drive pilot"</b> The car drives itself to San Jose Civic and texts Hubert on request. <span class="lab">Hyperion 8 sensors modelled in DRIVE Sim</span></div>
+    <div class="ev"><b>Questions on the way</b> "What building is that?" The assistant identifies the venue, says what is playing and books two tickets. <span class="lab">Multimodal AI assistant answers questions</span></div>
+    <div class="ev"><b>Transparency</b> The screen shows what the car sees and plans to do. <span class="lab">Confidence view</span></div>
+    <div class="ev"><b>Arrival and parking</b> "Please park the vehicle." The car finds a spot on its own. <span class="lab">Surround view and advanced visualisation</span> <span class="lab">DRIVE Map, auto-generated</span></div>
+  </div>
+  <p>Behind the demo is the speaker's key point: autonomy needs <b>massive computational horsepower</b> and <b>large-scale production software expertise</b>. NVIDIA built a <b>software-defined, end-to-end platform</b> for transportation, drawing on decades of high-performance computing, imaging and AI, that keeps improving through over-the-air updates.</p>
+  <div class="extra"><b>Added context: the names in the demo have moved on</b><p>The demo dates from 2022. <b>Omniverse Avatar</b> became <b>Omniverse Avatar Cloud Engine</b> and is now simply <b>NVIDIA ACE</b>, a suite of digital-human technologies. <b>DRIVE Hyperion 8</b> has been succeeded by <b>DRIVE Hyperion 10</b>, built on two <b>DRIVE AGX Thor</b> chips (Blackwell architecture). NVIDIA's AV simulation pages now lead with <b>Omniverse NuRec</b> and <b>Cosmos</b> world models rather than the DRIVE Sim name. See <a href="#names">Product names: then and now</a>.</p></div>
+</section>
+
+<!-- ============ FACTORY ============ -->
+<section id="factory" data-nav="Mercedes-Benz digital twin">
+  <h2>Mercedes-Benz retools factories in simulation, not on the factory floor</h2>
+  <p>Building a car takes <b>thousands of parts and workers moving in harmony</b>. Any supply-chain or production problem causes costly delays. And whenever a new model arrives, the production line must be reconfigured, which traditionally takes big parts of the factory <b>offline</b> and pauses production of existing cars.</p>
+  <div class="vs">
+    <div class="side c"><h4>The traditional way</h4><ul><li>Plan the new line on paper and CAD</li><li>Shut down part of the plant to rebuild it</li><li>Find problems only once the real line runs</li><li>React slowly to supply-chain shocks</li></ul></div>
+    <div class="side g2"><h4>The digital-twin way</h4><ul><li>Build the new line in Omniverse first</li><li>Simulate it while current production keeps running</li><li>Fix problems virtually, then build once</li><li>Reconfigure the virtual line quickly when supplies change</li></ul></div>
+  </div>
+  <p>Mercedes-Benz is digitising its production using <b>NVIDIA Omniverse</b> to design and plan manufacturing and assembly facilities. It prepared its new electric-vehicle platform at its plant in <b>Rastatt, Germany</b>, simulating new processes alongside existing production.</p>
+  <div class="loop" aria-label="Feedback loop between real factory and digital twin">
+    <div class="side phys"><h4>Real factories</h4><ul><li>Plants around the world</li><li>Robots and equipment</li><li>Live production data</li></ul></div>
+    <div class="mid"><span>sensor data →</span><span>← optimised plans</span><span>← OTA updates to equipment</span></div>
+    <div class="side twin"><h4>Digital twin in Omniverse</h4><ul><li>Simulate a new assembly line</li><li>Synchronise plants worldwide</li><li>Test supply-chain changes</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the speaker's explanation of the Mercedes-Benz feedback loop.</p>
+  <p>By combining NVIDIA AI with Omniverse, the carmaker creates <b>feedback loops</b> that <b>reduce waste, cut energy consumption and continually improve quality</b>. Production planners can also push <b>over-the-air software updates to manufacturing equipment</b>, the same idea used for cars on the road.</p>
+  <div class="def"><b>Definition: NVIDIA Omniverse</b>In the course's words, an open 3D development platform that lets enterprises and institutions in all industries build and operate digital twins for industrial and scientific use, scalable and end to end.</div>
+  <div class="tip"><b>Don't mix these up:</b> the course mentions Omniverse three times: Deutsche Bank's <b>avatars</b>, the automotive <b>industrial digital twin</b> (Omniverse Enterprise) and Mercedes-Benz's <b>factory planning</b>. Omniverse is the 3D simulation and digital-twin platform, never the language model. The language models in this unit are Deutsche Bank's <b>Finformers</b>.</div>
+  <div class="extra"><b>Added context: how Omniverse is described today</b><p>The course calls Omniverse a "metaverse" platform. NVIDIA now frames it as libraries and blueprints for <b>physical AI</b> and simulation-ready digital twins built on <b>OpenUSD</b>. The <b>Mega</b> Omniverse Blueprint, for example, simulates fleets of robots inside factory digital twins, and Mercedes-Benz has used it to test humanoid robots on its assembly lines. Omniverse Enterprise remains the supported, licensed edition.</p></div>
+</section>
+
+<!-- ============ EVERYWHERE ============ -->
+<section id="everywhere" data-nav="AI runs everywhere">
+  <h2>AI runs everywhere, from the cloud to the edge</h2>
+  <p>The unit closes by zooming out. AI is powering change in every industry, from speech recognition and recommenders to medical imaging and supply chains. It gives enterprises the <b>compute power, tools and algorithms</b> their teams need. The summary slide lists typical workloads and the four places they run.</p>
+  <div class="layers">
+    <div class="layer"><b>Workloads</b><div class="chips"><span>Large language models</span><span>Speech AI</span><span>Recommenders</span><span>Cybersecurity</span><span>Medical imaging</span><span>Video analytics</span><span>Route optimisation</span><span>More</span></div></div>
+    <div class="layer hw"><b>Where they run</b><div class="chips"><span>Cloud</span><span>Data centre</span><span>Workstation</span><span>Edge</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course "Summary" slide.</p>
+
+  <h3>Where did each example in this unit compute? <span class="tag">Added context</span></h3>
+  <p>The course names the four locations but does not map its own examples to them. Doing that is excellent exam practice, because it connects use cases (this unit) to infrastructure (most of the exam).</p>
+  <div><table class="stack">
+    <thead><tr><th>Example</th><th>Training (building the model)</th><th>Inference (using it)</th><th>Why there</th></tr></thead>
+    <tbody>
+      <tr><td>Invenio Imaging</td><td>Cluster of RTX GPUs</td><td>Device in the operating room (edge)</td><td>Answer in minutes, beside the patient</td></tr>
+      <tr><td>American Express</td><td>Data centre GPUs</td><td>Data centre, 2 ms per decision</td><td>Every card swipe goes to the central system</td></tr>
+      <tr><td>Deutsche Bank Finformers</td><td>Data centre or cloud</td><td>Data centre or cloud</td><td>Large models, sensitive financial data</td></tr>
+      <tr><td>Self-driving car</td><td>Data centre (and simulation)</td><td>Computer inside the car (edge)</td><td>Cannot wait for a network round trip at speed</td></tr>
+      <tr><td>Mercedes-Benz factory twin</td><td>Data centre or cloud simulation</td><td>Planners' workstations and factory edge</td><td>Heavy 3D simulation, used by people on site</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The "why there" column is reasoning from the course facts, not a quote.</p>
+
+  <h3>What comes next in the course</h3>
+  <div class="timeline">
+    <div class="ev"><b>Unit 2</b> Introduction to artificial intelligence</div>
+    <div class="ev"><b>Unit 3</b> Generative AI overview</div>
+    <div class="ev"><b>Unit 4</b> Accelerating AI with GPUs</div>
+    <div class="ev"><b>Unit 5</b> AI software ecosystem</div>
+  </div>
+  <p>The speaker's final promise: the following units build the <b>blueprint of an end-to-end, AI-accelerated computing platform</b>, from hardware to software, that is robust and secure and supports "develop to deploy" across all modern workloads.</p>
+</section>
+
+<!-- ============ BEYOND: NAMES ============ -->
+<section id="names" data-nav="Product names: then and now">
+  <h2>Several product names in this unit have changed <span class="tag">Added context</span></h2>
+  <p>The course video was recorded around 2023. NVIDIA renames and regroups products often, and exam questions are updated over time. Learn the course name, but recognise the current one too.</p>
+  <div><table class="stack">
+    <thead><tr><th>Name in the course</th><th>Status</th><th>Current name and what it is</th></tr></thead>
+    <tbody id="names-body"></tbody>
+  </table></div>
+  <div class="legend" style="margin-top:10px"><span><span class="st ren">Renamed</span> new name, same idea</span><span><span class="st new">Newer generation</span> replaced by a successor</span><span><span class="st cur">Still current</span> same name today</span></div>
+  <p class="small">Checked against nvidia.com and NVIDIA's developer and news pages in December 2026. See Sources.</p>
+</section>
+
+<!-- ============ BEYOND: THREE COMPUTERS ============ -->
+<section id="three" data-nav="The three-computer idea">
+  <h2>Autonomous systems need three computers, not one <span class="tag">Added context</span></h2>
+  <p>The course says self-driving needs "massive computational horsepower". NVIDIA explains where that horsepower lives with its <b>three-computer solution</b>. It is the clearest bridge from this unit's use cases to the infrastructure topics in the rest of the exam.</p>
+  <div class="three" aria-label="Train, simulate, deploy">
+    <div class="box"><b>1. Train</b>NVIDIA DGX systems in the data centre build the AI models from fleet data.</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>2. Simulate</b>Omniverse and Cosmos on RTX / OVX systems create virtual worlds and synthetic data to test the models safely.</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box hot"><b>3. Deploy</b>DRIVE AGX in the vehicle runs the models in real time on the road.</div>
+  </div>
+  <div class="halos">NVIDIA Halos: safety guardrails across all three stages, cloud to car</div>
+  <p class="small" style="margin-top:8px">Redrawn after NVIDIA's autonomous vehicle pages. The same train → simulate → deploy pattern is used for robots (Isaac) and factories.</p>
+  <p>Notice how the course's six automotive examples sit on these three computers: design visualisation, engineering simulation and digital twins live mostly on the <b>simulate</b> computer; the self-driving software is born on the <b>train</b> computer; the assistant and autopilot run on the <b>deploy</b> computer.</p>
+</section>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>AI spreads to every industry because it improves <b>efficiency, decision-making and innovation</b>, using data analytics, machine learning and advanced algorithms on vast data sets.</div></div>
+    <div class="take"><div><b>Generative AI</b> is the headline trend: it creates new content across modalities (text, images, sound). Details come in Unit 3.</div></div>
+    <div class="take"><div>Quick industry examples: <b>call centres</b> (virtual agents, insight extraction, sentiment analysis), <b>retail</b> (store traffic, basket counts, aisle occupancy), <b>manufacturing</b> (design, production, quality, waste, safety).</div></div>
+    <div class="take"><div><b>Drug discovery</b> is a $1.2T industry with ≈$2B and 10+ years per drug and a 90% failure rate. AI helps through <b>digital biology, lab automation and in silico discovery</b>.</div></div>
+    <div class="take"><div><b>Medical devices</b> add continuous sensing, computation and AI to detect, measure, predict and guide. <b>Invenio Imaging</b> trains on an <b>RTX GPU cluster</b> and returns biopsy insights in <b>about 3 minutes instead of weeks</b>.</div></div>
+    <div class="take"><div><b>Deutsche Bank</b> uses <b>Omniverse</b> for 3D avatars and tests <b>Finformers</b>, LLMs for financial data (counterparty early warnings, faster retrieval, data quality).</div></div>
+    <div class="take"><div><b>American Express</b> runs deep-learning fraud detection on NVIDIA GPUs across <b>8 billion+ transactions a year</b> within a <b>2 ms latency</b> budget.</div></div>
+    <div class="take"><div>Automotive AI spans <b>design visualisation, engineering simulation, industrial digital twins, virtual showrooms, intelligent assistants and autonomous driving and parking</b>, on a <b>software-defined</b> platform updated <b>over the air</b>.</div></div>
+    <div class="take"><div><b>Mercedes-Benz</b> uses <b>Omniverse digital twins</b> to reconfigure assembly lines in simulation without stopping production, cutting waste and energy and improving quality.</div></div>
+    <div class="take"><div>AI runs in the <b>cloud, data centre, workstation and edge</b>. Training usually happens centrally; inference often happens close to where the answer is needed.</div></div>
+  </div>
+</section>
+
+<!-- ============ EXAM ANGLE ============ -->
+<section id="exam" data-nav="Exam angle">
+  <h2>How this unit shows up on the exam</h2>
+  <p>Unit 1 is light on hardware, but it feeds directly into <b>Essential AI Knowledge (38%)</b>. The exam rarely asks you to recite a case study. It asks you to <b>recognise the pattern</b> behind it.</p>
+  <div><table class="stack">
+    <thead><tr><th>Blueprint topic</th><th>What this unit gives you</th></tr></thead>
+    <tbody>
+      <tr><td>Explain the key AI use cases and industries</td><td>Healthcare (drug discovery, medical devices), finance (fraud, LLMs, avatars), automotive (design to self-driving), plus call centres, retail, manufacturing.</td></tr>
+      <tr><td>Explain the factors behind AI's rapid adoption</td><td>Vast data sets, better algorithms, deep learning and GPU computing; generative AI as the newest wave.</td></tr>
+      <tr><td>Explain the purpose of various NVIDIA solutions</td><td>Omniverse = 3D simulation and digital twins; DRIVE = end-to-end AV platform; RTX GPUs for training; the NVIDIA GPU computing platform for fraud detection.</td></tr>
+      <tr><td>Compare training and inference requirements</td><td>Invenio and self-driving: train centrally, infer at the edge. AmEx: inference under a strict 2 ms latency.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Question patterns to expect</h3>
+  <div class="cols">
+    <div class="card"><h4>"Which platform fits?"</h4><p>A manufacturer wants to test a new production line without stopping the plant → a <b>digital twin in NVIDIA Omniverse</b>.</p></div>
+    <div class="card"><h4>"What matters most here?"</h4><p>Card fraud must be decided while the customer waits → <b>low-latency, real-time inference</b>.</p></div>
+    <div class="card"><h4>"Where does it run?"</h4><p>A device must analyse images during surgery → <b>edge inference</b>, with training done earlier on a GPU cluster.</p></div>
+    <div class="card"><h4>"Which benefit?"</h4><p>Lab robots generate more data than people can read → <b>machine learning to analyse large data sets</b> and speed discovery.</p></div>
+  </div>
+</section>
+
+<!-- ============ EXAM TRAPS ============ -->
+<section id="traps" data-nav="Exam traps">
+  <h2>Exam traps: plausible answers that are wrong</h2>
+  <p>Each row pairs a tempting mistake with the fact that beats it.</p>
+  <div class="traps" id="trapList"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. Omniverse" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Everything unmarked comes from the course video "AI Transformation Across Industries" (NVIDIA AI Infrastructure and Operations Fundamentals, Unit 1). Items marked <span class="tag">Added context</span> come from:</p>
+  <ul id="srcList" style="font-size:15px"></ul>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero explorer ---------- */
+const icons={
+  Cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  'Data centre':'<rect x="5" y="3" width="14" height="6" rx="1"/><rect x="5" y="11" width="14" height="6" rx="1"/><path d="M8 6h.01M8 14h.01M5 21h14"/>',
+  Workstation:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
+  Edge:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'
+};
+const LOC=['Cloud','Data centre','Workstation','Edge'];
+const X=[
+ {id:'health',name:'Healthcare',title:'Healthcare: faster drugs, smarter devices',
+  prob:'A new drug takes 10+ years and about $2 billion, and 90% fail. Biopsy results from a pathology lab can take weeks.',
+  ai:'Models biology to find targets and predict toxicity, makes sense of lab-robot data, and reads biopsy images in the operating room in about three minutes.',
+  data:'Genomic and protein data, lab-automation readings, pathologist-annotated tissue images.',
+  w:{'Data centre':'tr',Workstation:'tr',Edge:'in'},lat:'Minutes, during surgery',
+  nv:'A cluster of NVIDIA RTX GPUs (Invenio Imaging).'},
+ {id:'fin',name:'Financial services',title:'Finance: patterns hidden in billions of transactions',
+  prob:'Cards are a major fraud target, data volumes are huge, and customers expect instant, personal service.',
+  ai:'Flags anomalous transactions in real time, runs language models (Finformers) for counterparty warnings and data quality, and powers 3D avatars for staff.',
+  data:'More than 8 billion card transactions a year (AmEx); financial documents and records.',
+  w:{Cloud:'both','Data centre':'both'},lat:'2 ms per transaction',
+  nv:'The NVIDIA GPU computing platform (American Express); NVIDIA Omniverse (Deutsche Bank avatars).'},
+ {id:'auto',name:'Automotive',title:'Automotive: from design studio to self-driving',
+  prob:'Designing, simulating, building and selling cars is slow and costly; retooling a factory stops production; driving must be safe.',
+  ai:'Photorealistic design, GPU-accelerated engineering simulation, factory digital twins, virtual showrooms, in-car assistants and autonomous driving and parking.',
+  data:'Camera, radar and lidar data from vehicles; CAD models and live factory data.',
+  w:{Cloud:'tr','Data centre':'tr',Workstation:'in',Edge:'in'},lat:'Real time on the road',
+  nv:'NVIDIA Omniverse and Omniverse Enterprise; the NVIDIA DRIVE platform (DRIVE Concierge, Hyperion, DRIVE Sim, DRIVE Map).'},
+ {id:'call',name:'Call centres',title:'Call centres: listening at scale',
+  prob:'Large call volumes, long waits and little insight into what customers actually said.',
+  ai:'AI virtual agents answer routine calls, insight extraction summarises conversations, sentiment analysis spots unhappy callers.',
+  data:'Call audio and transcripts.',
+  w:{Cloud:'both','Data centre':'both'},lat:'Conversational, under a second',
+  nv:'None named in this unit.'},
+ {id:'retail',name:'Retail',title:'Retail: understanding the store floor',
+  prob:'Store managers cannot see traffic patterns or crowded aisles as they happen.',
+  ai:'Store analytics: traffic trends, counts of customers with shopping baskets, aisle occupancy.',
+  data:'Video from in-store cameras.',
+  w:{Cloud:'tr','Data centre':'tr',Edge:'in'},lat:'Near real time',
+  nv:'None named in this unit.'},
+ {id:'mfg',name:'Manufacturing',title:'Manufacturing: better products, less waste',
+  prob:'Defects, waste and safety incidents cost money; production plans are hard to optimise by hand.',
+  ai:'Helps design products, optimise production, improve quality control, reduce waste and increase safety.',
+  data:'Machine sensors, inspection cameras, design files.',
+  w:{'Data centre':'tr',Workstation:'in',Edge:'in'},lat:'Real time on the line',
+  nv:'None named for general manufacturing; see Mercedes-Benz and Omniverse under Automotive.'}
+];
+const seg=$('#xpSeg');
+seg.innerHTML=X.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(x.name)}</button>`).join('');
+const showX=i=>{const x=X[i];
+  seg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#xpTitle').textContent=x.title;$('#xpProb').textContent=x.prob;$('#xpAi').textContent=x.ai;$('#xpData').textContent=x.data;
+  $('#xpLat').textContent=x.lat;$('#xpNv').textContent=x.nv;
+  const lab={tr:'trains here',in:'runs here',both:'trains and runs'};
+  $('#xpWhere').innerHTML=LOC.map(l=>{const s=x.w[l]||'';return `<div class="${s}" title="${esc(l)}${s?': '+lab[s]:''}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[l]}</svg>${esc(l)}<span class="small" style="display:block;font-weight:500;color:inherit">${s?esc(lab[s]):'not used'}</span></div>`}).join('');
+};
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showX(+b.dataset.i)});
+showX(0);
+
+/* ---------- roles ---------- */
+const R=[
+ ['Translator','Turns one form into another: text into creative discovery, movement into animation, direction into action.','On screen: OpenAI, Move.ai, a code-to-robot demo'],
+ ['Healer','Explores the building blocks of life, models new threats such as virus variants, and searches for cures.','On screen: AlphaFold protein database, Argonne National Laboratory SARS-CoV-2 genomes, 310.ai'],
+ ['Visionary','Generates new medical images and models the sun to protect Earth.','On screen: RadImageGAN with NVIDIA Clara, FDL Helio 3D AI replica of the sun'],
+ ['Navigator','Finds the exact moment you need in a sea of video and builds the perfect setting for a story.','On screen: Twelve Labs video search, Industrial Light & Magic'],
+ ['Creator','Builds 3D experiences from snapshots and adds realism to virtual selves.','On screen: Lumirithmic face capture, Planner 5D'],
+ ['Helper','Brings brainstorms to life, shares the wisdom of a million programmers, writes, voices and composes.','On screen: Tabnine code assistant, Promethean AI ("build northern forest"), AI-composed music']
+];
+$('#roles').innerHTML=R.map(r=>`<div class="role"><h4>I am a <span>${esc(r[0].toLowerCase())}</span></h4><p>${esc(r[1])}</p><div class="ex">${esc(r[2])}</div></div>`).join('');
+
+/* ---------- Invenio stepper ---------- */
+const INV=[
+ ['Collect','Surgeon removes a tissue biopsy during the operation.','The surgeon takes a small tissue sample. Traditionally it would be sent to a pathology lab, and the answer could take weeks, long after the operation ends.'],
+ ['Image and analyse','Imaging system plus AI models in the operating room.','The sample is imaged right there. AI models, trained on a cluster of NVIDIA RTX GPUs with tens of millions of parameters and pathologist-annotated images, are layered on the image for real-time analysis.'],
+ ['Decide','Results in about three minutes.','Doctors see which kinds of cancer cells are present, including molecular subtypes. That helps predict how a patient will respond to chemotherapy, or confirm whether a tumour has been fully removed while the patient is still in surgery.']
+];
+const invB=$('#invSteps'),invF=$('#invFlow');
+invB.innerHTML=INV.map((s,i)=>`<button type="button" class="btn ghost" data-i="${i}">${i+1}. ${esc(s[0])}</button>`).join('');
+invF.innerHTML=INV.map((s,i)=>(i?'<div class="arrow">→</div>':'')+`<div class="box" data-i="${i}"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('');
+const showInv=i=>{invB.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('ghost',j!==i);b.setAttribute('aria-pressed',j===i)});
+  invF.querySelectorAll('.box').forEach(b=>b.classList.toggle('hot',+b.dataset.i===i));$('#invTxt').textContent=INV[i][2]};
+invB.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showInv(+b.dataset.i)});
+showInv(1);
+
+/* ---------- bars ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  $(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#invBars',[['Pathology lab',20160,'b','weeks'],['Invenio in the OR',3,'g','≈3 minutes']],'');
+
+/* ---------- bank ---------- */
+const BANK=[
+ ['Virtual financial advice','cx','Meet a financial advisor through virtual or augmented reality in the metaverse.'],
+ ['Personalised branch banking','cx','Fast, personalised service with next-best-action recommendations for staff.'],
+ ['Data visualisation','ops','Improves risk management and drives predictive analytics.'],
+ ['Digital twins','ops','Build digital twins of bank branches to train employees and architect new designs.'],
+ ['Fraud alert','risk','Deep learning improves fraud-detection accuracy and enables real-time notifications.'],
+ ['Avatar-assisted banking','cx','Conversational AI powers digital avatars that deliver personalised banking.'],
+ ['Automated investment advisor','cx','Robo-advisors use algorithms to select and manage investment portfolios.'],
+ ['Video analytics: threat detection','risk','Intelligent video analytics (IVA) watches behaviour in the branch to flag suspicious activity or unattended objects.'],
+ ['Video analytics: ATM security','risk','IVA monitors ATMs for suspicious activity, keeping customers safe during transactions and preventing fraud.']
+];
+const catName={cx:'Customer experience',risk:'Risk and security',ops:'Operations and insight'};
+const bank=$('#bank');
+bank.innerHTML=BANK.map((s,i)=>`<button type="button" class="svc ${s[1]}" data-i="${i}" aria-pressed="false"><span class="dot" aria-hidden="true"></span>${esc(s[0])}</button>`).join('');
+const showBank=i=>{bank.querySelectorAll('.svc').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const s=BANK[i];$('#bankOut').innerHTML=`<b>${esc(s[0])}</b><span class="small">${esc(catName[s[1]])}</span><p style="margin:6px 0 0">${esc(s[2])}</p>`};
+bank.addEventListener('click',e=>{const b=e.target.closest('.svc');if(b)showBank(+b.dataset.i)});
+showBank(4);
+
+/* ---------- AmEx calculator ---------- */
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1000?(n/1000).toFixed(1)+'k':Math.round(n).toLocaleString('en-GB');
+const calc=()=>{const y=+$('#txY').value,p=+$('#pk').value,l=+$('#lat').value;
+  const avg=y*1e9/(365*24*3600),peak=avg*p,inflight=peak*l/1000;
+  $('#txYv').textContent=y+' billion';$('#pkv').textContent=p+'×';$('#latv').textContent=l+' ms';
+  $('#avg').textContent=fmt(avg)+' /s';$('#peak').textContent=fmt(peak)+' /s';
+  $('#calcNote').textContent=`Each decision must finish within ${l} ms, so about ${inflight<10?inflight.toFixed(1):Math.round(inflight)} decisions are in flight at once at peak. Answering many requests in parallel, every time, within a hard deadline is exactly the kind of inference job GPUs are built for.`};
+['#txY','#pk','#lat'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+/* ---------- automotive stages ---------- */
+const ST=[
+ ['Design visualisation','Photorealistic rendering gives designers immersive, real-time, physically accurate views of a car before it exists.','Fewer physical clay models; faster design reviews.'],
+ ['Engineering simulation','Engineers and simulation experts analyse and solve complex problems quickly with GPU-accelerated hardware and software, such as airflow over the body.','Test more design options in less time.'],
+ ['Industrial digital twin','With NVIDIA Omniverse Enterprise, automakers develop and operate complex, AI-enabled digital twins of their factories.','Maximise productivity and help maintain faultless operation.'],
+ ['Virtual showrooms and configurators','As car buying moves online, dealers offer photoreal, interactive content so each buyer can explore their own configuration.','A personal buying experience without a physical showroom.'],
+ ['Intelligent assistants','Conversational AI, natural language understanding and recommendation engines turn in-vehicle services into a digital assistant for every passenger.','The car understands requests and helps everyone on board.'],
+ ['Autonomous driving and parking','Self-driving vehicles aim for safer, more efficient roads. That needs massive computing power and large-scale production software, delivered on NVIDIA\'s software-defined, end-to-end platform with over-the-air updates.','Safer roads; features keep improving after purchase.']
+];
+const stg=$('#stages');
+stg.innerHTML=ST.map((s,i)=>`<button type="button" class="stage" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span>${esc(s[0])}</button>`).join('');
+const showSt=i=>{stg.querySelectorAll('.stage').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const s=ST[i];$('#stageOut').innerHTML=`<h4>${esc(s[0])}</h4><p>${esc(s[1])}</p><p class="small" style="margin:0"><b>Payoff:</b> ${esc(s[2])}</p>`};
+stg.addEventListener('click',e=>{const b=e.target.closest('.stage');if(b)showSt(+b.dataset.i)});
+showSt(2);
+
+/* ---------- names table ---------- */
+const NM=[
+ ['NVIDIA Omniverse / Omniverse Enterprise','cur','Still current','Omniverse is now described as libraries, APIs and blueprints for physical AI and simulation-ready digital twins built on OpenUSD. Omniverse Enterprise is the supported licence.'],
+ ['Omniverse Avatar (DRIVE Concierge demo)','ren','Renamed','Became Omniverse Avatar Cloud Engine in 2022, now NVIDIA ACE: a suite of digital-human technologies (speech, language, Audio2Face animation).'],
+ ['DRIVE Hyperion 8','new','Newer generation','DRIVE Hyperion 10: reference platform with two DRIVE AGX Thor chips (Blackwell), DriveOS and a full sensor suite, aimed at level 4 autonomy.'],
+ ['DRIVE Sim','ren','Regrouped','AV simulation is now presented through Omniverse NuRec (neural reconstruction) and Cosmos world foundation models.'],
+ ['DRIVE Concierge','cur','Still current','In-vehicle AI experience on DRIVE AGX; avatar features now come from NVIDIA ACE.'],
+ ['NVIDIA GPU computing platform (AmEx) / Triton Inference Server','ren','Renamed','Triton Inference Server became NVIDIA Dynamo-Triton (March 2025), part of the NVIDIA Dynamo platform. NVIDIA Dynamo is the newer, distributed successor for large models.'],
+ ['Clara Discovery (not named in the video, implied by drug discovery)','ren','Renamed','NVIDIA BioNeMo: open-source framework, NIM microservices and blueprints for drug discovery, within the NVIDIA Clara family.'],
+ ['Clara Holoscan (implied by medical devices)','ren','Renamed','NVIDIA Holoscan, part of NVIDIA Clara for Medical Devices, running on the NVIDIA IGX edge platform.'],
+ ['NVIDIA RTX GPUs (Invenio)','cur','Still current','Professional workstation GPUs are now branded NVIDIA RTX PRO (Blackwell generation).']
+];
+$('#names-body').innerHTML=NM.map(n=>`<tr><td><b>${esc(n[0])}</b></td><td><span class="st ${n[1]==='cur'?'cur':n[1]==='new'?'new':'ren'}">${esc(n[2])}</span></td><td>${esc(n[3])}</td></tr>`).join('');
+
+/* ---------- traps ---------- */
+const TR=[
+ ['Omniverse is NVIDIA\'s financial language model used by Deutsche Bank.','Omniverse is the 3D simulation and digital-twin platform (used there for avatars). The financial LLMs are Finformers.'],
+ ['American Express needs high throughput, so latency doesn\'t matter.','It needs both, but the course\'s headline constraint is latency: each decision within about 2 ms.'],
+ ['American Express processes 8 billion transactions a day.','More than 8 billion a year. Units matter on the exam.'],
+ ['AI cuts drug failure rates to 10%.','The course says drugs have a 90% failure rate today. AI aims to improve success, but no new rate is quoted.'],
+ ['Invenio returns results in about three hours.','About three minutes, versus weeks from a pathology lab.'],
+ ['Invenio trained its models on DGX systems.','The course says a cluster of NVIDIA RTX GPUs.'],
+ ['A digital twin is just a 3D drawing of a factory.','A digital twin is physically accurate and kept in sync with the real factory, so you can simulate changes and push updates back.'],
+ ['Reconfiguring an assembly line in Omniverse requires shutting down the plant.','The point is the opposite: lines are reconfigured in simulation without interrupting current production.'],
+ ['Over-the-air updates only apply to cars.','The course also mentions OTA software updates to manufacturing equipment at Mercedes-Benz.'],
+ ['Generative AI only produces text.','It works across modalities such as text, images and sound.']
+];
+$('#trapList').innerHTML=TR.map(t=>`<div class="trap"><div class="t"><b>Trap</b>${esc(t[0])}</div><div class="f"><b>Reality</b>${esc(t[1])}</div></div>`).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ ['According to the course, which three benefits explain why AI can transform every industry?',['Lower hardware cost, smaller data sets, simpler code','Efficiency, decision-making and innovation','Cloud migration, virtualisation and containers','Higher clock speeds, more memory and faster networks'],1,'The course names efficiency, decision-making and innovation, achieved through data analytics, machine learning and advanced algorithms. The other options are infrastructure topics, not the business benefits named here.'],
+ ['Which set of applications does the course list for AI in call centres?',['Store traffic trends, basket counts, aisle occupancy','Design products, optimise production, reduce waste','AI virtual agents, insight extraction, sentiment analysis','Robotic surgery, endoscopy, ultrasound'],2,'Call centres: virtual agents, insight extraction and sentiment analysis. Option A is retail, B is manufacturing and D is medical devices.'],
+ ['What failure rate does the course give for drugs in development?',['10%','50%','75%','90%'],3,'The course cites a 90% failure rate, alongside about $2 billion R&D per drug and more than ten years of development.'],
+ ['In the AI drug discovery slide, which trend is described as "sensors and robotics" with high-throughput screening?',['Lab automation','Digital biology','In silico drug discovery','Generative AI'],0,'Lab automation uses sensors and robotics and generates vast amounts of data. Digital biology is genomics and proteomics; in silico is AI and computing (molecule generation, docking).'],
+ ['A hospital wants an AI system that analyses biopsy images during surgery and returns results in minutes. Based on the Invenio example, where is the model most likely trained and where does it run?',['Trained on the device in the operating room; runs in a public cloud','Trained on a GPU cluster beforehand; runs in real time at the point of care','Trained and run only in a pathology lab','Trained on CPUs; runs on the surgeon\'s phone'],1,'Invenio trained on a cluster of NVIDIA RTX GPUs using pathologist-annotated images, then delivers real-time analysis in the operating room. Train centrally, infer at the edge.'],
+ ['Deutsche Bank and NVIDIA are testing "Finformers". What are they?',['3D avatars built with Omniverse','A fraud-detection network for ATMs','Large language models targeted at financial data','Digital twins of bank branches'],2,'Finformers (Financial Transformers) are LLMs for financial data, aimed at counterparty early warnings, faster data retrieval and data quality issues. The avatars are the separate Omniverse project.'],
+ ['American Express runs deep-learning fraud detection on NVIDIA GPUs. Which requirement does the course highlight?',['A 2 ms latency budget per decision','A 2-second batch window each night','Processing 8 billion transactions per day','Running entirely on edge devices in shops'],0,'The system must work within a tight two-millisecond latency requirement. The volume is more than 8 billion transactions a year, not a day.'],
+ ['A carmaker must add a new EV model to an existing plant without pausing production of current models. Which approach from the course fits best?',['Build a temporary second factory','Retool the line over a weekend shutdown','Reconfigure the assembly line in an NVIDIA Omniverse digital twin first','Use conversational AI to schedule workers'],2,'Mercedes-Benz uses Omniverse digital twins to reconfigure assembly lines in simulation without interrupting current production, as at its Rastatt plant.'],
+ ['Which item is NOT one of the six automotive AI examples in the course?',['Engineering simulation','Virtual showrooms and car configurators','Intelligent assistants','Fuel price forecasting'],3,'The six are design visualisation, engineering simulation, industrial digital twin, virtual showrooms and configurators, intelligent assistants, and autonomous driving and parking.'],
+ ['What lets NVIDIA\'s transportation platform keep improving vehicles after they are sold?',['Annual hardware replacement at the dealer','A software-defined, end-to-end platform with over-the-air updates','Manual reprogramming by service technicians','Cloud-only driving with no computer in the car'],1,'The course describes a software-defined, end-to-end platform that enables continuous improvement and deployment through over-the-air updates.']
+];
+let answered=0,right=0;const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why" aria-live="polite"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});upd();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['ACE (Avatar Cloud Engine)','NVIDIA\'s suite of technologies for building interactive digital humans; earlier called Omniverse Avatar.'],
+ ['AI (artificial intelligence)','Computer systems that perform tasks that normally need human intelligence, such as understanding language or recognising images.'],
+ ['Anomaly detection','Finding data points that do not fit the normal pattern, such as a suspicious card transaction.'],
+ ['Autonomous vehicle (AV)','A vehicle that can drive itself using sensors, AI models and an on-board computer.'],
+ ['BioNeMo','NVIDIA\'s open framework and microservices for AI-driven drug discovery, part of the Clara family.'],
+ ['Clara','NVIDIA\'s family of AI platforms and models for healthcare and life sciences.'],
+ ['Conversational AI','AI that understands and responds to human speech or text in a dialogue.'],
+ ['Cosmos','NVIDIA\'s world foundation models that generate realistic synthetic video and sensor data for physical AI.'],
+ ['Counterparty','The other party in a financial transaction.'],
+ ['Data analytics','Examining data to find trends, patterns and insights.'],
+ ['Deep learning','A form of machine learning that uses many-layered neural networks; the technique behind most modern AI.'],
+ ['Digital biology','Using computational models of biological systems, such as genomics and proteomics, to study disease and find drug targets.'],
+ ['Digital twin','A physically accurate virtual replica of a real object or facility, kept in sync with it for simulation and optimisation.'],
+ ['DRIVE platform','NVIDIA\'s end-to-end, software-defined platform for autonomous and assisted driving, from training to in-car computers.'],
+ ['DRIVE AGX','NVIDIA\'s in-vehicle AI computer (Orin, Thor) that runs driving models in real time.'],
+ ['DRIVE Concierge','NVIDIA\'s in-vehicle AI assistant and infotainment platform shown in the course demo.'],
+ ['DRIVE Hyperion','NVIDIA\'s reference autonomous-vehicle platform combining computers, sensors and software; Hyperion 8 in the course, Hyperion 10 today.'],
+ ['DRIVE Map','A high-definition map for autonomous driving, generated automatically from vehicle sensor data.'],
+ ['Dynamo-Triton','Current name (since 2025) of NVIDIA Triton Inference Server, software that serves trained models in production.'],
+ ['Edge','Computing done close to where data is created, such as inside a car, a medical device or a shop, rather than in a distant data centre.'],
+ ['Efficacy','How well a drug produces the intended effect.'],
+ ['Finformers','Financial Transformers: large language models for financial data being tested by Deutsche Bank and NVIDIA.'],
+ ['Generative AI','AI that creates new content, such as text, images or sound, rather than only classifying or predicting.'],
+ ['Genomics','The study of an organism\'s complete set of DNA.'],
+ ['High-throughput screening','Automated testing of very large numbers of compounds to find ones that act on a target.'],
+ ['Holoscan','NVIDIA\'s real-time AI platform for streaming sensor data from medical devices; formerly Clara Holoscan.'],
+ ['In silico','Performed by computer simulation rather than in a lab or living body.'],
+ ['Inference','Using a trained AI model to make predictions on new data.'],
+ ['Intelligent video analytics (IVA)','AI that analyses camera video to detect objects, behaviour or events.'],
+ ['Large language model (LLM)','A very large neural network trained on text that can understand and generate language.'],
+ ['Latency','The delay between a request and its response; for AmEx, about 2 ms per fraud decision.'],
+ ['LSTM (long short-term memory)','A type of neural network suited to sequences, such as a history of transactions.'],
+ ['Machine learning (ML)','Algorithms that learn patterns from data instead of being explicitly programmed.'],
+ ['Metaverse','The course\'s term for shared 3D virtual worlds; NVIDIA now speaks of digital twins and physical AI instead.'],
+ ['Modality','A type of data, such as text, image or audio. Multimodal models handle several.'],
+ ['Molecular docking','Simulating how a drug molecule fits into a target protein.'],
+ ['Natural language processing (NLP)','AI that works with human language: understanding, translating, summarising or generating it.'],
+ ['Omniverse','NVIDIA\'s open 3D development platform for building and operating physically accurate digital twins and simulations.'],
+ ['Omniverse Enterprise','The supported, licensed edition of Omniverse for companies.'],
+ ['OpenUSD','Universal Scene Description, an open 3D file format and framework that Omniverse is built on.'],
+ ['Over-the-air (OTA) update','Software delivered wirelessly to a vehicle or machine to fix or add features.'],
+ ['Parameters','The learned numbers inside a neural network; Invenio\'s models have tens of millions.'],
+ ['Pathologist-annotated images','Tissue images labelled by expert pathologists, used as training data.'],
+ ['Physical AI','AI that perceives and acts in the physical world, such as robots and self-driving cars.'],
+ ['Predictive analytics','Using data and models to forecast future outcomes.'],
+ ['Proteomics','The study of the full set of proteins in an organism.'],
+ ['Recommendation engine','AI that suggests items or actions a user is likely to want.'],
+ ['RTX','NVIDIA\'s GPU brand for graphics and AI workstations and PCs; professional cards are now RTX PRO.'],
+ ['Sentiment analysis','AI that judges the emotion or attitude in text or speech.'],
+ ['Software-defined vehicle','A car whose features come mainly from updatable software on a central computer.'],
+ ['TensorRT','NVIDIA\'s library that optimises trained models for fast inference.'],
+ ['Three-computer solution','NVIDIA\'s model for physical AI: train on DGX, simulate on Omniverse and Cosmos, deploy on an in-vehicle or robot computer.'],
+ ['Toxicity','How harmful a drug candidate is to the body.'],
+ ['Virtual screening','Using computers to search large libraries of molecules for likely drug candidates.']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const drawG=f=>{const t=f.trim().toLowerCase();const rows=G.filter(g=>!t||g[0].toLowerCase().includes(t)||g[1].toLowerCase().includes(t));
+  gl.innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>drawG(e.target.value));drawG('');
+
+/* ---------- sources ---------- */
+const SRC=[
+ ['NVIDIA BioNeMo (drug discovery)','https://www.nvidia.com/en-us/gpu-cloud/bionemo.html'],
+ ['NVIDIA Clara documentation','https://docs.nvidia.com/clara/'],
+ ['NVIDIA blog: Clara Holoscan for real-time medical devices','https://blogs.nvidia.com/blog/clara-holoscan-real-time-ai-medical-devices'],
+ ['NVIDIA blog: healthcare startup analyses cancer cells in the operating room (Invenio)','https://blogs.nvidia.com/blog/2023/09/27/healthcare-ai-startup-analyzes-cancer-cells-in-the-operating-room'],
+ ['Nature Reviews Drug Discovery: Tufts $2.6B cost estimate','https://www.nature.com/articles/nrd4507'],
+ ['ASBMB: 90% of drugs fail clinical trials','https://asbmb.org/asbmb-today/opinions/031222/90-of-drugs-fail-clinical-trials'],
+ ['NVIDIA case study: American Express prevents fraud with NVIDIA AI','https://www.nvidia.com/en-us/case-studies/american-express-prevents-fraud-and-foils-cybercrime-with-nvidia-ai-solutions/'],
+ ['NVIDIA AI for fraud detection (Dynamo-Triton, AI Blueprint)','https://www.nvidia.com/en-us/use-cases/ai-for-fraud-detection'],
+ ['NVIDIA Dynamo-Triton, formerly Triton Inference Server','https://developer.nvidia.com/dynamo-triton'],
+ ['NVIDIA ACE digital humans','https://www.nvidia.com/en-au/use-cases/digital-humans/'],
+ ['NVIDIA news: Omniverse Avatar Cloud Engine (2022)','https://nvidianews.nvidia.com/news/virtual-assistants-and-digital-humans-on-pace-to-ace-turing-test-with-new-nvidia-omniverse-avatar-cloud-engine'],
+ ['NVIDIA in-vehicle computing: DRIVE Hyperion, DRIVE AGX Thor, Halos','https://www.nvidia.com/en-au/self-driving-cars/in-vehicle-computing/'],
+ ['NVIDIA autonomous vehicles: three-computer solution','https://www.nvidia.com/en-us/self-driving-cars/'],
+ ['NVIDIA developer: AV simulation (NuRec, Cosmos)','https://developer.nvidia.com/drive/drive-sim'],
+ ['NVIDIA Omniverse (physical AI libraries)','https://www.nvidia.com/en-us/omniverse/'],
+ ['NVIDIA news: Omniverse expands, Mega blueprint','https://nvidianews.nvidia.com/news/nvidia-omniverse-physical-ai-operating-system-expands-to-more-industries-and-partners'],
+ ['NVIDIA blog: Mercedes-Benz manufactured in the metaverse','https://blogs.nvidia.com/blog/2023/1/3/mercedes-benz-next-gen-factories-omniverse/']
+];
+$('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+
+/* ---------- stacked table labels ---------- */
+document.querySelectorAll('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={'iam-ai':'The course',names:'Beyond the video',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

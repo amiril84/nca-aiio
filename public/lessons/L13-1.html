@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L13.1 · AI Data Center Management and Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: an operations console for an AI cluster; every event lands in one of three pillars (provision, resources, workloads)
+   PICTURE: hero incident router; provisioning stepper; resource tabs; telemetry pipeline; idle-GPU calculator; BCM pillar map; Mission Control layer stack and recovery loop
+   COLOUR and TYPE: design-system tokens; green = integrated NVIDIA platform (BCM, Mission Control) and the healthy path, blue = standalone tools / do-it-yourself baseline; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:22ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.extra ul,.def ul,.tip ul{margin:6px 0 0;padding-left:20px;font-size:15.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.cols.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.card .k{font-size:13px;font-weight:600;color:var(--gt);display:block;margin-bottom:2px}
+.card.gc{background:var(--gsoft)}.card.gc h4{color:var(--gt)}
+.card.bc{background:var(--bsoft)}.card.bc h4{color:var(--b)}
+.card svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;margin:6px 0 4px}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.lyr:focus-visible,.box:focus-visible,summary:focus-visible,.scn:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:10px}
+.calc .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.r{color:var(--r)}
+.meter{height:26px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--g);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+/* hero router */
+.router{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start;margin:18px 0 10px}
+.scns{display:grid;gap:8px}
+.scn{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;line-height:1.4}
+.scn.on{border-color:var(--g);background:var(--gsoft);font-weight:600;box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.rout{background:var(--panel);border-radius:14px;padding:18px}
+.pil3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.pil3 div{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:13.5px;font-weight:600;text-align:center;color:var(--mute);background:var(--bg);line-height:1.3}
+.pil3 div.on{background:var(--g);border-color:var(--g);color:#0b1400}
+.rout h4{margin:0 0 6px;font-size:19px}
+.rout dl{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr);margin:0;font-size:15px}
+.rout dt{font-weight:700;color:var(--mute);font-size:14px;padding:7px 8px 7px 0;border-top:1px solid var(--line)}
+.rout dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}
+.rout dd.nv{color:var(--gt);font-weight:600}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* three pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px}
+.pill{border:1.5px solid var(--g);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.pill>b{font:700 18px/1.2 "Inter Tight",sans-serif;color:var(--gt)}
+.pill .q{font-size:14.5px;color:var(--mute);font-style:normal}
+.pill .who{margin-top:auto;font-size:13.5px;font-weight:600;background:var(--gsoft);color:var(--gt);border-radius:8px;padding:5px 9px}
+.pill ul{margin:0;padding-left:18px;font-size:14.5px}
+.roof{background:var(--g);color:#0b1400;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;font-size:15px}
+.roof.b2{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+/* flow stepper */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:14px 0 8px}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;min-height:72px;position:relative}
+.box b{display:block;font:700 15.5px/1.25 "Inter Tight",sans-serif;padding-right:22px}
+.box small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.box .n{position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--gt)}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hot b{color:var(--gt)}
+.detail{background:var(--panel);border-radius:14px;padding:16px 18px;margin:8px 0 16px;font-size:15.5px}
+.detail h4{margin:0 0 6px;font-size:18px}
+.detail ul{margin:6px 0 0;padding-left:20px}
+/* layer stack */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+/* telemetry pipe */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);gap:4px;align-items:stretch;margin:14px 0 6px}
+.pipe .box{min-height:84px}
+.arr{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gt);font-size:18px}
+.lane{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr);gap:10px;align-items:center;margin:4px 0}
+.lane>b{font-size:14px;color:var(--mute)}
+.lane .chips span.oob{background:var(--bsoft);border-color:transparent;color:var(--b)}
+/* workload table */
+.mm td:first-child{color:var(--ink)}
+.mm td:last-child{color:var(--ink)}
+.cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 6px;counter-reset:c}
+.cycle div{border-radius:12px;padding:12px;background:var(--panel);font-size:14.5px;position:relative}
+.cycle div b{display:block;font:700 15.5px "Inter Tight",sans-serif}
+.cycle div:before{counter-increment:c;content:counter(c);font:800 15px "Inter Tight",sans-serif;color:var(--gt);position:absolute;top:8px;right:10px}
+.cycle div.fail{background:light-dark(#fdecec,#2c1515)}
+.cycle div.fail b{color:var(--r)}
+.cycle div.fail:before{color:var(--r)}
+/* BCM map */
+.bmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.bmap>div{background:var(--gsoft);border-radius:12px;padding:12px;font-size:14.5px}
+.bmap>div>b{display:block;font:700 16px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:6px}
+.bmap ul{margin:0;padding-left:18px}
+/* mission control */
+.nest{border:2px solid var(--g);border-radius:16px;padding:14px;margin:16px 0}
+.nest>b{display:block;font:700 18px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:10px}
+.nestg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.nestg div{background:var(--gsoft);border-radius:10px;padding:10px 12px;font-size:14px}
+.nestg div b{display:block;font:700 15px "Inter Tight",sans-serif;color:var(--gt)}
+.nestg div.add{background:var(--asoft)}
+.nestg div.add b{color:var(--a)}
+.nest .plus{margin-top:8px;font-size:14px;color:var(--mute)}
+.stk5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start;margin:16px 0}
+.stk{display:grid;gap:8px}
+.lyr{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 14px;min-height:52px;display:grid;gap:2px}
+.lyr b{font:700 16px "Inter Tight",sans-serif}
+.lyr small{font-size:13.5px;color:var(--mute)}
+.lyr.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.lyr.on b{color:var(--gt)}
+.lout{background:var(--panel);border-radius:14px;padding:16px 18px;font-size:15px}
+.lout h4{margin:0 0 6px;font-size:19px}
+.lout .step2{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:6px;align-items:stretch;margin:10px 0}
+.lout .step2 div{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:14.5px}
+.lout .step2 div.st{border-style:dashed}
+.lout .step2 .arr{border:0;background:none;padding:0}
+.lout .note{font-size:13.5px;color:var(--mute)}
+.ring{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px;counter-reset:rc}
+.ring div{border:1.5px solid var(--a);border-radius:12px;padding:10px 12px;font-size:14.5px;position:relative;background:var(--bg)}
+.ring div b{display:block;font-family:"Inter Tight",sans-serif;padding-right:22px}
+.ring div:before{counter-increment:rc;content:counter(rc);position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--a)}
+.ring div.bad{border-color:var(--r)}
+.ring div.bad:before{color:var(--r)}
+/* timeline */
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--a))}
+.ev{position:relative;margin:0 0 14px;font-size:15.5px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px;white-space:nowrap}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.q .ans li.ok{color:var(--gt)}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+.final{display:none;margin:14px 0}
+.final.show{display:block}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:780px){
+  .router,.stk5{grid-template-columns:minmax(0,1fr)}
+  .pillars,.bmap{grid-template-columns:minmax(0,1fr)}
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .arr{height:20px;transform:rotate(90deg)}
+  .cycle{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ring{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap .row,.lout .step2{grid-template-columns:minmax(0,1fr)}
+  .lout .step2 .arr{transform:rotate(90deg)}
+  .layer,.lane{grid-template-columns:minmax(0,1fr);gap:4px}
+  .rout dl{grid-template-columns:minmax(0,1fr)}
+  .rout dd{border-top:0;padding-top:0}
+  .pil3 div{font-size:13px;padding:6px 4px}
+  .cycle,.ring{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l13-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L12-6.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L12.6</a><a href="L14-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L14.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 13.1 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 13 study guide · Lesson 13.1</div>
+  <h1>Running an AI cluster: provision it, watch it, keep the jobs flowing</h1>
+  <p class="lead">Once GPU servers are installed, someone has to make them usable, keep them healthy and make sure data scientists' jobs actually run on them. This lesson names those three jobs, the common tools for each, and the two NVIDIA products that do them from one place: Base Command Manager and Mission Control.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 13 · Infrastructure Monitoring and Management</span>
+    <span class="chip">Video: "AI Data Center Management and Monitoring", 13 min</span>
+    <span class="chip">Reading time: about 30 min</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">AI Infrastructure · 40% (light)</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Describe AI data center management and monitoring essentials · Articulate the key measures and criteria related to monitoring GPUs · Describe AI cluster orchestration and job scheduling essentials · Explain the purpose and use case of various NVIDIA solutions · Describe the NVIDIA software stack used in an AI environment · Identify key components and considerations of a cluster of an accelerated infrastructure. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>Managing AI infrastructure breaks into three jobs. <b>Infrastructure provisioning</b> gets new hardware ready: the right firmware, operating system, drivers and tools on every server, switch and storage box. <b>Resource management and monitoring</b> keeps that hardware healthy: watch compute nodes, the network and storage, then patch, update or replace what is failing. <b>Workload management and monitoring</b> gets users' jobs onto GPUs, checks they use them efficiently and restarts the ones that fail. Each job has popular standalone tools (Ansible, Redfish, DCGM Exporter, Prometheus, Slurm, Kubernetes and more). <b>NVIDIA Base Command Manager (BCM)</b> covers all three from one system, and <b>NVIDIA Mission Control</b> builds on BCM and NVIDIA Run:ai to run whole AI factories, adding autonomous recovery from job and hardware failures.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Is a given task provisioning, resource management/monitoring, or workload management/monitoring?</li>
+      <li>Which tool does what: Ansible, Terraform, Foreman, Redfish, DCGM Exporter, Prometheus, Grafana, Kubernetes, Jupyter, Slurm?</li>
+      <li>When is Base Command Manager the right answer, and when is Mission Control the better one?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson as an operations console</h3>
+  <p class="small">Pick an event from a day in the life of an AI cluster. The console shows which of the three pillars it belongs to, what to watch, what to do, and which tools from the lesson help.</p>
+  <div class="router">
+    <div class="scns" id="scns" aria-label="Cluster events"></div>
+    <div class="rout" id="rout" aria-live="polite"></div>
+  </div>
+  <p class="small">Green chip = the pillar the event belongs to. Lines in green are what the NVIDIA platform adds.</p>
+
+  <h3>Learning objectives from the course</h3>
+  <div class="objs">
+    <div><b>Identify</b> the general concepts of provisioning, managing and monitoring AI infrastructure</div>
+    <div><b>Describe</b> the value of cluster management tools</div>
+    <div><b>Describe</b> the concepts for ongoing monitoring and maintenance</div>
+    <div><b>Identify</b> tools used for provisioning, management and monitoring</div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> this lesson is the core of the <b>AI Operations</b> domain (22%): "Describe AI data center management and monitoring essentials." The NVIDIA product questions (BCM, Mission Control) also score under <b>Essential AI Knowledge</b> (38%): "Explain the purpose and use case of various NVIDIA solutions."</div>
+  <p class="small"><b>How to read this page:</b> green panels are definitions, dashed panels are exam tips, amber panels and tags are <b>Added context</b> from NVIDIA's own sites, and an amber outline badge marks a <b>Name update</b>. Each block carries a grey "From the video" tag or an amber "Added context" tag.</p>
+</section>
+
+<!-- ================= PILLARS ================= -->
+<section id="pillars" data-nav="Three pillars">
+  <h2>Managing an AI cluster splits into three jobs</h2>
+  <p class="why"><b>Why this matters:</b> almost every AI Operations question starts by asking which kind of task you are looking at. Sort the task first and the right tool usually follows.</p>
+  <p>The speaker frames all of AI infrastructure management as three concepts. <span class="src">From the video</span></p>
+  <div class="pillars">
+    <div class="pill"><b>Infrastructure provisioning</b><i class="q">"Is the new hardware ready to use?"</i>
+      <ul><li>Set up and configure servers, switches, storage and other components</li><li>Install the right firmware and software versions</li></ul>
+      <span class="who">Goal: a secure, up-to-date, reliable AI infrastructure</span></div>
+    <div class="pill"><b>Resource management and monitoring</b><i class="q">"Is the hardware healthy and performing?"</i>
+      <ul><li>Collect metrics and data from every resource</li><li>Use them to decide on fixes, updates or changes</li></ul>
+      <span class="who">Goal: detailed insight for informed decisions</span></div>
+    <div class="pill"><b>Workload management and monitoring</b><i class="q">"Are users' jobs getting what they need?"</i>
+      <ul><li>Give data scientists and AI practitioners the tools they need</li><li>Understand how the cluster is being used</li></ul>
+      <span class="who">Goal: give data scientists the tools and resources they need</span></div>
+  </div>
+  <div class="roof">NVIDIA Base Command Manager spans all three · NVIDIA Mission Control adds autonomy on top</div>
+  <figcaption>Redrawn from the course slide "Cluster Management and Monitoring". The bottom band previews where the lesson ends up.</figcaption>
+
+  <p style="margin-top:18px"><b>Analogy:</b> think of a busy restaurant kitchen. <b>Provisioning</b> is fitting out the kitchen: installing the ovens, connecting gas and water, and checking every appliance runs the right settings. <b>Resource management and monitoring</b> is maintenance: watching fridge temperatures, servicing the ovens and replacing a broken burner. <b>Workload management and monitoring</b> is the pass: taking orders, sending each to a free station, checking dishes come out on time, and re-firing a dish that went wrong.</p>
+  <div class="def"><b>Definition: monitoring vs management</b>Monitoring <b>observes</b>: it collects metrics, logs and status so you know what is happening. Management <b>acts</b>: it changes something, such as patching a node, replacing a cable, scheduling or restarting a job. The speaker says the two "go hand in hand": monitoring tells you which systems need attention beyond routine maintenance.</div>
+  <div class="tip"><b>Exam angle:</b> if a question describes collecting or viewing data, it is a monitoring answer; if it describes changing the system, it is a management answer. Watch for options that offer a monitoring tool for a management task (or the reverse).</div>
+</section>
+
+<!-- ================= PROVISIONING ================= -->
+<section id="provisioning" data-nav="Provisioning">
+  <h2>Provisioning turns installed boxes into a working cluster</h2>
+  <p class="why"><b>Why this matters:</b> a GPU server fresh off the truck is not ready for AI work. Mismatched firmware or drivers across nodes cause failures and slow jobs that are hard to trace.</p>
+  <div class="def"><b>Definition: provisioning</b>The process of setting up and configuring hardware (servers, switches, storage and other cluster components) so it is ready to run workloads. It happens after the hardware is installed in the data center or procured in the cloud.</div>
+  <p>New hardware may not ship with the latest or correct versions of its software or firmware. Which versions are "correct" depends on two things: <b>everything else in the data center</b> (the versions must work together) and <b>what the workloads need</b>. So provisioning is a short, ordered process. Click each step. <span class="src">From the video</span></p>
+  <div class="flow" id="provFlow"></div>
+  <div class="detail" id="provOut" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slides "Provisioning · Overview".</figcaption>
+
+  <h3>What gets updated, bottom to top</h3>
+  <div class="layers" aria-label="Software layers updated during provisioning">
+    <div class="layer"><b>Applications</b><div class="chips"><span>Any apps the servers, switches and storage must run</span></div></div>
+    <div class="layer"><b>Management tools</b><div class="chips"><span>Monitoring agents</span><span>Cluster management software</span></div></div>
+    <div class="layer"><b>Drivers</b><div class="chips"><span>GPU drivers</span><span>Networking drivers</span></div></div>
+    <div class="layer"><b>Operating system</b><div class="chips"><span>OS image</span><span>Security patches</span></div></div>
+    <div class="layer hw"><b>Hardware</b><div class="chips"><span>Firmware (BIOS, BMC, GPU, NIC, switch)</span></div></div>
+  </div>
+  <figcaption>Conceptual stack built from the speaker's list. When provisioning is complete, compute nodes, GPUs, storage and networking are ready for workloads.</figcaption>
+
+  <h3>Tools for provisioning</h3>
+  <div class="cols c3">
+    <div class="card bc"><span class="k">Open-source automation</span><h4>Ansible</h4><p>A command-line IT automation tool that configures systems and deploys software, usually by running "playbooks" against many machines at once.</p></div>
+    <div class="card bc"><span class="k">Infrastructure as code</span><h4>Terraform</h4><p>Lets you define resources in code, both in the cloud and on-premises, so the same definition can be applied again and again.</p></div>
+    <div class="card bc"><span class="k">Server lifecycle</span><h4>Foreman</h4><p>An open-source project that helps admins manage servers across their whole life: provisioning, configuration, orchestration and monitoring.</p></div>
+  </div>
+  <p class="small">The speaker stresses these are examples; many other on-prem and cloud provisioning tools exist. The transcript spells the third tool "Ormin"; the slide clearly shows <b>Foreman</b>. <span class="src">From the video</span></p>
+  <div class="def cpudef"><b>Definition: infrastructure as code (IaC)</b>Describing servers, networks and other resources in text files that a tool reads and applies, instead of setting them up by hand. The files can be versioned and reused, so every environment comes out the same.</div>
+  <p><b>Example:</b> sixteen new GPU servers arrive. Three have an older BMC firmware and one shipped with a different NIC driver. The admin checks which versions the cluster's switches, storage and AI software stack need, downloads them, then runs one automated job that brings all sixteen to the same firmware, OS image, GPU and network drivers and monitoring agents. Only then are the nodes handed to the scheduler.</p>
+  <div class="extra"><b>Added context: how NVIDIA does this in practice</b>
+    <ul>
+      <li>NVIDIA's own cluster manager uses Ansible: the BCM head-node installer ships as an Ansible collection, and admins can run BCM playbooks for routine tasks. <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/administration">BCM docs</a></li>
+      <li>On DGX systems, firmware can be updated out-of-band through the BMC using <b>Redfish</b> APIs, or from the host OS. <a class="tag" href="https://docs.nvidia.com/dgx/dgxb200-fw-update-guide/">DGX B200 FW guide</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Exam angle:</b> provisioning tools (Ansible, Terraform, Foreman) set systems up. They are not schedulers. If a question is about getting jobs onto GPUs, these are distractors.</div>
+</section>
+
+<!-- ================= RESOURCES ================= -->
+<section id="resources" data-nav="Resource monitoring">
+  <h2>Resource monitoring shows what needs attention; management fixes it</h2>
+  <p class="why"><b>Why this matters:</b> a high-performance cluster only stays high-performance if failing parts, flaky cables and full disks are caught early. Each part of the cluster has its own watch-list.</p>
+  <p>Some maintenance is routine and scheduled. Monitoring adds the rest: it points to the systems that need attention beyond the routine. The speaker walks through three areas. Pick one. <span class="src">From the video</span></p>
+  <div class="seg" id="resSeg" role="group" aria-label="Cluster area"></div>
+  <div class="vs" id="resOut" aria-live="polite"></div>
+  <figcaption>Redrawn from the course slides "Resource Management and Monitoring · Overview". Left = what to watch, right = what to do about it.</figcaption>
+  <p><b>Analogy:</b> monitoring is the dashboard in your car (temperature, oil, tyre pressure); management is the mechanic who changes the oil or replaces a worn tyre. Without the dashboard you only find out when the engine stops.</p>
+  <p><b>Example:</b> the network dashboard shows rising error counts and retransmissions on one link between a GPU node and its leaf switch. Nothing has failed yet, but jobs on that node are slower. Monitoring found it; management replaces the degrading cable before it drops the link.</p>
+  <div class="def"><b>Definition: management node (head node)</b>A server that runs the cluster's management software rather than user jobs. It holds node images, configuration and monitoring data, so its own health, disk space and software updates must also be watched.</div>
+  <div class="tip"><b>Exam angle:</b> the speaker lists "the correct users are authorized and able to access the cluster" and "cloud and on-prem tools work together" as resource management tasks too. Access control is part of operations, not only of security.</div>
+</section>
+
+<!-- ================= TELEMETRY ================= -->
+<section id="telemetry" data-nav="Monitoring tools">
+  <h2>Monitoring tools: a standard for hardware, a pipeline for GPU metrics</h2>
+  <p class="why"><b>Why this matters:</b> expect to be asked which tool collects GPU metrics, which stores them and which draws the charts. They are different tools at different steps.</p>
+  <p>The lesson names three tools for resource management and monitoring. Two of them chain together into a pipeline. Click each stage. <span class="src">From the video</span></p>
+  <div class="pipe" id="pipe"></div>
+  <div class="detail" id="pipeOut" aria-live="polite"></div>
+  <div class="lane"><b>Out-of-band lane</b><div class="chips"><span class="oob">Server or switch BMC</span><span class="oob">→ Redfish API (DMTF standard)</span><span class="oob">→ cluster manager or admin scripts</span></div></div>
+  <figcaption>The top row is the GPU telemetry path. DCGM Exporter, Prometheus and Grafana are from the video; the GPU and DCGM stages are added context. The out-of-band lane shows where Redfish fits.</figcaption>
+
+  <div class="def"><b>Definition: Redfish</b>A standard from the Distributed Management Task Force (DMTF) for simple, secure management of servers, networks, storage devices and other infrastructure. <span class="src">From the video</span><br>It is a web (RESTful) API, usually served by the device's baseboard management controller (BMC), so it works even when the operating system is down. <a class="tag" href="https://docs.nvidia.com/dgx/dgxb200-fw-update-guide/">Added context</a></div>
+  <div class="def"><b>Definition: DCGM Exporter</b>A tool built on the Go APIs of NVIDIA DCGM that gathers GPU metrics so you can understand workload behaviour or monitor GPUs in clusters. <span class="src">From the video</span> <a class="nu" href="#naming">Name update</a><br>It publishes the metrics on an HTTP endpoint (/metrics) for Prometheus to collect. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/gpu-telemetry/dcgm-exporter.html">Added context</a></div>
+  <div class="def"><b>Definition: Prometheus and Grafana</b><b>Prometheus</b> is an open-source monitoring system that collects ("scrapes") and stores metrics as time series. <b>Grafana</b> visualises time-series data as dashboards. They are used together. <span class="src">From the video</span></div>
+  <p class="small">The narration expands DCGM as "Datacenter GPU Management". NVIDIA's official name is <b>NVIDIA Data Center GPU Manager</b>. <a class="nu" href="#naming">Name update</a></p>
+
+  <div class="extra"><b>Added context: what sits behind DCGM Exporter</b>
+    <ul>
+      <li><b>NVIDIA DCGM (Data Center GPU Manager)</b> is NVIDIA's low-overhead suite for managing and monitoring GPUs in large Linux clusters: health checks, diagnostics, power management and telemetry. Admins reach it through the <b>dcgmi</b> command line or through DCGM Exporter for cluster-level monitoring. <a class="tag" href="https://developer.nvidia.com/dcgm">developer.nvidia.com</a></li>
+      <li>You install one exporter on each GPU node that Prometheus should monitor. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/gpu-telemetry/dcgm-exporter.html">DCGM docs</a></li>
+      <li>In Kubernetes, the <b>NVIDIA GPU Operator</b> installs DCGM Exporter automatically on every GPU worker node, together with the GPU driver, Container Toolkit, device plugin and MIG Manager. <a class="tag" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">GPU Operator docs</a></li>
+      <li>NVIDIA's cluster manager (BCM) integrates with Redfish-enabled devices for out-of-band management, hardware monitoring and configuration. <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/redfish">BCM docs</a></li>
+    </ul>
+  </div>
+  <p><b>Example:</b> an admin adds DCGM Exporter to each GPU node, points Prometheus at the nodes, and imports a GPU dashboard into Grafana. Now one screen shows GPU utilisation, memory use, temperature and power for every GPU, and Prometheus can raise an alert when a GPU runs hot. When a node stops answering on the network, the admin uses its BMC through Redfish to check power and hardware events and reboot it.</p>
+  <div class="tip"><b>Don't mix these up:</b> DCGM Exporter <b>exposes</b> GPU metrics; Prometheus <b>collects and stores</b> them; Grafana <b>shows</b> them. Redfish is not a GPU-metrics tool: it is a hardware-management standard for servers, storage and network devices.</div>
+</section>
+
+<!-- ================= WORKLOADS ================= -->
+<section id="workloads" data-nav="Workload management">
+  <h2>Workload management gets jobs onto GPUs; workload monitoring checks they use them well</h2>
+  <p class="why"><b>Why this matters:</b> GPUs are the most expensive resource in the building. A job that holds eight GPUs but barely uses them blocks other users and wastes money.</p>
+  <p>The speaker splits this pillar into two columns of tasks. <span class="src">From the video</span></p>
+  <div class="scroll"><table class="mm stack">
+    <thead><tr><th>Management (making jobs run)</th><th>Monitoring (checking how they run)</th></tr></thead>
+    <tbody>
+      <tr><td>Ensuring workloads have the resources they need: how many GPUs, how many CPU cores</td><td>Checking resource usage for jobs</td></tr>
+      <tr><td>Scheduling jobs onto compute nodes</td><td>Tracking GPU and CPU usage: are they properly utilised?</td></tr>
+      <tr><td>Ending jobs that have an issue</td><td>Tracking memory and disk (storage) usage</td></tr>
+      <tr><td>Restarting failed jobs</td><td>Checking job status, to return results or release resources back to the cluster</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>Redrawn from the course slide "Workload Management and Monitoring · Overview".</figcaption>
+
+  <h3>One job's life on the cluster</h3>
+  <div class="cycle">
+    <div><b>Request</b>The user asks for resources: e.g. 8 GPUs and 64 CPU cores.</div>
+    <div><b>Schedule</b>The workload manager queues the job and places it on nodes that have those resources free.</div>
+    <div><b>Run and watch</b>Monitoring tracks GPU, CPU, memory and disk use and job status.</div>
+    <div><b>Finish</b>Results go back to the user; the resources are released to the cluster.</div>
+  </div>
+  <div class="cycle" style="grid-template-columns:minmax(0,1fr)"><div class="fail"><b>If something goes wrong</b>A job with an issue may need to be stopped; a failed job may need to be restarted, ideally from its last checkpoint so work is not lost.</div></div>
+  <figcaption>Process drawn from the speaker's list of management and monitoring tasks. "Checkpoint" is explained in the Mission Control section.</figcaption>
+
+  <h3>Feel the cost of poor utilisation</h3>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="gN">GPUs allocated to jobs <span id="gNv"></span></label><input type="range" id="gN" min="8" max="1024" step="8" value="256"></div>
+      <div class="f"><label for="gU">Average GPU utilisation <span id="gUv"></span></label><input type="range" id="gU" min="5" max="100" step="5" value="45"></div>
+      <p class="small" style="margin:0">Illustrative arithmetic, not course figures: idle GPU-hours per day = GPUs × 24 × (1 − utilisation).</p>
+    </div>
+    <div>
+      <div class="small">Idle GPU-hours per day</div>
+      <div class="big r" id="gOut">0</div>
+      <div class="meter" aria-hidden="true"><i id="gBar"></i></div>
+      <div class="small" id="gNote"></div>
+    </div>
+  </div>
+  <p><b>Example:</b> monitoring shows a fine-tuning job has held 8 GPUs for six hours at about 10% utilisation, because its data loader cannot feed the GPUs fast enough. The admin tells the team, who fix the input pipeline and rerun on fewer GPUs, freeing the rest for the queue.</p>
+  <div class="tip"><b>Exam angle:</b> "Is the job using its GPUs efficiently?" is a <b>workload monitoring</b> question. "Is the GPU itself healthy (temperature, errors)?" is <b>resource monitoring</b>. Both may read the same DCGM metrics; the question's focus decides the pillar.</div>
+</section>
+
+<!-- ================= WORKLOAD TOOLS ================= -->
+<section id="wl-tools" data-nav="Kubernetes, Jupyter, Slurm">
+  <h2>Kubernetes runs containers, Jupyter is the notebook, Slurm queues batch jobs</h2>
+  <p class="why"><b>Why this matters:</b> "Which tool fits this workload?" is a classic scenario question. The three tools in the lesson do very different jobs.</p>
+  <p>Many workload tools also include some monitoring or share job metrics with other tools. The speaker names three of the most common. <span class="src">From the video</span></p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>What it is</th><th>Unit of work</th><th>Highlights from the lesson</th></tr></thead>
+    <tbody>
+      <tr><td><b>Kubernetes</b></td><td>Open-source tool that manages and orchestrates containerised workloads</td><td>Containers (pods)</td><td>Has operators that let it work with NVIDIA GPUs, share metrics with Prometheus, and integrate advanced schedulers such as NVIDIA Run:ai <a class="nu" href="#naming">Name update</a></td></tr>
+      <tr><td><b>Jupyter (JupyterLab)</b></td><td>Open-source web application for creating and sharing computational documents: code plus data visualisations</td><td>Interactive notebook sessions</td><td>Used by data scientists and ML professionals; can be launched and run inside containers</td></tr>
+      <tr><td><b>Slurm</b></td><td>Workload manager from SchedMD that simplifies resource sharing on large AI and HPC clusters</td><td>Batch and interactive jobs</td><td>Prioritises jobs, supports resource reservations and per-job quality of service (QoS) settings <a class="nu" href="#naming">Name update</a></td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>Built from the course slides "Workload Management and Monitoring · Tools".</figcaption>
+  <div class="cols">
+    <div class="card"><h4>Pick Kubernetes when…</h4><p>work is packaged as containers: inference services that must stay up and scale, microservices, MLOps pipelines, and many small teams sharing GPUs.</p></div>
+    <div class="card"><h4>Pick Slurm when…</h4><p>work is a queue of large batch jobs: multi-node training, HPC simulations, with priorities, reservations for a deadline and QoS per job.</p></div>
+    <div class="card"><h4>Add Jupyter when…</h4><p>data scientists need an interactive place to explore data and write code. It runs on top of a scheduler; it does not decide where jobs run.</p></div>
+  </div>
+  <div class="def"><b>Definition: operator (Kubernetes)</b>A Kubernetes extension that installs and manages a piece of software automatically. For example, the NVIDIA GPU Operator installs drivers and monitoring on GPU nodes so containers can use the GPUs.</div>
+  <div class="extra"><b>Added context: NVIDIA now owns two of these names</b>
+    <ul>
+      <li><b>NVIDIA Run:ai</b> is NVIDIA's Kubernetes-native AI workload and GPU orchestration platform. It replaces the default Kubernetes scheduler with an AI scheduler, adds team quotas and GPU fractioning. NVIDIA announced the acquisition of Run:ai in 2024; with NVIDIA Run:ai 3.0 the full platform is now open source (KAI Scheduler and related projects). <a class="tag" href="https://docs.nvidia.com/reference-architectures/nim-llm-runai-vanilla-kubernetes/systems-overview">NVIDIA docs</a> <a class="tag" href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">NVIDIA blog</a></li>
+      <li><b>SchedMD</b>, the developer of Slurm, was acquired by NVIDIA on 15 December 2025. NVIDIA says Slurm stays open-source and vendor-neutral. <a class="tag" href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">NVIDIA blog</a></li>
+      <li><b>Slinky</b>, also from SchedMD, runs and manages Slurm clusters inside Kubernetes, bridging the two worlds. <a class="tag" href="https://www.nvidia.com/en-us/software/slinky/">nvidia.com</a></li>
+    </ul>
+  </div>
+  <p class="small">Unit 14 (Orchestration and Scheduling) goes deeper into these tools. Here you only need what each one is for.</p>
+</section>
+
+<!-- ================= BCM ================= -->
+<section id="bcm" data-nav="Base Command Manager">
+  <h2>Base Command Manager does all three jobs from one place</h2>
+  <p class="why"><b>Why this matters:</b> the course's NVIDIA answer to "how do I provision, manage and monitor an AI data center?" is NVIDIA Base Command Manager (BCM). Know what it covers and why it beats stitching tools together.</p>
+  <div class="def"><b>Definition: NVIDIA Base Command Manager (BCM)</b>A comprehensive software system that handles provisioning, managing and monitoring an AI data center: infrastructure provisioning, user access and workload management, and resource monitoring. <span class="src">From the video</span> <a class="nu" href="#naming">Formerly Bright Cluster Manager</a></div>
+  <p>Without BCM, a team assembles its own toolchain from the tools in the last sections and keeps them in step. BCM puts the three pillars under one system. <span class="src">From the video</span></p>
+  <div class="vs">
+    <div class="side c"><h4>Do-it-yourself toolchain</h4>
+      <ul><li>Ansible or Foreman for provisioning, Terraform for cloud resources</li><li>Separate Redfish scripts, DCGM Exporter, Prometheus and Grafana</li><li>Slurm and Kubernetes installed and wired up by hand</li><li>Each tool has its own users, versions and upgrades</li></ul>
+      <h5>Risk</h5><ul><li>Nodes slowly end up different ("server drift"); more effort and more things to break</li></ul></div>
+    <div class="side g2"><h4>NVIDIA Base Command Manager</h4>
+      <ul><li>Installs the OS, sets up networking, security and DNS, and checks cluster integrity</li><li>Automates server management and updates, preventing server drift</li><li>Deploys Kubernetes, Slurm and other workload managers; streamlined JupyterLab setup</li><li>Built-in job monitoring and metrics for GPUs and other resources</li></ul>
+      <h5>Result</h5><ul><li>One system across the whole cluster lifecycle</li></ul></div>
+  </div>
+  <h3>What BCM does in each pillar</h3>
+  <div class="bmap">
+    <div><b>Infrastructure provisioning</b><ul><li>Installs the OS</li><li>Sets up networking, security and DNS</li><li>Ensures cluster integrity</li><li>Automates updates; prevents server drift</li></ul></div>
+    <div><b>User access and workload management</b><ul><li>Controls which users can access the cluster</li><li>Deploys Kubernetes, Slurm and other workload managers</li><li>Streamlined JupyterLab setup</li></ul></div>
+    <div><b>Resource monitoring</b><ul><li>Cluster and job monitoring</li><li>GPU metrics</li><li>Resource allocation, access control and chargeback options</li></ul></div>
+  </div>
+  <figcaption>Redrawn from the course slides "Base Command Manager · Overview".</figcaption>
+  <div class="def cpudef"><b>Definition: server drift (configuration drift)</b>When servers that started identical slowly end up with different packages, settings or versions because of one-off manual changes. Drift causes "works on node 3 but not node 7" problems. BCM avoids it by provisioning every node from managed images and pushing updates centrally.</div>
+
+  <h3>Three value propositions</h3>
+  <div class="cols c3">
+    <div class="card gc"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="14"/><path d="M19 11v16M23 14.5c-1-1.5-2.4-2-4-2-2.3 0-4 1.2-4 3s1.7 2.6 4 3 4 1.3 4 3.2-1.7 3-4 3c-1.8 0-3.3-.7-4.2-2.2"/></svg><h4>Accelerates time to value</h4><p>Simplifies infrastructure bring-up and workload provisioning, so data scientists get the resources they need quickly.</p></div>
+    <div class="card gc"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="14"/><path d="M12 19.5l5 5 9-11"/></svg><h4>Reduces complexity and effort</h4><p>Automates the management and operations of accelerated infrastructure.</p></div>
+    <div class="card gc"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="20" r="13"/><path d="M19 12v8l5 3M15 4h8"/></svg><h4>Enables agility</h4><p>Lets the infrastructure support many types of workload, with dynamic resource allocation based on business needs.</p></div>
+  </div>
+  <p class="small">The speaker adds that these benefit the whole AI team: IT, data scientists and line-of-business owners. <span class="src">From the video</span></p>
+  <p><b>Example:</b> a bank buys a 32-node GPU cluster. Instead of building its own toolchain, the IT team installs BCM on a head node. BCM network-boots and images every node, configures networking and DNS, deploys Slurm for the research group and Kubernetes plus JupyterLab for the data-science team, and shows GPU use per job, which finance uses for chargeback to each department.</p>
+  <div class="extra"><b>Added context: BCM today</b>
+    <ul>
+      <li>BCM is the product <b>formerly known as Bright Cluster Manager</b>. NVIDIA acquired Bright Computing in 2022, and BCM 10 merged Bright Cluster Manager into Base Command Manager. <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html">BCM 10 release notes</a></li>
+      <li>Admins work through <b>Base View</b> (the web GUI, with monitoring dashboards) or <b>cmsh</b> (the cluster management shell). <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-11-release-notes/overview.html">BCM 11 release notes</a></li>
+      <li>BCM is available free to use (without support), with standalone support, inside <b>NVIDIA AI Enterprise</b>, or inside <b>NVIDIA Mission Control</b>. <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-licensing-and-support/">BCM licensing</a></li>
+      <li>NVIDIA's product page calls BCM the standard for provisioning, managing and monitoring HPC and AI clusters, with support for Blackwell and Rubin architectures. <a class="tag" href="https://www.nvidia.com/en-us/data-center/base-command-manager/">nvidia.com</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Exam angle:</b> a scenario that wants "one tool to provision nodes, deploy Slurm or Kubernetes, and monitor GPUs" points to <b>Base Command Manager</b>. Don't pick a single open-source tool that covers only one pillar.</div>
+</section>
+
+<!-- ================= MISSION CONTROL ================= -->
+<section id="mission-control" data-nav="Mission Control">
+  <h2>Mission Control adds autonomy on top of BCM for AI factories</h2>
+  <p class="why"><b>Why this matters:</b> for large Blackwell-class AI factories, NVIDIA's answer moves from "manage the cluster" to "operate the factory with minimal human help". Know what Mission Control adds beyond BCM.</p>
+  <div class="def"><b>Definition: NVIDIA Mission Control</b>NVIDIA's software for operating AI factories: it covers developer workloads, infrastructure and facilities, delivering "the skills of a world-class operations team" as software. It is an integrated suite that includes NVIDIA Base Command Manager and NVIDIA Run:ai functionality for configuration, validation and operations. <span class="src">From the video</span></div>
+  <div class="def cpudef"><b>Definition: AI factory</b>NVIDIA's term for a data center built to produce AI at scale (training models and serving inference, measured in tokens produced), rather than to host general IT applications.</div>
+  <div class="nest" aria-label="What Mission Control contains">
+    <b>NVIDIA Mission Control</b>
+    <div class="nestg">
+      <div><b>Base Command Manager</b>Cluster management and provisioning; Slurm workloads</div>
+      <div><b>NVIDIA Run:ai</b>AI workload management and GPU orchestration on Kubernetes</div>
+      <div class="add"><b>UFM and NetQ</b>Network fabric management (added context)</div>
+      <div><b>Mission Control capabilities</b>Autonomous recovery, telemetry, validation, advanced cluster management</div>
+    </div>
+    <p class="plus">BCM and Run:ai are from the video. NVIDIA's docs also list UFM (Unified Fabric Manager) and NetQ in the Mission Control licence. <a class="tag" href="https://docs.nvidia.com/mission-control/index.html">Mission Control docs</a></p>
+  </div>
+
+  <h3>Five capability layers</h3>
+  <p class="small">Click a layer to see what it delivers. Outcomes marked with an asterisk are only supported on NVIDIA GB200 NVL72 and GB300 NVL72 systems, per the course slide.</p>
+  <div class="stk5">
+    <div class="stk" id="mcStk" aria-label="Mission Control layers"></div>
+    <div class="lout" id="mcOut" aria-live="polite"></div>
+  </div>
+  <figcaption>Redrawn from the course slide "NVIDIA Mission Control · Run models, automate the essentials".</figcaption>
+
+  <h3>How autonomous recovery works</h3>
+  <p>The video says Mission Control recovers from job and hardware failures on its own: it isolates the problem and uses built-in playbooks (runbooks) to recover. NVIDIA's technical blog fills in the loop. <span class="tag">Added context</span></p>
+  <div class="ring">
+    <div><b>Detect</b>Real-time health analysis, AI models and rules spot an anomaly in a running job.</div>
+    <div class="bad"><b>Isolate</b>The faulty node or GPU is taken out of the job's pool.</div>
+    <div><b>Restart</b>The job restarts from its last known good checkpoint on healthy hardware.</div>
+    <div><b>Diagnose</b>Diagnostics run on the sidelined hardware to find the root cause.</div>
+    <div><b>Repair and return</b>Automated playbooks try a repair and put healthy parts back in the node pool.</div>
+    <div class="bad"><b>Escalate</b>Parts that cannot recover are flagged for RMA (return for replacement) and a support ticket can be opened.</div>
+  </div>
+  <figcaption>Redrawn after NVIDIA's blog "Automating AI Factories with NVIDIA Mission Control", which describes checkpoints from the NVIDIA Resiliency Extension (NVRx). <a class="tag" href="https://developer.nvidia.com/blog/automating-ai-factory-operations-with-nvidia-mission-control/">NVIDIA blog</a></figcaption>
+  <div class="def"><b>Definition: checkpoint</b>A saved snapshot of a training job's state (model weights, optimiser state, progress) written at intervals. If the job fails, it restarts from the last checkpoint instead of from the beginning, so days of GPU time are not lost.</div>
+
+  <h3>Who gets what</h3>
+  <div class="seg" id="audSeg" role="group" aria-label="Audience"></div>
+  <div class="panel" id="audOut" aria-live="polite"></div>
+
+  <p><b>Example:</b> a training run on 1,000+ GPUs of GB200 NVL72 racks hits a GPU fault at 2 a.m. Without automation, the job dies and someone has to find the bad node, drain it and resubmit in the morning. With Mission Control, the recovery engine isolates the node, restarts the job from the last checkpoint on healthy hardware within minutes, runs diagnostics on the sidelined node, and opens a ticket if it needs replacing. The on-call engineer reads about it at breakfast.</p>
+  <div class="extra"><b>Added context: Mission Control in late 2026</b>
+    <ul>
+      <li>NVIDIA announced Mission Control at GTC 2025 as a unified operations and orchestration platform for AI data centers. <a class="tag" href="https://blogs.nvidia.com/blog/mission-control-software/">NVIDIA blog</a></li>
+      <li>It is now listed as recommended software for DGX B200/B300, GB200/GB300 NVL72, Rubin NVL8 and Vera Rubin NVL72 systems, so it is no longer Blackwell-only. <a class="tag" href="https://docs.nvidia.com/mission-control/index.html">Mission Control docs</a></li>
+      <li>Mission Control is the standard software for every DGX SuperPOD with DGX B200. <a class="tag" href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/dgx-software.html">SuperPOD RA</a></li>
+      <li>Nice to know, low exam yield: Mission Control 3.0 adds power profiles (such as MAX-P and MAX-Q) that make power a scheduling input. <a class="tag" href="https://developer.nvidia.com/blog/accelerate-token-production-in-ai-factories-using-unified-services-and-real-time-ai/">NVIDIA blog</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Exam angle:</b> BCM = cluster management (provision, manage, monitor). Mission Control = BCM + Run:ai + autonomous recovery, validation, telemetry and facility integration for AI factories. If the scenario stresses <b>automatic job recovery without manual intervention</b> or <b>AI factory / GB200 NVL72 operations</b>, the best answer is Mission Control.</div>
+</section>
+
+<!-- ================= NAMING ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: four names moved, two slips in the narration</h2>
+  <p class="why"><b>Why this matters:</b> the exam may use the name from when it was written, and distractors may use an old or misspelled name. Recognise both.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed and when</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>"Datacenter GPU Management (DCGM)"</td><td><b>NVIDIA Data Center GPU Manager (DCGM)</b>; tool: DCGM Exporter</td><td>Narration slip only; the product is unchanged. <a class="tag" href="https://developer.nvidia.com/dcgm">source</a></td><td>Recognise "DCGM" and "Data Center GPU Manager".</td></tr>
+      <tr><td>"Run.ai" (Kubernetes slide narration)</td><td><b>NVIDIA Run:ai</b></td><td>NVIDIA announced the acquisition in 2024; now part of Mission Control and, since Run:ai 3.0 (2026), open source. <a class="tag" href="https://blogs.nvidia.com/blog/runai/">source</a> <a class="tag" href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">source</a></td><td>Accept "Run:ai" or "NVIDIA Run:ai".</td></tr>
+      <tr><td>"Slurm … created by SchedMD"</td><td>Slurm, developed by <b>SchedMD, now part of NVIDIA</b></td><td>NVIDIA acquired SchedMD on 15 Dec 2025; Slurm stays open-source and vendor-neutral. <a class="tag" href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">source</a></td><td>Exam items may predate this; "open-source workload manager" is still correct.</td></tr>
+      <tr><td>"NVIDIA Base Command Manager (BCM)"</td><td>Current name. <b>Formerly Bright Cluster Manager</b></td><td>Renamed and merged in BCM 10 (2023), after NVIDIA acquired Bright Computing in 2022. <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html">source</a></td><td>Recognise both; "Bright" may appear in older material.</td></tr>
+      <tr><td>"NVIDIA Mission Control … powers NVIDIA Blackwell data centers"</td><td>Current name; scope widened</td><td>Now recommended for DGX B200/B300, GB200/GB300 NVL72 and Vera Rubin NVL72; licence also includes UFM and NetQ. <a class="tag" href="https://docs.nvidia.com/mission-control/index.html">source</a></td><td>The video's description is still right for the exam.</td></tr>
+      <tr><td>"Intelligent Job Restart"</td><td>NVIDIA's docs call it the <b>autonomous recovery engine</b> (job recovery and hardware recovery)</td><td>Could not verify "Intelligent Job Restart" as an official feature name on NVIDIA's sites. <a class="tag" href="https://developer.nvidia.com/blog/automating-ai-factory-operations-with-nvidia-mission-control/">source</a></td><td>Recognise "autonomous recovery" and "automatic job restart" as the same idea.</td></tr>
+      <tr><td>"Ormin" (transcript)</td><td><b>Foreman</b> (as on the slide)</td><td>Transcript error. Foreman is an open-source project, not an NVIDIA product, so it was not checked on NVIDIA's sites.</td><td>Know it as a server-lifecycle provisioning tool.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>AI infrastructure management has three pillars: <b>infrastructure provisioning</b>, <b>resource management and monitoring</b>, and <b>workload management and monitoring</b>.</div></div>
+    <div class="take"><div><b>Provisioning</b> sets up and configures installed hardware: decide the correct firmware and software versions, download them, then update OS, GPU and network drivers, management tools, applications and firmware.</div></div>
+    <div class="take"><div><b>Ansible</b> (automation), <b>Terraform</b> (infrastructure as code, cloud and on-prem) and <b>Foreman</b> (server lifecycle) are provisioning tools, not schedulers.</div></div>
+    <div class="take"><div>Resource monitoring covers <b>compute nodes</b> (system and GPU health), the <b>network</b> (congestion, bandwidth, connectivity) and <b>other components</b> (disk space, management-node health); management acts on it with patches, firmware, drivers, cable swaps and user access.</div></div>
+    <div class="take"><div><b>Redfish</b> is a DMTF standard for managing servers, storage and network devices; <b>DCGM Exporter</b> exposes NVIDIA GPU metrics; <b>Prometheus</b> collects and stores metrics; <b>Grafana</b> visualises them.</div></div>
+    <div class="take"><div>Workload management gives jobs the GPUs and CPU cores they need, schedules, ends and restarts them; workload monitoring checks <b>utilisation efficiency</b>, memory and storage use, and job status.</div></div>
+    <div class="take"><div><b>Kubernetes</b> orchestrates containers (and can use NVIDIA Run:ai), <b>Jupyter</b> is an interactive notebook app, and <b>Slurm</b> schedules batch and interactive jobs with priorities, reservations and per-job QoS.</div></div>
+    <div class="take"><div><b>NVIDIA Base Command Manager</b> (formerly Bright Cluster Manager) handles provisioning, user access and workload management, and resource monitoring in one system; it deploys Kubernetes, Slurm and JupyterLab and prevents server drift.</div></div>
+    <div class="take"><div>BCM's value: <b>accelerates time to value</b>, <b>reduces complexity and effort</b>, <b>enables agility</b>.</div></div>
+    <div class="take"><div><b>NVIDIA Mission Control</b> includes BCM and Run:ai and adds an <b>autonomous recovery engine</b>, telemetry and observability, validation and diagnostics, and advanced cluster management for AI factories such as GB200 NVL72.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <h3>Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Describe AI data center management and monitoring essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#pillars">Three pillars</a>, <a href="#provisioning">Provisioning</a>, <a href="#resources">Resource monitoring</a>, <a href="#workloads">Workload management</a></td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#bcm">Base Command Manager</a>, <a href="#mission-control">Mission Control</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Articulate the key measures and criteria related to monitoring GPUs. <span class="small">(AI Operations, 22%)</span></td><td><a href="#telemetry">Monitoring tools</a>, <a href="#workloads">Workload management</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#wl-tools">Kubernetes, Jupyter, Slurm</a></td><td>Choose for a scenario</td><td>Medium</td></tr>
+      <tr><td>Describe the NVIDIA software stack used in an AI environment. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#bcm">BCM</a>, <a href="#mission-control">Mission Control</a> (management layer of the stack)</td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. <span class="small">(AI Infrastructure, 40%)</span></td><td><a href="#resources">Resource monitoring</a> (compute, network, storage, management nodes)</td><td>Recognise</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given a task (update firmware, watch a link, restart a job), can you identify which of the <b>three pillars</b> it belongs to?</li>
+    <li>Given a monitoring need, can you pick the right tool in the chain: <b>DCGM Exporter → Prometheus → Grafana</b>, or <b>Redfish</b> for hardware?</li>
+    <li>Given a workload (containers vs batch training vs notebooks), can you pick <b>Kubernetes, Slurm or Jupyter</b>?</li>
+    <li>Given an organisation's goals, can you choose <b>Base Command Manager</b> (one tool for cluster lifecycle) or <b>Mission Control</b> (autonomous AI factory operations)?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> Go APIs behind DCGM Exporter; the GB200/GB300-only asterisks on the Mission Control slide; Base View vs cmsh; Mission Control 3.0 power profiles; BCM licensing options.</p>
+
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>"set up new hardware", "correct firmware and driver versions"</td><td>Infrastructure provisioning</td></tr>
+      <tr><td>"infrastructure as code", "define cloud and on-prem resources"</td><td>Terraform</td></tr>
+      <tr><td>"playbooks", "configure systems and deploy software from the command line"</td><td>Ansible</td></tr>
+      <tr><td>"DMTF", "BMC", "out-of-band", "standard API for servers, storage, network"</td><td>Redfish</td></tr>
+      <tr><td>"GPU metrics for Prometheus", "workload behaviour of GPUs in clusters"</td><td>DCGM Exporter</td></tr>
+      <tr><td>"visualise time-series data", "dashboards"</td><td>Grafana (Prometheus stores the data)</td></tr>
+      <tr><td>"containerised workloads", "operators"</td><td>Kubernetes (+ NVIDIA Run:ai for AI scheduling)</td></tr>
+      <tr><td>"batch jobs", "priorities", "reservations", "per-job QoS", "HPC"</td><td>Slurm</td></tr>
+      <tr><td>"one system to provision, manage and monitor", "prevent server drift"</td><td>NVIDIA Base Command Manager</td></tr>
+      <tr><td>"AI factory", "autonomous recovery", "GB200 NVL72", "liquid-cooling events / building management"</td><td>NVIDIA Mission Control</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Likely question patterns</h3>
+  <ul>
+    <li><b>Scenario-choice:</b> "An enterprise wants a single NVIDIA tool to provision its DGX nodes, deploy Slurm and monitor GPU usage. Which should it use?"</li>
+    <li><b>Which component is responsible:</b> "Which tool exposes NVIDIA GPU telemetry in a format Prometheus can collect?"</li>
+    <li><b>Compare/contrast:</b> "Which statement best describes the difference between Kubernetes and Slurm?"</li>
+    <li><b>Order the steps:</b> "Put the provisioning steps in order: download firmware, determine versions, update systems, run workloads."</li>
+    <li><b>Best practice:</b> "Monitoring shows a degrading link between a node and its switch. What is the most appropriate action?"</li>
+  </ul>
+
+  <div class="vs">
+    <div class="side c"><h4>Memorise</h4><ul>
+      <li>The three pillar names</li>
+      <li>Ansible, Terraform, Foreman = provisioning</li>
+      <li>Redfish = DMTF hardware management standard</li>
+      <li>DCGM Exporter → Prometheus → Grafana</li>
+      <li>Kubernetes = containers; Slurm = batch, priorities, reservations, QoS; Jupyter = notebooks</li>
+      <li>BCM's three value propositions</li>
+      <li>Mission Control includes BCM + Run:ai</li>
+    </ul></div>
+    <div class="side g2"><h4>Understand</h4><ul>
+      <li>Why correct versions depend on the whole data center and the workload</li>
+      <li>Why monitoring and management go hand in hand</li>
+      <li>Why GPU utilisation efficiency matters (cost, queue times)</li>
+      <li>Why one integrated tool beats a stitched toolchain (drift, effort, agility)</li>
+      <li>Why autonomous recovery matters at AI-factory scale (failures become routine)</li>
+    </ul></div>
+  </div>
+
+  <h3>Connections</h3>
+  <p><b>Builds on:</b> L06.1 Data Center and Cloud, L07 compute platforms (DGX, GB200 NVL72), L08 networking (cables, fabrics), L09.1 Storage for AI, L11.1 Reference Architectures (DGX SuperPOD runs BCM / Mission Control), and L12 cloud (Terraform defines cloud resources).<br><b>Reappears in:</b> Unit 14 Orchestration and Scheduling (Kubernetes, Slurm, Run:ai in depth), the GPU monitoring objective (which metrics matter), and virtualisation of accelerated infrastructure.</p>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="small">Eight traps. Try each quick check before you reveal it.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
+  <div class="btns"><button class="btn ghost" id="qShuf">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="panel final" id="final" aria-live="polite"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. Slurm" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 13 video "AI Data Center Management and Monitoring" and its slides. Added context comes only from NVIDIA sites, checked on 3 Dec 2026. The exam objectives on this page match the official NCA-AIIO page.</p>
+  <ol class="src-list" id="srcList"></ol>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PIL=['Infrastructure provisioning','Resource management and monitoring','Workload management and monitoring'];
+
+/* ---------- hero router ---------- */
+const SC=[
+ {t:"A new rack of GPU servers has been racked and cabled",p:0,h:"Provision it before anyone uses it",w:"Firmware and software versions on each new node; whether they match the rest of the cluster",d:"Pick correct versions, download them, update firmware, OS, GPU and network drivers, management tools",tl:"Ansible, Terraform, Foreman; Redfish for out-of-band firmware",nv:"BCM images every node from a managed image and keeps them identical. Mission Control adds enhanced provisioning for GB200 NVL72 racks."},
+ {t:"One GPU's temperature and error count keep rising",p:1,h:"A compute-node health problem",w:"GPU health metrics: temperature, errors, power",d:"Drain the node, run diagnostics, replace the failing component",tl:"DCGM Exporter → Prometheus (alert) → Grafana",nv:"BCM shows GPU metrics and health. Mission Control's recovery engine isolates the GPU, diagnoses it and flags it for RMA if needed."},
+ {t:"A link between a node and its switch keeps dropping packets",p:1,h:"A network problem",w:"Congestion, bandwidth, connection quality and connectivity",d:"Replace the degrading cable; later, upgrade topology or bandwidth if the workload grew",tl:"Network monitoring feeding Prometheus and Grafana; switch management",nv:"Mission Control collects fabric telemetry from InfiniBand, Ethernet and NVLink switches in one place (added context)."},
+ {t:"Shared storage is 92% full and the head node is slow",p:1,h:"Other cluster components need attention",w:"Disk space usage, file systems, management-node health",d:"Free or add capacity; update the management node's software",tl:"Prometheus and Grafana dashboards",nv:"BCM monitors the head node and storage alongside compute nodes."},
+ {t:"A security patch for the OS and a driver fix are released",p:1,h:"Routine resource management",w:"Which nodes are on which versions",d:"Patch and update the OS on every node, update drivers, keep firmware current",tl:"Ansible playbooks or a cluster manager",nv:"BCM pushes updates from the head node and prevents server drift."},
+ {t:"A 512-GPU training job crashed at 3 a.m. after a node failed",p:2,h:"A failed job must be restarted",w:"Job status; which node failed",d:"Restart the failed job, ideally from its last checkpoint, on healthy nodes",tl:"Slurm or Kubernetes for rescheduling",nv:"Mission Control's autonomous recovery engine isolates the node and restarts the job from the last checkpoint without manual work."},
+ {t:"Teams wait days for GPUs, yet some jobs sit at 10% GPU use",p:2,h:"Scheduling and efficiency",w:"GPU and CPU utilisation per job; queue times",d:"Right-size requests, schedule fairly with priorities and quotas, release idle resources",tl:"Slurm (priorities, reservations, QoS); Kubernetes with NVIDIA Run:ai",nv:"BCM reports per-job GPU metrics and chargeback. Mission Control includes Run:ai for higher GPU utilisation."},
+ {t:"A new data scientist needs a notebook with GPU access today",p:2,h:"Give users the tools they need",w:"That the user is authorised and the session gets its GPUs",d:"Grant cluster access; launch JupyterLab in a container on a GPU node",tl:"Jupyter on Kubernetes or Slurm",nv:"BCM handles user access and offers streamlined JupyterLab setup."}
+];
+let sci=0;
+const scns=$('#scns');
+scns.innerHTML=SC.map((s,i)=>`<button class="scn" data-i="${i}" aria-pressed="false">${esc(s.t)}</button>`).join('');
+const showSc=i=>{sci=i;const s=SC[i];
+  scns.querySelectorAll('.scn').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#rout').innerHTML=`<div class="pil3">${PIL.map((p,j)=>`<div class="${j===s.p?'on':''}">${esc(p)}</div>`).join('')}</div><h4>${esc(s.h)}</h4><dl><dt>Watch</dt><dd>${esc(s.w)}</dd><dt>Do</dt><dd>${esc(s.d)}</dd><dt>Tools in the lesson</dt><dd>${esc(s.tl)}</dd><dt>NVIDIA platform</dt><dd class="nv">${esc(s.nv)}</dd></dl>`};
+scns.addEventListener('click',e=>{const b=e.target.closest('.scn');if(b)showSc(+b.dataset.i)});
+showSc(0);
+
+/* ---------- provisioning stepper ---------- */
+const PV=[
+ ["Hardware installed","On-prem or procured in the cloud","The servers, switches and storage are racked, cabled and powered, or the cloud instances exist. Nothing has been configured yet, and what shipped may not be the latest or correct version."],
+ ["Decide versions","Match the data center and workloads","Work out the correct software and firmware versions. They depend on the other components in the data center (everything must work together) and on what the workloads need."],
+ ["Download","Retrieve firmware and software","Download the chosen firmware packages, OS images, drivers and tools, ready to apply to every system."],
+ ["Update systems","OS, drivers, tools, apps, firmware","Update the operating system, GPU drivers, networking drivers, management tools and any applications on servers, switches and storage. Update hardware firmware too."],
+ ["Ready for workloads","Hand over to the scheduler","Compute nodes, GPUs, storage and networking are now ready for workloads to run. From here, resource and workload management take over."]
+];
+const pf=$('#provFlow');
+pf.innerHTML=PV.map((s,i)=>`<button class="box" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('');
+const showPv=i=>{pf.querySelectorAll('.box').forEach((b,j)=>{b.classList.toggle('hot',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#provOut').innerHTML=`<h4>Step ${i+1}: ${esc(PV[i][0])}</h4><p style="margin:0">${esc(PV[i][2])}</p>`};
+pf.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showPv(+b.dataset.i)});
+showPv(1);
+
+/* ---------- resource tabs ---------- */
+const RS=[
+ ["Compute nodes",["Overall system health of each node","GPU and CPU metrics"],["Patch and update software and the OS for security flaws","Update firmware so hardware works well","Install drivers for new devices; update existing drivers","Replace failing components"]],
+ ["Networking",["Congestion","Bandwidth","Connection quality and connectivity across the network"],["Replace bad or degrading cables, fix lost connections","Upgrade topology or bandwidth as workloads change or the cluster grows","Update switch firmware and software"]],
+ ["Other cluster components",["Disk space usage and file systems (storage)","Health of management nodes"],["Keep the OS and software on management nodes updated","Keep cloud and on-prem tools (software stack) in sync","Make sure the right users are authorised and can access the cluster"]]
+];
+const rseg=$('#resSeg');
+rseg.innerHTML=RS.map((r,i)=>`<button data-i="${i}" aria-pressed="false">${esc(r[0])}</button>`).join('');
+const showRs=i=>{rseg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const r=RS[i];$('#resOut').innerHTML=`<div class="side c"><h4>Monitor</h4><ul>${r[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="side g2"><h4>Manage</h4><ul>${r[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`};
+rseg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showRs(+b.dataset.i)});
+showRs(0);
+
+/* ---------- telemetry pipe ---------- */
+const PP=[
+ ["GPU + driver","Source of the numbers","Every NVIDIA GPU reports utilisation, memory use, temperature, power, clocks and error counters through its driver.","Added context"],
+ ["DCGM","NVIDIA Data Center GPU Manager","NVIDIA's suite for managing and monitoring GPUs in clusters: health checks, diagnostics, power management and telemetry APIs.","Added context"],
+ ["DCGM Exporter","Exposes metrics","Built on the Go APIs of NVIDIA DCGM. Gathers GPU metrics so you can understand workload behaviour or monitor GPUs in clusters, and hands them to Prometheus.","From the video"],
+ ["Prometheus","Collects and stores","Open-source monitoring system. Scrapes the /metrics endpoints on a schedule and stores the values as time series; can raise alerts.","From the video"],
+ ["Grafana","Visualises","Draws time-series data as dashboards: GPU utilisation per node, temperature trends, memory use per job.","From the video"]
+];
+const pp=$('#pipe');
+pp.innerHTML=PP.map((s,i)=>`${i?'<div class="arr" aria-hidden="true">→</div>':''}<button class="box" data-i="${i}" aria-pressed="false"><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('');
+const showPp=i=>{pp.querySelectorAll('.box').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('hot',on);b.setAttribute('aria-pressed',on)});
+  const s=PP[i];$('#pipeOut').innerHTML=`<h4>${esc(s[0])}</h4><p style="margin:0">${esc(s[2])} ${s[3]==='Added context'?'<span class="tag">Added context</span>':'<span class="src">From the video</span>'}</p>`};
+pp.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showPp(+b.dataset.i)});
+showPp(2);
+
+/* ---------- utilisation calculator ---------- */
+const gN=$('#gN'),gU=$('#gU');
+const calc=()=>{const n=+gN.value,u=+gU.value/100,idle=Math.round(n*24*(1-u));
+  $('#gNv').textContent=n;$('#gUv').textContent=Math.round(u*100)+'%';
+  $('#gOut').textContent=idle.toLocaleString('en-GB');
+  $('#gBar').style.width=((1-u)*100)+'%';
+  $('#gNote').textContent=`That is the same as ${Math.round(n*(1-u)).toLocaleString('en-GB')} of your ${n} GPUs switched off all day. Workload monitoring is how you find it.`};
+gN.addEventListener('input',calc);gU.addEventListener('input',calc);calc();
+
+/* ---------- Mission Control layers ---------- */
+const MC=[
+ ["AI workload management","NVIDIA Run:ai for Kubernetes · Base Command Manager for Slurm","Boost utilisation with seamless workload orchestration tools","",""],
+ ["Autonomous recovery engine","Job recovery · Hardware recovery","Automatically detect and isolate problems for faster job restarts","Recover isolated hardware back into the node pool with intelligent runbooks",""],
+ ["Telemetry and observability","Cluster-wide telemetry","Customise dashboards in Grafana with access to cluster-wide telemetry","Monitor KPIs with preconfigured dashboards built into Base View",""],
+ ["Validation and diagnostics","Health checks","Check system health with on-demand health checks throughout the cluster lifecycle","Improve control for liquid-cooling events with building management system integration","*"],
+ ["Advanced cluster management","Firmware automation · Inventory management · Advanced provisioning · Virtual rack manager · Power optimisations","Effortlessly scale, manage and optimise dozens to thousands of nodes","Simplify cluster provisioning with standardised APIs and inventory visualisations","*"]
+];
+const mst=$('#mcStk');
+mst.innerHTML=MC.map((m,i)=>`<button class="lyr" data-i="${i}" aria-pressed="false"><b>${esc(m[0])}</b><small>${esc(m[1])}</small></button>`).join('');
+const showMc=i=>{mst.querySelectorAll('.lyr').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const m=MC[i];$('#mcOut').innerHTML=`<h4>${esc(m[0])}</h4><p class="small" style="margin:0 0 6px">${esc(m[1])}</p><div class="step2"><div>${esc(m[2])}</div>${m[3]?`<div class="arr" aria-hidden="true">→</div><div class="st">${esc(m[3])}${m[4]?' *':''}</div>`:''}</div>${m[4]?'<p class="note">* Only supported on NVIDIA GB200 NVL72 and GB300 NVL72 systems (course slide).</p>':''}<p class="note" style="margin:0">From the course slide. Base View is BCM's web interface.</p>`};
+mst.addEventListener('click',e=>{const b=e.target.closest('.lyr');if(b)showMc(+b.dataset.i)});
+showMc(1);
+
+/* ---------- audiences ---------- */
+const AU=[
+ ["AI practitioners",["Access the compute they need","Orchestrate and manage workloads for model development, training and inference","Tune GPU performance for different workload types","Autonomous job recovery: hardware failures don't need manual intervention, so developers can stay productive"]],
+ ["Enterprise IT",["Track critical performance indicators with telemetry data","Easy-to-set-up dashboards","Run on-demand health checks to validate cluster performance","Simplify deploying and operating AI factories across the whole cluster lifecycle"]]
+];
+const aseg=$('#audSeg');
+aseg.innerHTML=AU.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${esc(a[0])}</button>`).join('');
+const showAu=i=>{aseg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#audOut').innerHTML=`<h4>${esc(AU[i][0])} get…</h4><ul style="margin:0;padding-left:20px">${AU[i][1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">From the video.</p>`};
+aseg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAu(+b.dataset.i)});
+showAu(0);
+
+/* ---------- traps ---------- */
+const TR=[
+ ["Base Command Manager vs Base Command Platform","\"Base Command Platform provisions and monitors our on-prem cluster.\"","Both start with 'Base Command' and both come from NVIDIA.","BCM (Manager) is the cluster manager: provisioning, workload managers, monitoring. Base Command Platform is a separate NVIDIA AI-development and job-workflow service tied to NGC, which NVIDIA describes as deployable on top of a cluster that BCM provisions.","Manager = runs the cluster. Platform = where AI teams run their work.","Which one installs the OS on new nodes?","Base Command Manager."],
+ ["DCGM Exporter, Prometheus and Grafana are not interchangeable","\"Grafana collects GPU metrics from each node.\"","All three appear together on dashboards and in the same sentence.","Each is one step: DCGM Exporter exposes GPU metrics, Prometheus scrapes and stores them, Grafana visualises them.","Exposes → stores → shows.","Which tool stores the time-series data?","Prometheus."],
+ ["BCM alone vs Mission Control","\"BCM automatically restarts failed training jobs and isolates bad hardware.\"","Mission Control is built on BCM, so the features blur.","BCM provisions, manages and monitors. The autonomous recovery engine, validation and diagnostics, and AI-factory features belong to Mission Control (which includes BCM and Run:ai).","Need autonomy at AI-factory scale → Mission Control. Need one cluster manager → BCM.","A customer wants failed jobs restarted with no manual intervention. BEST answer?","NVIDIA Mission Control."],
+ ["Provisioning tools are not schedulers","\"Use Terraform to queue training jobs by priority.\"","Terraform and Ansible are famous automation tools, so they sound like they run everything.","Ansible, Terraform and Foreman set up and configure systems. Getting jobs onto GPUs is workload management: Slurm, Kubernetes, Run:ai.","Builds the stage vs runs the show.","Which tool reserves nodes for a deadline: Ansible or Slurm?","Slurm."],
+ ["Kubernetes vs Slurm: possible vs best","\"Slurm is the best choice for a scalable containerised inference service.\"","Both can schedule GPU work, and both are used for AI.","Kubernetes is built for containers and long-running services; Slurm for queues of batch and interactive jobs with priorities, reservations and QoS. Pick by workload shape.","Containers and services → Kubernetes. Batch jobs and HPC-style queues → Slurm.","A team runs nightly multi-node training jobs with priorities. Best fit?","Slurm."],
+ ["Jupyter is not a scheduler","\"JupyterLab decides which node each job runs on.\"","The video lists Jupyter among 'workload management tools'.","Jupyter is an interactive notebook web app for writing code and visualising data. It runs inside containers or on nodes that a scheduler (Kubernetes or Slurm) provides. This is a simplification in the video.","Jupyter = where you write code. Scheduler = where it runs.","Who places the notebook's container on a GPU node?","The scheduler, e.g. Kubernetes."],
+ ["Redfish is not a GPU-metrics tool","\"Use Redfish to measure GPU utilisation per training job.\"","Redfish appears on the same 'monitoring tools' slide as DCGM Exporter.","Redfish is a DMTF standard API for managing servers, storage and network hardware, often out-of-band through the BMC. Per-job GPU utilisation comes from DCGM/DCGM Exporter.","Hardware box (power, firmware, sensors) → Redfish. GPU workload behaviour → DCGM.","Which standard lets you update firmware through the BMC while the OS is down?","Redfish."],
+ ["Old and acquired names as distractors","\"Bright Cluster Manager and NVIDIA Base Command Manager are competing products.\"","Older documents still use Bright, Run.ai and 'SchedMD's Slurm'.","Bright Cluster Manager became BCM (version 10). Run:ai is now NVIDIA Run:ai. SchedMD is now part of NVIDIA, and Slurm remains open source.","A renamed product is the same product, not an alternative.","Is Slurm still open source after NVIDIA bought SchedMD?","Yes: NVIDIA says it stays open-source and vendor-neutral."]
+];
+$('#trapBox').innerHTML=TR.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4><div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div><div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div><div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div><div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div><details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:"New GPU servers have been installed. Before any job runs, the team must decide the correct firmware and driver versions and update every system. Which management concept is this?",o:["Infrastructure provisioning","Resource monitoring","Workload management","Workload monitoring"],a:0,w:["Right: provisioning sets up and configures installed hardware, including firmware, OS and drivers.","Resource monitoring collects metrics from running systems; it does not set new hardware up.","Workload management gets users' jobs onto resources; the nodes are not ready yet.","Workload monitoring checks how jobs use resources; no jobs are running yet."],s:"provisioning",t:"AI Operations · management and monitoring essentials",k:"Recall"},
+ {q:"An admin wants per-GPU utilisation, memory and temperature from every node to appear on Grafana dashboards. Which component makes the GPU metrics available for Prometheus to collect?",o:["Grafana","Redfish","DCGM Exporter","Terraform"],a:2,w:["Grafana visualises data that Prometheus already stores; it does not expose GPU metrics.","Redfish manages server hardware through the BMC; it is not the GPU telemetry path to Prometheus.","Right: DCGM Exporter, built on NVIDIA DCGM, exposes GPU metrics at a /metrics endpoint for Prometheus.","Terraform defines infrastructure as code; it has nothing to do with metrics."],s:"telemetry",t:"AI Operations · monitoring GPUs",k:"Scenario · trap"},
+ {q:"A research group shares a large cluster for multi-node training runs. They need job priorities, a node reservation for a conference deadline, and quality-of-service settings per job. Which tool fits best?",o:["JupyterLab","Slurm","Foreman","Prometheus"],a:1,w:["JupyterLab is an interactive notebook environment; it does not prioritise or reserve resources.","Right: Slurm runs batch and interactive jobs, prioritises them, and supports reservations and per-job QoS.","Foreman manages server lifecycle and provisioning, not job queues.","Prometheus stores metrics; it does not schedule jobs."],s:"wl-tools",t:"AI Operations · orchestration and scheduling",k:"Scenario"},
+ {q:"A company runs containerised inference microservices and wants GPU-aware scheduling with quotas for different teams. Which combination is the most appropriate?",o:["Slurm with per-job QoS","Prometheus with Grafana","Ansible playbooks","Kubernetes with NVIDIA Run:ai"],a:3,w:["Slurm can schedule GPU work, but it is built around batch job queues, not containerised services. Possible, not best.","These monitor and visualise; they don't schedule workloads.","Ansible configures systems; it does not schedule containers.","Right: Kubernetes orchestrates containers, and NVIDIA Run:ai adds an AI scheduler with team quotas and GPU sharing."],s:"wl-tools",t:"AI Operations · orchestration and scheduling",k:"Scenario · trap"},
+ {q:"Which statement about NVIDIA Base Command Manager is correct?",o:["It provisions, manages and monitors clusters, and can deploy Kubernetes, Slurm and JupyterLab","It is the open-source scheduler developed by SchedMD","It is a GPU telemetry library that exposes metrics to Prometheus","It is a cloud-only AI development service that replaces cluster managers"],a:0,w:["Right: BCM covers infrastructure provisioning, user access and workload management, and resource monitoring, and deploys workload managers.","That describes Slurm, which BCM can deploy.","That describes DCGM / DCGM Exporter.","That confuses BCM with Base Command Platform; BCM is the cluster manager itself."],s:"bcm",t:"Essential AI Knowledge · purpose of NVIDIA solutions",k:"Recall · trap"},
+ {q:"An enterprise is building an AI factory on GB200 NVL72 racks. It wants failed training jobs restarted automatically, faulty nodes isolated without manual work, and liquid-cooling events tied into its building management system. Which NVIDIA software is the BEST fit?",o:["NVIDIA Base Command Manager on its own","NVIDIA Mission Control","Prometheus with Grafana","Ansible with Terraform"],a:1,w:["BCM provides cluster management and is part of the answer, but autonomous recovery and BMS integration are Mission Control capabilities.","Right: Mission Control includes BCM and Run:ai and adds the autonomous recovery engine and, on GB200/GB300 NVL72, building-management integration.","These only monitor and visualise; they cannot recover jobs.","These provision and configure; they don't recover jobs or handle cooling events."],s:"mission-control",t:"Essential AI Knowledge · purpose of NVIDIA solutions",k:"Scenario · trap"},
+ {q:"Monitoring shows a job has held 8 GPUs for six hours at about 10% average GPU utilisation. Which activity surfaced this, and what is a sensible next step?",o:["Infrastructure provisioning; reflash the GPU firmware","Resource management; replace the 8 GPUs","Workload monitoring; investigate the job and right-size or release its resources","Facility monitoring; add cooling capacity"],a:2,w:["Firmware is not the issue; the GPUs are healthy but under-used.","Nothing indicates failing hardware; replacing GPUs wastes money.","Right: checking whether jobs use their GPUs efficiently is workload monitoring; fix the job or free the GPUs.","Low utilisation means less heat, not a cooling problem."],s:"workloads",t:"AI Operations · monitoring GPUs",k:"Scenario"},
+ {q:"BCM 'automates server management and updates, preventing server drift'. What is server drift?",o:["GPUs losing clock speed as they heat up","Nodes gradually ending up with different software and configuration","Jobs migrating between nodes during a run","Network latency rising as the cluster grows"],a:1,w:["That is thermal throttling, a hardware effect.","Right: drift is when identical servers slowly diverge through one-off changes; central images and updates prevent it.","Job migration is a scheduling topic, not drift.","Latency growth is a network design topic."],s:"bcm",t:"AI Operations · management and monitoring essentials",k:"Recall"},
+ {q:"Put the provisioning steps described in the lesson in the correct order.",o:["Update systems → decide versions → download → ready for workloads","Download → decide versions → update systems → ready for workloads","Decide versions → update systems → download → ready for workloads","Decide versions → download → update systems → ready for workloads"],a:3,w:["You cannot update before you know which versions you need.","Downloading first risks fetching the wrong versions.","You must download before you can update.","Right: determine the correct versions, download them, update OS, drivers, tools and firmware, then the systems are ready."],s:"provisioning",t:"AI Operations · management and monitoring essentials",k:"Order the steps"},
+ {q:"Which industry standard, from the DMTF, provides a simple and secure API to manage servers, storage and network devices, such as updating DGX firmware through the BMC?",o:["Redfish","DCGM","Foreman","Kubernetes operators"],a:0,w:["Right: Redfish is the DMTF standard; DGX BMCs support Redfish APIs for out-of-band management.","DCGM is NVIDIA's GPU management suite, not a DMTF standard for all hardware.","Foreman is an open-source server lifecycle project, not a standard API.","Operators extend Kubernetes; they don't manage hardware through the BMC."],s:"telemetry",t:"AI Operations · management and monitoring essentials",k:"Recall"}
+];
+const N=Q.length;
+let order=Q.map((_,i)=>i),optOrd=Q.map(q=>q.o.map((_,j)=>j)),answered=0,right=0;
+const qb=$('#quizBox');
+const L='ABCD';
+const render=()=>{qb.innerHTML=order.map((qi,pos)=>{const q=Q[qi];return `<div class="q" id="q${qi}"><h4>${pos+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.k)} · ${esc(q.t)}</div>${optOrd[qi].map((oj,k)=>`<button class="opt" data-q="${qi}" data-o="${oj}">${L[k]}. ${esc(q.o[oj])}</button>`).join('')}<div class="ans"></div></div>`}).join('');answered=0;right=0;upd()};
+const upd=()=>{$('#scoreTxt').textContent=answered<N?`${answered} of ${N} answered · ${right} correct`:`Done: ${right} of ${N} correct`;
+  const f=$('#final');if(answered===N){f.classList.add('show');f.innerHTML=`<h4>Your score: ${right} of ${N}</h4><p style="margin:0">${right>=8?'Strong. Review the traps for any you missed, then move on to Unit 14.':right>=6?'Good base. Re-read the sections linked under the questions you missed, then retry with Shuffle.':'Re-read the three pillars and the tool sections, then retry with Shuffle.'}</p>`}else{f.classList.remove('show');f.innerHTML=''}};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const q=Q[i],ok=o===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach(x=>{const j=+x.dataset.o;if(j===q.a)x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b><ul>${optOrd[i].map((oj,k)=>`<li class="${oj===q.a?'ok':''}"><b>${L[k]}.</b> ${esc(q.w[oj])}</li>`).join('')}</ul><a href="#${q.s}">Review this in the lesson</a> · <span class="small">Objective: ${esc(q.t)}</span>`;upd()});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',render);
+$('#qShuf').addEventListener('click',()=>{shuf(order);optOrd.forEach(shuf);render()});
+render();
+
+/* ---------- glossary ---------- */
+const G=[
+ ["AI factory","NVIDIA's term for a data center built to produce AI at scale: training models and serving inference.","Industry concept","mission-control"],
+ ["Ansible","Open-source command-line IT automation tool that configures systems and deploys software using playbooks.","Industry concept","provisioning"],
+ ["Autonomous recovery engine","Mission Control capability that detects and isolates job or hardware problems and restarts jobs from a checkpoint without manual work.","NVIDIA product","mission-control"],
+ ["Base Command Manager (BCM)","NVIDIA's cluster management software for provisioning, managing and monitoring AI and HPC clusters. Formerly Bright Cluster Manager.","NVIDIA product","bcm"],
+ ["Base Command Platform","A separate NVIDIA AI-development and job-workflow service tied to NGC; not the same product as Base Command Manager.","NVIDIA product","traps"],
+ ["Base View","The web GUI of Base Command Manager, used for day-to-day operations and monitoring dashboards.","NVIDIA product","bcm"],
+ ["BMC (baseboard management controller)","A small management computer on a server's board that lets admins power, monitor and update the server remotely, even when the OS is down.","Hardware","telemetry"],
+ ["Bright Cluster Manager","Former name of NVIDIA Base Command Manager, from Bright Computing (acquired by NVIDIA in 2022).","NVIDIA product","naming"],
+ ["Checkpoint","A saved snapshot of a training job's state so it can restart from that point after a failure.","Industry concept","mission-control"],
+ ["cmsh","Base Command Manager's command-line cluster management shell.","NVIDIA product","bcm"],
+ ["Compute node","A server in the cluster that runs user jobs, usually with GPUs.","Hardware","resources"],
+ ["Container","A packaged application with everything it needs to run, isolated from other software on the same machine.","Industry concept","wl-tools"],
+ ["DCGM (Data Center GPU Manager)","NVIDIA's suite for managing and monitoring GPUs in clusters: health, diagnostics, power management and telemetry.","NVIDIA product","telemetry"],
+ ["DCGM Exporter","Tool built on DCGM's Go APIs that exposes GPU metrics at an HTTP endpoint for Prometheus.","NVIDIA product","telemetry"],
+ ["DMTF (Distributed Management Task Force)","Industry standards body that publishes Redfish.","Standard-protocol","telemetry"],
+ ["DNS (Domain Name System)","The service that turns host names into network addresses; BCM sets it up for the cluster.","Standard-protocol","bcm"],
+ ["Firmware","Low-level software built into hardware (BIOS, BMC, GPU, NIC, switch) that must be kept at compatible versions.","Hardware","provisioning"],
+ ["Foreman","Open-source project for managing servers through their lifecycle: provisioning, configuration, orchestration and monitoring.","Industry concept","provisioning"],
+ ["GB200 NVL72 / GB300 NVL72","NVIDIA rack-scale Grace Blackwell systems with 72 GPUs in one NVLink domain; some Mission Control features are specific to them.","Hardware","mission-control"],
+ ["GPU Operator (NVIDIA)","Kubernetes operator that installs and manages the GPU driver, Container Toolkit, device plugin, DCGM Exporter and more on GPU nodes.","NVIDIA product","telemetry"],
+ ["Grafana","Open-source tool that visualises time-series data as dashboards.","Industry concept","telemetry"],
+ ["Head node (management node)","Server that runs the cluster management software rather than user jobs.","Hardware","resources"],
+ ["HPC (high-performance computing)","Large-scale scientific and engineering computing on clusters; Slurm comes from this world.","Industry concept","wl-tools"],
+ ["Infrastructure as code (IaC)","Defining infrastructure in files that a tool applies, so environments are repeatable.","Industry concept","provisioning"],
+ ["Infrastructure provisioning","Setting up and configuring installed hardware with the right firmware and software so it is ready for workloads.","Industry concept","provisioning"],
+ ["Jupyter / JupyterLab","Open-source web application for creating and sharing computational documents (code and visualisations); JupyterLab is its main interface.","Industry concept","wl-tools"],
+ ["Kubernetes","Open-source platform that manages and orchestrates containerised workloads.","Industry concept","wl-tools"],
+ ["Mission Control (NVIDIA)","NVIDIA's AI factory operations software; includes BCM and Run:ai and adds autonomous recovery, telemetry, validation and advanced cluster management.","NVIDIA product","mission-control"],
+ ["NetQ","NVIDIA network operations and monitoring tool, included in the Mission Control licence.","NVIDIA product","mission-control"],
+ ["NVRx (NVIDIA Resiliency Extension)","NVIDIA software that provides the checkpoints Mission Control restarts jobs from.","NVIDIA product","mission-control"],
+ ["Operator (Kubernetes)","A Kubernetes extension that installs and manages a piece of software automatically.","Industry concept","wl-tools"],
+ ["Out-of-band management","Managing hardware through a separate path (the BMC and its network) that works even when the server's OS is down.","Industry concept","telemetry"],
+ ["Prometheus","Open-source monitoring system that scrapes and stores metrics as time series and can raise alerts.","Industry concept","telemetry"],
+ ["QoS (quality of service)","Per-job settings in a scheduler such as Slurm that control priority and resource limits.","Industry concept","wl-tools"],
+ ["Redfish","DMTF standard RESTful API for simple, secure management of servers, storage, network devices and other infrastructure.","Standard-protocol","telemetry"],
+ ["Resource management and monitoring","Watching compute nodes, network and other components, and acting on what you find (patches, firmware, drivers, cable swaps, access).","Industry concept","resources"],
+ ["RMA (return merchandise authorisation)","Sending a failed part back to the vendor for repair or replacement.","Industry concept","mission-control"],
+ ["Run:ai (NVIDIA Run:ai)","NVIDIA's Kubernetes-native AI workload and GPU orchestration platform; open source since Run:ai 3.0. Formerly the start-up Run:ai.","NVIDIA product","wl-tools"],
+ ["SchedMD","Developer of Slurm; acquired by NVIDIA in December 2025.","Industry concept","wl-tools"],
+ ["Server drift","When identical servers slowly diverge in software or configuration; BCM prevents it.","Industry concept","bcm"],
+ ["Slinky","SchedMD project for running and managing Slurm clusters inside Kubernetes.","NVIDIA product","wl-tools"],
+ ["Slurm","Open-source workload manager for AI and HPC clusters: batch and interactive jobs, priorities, reservations, per-job QoS.","Industry concept","wl-tools"],
+ ["Telemetry","Measurements sent continuously from systems (GPU, switch, node) for monitoring.","Industry concept","telemetry"],
+ ["Terraform","Infrastructure-as-code tool that defines cloud and on-prem resources.","Industry concept","provisioning"],
+ ["Time series","Data recorded as values over time, such as GPU temperature every 15 seconds.","Industry concept","telemetry"],
+ ["UFM (Unified Fabric Manager)","NVIDIA software for managing and monitoring InfiniBand and Ethernet fabrics; part of the Mission Control licence.","NVIDIA product","mission-control"],
+ ["Workload management and monitoring","Getting jobs the resources they need, scheduling, ending and restarting them, and checking their resource use and status.","Industry concept","workloads"]
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+gl.innerHTML=G.map(g=>`<dt data-k="${esc((g[0]+' '+g[1]).toLowerCase())}">${esc(g[0])}</dt><dd data-k="${esc((g[0]+' '+g[1]).toLowerCase())}">${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="#${g[3]}" class="small">see section</a></dd>`).join('');
+$('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
+  gl.querySelectorAll('dt,dd').forEach(x=>{const ok=!v||x.dataset.k.includes(v);x.style.display=ok?'':'none';if(ok&&x.tagName==='DT')n++});
+  $('#glEmpty').style.display=n?'none':'block'});
+
+/* ---------- sources ---------- */
+const S=[
+ ["NVIDIA Base Command Manager 10 release notes (merge of Bright Cluster Manager)","https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html"],
+ ["NVIDIA Base Command Manager 11 release notes (Base View)","https://docs.nvidia.com/base-command-manager/bcm-11-release-notes/overview.html"],
+ ["NVIDIA Base Command Manager product page","https://www.nvidia.com/en-us/data-center/base-command-manager/"],
+ ["NVIDIA Base Command Manager licensing information","https://docs.nvidia.com/base-command-manager/bcm-licensing-and-support/"],
+ ["BCM Administrator Manual: Ansible and Base Command Manager","https://docs.nvidia.com/base-command-manager/product-manuals/10/admin/administration"],
+ ["BCM Administrator Manual: Redfish management","https://docs.nvidia.com/base-command-manager/product-manuals/admin/redfish"],
+ ["NVIDIA Mission Control documentation","https://docs.nvidia.com/mission-control/index.html"],
+ ["Automating AI Factories with NVIDIA Mission Control (NVIDIA Technical Blog)","https://developer.nvidia.com/blog/automating-ai-factory-operations-with-nvidia-mission-control/"],
+ ["New NVIDIA Software for Blackwell Infrastructure Runs AI Factories at Light Speed (NVIDIA Blog)","https://blogs.nvidia.com/blog/mission-control-software/"],
+ ["DGX SuperPOD with DGX B200: DGX SuperPOD Software","https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/dgx-software.html"],
+ ["Accelerate Token Production in AI Factories (Mission Control 3.0, NVIDIA Technical Blog)","https://developer.nvidia.com/blog/accelerate-token-production-in-ai-factories-using-unified-services-and-real-time-ai/"],
+ ["NVIDIA Acquires Open-Source Workload Management Provider SchedMD (NVIDIA Blog)","https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/"],
+ ["Slinky: Slurm workload management for Kubernetes","https://www.nvidia.com/en-us/software/slinky/"],
+ ["NVIDIA to Acquire GPU Orchestration Software Provider Run:ai (NVIDIA Blog)","https://blogs.nvidia.com/blog/runai/"],
+ ["NVIDIA Run:ai Is Now Open Source (NVIDIA Technical Blog)","https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/"],
+ ["NVIDIA reference architecture: Run:ai overview","https://docs.nvidia.com/reference-architectures/nim-llm-runai-vanilla-kubernetes/systems-overview"],
+ ["NVIDIA DCGM product page","https://developer.nvidia.com/dcgm"],
+ ["DCGM Exporter documentation","https://docs.nvidia.com/datacenter/dcgm/latest/gpu-telemetry/dcgm-exporter.html"],
+ ["Installing the NVIDIA GPU Operator","https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html"],
+ ["NVIDIA DGX B200 Firmware Update Guide (Redfish)","https://docs.nvidia.com/dgx/dgxb200-fw-update-guide/"],
+ ["Simplifying AI Development with NVIDIA Base Command Platform (NVIDIA Developer Forums)","https://forums.developer.nvidia.com/t/simplifying-ai-development-with-nvidia-base-command-platform/236363"],
+ ["NVIDIA NCA-AIIO certification page (exam objectives)","https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/"]
+];
+$('#srcList').innerHTML=S.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={pillars:'The course',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+void reduce;
+}
+</script>
+</body>
+</html>

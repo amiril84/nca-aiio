@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L05.1 · AI Software Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a patient senior colleague at a whiteboard: calm, thorough study guide for an exam candidate
+   IDEA the NVIDIA software stack as a building you can walk through floor by floor, hardware in the basement, AI agents on the roof
+   PICTURE a clickable layer stack: pick a floor, see what lives there and which lesson section explains it
+   COLOUR white ground, near-black ink, NVIDIA green = the NVIDIA / accelerated path, blue = the baseline (CPU-only, DIY, plain workload), amber only for added context
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT laptop: sticky contents rail left, reading column right; phone: pill row of section links, everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);--line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);--g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);--b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);--a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);--r:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);margin:0 0 10px}
+h3{font-size:20px;margin:28px 0 8px}
+h4{font-family:"Inter Tight",Inter,sans-serif}
+p{margin:0 0 14px}
+a{color:var(--gt)}
+img{max-width:100%;height:auto;display:block}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.hero{padding-top:36px;max-width:none}
+.unit{display:inline-block;font-weight:600;color:var(--gt);margin-bottom:8px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra ul{margin-bottom:0}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;line-height:1.5}
+.gtag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--gsoft);color:var(--gt);line-height:1.5}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.cols.s{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",sans-serif}
+.card p{font-size:15px;margin:0}
+.card .k{font-size:13px;font-weight:600;color:var(--gt);margin-bottom:4px}
+.card svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.stat .big{margin-bottom:6px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;padding:10px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.lat{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* comparison */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+.vs p{font-size:15px}
+/* hero stack explorer */
+.explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;background:var(--panel);border-radius:16px;padding:18px;margin:22px 0 8px}
+.lyrs{display:grid;gap:5px;align-content:start}
+.lgrp{font-size:13px;font-weight:600;color:var(--mute);margin:6px 2px 0}
+.lyr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px/1.3 Inter;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.lyr small{font-weight:400;color:var(--mute);font-size:13px}
+.lyr:hover{border-color:var(--mute)}
+.lyr.on{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.lyr.hw{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.lyr.hw.on{border-color:var(--g)}
+.ldetail{background:var(--bg);border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.ldetail h3{margin:0 0 6px}
+.ldetail .who{font-size:14px;color:var(--mute);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600}
+.chips.g span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.chips.b span{background:var(--bsoft);border-color:transparent;color:var(--b)}
+.chips.a span{background:var(--asoft);border-color:transparent;color:var(--a)}
+/* layer stacks */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.layer .chips{margin:0}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.layer.new .chips span{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.layer.cont{padding:8px;border:2px dashed var(--b);border-radius:12px}
+/* vGPU architecture */
+.varch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:18px 0}
+.vcol{border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.vcol.c{background:var(--bsoft)}.vcol.g2{background:var(--gsoft)}
+.vcol h4{margin:0 0 4px;font:700 18px "Inter Tight",Inter,sans-serif}
+.vcol.c h4{color:var(--b)}.vcol.g2 h4{color:var(--gt)}
+.vbox{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;border:1.5px solid var(--line)}
+.vbox small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.vbox.nv{border-color:var(--g);color:var(--gt)}
+.vbox.hot{border-color:var(--r)}
+.devs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.devs span{background:var(--bg);border-radius:8px;padding:6px;font-size:13px;text-align:center;border:1.5px solid var(--line)}
+/* vm sim */
+.vmrow{display:grid;gap:6px;margin:14px 0 6px}
+.vms{display:grid;gap:6px}
+.vm{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:13px;font-weight:600}
+.vm small{display:block;font-weight:400;color:var(--mute)}
+.wire{font-size:13px;color:var(--mute);text-align:center}
+.gpus{display:grid;gap:8px}
+.gpu{border:2px solid var(--g);border-radius:10px;padding:6px;background:light-dark(#1d2a12,#1d2a12)}
+.gpu .lbl{color:#e9f5d2;font-size:13px;font-weight:600;margin-bottom:4px}
+.slices{display:grid;gap:3px}
+.slices i{display:block;height:26px;border-radius:4px;background:var(--g);color:#0b1400;font-size:12.5px;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:12px}
+/* steps / stepper */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.step{border-radius:10px;padding:12px;background:var(--bg);border:2px solid var(--line);cursor:pointer;text-align:left;font:600 15px/1.35 Inter;color:var(--ink);min-height:44px}
+.step b{display:block;font:800 24px "Inter Tight",Inter,sans-serif;color:var(--mute)}
+.step.on{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}.step.on b{color:var(--gt)}
+.spanel{background:var(--bg);border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.spanel h4{margin:0 0 6px;font-size:18px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sgrid h5{margin:0 0 4px;font-size:14px;color:var(--mute)}
+.sgrid p{font-size:15px}
+.arrowrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.wcol{background:var(--panel);border-radius:12px;padding:14px;border-top:0;position:relative}
+.wcol h4{margin:0 0 6px;font-size:16px}
+.wcol p{font-size:14.5px;margin:0 0 8px}
+.wcol .chips{margin:0}
+.wcol .n{font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* deep learning diagram */
+.dl{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.1fr) 28px minmax(0,1fr);gap:6px;align-items:center;margin:16px 0 6px}
+.dlbox{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:14px}
+.dlbox b{display:block;font-size:14px;margin-bottom:6px}
+.dlbox svg{width:100%;max-width:150px;height:auto;margin:0 auto;display:block}
+.arr{font:700 20px Inter;color:var(--gt);text-align:center}
+.loopback{border:2px dashed var(--r);border-top:0;border-radius:0 0 12px 12px;height:22px;margin:0 16% 4px;position:relative}
+.loopnote{text-align:center;font-size:14px;color:var(--r);font-weight:600}
+.pbars{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:5px 8px;align-items:center;font-size:14px;text-align:left}
+.pbars .bar{height:16px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbars .bar i{display:block;height:100%;background:var(--mute);border-radius:4px;transition:width .5s}
+.pbars .bar i.g{background:var(--g)}
+.pbars .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+@media (prefers-reduced-motion:reduce){.pbars .bar i,.lyr{transition:none}}
+/* NGC diagram */
+.ngc{background:var(--panel);border-radius:14px;padding:16px;margin:18px 0}
+.assets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.asset{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.asset b{display:block;font-size:14.5px;margin-bottom:4px}
+.asset.hot{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.down{text-align:center;color:var(--gt);font:800 22px Inter;margin:6px 0}
+.plat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.plat span{background:var(--gsoft);color:var(--gt);border-radius:8px;padding:8px;text-align:center;font-size:14px;font-weight:600}
+.arch{text-align:center;font-size:14px;color:var(--mute);margin-bottom:8px}
+.needs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.need{font:500 14.5px/1.35 Inter;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.need.on{border-color:var(--g);background:var(--gsoft);color:var(--gt);font-weight:600}
+.answer{background:var(--bg);border-radius:12px;padding:12px 16px;border:1px solid var(--line);font-size:15px}
+.resume{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.resume div{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+.resume b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+/* AI Enterprise diagram */
+.aie{display:grid;gap:10px;margin:18px 0}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.where span{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:14px;font-weight:600}
+.blk{border:2px solid var(--g);border-radius:12px;padding:12px;display:grid;gap:8px}
+.blk>b{color:var(--gt);font-size:14px;text-align:center}
+.bar2{background:var(--g);color:#0b1400;border-radius:8px;padding:8px 10px;font-weight:700;text-align:center;font-size:14.5px}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.models span{border:1.5px dashed var(--g);border-radius:8px;padding:8px;text-align:center;font-size:14px;font-weight:600}
+.infra{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,2fr);gap:8px}
+.infra .bar2{display:flex;align-items:center;justify-content:center}
+.infra .two{display:grid;gap:8px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filters button{font:600 14px Inter;min-height:44px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+td .gtag,td .tag{margin:2px 0 0}
+td.nm{font-weight:700;white-space:nowrap}
+.ren{font-size:13.5px;color:var(--a);font-weight:600;display:block}
+/* workflow cards */
+.wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.wf{border:1.5px solid var(--g);border-radius:12px;overflow:hidden}
+.wf h4{margin:0;background:var(--g);color:#0b1400;font-size:15px;padding:8px 10px}
+.wf p{font-size:14.5px;margin:0;padding:10px}
+.bp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:12px 0}
+.bp span{background:var(--gsoft);color:var(--gt);border-radius:10px;padding:10px;font-weight:600;font-size:14.5px;text-align:center}
+/* time-slice vs MIG */
+.lgrid{display:grid;gap:4px;margin-top:14px}
+.lrow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.cells i{height:18px;border-radius:2px;background:var(--line)}
+.cells i.run{background:var(--g)}
+.cells i.wait{background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px);opacity:.55}
+.mig i.run{opacity:.6}
+/* look-alikes */
+.lkpick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.lkpick button{font:600 14px/1.3 Inter;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.lkpick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lkpanel{background:var(--panel);border-radius:14px;padding:18px;margin:0 0 18px}
+.lkpanel h3{margin:0 0 12px}
+.lkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:14px}
+.lkitem{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--line)}
+.lkitem h4{margin:0 0 6px;font-size:16.5px;color:var(--gt)}
+.lkitem p{font-size:15px;margin:0 0 8px}
+.lkitem .like{font-size:14px;color:var(--mute);margin:0}
+.lkpanel table{background:var(--bg);border-radius:10px;font-size:14.5px}
+.lkpanel th:first-child,.lkpanel td:first-child{font-weight:600;color:var(--mute)}
+.lkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.lkbox{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--line);font-size:15px}
+.lkbox>b:first-child{display:block;font-size:14px;margin-bottom:4px;color:var(--mute)}
+.lkbox.rule{border:1.5px dashed var(--g)}.lkbox.rule>b:first-child{color:var(--gt)}
+.lkbox.full{grid-column:1/-1}
+/* case study */
+.cshead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px;margin:14px 0 8px}
+.ptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;font:600 14px/1.3 Inter;text-align:left;min-height:44px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ptile b{display:block;font:800 20px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.ptile small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
+.ptile.on{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.journey{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:10px 0}
+.journey span{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:600}
+.journey span.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.journey i{font-style:normal;color:var(--gt);font-weight:800}
+.platform{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin-top:10px}
+.platform>b{color:var(--mute);margin-right:4px}
+.platform span{background:var(--gsoft);color:var(--gt);border-radius:8px;padding:4px 10px;font-weight:600}
+.cs{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--panel);border-radius:12px;padding:16px;margin:12px 0;border:2px solid transparent;transition:border-color .3s}
+.cs.hot{border-color:var(--g)}
+.cs .num{font:800 28px/1 "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.cs h4{margin:0 0 2px;font-size:18px}
+.cs .stg{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.cs p{font-size:15.5px}
+.cs .lbl{font-size:14px;font-weight:700;margin:0 0 4px}
+.cs2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
+.cs2>div{border-radius:10px;padding:12px 14px;font-size:15px}
+.cs2 .w{background:var(--gsoft)}.cs2 .w .lbl{color:var(--gt)}
+.cs2 .a{background:var(--bsoft)}.cs2 .a .lbl{color:var(--b)}
+.cs2 ul{margin:0;padding-left:18px}.cs2 li{margin:6px 0}
+.cs2 .a li b{display:block}
+/* request flow */
+.rf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.rflbl{font-size:13px;font-weight:600;color:var(--mute);align-self:end}
+.node{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px;font-size:14px;font-weight:600;transition:border-color .25s,box-shadow .25s}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.node.nv{border-color:color-mix(in srgb,var(--g) 45%,var(--line))}
+.node.hot{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.node.fr{border-style:dashed}
+.rfcap{background:var(--bg);border-radius:12px;padding:12px 16px;border:1px solid var(--line);font-size:15.5px;min-height:3.2em}
+.rfcap b{color:var(--gt)}
+@media (prefers-reduced-motion:reduce){.ptile,.cs,.node{transition:none}}
+/* GPU Operator vs BCM */
+.own{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.own.bcm{background:var(--bsoft);color:var(--b)}.own.op{background:var(--gsoft);color:var(--gt)}
+.own.none{background:var(--panel);color:var(--mute);border:1px solid var(--line)}.own.both{background:var(--ink);color:var(--bg)}
+.ostack{display:grid;gap:6px;margin:14px 0}
+.orow{display:grid;grid-template-columns:minmax(9em,12em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);transition:opacity .25s,border-color .25s}
+.orow>div:first-child b{display:block;font-size:15px}
+.orow>div:first-child small{display:block;font-size:13px;color:var(--mute)}
+.orow .chips{margin:0}
+.orow.bcm{border-color:var(--b)}.orow.op{border-color:var(--g)}
+.orow.dim{opacity:.4}
+.build{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:16px;align-items:start;margin-top:12px}
+.nodebox{border:2px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:5px;background:var(--bg)}
+.nodebox>b{font-size:14px;text-align:center}
+.slot{border-radius:8px;padding:7px 10px;font-size:13.5px;font-weight:600;border:1.5px dashed var(--line);color:var(--mute);transition:background .3s}
+.slot.on{border-style:solid;border-color:transparent}
+.slot.on.hw{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.slot.on.bcm{background:var(--bsoft);color:var(--b)}
+.slot.on.op{background:var(--gsoft);color:var(--gt)}
+.slot.on.wk{background:var(--ink);color:var(--bg)}
+.setups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}
+.setup{background:var(--panel);border-radius:12px;padding:16px}
+.setup h4{margin:0 0 8px;font-size:17px}
+.setup p{font-size:15px;margin:8px 0 0}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+.task{background:var(--panel);border-radius:12px;padding:12px}
+.tq{display:block;width:100%;text-align:left;font:600 15px/1.4 Inter;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tq span{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+.ta{font-size:14.5px;margin-top:10px}
+.ta .own{margin-bottom:6px;white-space:normal}
+details.deeper{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0}
+details.deeper summary{cursor:pointer;font-weight:700;min-height:28px}
+details.deeper[open] summary{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.orow,.slot{transition:none}}
+/* takeaways, quiz, glossary */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+#gq{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+.src li{font-size:15px}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+  .assets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .explore,.vs,.varch,.sgrid,.infra{grid-template-columns:minmax(0,1fr)}
+  .steps,.arrowrow,.resume,.plat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .assets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layer{grid-template-columns:minmax(0,1fr)}
+  .dl{grid-template-columns:minmax(0,1fr)}
+  .dl .arr{transform:rotate(90deg)}
+  .loopback,.loopnote{display:none}
+  .models,.where{grid-template-columns:minmax(0,1fr)}
+  .lkgrid,.cs2{grid-template-columns:minmax(0,1fr)}
+  .cs{grid-template-columns:minmax(0,1fr)}
+  .rf{grid-template-columns:minmax(0,1fr)}
+  .rf>*{grid-column:auto!important;grid-row:auto!important}
+  .rflbl,.rf .gap{display:none}
+  .cshead{grid-template-columns:minmax(0,1fr)}
+  .orow{grid-template-columns:minmax(0,1fr)}
+  .build{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dt{border-bottom:0;padding-bottom:0}
+  .devs{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l05-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L04-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L04.1</a><a href="L06-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L06.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 5 contents</b></nav>
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <span class="unit">NVIDIA NCA-AIIO prep · Unit 5 study guide</span>
+  <h1>AI Software Ecosystem</h1>
+  <p class="lead">GPUs are only fast when software knows how to use them. This unit walks up the NVIDIA software stack: GPU virtualisation at the bottom, then CUDA, frameworks and containers, then the NGC catalogue, NVIDIA AI Enterprise and ready-made AI workflows at the top.</p>
+
+  <div class="explore" aria-label="Interactive software stack">
+    <div>
+      <div class="small" style="margin-bottom:6px">Pick a layer of the stack. The top is what users touch; the bottom is the hardware.</div>
+      <div class="lyrs" id="lyrs"></div>
+    </div>
+    <div class="ldetail" id="ldetail" aria-live="polite"></div>
+  </div>
+  <p class="small">Conceptual view built from the unit as a whole. Layer names are a study aid, not an official NVIDIA diagram.</p>
+
+  <h3>By the end of this unit you can</h3>
+  <div class="cols">
+    <div class="card"><h4>Explain vGPU</h4><p>Describe virtual GPU as a foundational technology for the AI ecosystem.</p></div>
+    <div class="card"><h4>Describe the stack</h4><p>Describe the NVIDIA deep learning software stack and the CUDA-X ecosystem.</p></div>
+    <div class="card"><h4>Walk the AI workflow</h4><p>Name the four steps of an AI pipeline and the tools used in each.</p></div>
+    <div class="card"><h4>Know the frameworks</h4><p>Define frameworks and tell open-source, third-party and NVIDIA frameworks apart.</p></div>
+    <div class="card"><h4>Use NGC</h4><p>Describe what NGC and the enterprise catalogue offer as building blocks for a do-it-yourself platform.</p></div>
+    <div class="card"><h4>Position AI Enterprise</h4><p>Describe the benefits and use cases of NVIDIA AI Enterprise and NVIDIA's AI workflows.</p></div>
+  </div>
+
+  <div class="tip"><b>Exam angle:</b> This unit maps mostly to <b>Essential AI Knowledge (38%)</b>: "describe the NVIDIA software stack", "describe the software components related to the life cycle of AI development and deployment" and "explain the purpose and use case of various NVIDIA solutions". The vGPU part also feeds <b>AI Operations (22%)</b>: "identify the key considerations for virtualizing accelerated infrastructure".</div>
+  <p class="small"><b>How to read this page:</b> <span class="gtag">green</span> panels are definitions and the NVIDIA path, <span style="background:var(--bsoft);color:var(--b);font-weight:600;padding:2px 9px;border-radius:99px;font-size:13px">blue</span> is the baseline it is compared with (CPU-only, do-it-yourself), dashed boxes are exam tips, and <span class="tag" style="margin:0">Added context</span> marks material from outside the course, listed in Sources.</p>
+</section>
+
+<!-- ============ COURSE: vGPU WHY ============ -->
+<section id="why-vgpu" data-nav="Why vGPU">
+  <h2>Virtual desktops struggled until the GPU joined them</h2>
+  <p>The course opens with the hardware-sharing technology that sits underneath the rest of the ecosystem: <b>virtual GPU (vGPU)</b>. The story starts with how people work. The pandemic pushed organisations to digital, mobile ways of working, and IT now has to deliver a good experience to people wherever they are, securely.</p>
+  <div class="cols s">
+    <div class="card stat"><div class="big">$20B</div><p>Expected size of end-user computing by 2030.</p></div>
+    <div class="card stat"><div class="big">40%</div><p>Share of storage and compute expected to shift to service-based models.</p></div>
+    <div class="card stat"><div class="big">53%</div><p>IT executives whose companies are increasing investment in digital transformation.</p></div>
+    <div class="card stat"><div class="big">49%</div><p>IT executives looking to improve efficiencies.</p></div>
+  </div>
+  <p class="small">Figures as presented on the course slide "NVIDIA Virtual GPU Software"; the course does not name their source or year.</p>
+
+  <h3>The weak spot of desktop virtualisation was user experience</h3>
+  <p>Application and desktop virtualisation (often called <b>VDI</b>, virtual desktop infrastructure) has existed for years. Its most common point of failure is how it <i>feels</i> to use. The reason is simple: when desktops were first virtualised, there was no GPU in the server. All the work a GPU normally does on a physical PC (capturing the screen, encoding the video stream, rendering graphics) fell on the host server's CPU. Think of a restaurant where the head chef also has to wash every dish: everything slows down.</p>
+  <div class="def"><b>Definition: NVIDIA virtual GPU (vGPU)</b>Software that virtualises a physical GPU and shares it across multiple virtual machines (VMs). Each VM gets direct access to a slice of the GPU, using the same NVIDIA drivers customers use on non-virtualised systems.</div>
+  <p>vGPU improves existing VDI environments and opens new use cases that need real graphics or compute power inside a VM.</p>
+
+  <h3>One portfolio, three kinds of user</h3>
+  <div class="cols">
+    <div class="card"><div class="k">Knowledge workers</div><h4>NVIDIA Virtual PC (vPC)</h4><p>Virtual desktops for office productivity, browsers and HD video.</p></div>
+    <div class="card"><div class="k">Knowledge workers, app streaming</div><h4>NVIDIA Virtual Applications (vApps)</h4><p>App streaming with Citrix Virtual Apps or other RDSH (Remote Desktop Session Host) solutions.</p></div>
+    <div class="card"><div class="k">Creative and technical professionals</div><h4>NVIDIA RTX Virtual Workstation (vWS)</h4><p>Performance graphics for engineers, architects and designers.</p></div>
+  </div>
+  <p>The course lists the professional applications that benefit: CAD and design (Revit, Maya), GIS (Esri ArcGIS Pro), oil and gas (Petrel), financial services (Bloomberg), healthcare (Epic) and manufacturing (CATIA, Siemens NX, SOLIDWORKS). The software runs in on-premises data centres and in the cloud.</p>
+  <div class="extra"><b>Added context: the vGPU line-up today</b>
+    <ul>
+      <li>NVIDIA's vGPU page now shows <b>vGPU 20</b> as the latest release and still lists RTX vWS, vPC and vApps as the vGPU software editions.</li>
+      <li>There was historically a fourth edition, <b>NVIDIA Virtual Compute Server (vCS)</b>, for AI and data science in VMs. It is now called <b>NVIDIA vGPU for Compute</b> (C-series profiles) and is licensed through <b>NVIDIA AI Enterprise</b>, which covers the compute profile only, not vWS, vPC or vApps.</li>
+    </ul>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> vPC and vApps are for office users, RTX vWS is for professional graphics, and AI/ML compute in VMs belongs to vGPU for Compute inside NVIDIA AI Enterprise.</div>
+</section>
+
+<!-- ============ COURSE: vGPU ARCH ============ -->
+<section id="vgpu-arch" data-nav="How vGPU works">
+  <h2>vGPU adds a GPU layer under the hypervisor and a driver inside each VM</h2>
+  <p>The course compares a standard VMware ESXi host with one running NVIDIA vGPU. VMware virtualises CPU workloads very well, but some tasks are far better handled by dedicated hardware like GPUs.</p>
+  <div class="varch" aria-label="CPU-only virtualisation versus NVIDIA virtual GPU">
+    <div class="vcol c">
+      <h4>CPU-only virtualisation</h4>
+      <div class="devs"><span>Phone</span><span>Laptop</span><span>Desktop</span></div>
+      <div class="vbox">Apps and VMs</div>
+      <div class="vbox">Hypervisor <small>e.g. VMware ESXi</small></div>
+      <div class="vbox hot">Server <small>CPU does all graphics work: capture, encode, render</small></div>
+    </div>
+    <div class="vcol g2">
+      <h4>With NVIDIA virtual GPU</h4>
+      <div class="devs"><span>Phone</span><span>Laptop</span><span>Desktop</span></div>
+      <div class="vbox">Apps and VMs</div>
+      <div class="vbox nv">NVIDIA graphics driver / RTX Enterprise driver <small>installed in each guest OS</small></div>
+      <div class="vbox nv">NVIDIA virtual GPU <small>a vGPU profile assigned to the VM</small></div>
+      <div class="vbox nv">NVIDIA virtualisation software <small>vGPU Manager, installed on the host as a VIB</small></div>
+      <div class="vbox">Hypervisor</div>
+      <div class="vbox nv">NVIDIA GPU</div>
+      <div class="vbox">Server</div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:-8px">Redrawn from the course slide "NVIDIA Virtual GPU". NVIDIA parts are outlined in green.</p>
+
+  <h3>Setting it up, bottom to top</h3>
+  <ol>
+    <li><b>Put a GPU in the server</b> and run the hypervisor (the course example is VMware ESXi).</li>
+    <li><b>Install the NVIDIA vGPU Manager</b> on the host. On ESXi it ships as a <b>VIB</b> (vSphere Installation Bundle).</li>
+    <li><b>Assign a vGPU profile</b> to each VM. The profile decides how much of the GPU the VM gets.</li>
+    <li><b>Install the NVIDIA-branded driver in the guest OS</b>, so the VM uses the GPU just like a physical PC would.</li>
+  </ol>
+
+  <h3>Try it: share one GPU, or combine several</h3>
+  <p>vGPU works in two directions. Many VMs can <b>share</b> one GPU, or, in a server with several GPUs, one VM can <b>aggregate</b> several GPUs.</p>
+  <div class="lat">
+    <div class="ctrls">
+      <div><label id="modeL">Mode</label><div class="seg" id="vmode" role="group" aria-labelledby="modeL"><button class="on" data-m="share">Many VMs share one GPU</button><button data-m="agg">One VM uses many GPUs</button></div></div>
+      <div><label id="cntL">How many</label><div class="seg" id="vcnt" role="group" aria-labelledby="cntL"><button data-n="1">1</button><button data-n="2">2</button><button class="on" data-n="4">4</button><button data-n="8">8</button></div></div>
+    </div>
+    <div class="vmrow" id="vmsim" aria-hidden="true"></div>
+    <div class="res"><div class="big" id="vbig">12 GB</div><div id="vtxt" class="small"></div></div>
+  </div>
+  <p class="small">Conceptual shape using a 48 GB GPU as the example. Real vGPU profiles come in fixed sizes listed by NVIDIA for each GPU model.</p>
+  <p>Because work that the CPU used to do now goes to the GPU, a server can support <b>more users</b> with better performance.</p>
+</section>
+
+<!-- ============ COURSE: vGPU BENEFITS ============ -->
+<section id="vgpu-benefits" data-nav="vGPU benefits">
+  <h2>vGPU is more than sharing: six benefits</h2>
+  <p>Most people know vGPU for dividing a GPU among VMs. The course stresses that NVIDIA vGPU software, which is included in the NVIDIA AI Enterprise suite, brings more than that.</p>
+  <div class="cols s">
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 28a14 14 0 1 1 28 0"/><path d="M20 28l8-10"/><circle cx="20" cy="28" r="2"/></svg><h4>Bare-metal performance</h4><p>Compute workloads run virtualised with minimal overhead, close to a physical server.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="6"/><path d="M20 6v5M20 29v5M6 20h5M29 20h5M10 10l3.5 3.5M26.5 26.5L30 30M10 30l3.5-3.5M26.5 13.5L30 10"/></svg><h4>Operational management</h4><p>Partner integrations such as VMware give a full life-cycle approach: right-sizing, proactive management, fixing issues.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="9"/><path d="M24 24l9 9"/></svg><h4>Insights and tools</h4><p>Use the familiar hypervisor and monitoring tools to see GPU usage in depth.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14h20l-5-5M32 26H12l5 5"/></svg><h4>Business continuity and workload balancing</h4><p>Live migration moves accelerated VMs between hosts without interrupting users.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="5"/><circle cx="20" cy="6" r="3"/><circle cx="20" cy="34" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="34" cy="20" r="3"/><path d="M20 9v6M20 25v6M9 20h6M25 20h6"/></svg><h4>Resource sharing and better utilisation</h4><p>Allocate GPU resources flexibly so data-centre GPUs are not left idle.</p></div>
+    <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="18" width="22" height="16" rx="2"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/></svg><h4>Infrastructure and data security</h4><p>Data stays in the data centre; only pixels travel to the user's device.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Benefits of GPU Virtualization".</p>
+  <div class="tip"><b>Exam angle (AI Operations):</b> when a question asks for <i>considerations for virtualising accelerated infrastructure</i>, think: near bare-metal performance, live migration for continuity, monitoring through existing tools, flexible allocation, and data staying in the data centre. The "Beyond the video" section adds the other big one: <a href="#vgpu-modes">time-sliced versus MIG-backed sharing</a>.</div>
+</section>
+
+<!-- ============ COURSE: DEEP LEARNING ============ -->
+<section id="deep-learning" data-nav="Deep learning recap">
+  <h2>Deep learning learns from labelled examples, then predicts on new ones</h2>
+  <p>Before the software stack, the course recaps what all this software is for.</p>
+  <div class="def"><b>Definition: deep learning</b>A subclass of machine learning that uses neural networks to train a model on very large datasets, in the range of terabytes or more.</div>
+  <div class="def"><b>Definition: neural network</b>An algorithm loosely modelled on the human brain that learns to recognise complex patterns.</div>
+  <div class="def"><b>Definition: labelled data</b>Data that comes with the right answer attached (here, each image is tagged tractor, truck or car), so the network can learn from its mistakes.</div>
+
+  <div class="dl" aria-label="Deep learning training loop">
+    <div class="dlbox"><b>Labelled training data</b>
+      <svg viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5"><rect x="12" y="14" width="56" height="26" rx="3"/><path d="M68 22h22l12 10v8H68z"/><circle cx="28" cy="44" r="6"/><circle cx="86" cy="44" r="6"/></g></svg>
+      <span class="small">Input: truck</span></div>
+    <div class="arr">→</div>
+    <div class="dlbox"><b>Deep neural network "model"</b>
+      <svg viewBox="0 0 120 70" aria-hidden="true"><g stroke="var(--g)" stroke-width="1.5"><path d="M20 15L60 10M20 15L60 35M20 15L60 60M20 35L60 10M20 35L60 35M20 35L60 60M20 55L60 10M20 55L60 35M20 55L60 60M60 10L100 25M60 35L100 25M60 60L100 25M60 10L100 50M60 35L100 50M60 60L100 50"/></g><g fill="var(--g)"><circle cx="20" cy="15" r="5"/><circle cx="20" cy="35" r="5"/><circle cx="20" cy="55" r="5"/><circle cx="60" cy="10" r="5"/><circle cx="60" cy="35" r="5"/><circle cx="60" cy="60" r="5"/><circle cx="100" cy="25" r="5"/><circle cx="100" cy="50" r="5"/></g></svg>
+      <span class="small" id="epochTxt">After 2 passes</span></div>
+    <div class="arr">→</div>
+    <div class="dlbox"><b>Object class predictions</b><div class="pbars" id="pbars"></div></div>
+  </div>
+  <div class="loopback" aria-hidden="true"></div>
+  <div class="loopnote">Error ≈ label − prediction, sent back (back-propagated) to update the network: <span id="errTxt"></span></div>
+  <div class="btns" style="margin:12px 0 6px"><button class="btn" id="trainBtn">Train one more pass</button><button class="btn ghost" id="trainReset">Reset</button></div>
+  <p class="small">Redrawn from the course slide "Deep Learning Approach". The probabilities are illustrative, to show the idea of error shrinking with training.</p>
+  <p>Each training pass compares the model's guess with the label. The difference, the <b>error</b>, is used to nudge the network's internal settings (its parameters). Repeat this many times and the error shrinks. Once trained, the network is deployed against <b>new, unlabelled data</b>. If training went well, it applies what it learned to correctly classify similar objects in different situations, such as a truck photographed from a new angle.</p>
+</section>
+
+<!-- ============ COURSE: WORKFLOW ============ -->
+<section id="workflow" data-nav="AI workflow steps">
+  <h2>Four steps take AI from raw data to answers</h2>
+  <p>"To understand the AI ecosystem, you have to start with the workflow," says the course. Every AI project moves through four steps, and NVIDIA has tools for each.</p>
+  <div class="arrowrow" aria-label="The four AI workflow steps">
+    <div class="wcol"><div class="n">1</div><h4>Data processing</h4><p>Prepare raw data so it suits the model.</p><div class="chips g"><span>RAPIDS</span><span>RAPIDS Accelerator for Apache Spark</span></div></div>
+    <div class="wcol"><div class="n">2</div><h4>Training</h4><p>Teach the model to interpret data accurately.</p><div class="chips g"><span>PyTorch</span><span>NVIDIA TAO</span><span>TensorFlow</span></div></div>
+    <div class="wcol"><div class="n">3</div><h4>Optimisation</h4><p>Improve the model iteratively to reduce error and run efficiently.</p><div class="chips g"><span>TensorRT</span></div></div>
+    <div class="wcol"><div class="n">4</div><h4>Inference / deployment</h4><p>Make the model available so systems send data and get predictions.</p><div class="chips g"><span>Dynamo-Triton</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Steps in AI Workflow". Product names updated; see the step details below.</p>
+
+  <h3>Step through one example: spotting defects on a factory line</h3>
+  <div class="lat">
+    <div class="steps" id="wsteps"></div>
+    <div class="spanel" id="wpanel" aria-live="polite"></div>
+  </div>
+  <div class="tip"><b>Remember the order:</b> data processing → training → optimisation → inference. A favourite exam trick is to put TensorRT (optimisation) in the training step, or RAPIDS (data processing) in deployment.</div>
+</section>
+
+<!-- ============ COURSE: FRAMEWORKS ============ -->
+<section id="frameworks" data-nav="Frameworks">
+  <h2>Frameworks are the building blocks data scientists actually code with</h2>
+  <div class="def"><b>Definition: ML/DL framework</b>Building blocks for designing, training and validating machine learning models and deep neural networks through a high-level programming interface. A framework can be an interface, a library or a tool.</div>
+  <p>An analogy: you could forge your own knives and build your own oven before cooking, or you could walk into a fitted kitchen. Frameworks are the fitted kitchen. Data scientists and domain experts in computer vision, natural language processing, robotics and other areas use them to build models without writing the low-level maths and GPU code themselves.</p>
+  <figure><div class="shot"><img src="img/L05-1/frameworks.jpg" alt="Logos of MATLAB, PaddlePaddle, PyTorch, TensorFlow, NVIDIA Isaac Lab, scikit-learn and Apache Spark" loading="lazy" width="880" height="250"></div>
+  <figcaption>From the course slide "What are ML/DL Frameworks". A mix of open-source, third-party and NVIDIA frameworks.</figcaption></figure>
+  <div class="cols">
+    <div class="card"><div class="k">Open source</div><h4>scikit-learn</h4><p>A free Python library offering classification, regression and clustering algorithms; works with NumPy and SciPy. Classic machine learning rather than deep learning.</p></div>
+    <div class="card"><div class="k">Open source</div><h4>PyTorch and TensorFlow</h4><p>The two best-known open-source libraries for deep learning. Most NGC framework containers are built around them.</p></div>
+    <div class="card"><div class="k">NVIDIA</div><h4>Isaac Lab</h4><p>Built on Isaac Sim; supports robot training methods such as reinforcement learning and imitation learning.</p></div>
+  </div>
+  <p><b>Framework use cases:</b> computer vision, natural language processing, speech and audio processing, robot learning and more.</p>
+  <div class="extra"><b>Added context: Isaac Lab today</b>NVIDIA now describes Isaac Lab as an open-source, GPU-accelerated, modular framework for robot learning that trains robot policies at scale, and as the foundational robot-learning framework of its Isaac GR00T humanoid platform.</div>
+</section>
+
+<!-- ============ COURSE: DL STACK ============ -->
+<section id="stack" data-nav="Deep learning stack">
+  <h2>The deep learning stack: from the GPU up to the framework</h2>
+  <p>The course's stack diagram shows how a framework reaches the GPU. Read it bottom-up, like floors of a building.</p>
+  <div class="layers" aria-label="NVIDIA deep learning software stack">
+    <div class="layer cont"><b>Inside the container</b><div class="layers" style="margin:0">
+      <div class="layer"><b>Interfaces</b><div class="chips"><span>A range of interfaces (Python, notebooks, APIs)</span></div></div>
+      <div class="layer"><b>DL frameworks</b><div class="chips"><span>PyTorch</span><span>TensorFlow</span><span>…</span></div></div>
+      <div class="layer"><b>DL libraries</b><div class="chips"><span>cuDNN</span><span>NCCL</span><span>cuBLAS</span></div></div>
+      <div class="layer"><b>CUDA Toolkit</b><div class="chips"><span>Compiler, runtime, tools</span></div></div>
+      <div class="layer new"><b>Mounted driver</b><div class="chips"><span>NVIDIA driver, mounted in from the host</span></div></div>
+      <div class="layer"><b>Container OS</b><div class="chips"><span>e.g. Ubuntu base image</span></div></div>
+    </div></div>
+    <div class="layer new"><b>Container runtime</b><div class="chips"><span>NVIDIA Container Runtime (today: NVIDIA Container Toolkit)</span></div></div>
+    <div class="layer"><b>Container engine</b><div class="chips"><span>Docker Engine</span></div></div>
+    <div class="layer new"><b>Driver</b><div class="chips"><span>NVIDIA Driver</span></div></div>
+    <div class="layer"><b>Host OS</b><div class="chips"><span>Linux</span></div></div>
+    <div class="layer hw"><b>Hardware</b><div class="chips"><span>Workstation or server with one or more NVIDIA GPUs</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course slide "NVIDIA Deep Learning Software Stack". The library names in the "DL libraries" row are added examples.<span class="tag">Added context</span></p>
+  <p>Layer by layer:</p>
+  <ul>
+    <li><b>Hardware</b>: a workstation or server with one or more GPUs.</li>
+    <li><b>Operating system and NVIDIA driver</b>: the driver lets the framework use the GPU for accelerated computing.</li>
+    <li><b>Containers</b>: NVIDIA ships many frameworks as Docker containers through <b>NGC</b>, a cloud registry with over 100 containers for GPU-accelerated applications, tools and frameworks. Containers make development and deployment faster and portable across cloud, data centre and edge.</li>
+    <li><b>NVIDIA Container Runtime</b>: lets containers see and use the GPU. Each container includes all the libraries needed for high-performance GPU acceleration during training.</li>
+    <li><b>CUDA Toolkit</b>: NVIDIA's parallel programming model, providing the optimisations for deep learning, machine learning and HPC on NVIDIA GPUs.</li>
+  </ul>
+  <div class="def"><b>Definition: CUDA</b>NVIDIA's parallel computing platform and programming model. Developers (and the libraries they use) write code that runs across thousands of GPU cores at once.</div>
+  <div class="extra"><b>Added context: two things on the slide have moved on</b>
+    <ul>
+      <li><b>nvidia-docker is retired.</b> The old nvidia-docker / "NVIDIA Container Runtime for Docker" packages are archived and replaced by the <b>NVIDIA Container Toolkit</b>, which configures Docker, containerd and CRI-O to use NVIDIA GPUs.</li>
+      <li><b>Some framework logos on the slide are historical.</b> The slide shows MXNet, Theano, Caffe and Caffe2 next to PyTorch and TensorFlow. Apache MXNet, for example, was retired in September 2023. For the exam, PyTorch and TensorFlow are the names that matter.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ COURSE: DIY VS AIE ============ -->
+<section id="diy" data-nav="DIY or AI Enterprise">
+  <h2>Two ways to build an AI platform: do it yourself, or NVIDIA AI Enterprise</h2>
+  <p>Open-source software is now the mainstream way to develop AI, because anyone can share and modify it. But building a production platform purely from open-source parts carries risk.</p>
+  <div class="vs">
+    <div class="side c"><h4>Do it yourself (DIY)</h4>
+      <h5>What you get</h5><ul><li>Open-source software you can download freely</li><li>Can be shared and modified collaboratively</li></ul>
+      <h5>The catch</h5><ul><li>Maintained by community developers, without dedicated QA or verification</li><li>Risky for production AI: self-service support only</li><li>Often limited to the current GPU architecture</li></ul></div>
+    <div class="side g2"><h4>NVIDIA AI Enterprise</h4>
+      <h5>What you get</h5><ul><li>Keep open-source practices, but build mission-critical apps on a dedicated NVIDIA platform</li><li>NVIDIA enterprise support</li><li>Hardware testing and certification</li><li>Deployable on past, current and future GPU architectures</li></ul></div>
+  </div>
+  <p class="small">From the course slide "How Do I Build An AI Platform?".</p>
+  <p>Both paths get their software from the same place: <b>NGC and the enterprise catalogue</b>. That is the next section.</p>
+  <div class="tip"><b>Exam angle:</b> if a scenario says "production", "mission-critical", "needs support" or "must run on future GPUs", the answer leans to NVIDIA AI Enterprise. "Experimenting", "research" or "lowest cost to start" leans to open source from NGC.</div>
+</section>
+
+<!-- ============ COURSE: NGC ============ -->
+<section id="ngc" data-nav="NGC catalog">
+  <h2>NGC is the catalogue where every path gets its software</h2>
+  <p>Software stacks for AI are complicated. They differ by use case (an AI stack is not an HPC simulation stack; genomics differs from visualisation) and by platform (on-premises or cloud, bare metal or container, VM or microservices). The <b>NGC catalog</b> packages all of this for you.</p>
+  <div class="def"><b>Definition: NGC catalog</b>NVIDIA's GPU-optimised hub for AI and HPC software: containers, pre-trained models, industry application frameworks, Helm charts and collections, built by NVIDIA and partners. Start at ngc.nvidia.com.</div>
+  <div class="ngc" aria-label="What the NGC catalog contains">
+    <div class="assets" id="assets"></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="arch">Runs on x86 · Arm · POWER</div>
+    <div class="plat"><span>On-premises</span><span>Cloud</span><span>Hybrid cloud</span><span>Edge</span></div>
+  </div>
+  <p class="small" style="margin-top:-8px">Redrawn from the course slide "NGC Catalog – GPU Optimized hub for AI &amp; HPC Software".</p>
+
+  <h3>Try it: which NGC asset do you need?</h3>
+  <div class="needs" id="needs" role="group" aria-label="Pick a need"></div>
+  <div class="answer" id="needAns" aria-live="polite"></div>
+
+  <h3>Pre-trained models come with a résumé</h3>
+  <p>NGC's pre-trained models are built and continually trained by NVIDIA experts. You fine-tune them with your own data instead of starting from scratch, which saves a lot of development time. Many come with a <b>model résumé</b> (a model card), just like a job candidate's CV, so you can judge fit before you "hire" the model:</p>
+  <div class="resume" aria-label="Fields on a model resume"><div><b>Trained on</b>Which dataset</div><div><b>Training epochs</b>How many passes</div><div><b>Batch size</b>Examples per step</div><div><b>Accuracy</b>How well it scores</div></div>
+  <ul>
+    <li><b>General-purpose models</b>: ResNet-50, U-Net.</li>
+    <li><b>Application-specific models</b>: people detection, vehicle detection, pose and gaze estimation.</li>
+    <li><b>Conversational AI</b>: speech recognition, text-to-speech, language translation, intent classification, question answering.</li>
+    <li><b>Adapt and integrate</b>: fine-tune with custom data, or plug into industry SDKs like <b>Riva</b> (speech) or <b>DeepStream</b> (video analytics).</li>
+  </ul>
+
+  <h3>Containers let you focus on building AI, not fixing environments</h3>
+  <div class="def"><b>Definition: container</b>A portable unit of software that combines an application and all its dependencies into one package, independent of the host operating system.</div>
+  <p>Containers make AI apps run the same way everywhere, and let researchers reproduce each other's results without rebuilding the environment from scratch.</p>
+  <div class="cols">
+    <div class="card"><div class="k">Enterprise-ready</div><h4>Secure and tested</h4><p>Scanned for vulnerabilities (CVEs), malware and crypto-mining; tested for reliability; some backed by NVIDIA AI Enterprise support.</p></div>
+    <div class="card"><div class="k">Performance-optimised</div><h4>Fast and current</h4><p>Built for multi-GPU and multi-node scale. Deep learning containers like PyTorch and TensorFlow update monthly, so the same system gets faster over time.</p></div>
+    <div class="card"><div class="k">Deploy anywhere</div><h4>Portable</h4><p>Runs with Docker, CRI-O, containerd and Singularity, on bare metal, VMs and Kubernetes, in multi-cloud, on-premises, hybrid or edge.</p></div>
+  </div>
+  <p class="small">From the course slide "Containers Enable You to Focus on Building AI". (The video's transcript says "Kryo"; the slide's runtime is CRI-O.)</p>
+  <div class="extra"><b>Added context: old names on the NGC slide</b>The collections row on the course slide reads "TLT-JARVIS". Both names have changed: the Transfer Learning Toolkit (TLT) became <b>NVIDIA TAO</b>, and NVIDIA Jarvis was renamed <b>NVIDIA Riva</b> in July 2021. NVIDIA's NGC page today also highlights monthly security scans with detailed reports for its containers.</div>
+</section>
+
+<!-- ============ COURSE: AI ENTERPRISE ============ -->
+<section id="aie" data-nav="NVIDIA AI Enterprise">
+  <h2>NVIDIA AI Enterprise: one supported suite in two layers</h2>
+  <p>For organisations that don't want to assemble everything themselves, the course calls NVIDIA AI Enterprise "the easiest on-ramp".</p>
+  <div class="def"><b>Definition: NVIDIA AI Enterprise</b>A suite of NVIDIA software, portable across cloud, data centre and edge, designed for optimised performance, robust security and stability in development and production AI. It has two types of software: <b>application software</b> for building AI agents, generative AI and other AI workflows, and <b>infrastructure software</b> such as GPU and networking drivers and Kubernetes operators that manage the accelerators.</div>
+  <div class="aie" aria-label="NVIDIA AI Enterprise layers">
+    <div class="where"><span>Cloud</span><span>Data centre</span><span>Edge</span></div>
+    <div class="blk"><b>Application software</b>
+      <div class="bar2">NVIDIA NIM, NeMo and other microservices</div>
+      <div class="models"><span>Community models</span><span>NVIDIA models</span><span>Partner models</span></div>
+      <div class="bar2">AI application SDKs, frameworks and libraries</div>
+    </div>
+    <div class="blk"><b>Infrastructure software</b>
+      <div class="infra"><div class="bar2">Cluster management</div><div class="two"><div class="bar2">Kubernetes operators</div><div class="bar2">GPU, networking and virtualisation drivers</div></div></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:-6px">Redrawn from the course slide "NVIDIA AI Enterprise".</p>
+  <p>People who build AI apps or run AI infrastructure can use whichever parts they need. NVIDIA partners with leading vendors so its software integrates with their platforms.</p>
+
+  <h3>Built for agentic AI</h3>
+  <p>The course's second AI Enterprise slide is about <b>AI agents</b>: AI that carries out multi-step tasks. NVIDIA AI Enterprise supports the full agent life cycle (training, optimisation, deployment). <b>NVIDIA NIM</b> and <b>NVIDIA NeMo</b> boost model performance and shorten time to production.</p>
+  <div class="layers">
+    <div class="layer"><b>AI agents for</b><div class="chips"><span>Customer service</span><span>Video search</span><span>Drug discovery</span><span>Content generation</span><span>Supply chain</span></div></div>
+    <div class="layer"><b>Models</b><div class="chips"><span>Community foundation models</span><span>NVIDIA Llama Nemotron reasoning models</span><span>Custom and proprietary models</span></div></div>
+    <div class="layer hw"><b>NVIDIA AI Enterprise</b><div class="chips"><span>NIM microservices</span><span>NeMo tools</span><span>Cloud-native integration</span><span>CUDA-X libraries</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course slide "NVIDIA AI Enterprise: production-ready software for agentic AI".</p>
+  <div class="def"><b>Definition: NVIDIA NIM</b>Prebuilt, optimised inference microservices: each one packages an AI model with an optimised inference engine and industry-standard APIs in a container, so you can deploy it on any NVIDIA-accelerated infrastructure. <span class="tag">Added context</span></div>
+  <div class="def"><b>Definition: NVIDIA NeMo</b>NVIDIA's software for building, customising and deploying generative AI; today a modular suite for managing the AI agent life cycle (data curation, fine-tuning, evaluation, guardrails, retrieval). <span class="tag">Added context</span></div>
+
+  <h3>What's in the suite: the supported software list</h3>
+  <p>The course shows a three-page table of supported SDKs and frameworks and says "a quick Google search is recommended" for details. Here it is as one filterable table, with current names flagged.</p>
+  <div class="filters" id="aieF" role="group" aria-label="Filter by area"></div>
+  <div class="scroll"><table id="aieT"><thead><tr><th>Software</th><th>What it does</th><th>Area</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Descriptions condensed from the course slides "NVIDIA AI Enterprise Supported Frameworks (1/3–3/3)". Amber notes are added context.</p>
+
+  <h3>Infrastructure software and support branches</h3>
+  <div class="layers">
+    <div class="layer"><b>NIM microservices</b><div class="chips"><span>Full list at build.nvidia.com</span></div></div>
+    <div class="layer hw"><b>Infrastructure software</b><div class="chips"><span>NIM Operator</span><span>GPU Operator</span><span>Network Operator</span><span>NVIDIA Data Center Driver</span><span>NVIDIA vGPU for AI</span><span>NVIDIA DOCA Driver for Networking</span><span>Base Command Manager Essentials</span></div></div>
+    <div class="layer"><b>Extended-life branches</b><div class="chips"><span>Production Branch (9 months)</span><span>Long-Term Support Branch (3 years)</span></div></div>
+  </div>
+  <p class="small">From the course slide "NVIDIA AI Enterprise Supported Software".</p>
+  <div class="extra"><b>Added context: how NVIDIA describes the suite today</b>
+    <ul>
+      <li>NVIDIA's current documentation still splits AI Enterprise into <b>application</b> and <b>infrastructure</b> layers, each with its own release branches. The infrastructure layer lists GPU drivers, the GPU, Network and NIM Operators, the NVIDIA Container Toolkit and cluster-management tools; newer docs also place <b>NVIDIA Run:ai</b> (GPU orchestration) in the infrastructure layer.</li>
+      <li>Application software ships in three branch types: <b>Feature Branches</b> (latest features), <b>Production Branches</b> (API stability for production) and <b>Long-Term Support Branches</b> (36 months of API stability).</li>
+    </ul>
+  </div>
+  <div class="tip"><b>Exam angle:</b> Know the two layers. Application layer = NIM, NeMo, frameworks, SDKs, models. Infrastructure layer = drivers (GPU, networking, vGPU), Kubernetes operators, cluster management. "GPU Operator" is infrastructure; "TensorRT" is application.</div>
+</section>
+
+<!-- ============ COURSE: WORKFLOWS ============ -->
+<section id="workflows" data-nav="AI workflows">
+  <h2>Workloads run today; workflows get you started on new problems</h2>
+  <p>A frequent question: is there a difference between an AI <i>workload</i> and an AI <i>workflow</i>? NVIDIA says yes, and offers something for each.</p>
+  <div class="vs">
+    <div class="side c"><h4>Workload</h4><p>Any application, microservice or function, standalone or part of a workflow, that uses compute to finish a task or produce results. Data science, AI and 3D graphics workloads are accelerated by frameworks and libraries that use NVIDIA GPUs.</p><h5>Examples</h5><ul><li>Spark jobs</li><li>Video analytics models</li><li>Training a large language model</li><li>A text-to-speech function</li><li>Video rendering</li></ul></div>
+    <div class="side g2"><h4>Workflow</h4><p>A multi-step process from start to finish, where each step is a workload; for example data prep → training → simulation → inference. NVIDIA AI workflows are assembled, tested, documented and customisable, to give customers a head start on specific problems.</p><h5>Examples</h5><ul><li>Audio transcription</li><li>Digital fingerprinting to detect cybersecurity threats</li><li>Contact-centre intelligent virtual assistant</li></ul></div>
+  </div>
+  <p class="small">From the course slide "Terminology Explained: Workload vs. workflow".</p>
+  <p>Customers who already run workloads speed them up with NVIDIA frameworks and libraries. Customers who know <i>what</i> they want but not <i>how</i> to build it start from an AI workflow.</p>
+
+  <h3>NVIDIA AI workflows</h3>
+  <p>Available through NGC and the enterprise catalogue, these are prepackaged reference applications for specific use cases, fully tested and vetted by NVIDIA, running on NVIDIA AI Enterprise across cloud, data centre, edge and embedded systems.</p>
+  <div class="wfs">
+    <div class="wf"><h4>Intelligent virtual assistant</h4><p>24/7 contact-centre help at lower operating cost.</p></div>
+    <div class="wf"><h4>Audio transcription</h4><p>Accurate transcripts from GPU-optimised models.</p></div>
+    <div class="wf"><h4>Digital fingerprinting threat detection</h4><p>Find and prioritise cybersecurity alerts faster.</p></div>
+    <div class="wf"><h4>Next item prediction</h4><p>Personalised recommendations for engagement and retention.</p></div>
+    <div class="wf"><h4>Route optimisation</h4><p>Vehicle and robot routing to cut travel time and fuel.</p></div>
+    <div class="wf"><h4>Generative AI</h4><p>Knowledge base.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "NVIDIA AI Workflows".</p>
+
+  <h3>NVIDIA Blueprints: the current form of AI workflows</h3>
+  <div class="def"><b>Definition: NVIDIA Blueprint</b>A reference AI workflow, pre-trained for a specific use case, that developers customise. It includes reference code built with NVIDIA AI Enterprise software (NIM microservices and NeMo), deployment tools, documentation, and a reference architecture that documents API definitions and how the microservices work together. Available on build.nvidia.com.</div>
+  <div class="bp" aria-label="What a Blueprint contains"><span>Reference application</span><span>Sample data</span><span>Reference code</span><span>Architecture</span><span>Customisation tools</span><span>Orchestration tools</span></div>
+  <p class="small">From the course slide "NVIDIA Blueprints". Blueprints combine NIM and other microservices to build AI agents.</p>
+  <p>Why they exist: most enterprises are adopting AI, but most struggle to get to production. AI workflows include frameworks, pre-trained models, training and inference pipelines, Jupyter notebooks and Helm charts, all curated to shorten the path to results.</p>
+  <div class="cols">
+    <div class="card"><h4>Accelerate development and deployment</h4><p>Prepackaged, customisable reference applications with cloud-native, deployable packaging.</p></div>
+    <div class="card"><h4>Improve accuracy and performance</h4><p>Frameworks and containers tuned and tested for NVIDIA GPUs.</p></div>
+    <div class="card"><h4>Gain confidence in outcomes</h4><p>Enterprise-grade support: NVIDIA's team is a call away.</p></div>
+  </div>
+  <div class="extra"><b>Added context: names to know</b>NVIDIA launched "NIM Agent Blueprints" in August 2024 and renamed them <b>NVIDIA Blueprints</b> in October 2024. They are the successor to the AI workflows shown earlier in the course, and NVIDIA's AI Enterprise page now promotes Blueprints alongside NIM.</div>
+</section>
+
+<!-- ============ BEYOND: NAMES ============ -->
+<section id="names" data-nav="Name check">
+  <h2>Name check: what these products are called now <span class="tag">Added context</span></h2>
+  <p>The course was recorded across several product cycles, so some names on its slides are out of date. Exam questions may use either name, so learn both.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Name in the course</th><th>Current name</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>Triton Inference Server</td><td><b>NVIDIA Dynamo-Triton</b></td><td>Renamed on 18 March 2025 when it joined the NVIDIA Dynamo platform. Still supported. <b>NVIDIA Dynamo</b> itself is a new, separate inference server for large language models at data-centre scale.</td></tr>
+      <tr><td>TAO Toolkit / Transfer Learning Toolkit (TLT)</td><td><b>NVIDIA TAO</b></td><td>TLT became TAO Toolkit in 2021; NVIDIA now calls it simply "NVIDIA TAO", currently on version 7. (The video's audio says "TAU"; it is TAO: Train, Adapt, Optimise.)</td></tr>
+      <tr><td>NIM Agent Blueprints / AI workflows</td><td><b>NVIDIA Blueprints</b></td><td>Renamed October 2024.</td></tr>
+      <tr><td>Modulus</td><td><b>NVIDIA PhysicsNeMo</b></td><td>Renamed in 2025. Open-source framework for physics-informed AI models.</td></tr>
+      <tr><td>Clara Holoscan</td><td><b>NVIDIA Holoscan</b></td><td>The "Clara" prefix was dropped as the sensor-processing platform grew beyond medical devices.</td></tr>
+      <tr><td>Jarvis (on the NGC slide)</td><td><b>NVIDIA Riva</b></td><td>Renamed July 2021.</td></tr>
+      <tr><td>NVIDIA Container Runtime for Docker / nvidia-docker</td><td><b>NVIDIA Container Toolkit</b></td><td>nvidia-docker was deprecated and archived.</td></tr>
+      <tr><td>Bright Cluster Manager</td><td><b>NVIDIA Base Command Manager (BCM)</b></td><td>Renamed with version 10 (2023), after NVIDIA acquired Bright Computing in 2022. The Essentials edition is part of NVIDIA AI Enterprise. See <a href="#gpuop-bcm">GPU Operator vs BCM</a>.</td></tr>
+      <tr><td>Virtual Compute Server (vCS)</td><td><b>NVIDIA vGPU for Compute</b></td><td>The compute vGPU profiles are now licensed through NVIDIA AI Enterprise.</td></tr>
+      <tr><td>NeMo ("end-to-end platform for custom generative AI")</td><td><b>NVIDIA NeMo</b> (same name)</td><td>Scope widened: now a modular suite of libraries and microservices for the AI agent life cycle (Curator, Customizer, Evaluator, Retriever, Guardrails, Agent Toolkit), used with NVIDIA Nemotron open models.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Remember:</b> Triton → Dynamo-Triton is the change most likely to trip you up, because Triton appears in many older study materials as "the" NVIDIA inference server.</div>
+</section>
+
+<!-- ============ BEYOND: CUDA-X ============ -->
+<section id="cudax" data-nav="CUDA-X libraries">
+  <h2>CUDA-X: the libraries between CUDA and your framework <span class="tag">Added context</span></h2>
+  <p>The course lists CUDA-X in its objectives but never opens the box. Here is what's inside.</p>
+  <div class="def"><b>Definition: CUDA-X</b>A collection of GPU-accelerated libraries built on CUDA. Frameworks such as PyTorch call these libraries, so data scientists get GPU speed without writing low-level GPU code.</div>
+  <div class="layers">
+    <div class="layer"><b>Your code</b><div class="chips"><span>Python notebook, app, training script</span></div></div>
+    <div class="layer"><b>Frameworks</b><div class="chips"><span>PyTorch</span><span>TensorFlow</span><span>pandas / Spark</span></div></div>
+    <div class="layer new"><b>CUDA-X libraries</b><div class="chips"><span>cuDNN</span><span>cuBLAS</span><span>NCCL</span><span>cuDF</span><span>TensorRT</span><span>cuFFT</span></div></div>
+    <div class="layer"><b>CUDA platform</b><div class="chips"><span>CUDA runtime and driver</span></div></div>
+    <div class="layer hw"><b>Hardware</b><div class="chips"><span>NVIDIA GPU</span></div></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Library</th><th>What it accelerates</th><th>Where you meet it</th></tr></thead>
+    <tbody>
+      <tr><td><b>cuBLAS</b></td><td>Basic linear algebra (matrix maths)</td><td>Inside almost every deep learning framework</td></tr>
+      <tr><td><b>cuDNN</b></td><td>Deep neural network building blocks ("primitives") like convolutions</td><td>Training and inference in PyTorch and TensorFlow</td></tr>
+      <tr><td><b>NCCL</b></td><td>Communication between GPUs and nodes (all-reduce and friends)</td><td>Multi-GPU, multi-node training</td></tr>
+      <tr><td><b>cuDF</b> (part of RAPIDS)</td><td>Tabular data processing, often with no code change for pandas, Polars and Spark</td><td>Step 1 of the AI workflow: data processing</td></tr>
+      <tr><td><b>TensorRT / TensorRT-LLM</b></td><td>Inference optimisation for production deployment</td><td>Step 3 of the AI workflow: optimisation</td></tr>
+      <tr><td><b>cuFFT</b></td><td>Fast Fourier transforms</td><td>Signal processing, scientific computing</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Exam angle:</b> "Which library lets GPUs talk to each other during distributed training?" → NCCL. "Which library speeds up pandas-style data prep?" → cuDF / RAPIDS.</div>
+</section>
+
+<!-- ============ BEYOND: vGPU MODES ============ -->
+<section id="vgpu-modes" data-nav="Time-sliced vs MIG">
+  <h2>Sharing a GPU: take turns, or split it into fixed slices <span class="tag">Added context</span></h2>
+  <p>The course shows that vGPU shares a GPU between VMs, but not <i>how</i>. NVIDIA AI Enterprise supports two main ways, and the exam's virtualisation questions often hinge on the difference.</p>
+  <div class="lat">
+    <div><label id="mgL">Sharing mode for 4 VMs on one GPU</label><div class="seg" id="mgSeg" role="group" aria-labelledby="mgL"><button class="on" data-k="ts">Time-sliced vGPU</button><button data-k="mig">MIG-backed vGPU</button></div></div>
+    <div class="lgrid" id="mgGrid" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Running</span><span><i style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px)"></i>Waiting its turn</span></div>
+    <p id="mgTxt" style="margin:12px 0 0;font-size:15px"></p>
+  </div>
+  <p class="small">Conceptual shape over time, left to right. Not to scale.</p>
+  <div class="vs">
+    <div class="side c"><h4>Time-sliced vGPU</h4><ul><li>Each VM gets <b>all</b> the GPU's cores, but only for its time slice (temporal sharing)</li><li>Each VM still has its own dedicated slice of GPU memory</li><li>Works on all NVIDIA AI Enterprise-supported GPUs</li><li>Good for lighter inference, dev/test; performance depends on neighbours</li></ul></div>
+    <div class="side g2"><h4>MIG-backed vGPU</h4><ul><li>Uses <b>Multi-Instance GPU</b> to cut the GPU into fixed hardware partitions (spatial sharing)</li><li>VMs run truly in parallel with strong isolation and dedicated memory bandwidth</li><li>Ampere, Hopper and Blackwell GPUs that support MIG</li><li>Good for multi-tenant, SLA-sensitive work</li></ul></div>
+  </div>
+  <p>Newer Blackwell RTX PRO server GPUs add a third mode, <b>time-sliced MIG-backed vGPU</b>, which time-slices inside each MIG slice for maximum density. The other option, <b>GPU passthrough</b>, gives one whole GPU to one VM.</p>
+  <div class="tip"><b>Exam angle:</b> "guaranteed performance" or "hardware isolation between tenants" → MIG-backed. "Works on any supported GPU" or "maximise sharing for light work" → time-sliced.</div>
+</section>
+
+<!-- ============ BEYOND: LOOK-ALIKES ============ -->
+<section id="lookalikes" data-nav="Look-alikes">
+  <h2>Look-alikes: twelve sets of tools people commonly mix up <span class="tag">Added context</span></h2>
+  <p>NVIDIA's software names overlap. Many share a prefix (CUDA, NeMo, NIM, Nemotron), sit in the same workflow step, or were renamed. Exam questions love these pairs, because a wrong answer that is <i>almost</i> right is the most tempting one. Pick a set to see each tool in plain words, a side-by-side comparison, why people confuse them, a rule of thumb and an example. One pair, <a href="#gpuop-bcm">GPU Operator vs Base Command Manager</a>, gets its own deep dive right after this section.</p>
+  <div class="lkpick" id="lkPick" role="group" aria-label="Pick a look-alike set"></div>
+  <div class="lkpanel" id="lkPanel" aria-live="polite"></div>
+  <h3>Quick sort: every rule of thumb on one screen</h3>
+  <div class="scroll"><table id="lkSum"><thead><tr><th>Look-alike set</th><th>Rule of thumb</th></tr></thead><tbody></tbody></table></div>
+  <div class="tip"><b>Exam angle:</b> When two answer options look alike, ask which <b>job</b> the question describes: build or customise (NeMo, TAO), optimise (TensorRT), serve (NIM, Dynamo-Triton), install plumbing (GPU Operator), schedule (Run:ai), or monitor (DCGM). The job almost always picks the tool.</div>
+</section>
+
+<!-- ============ BEYOND: GPU OPERATOR VS BCM ============ -->
+<section id="gpuop-bcm" data-nav="GPU Operator vs BCM">
+  <h2>GPU Operator vs Base Command Manager: one builds the cluster, the other equips its GPU nodes <span class="tag">Added context</span></h2>
+  <p><b>Why this matters:</b> both tools sit in NVIDIA AI Enterprise's infrastructure layer, both "install NVIDIA software on nodes", both do monitoring, and one of them can even install the other. Exam questions on AI Operations often use one as the distractor for the other.</p>
+  <div class="vs">
+    <div class="side c"><h4>NVIDIA Base Command Manager (BCM)</h4><p><b>In one sentence:</b> cluster-management software that provisions, manages and monitors whole HPC and AI clusters. It installs the operating system on every node from a central image, configures the nodes, sets up the workload manager (Kubernetes or Slurm) and watches the health of everything.</p><p><b>Think of it as</b> the facilities company for an office campus: it builds every room, lays the cables, puts the standard PC image on every desk and watches the whole site.</p><p class="small" style="margin:0">Formerly <b>Bright Cluster Manager</b>.</p></div>
+    <div class="side g2"><h4>NVIDIA GPU Operator</h4><p><b>In one sentence:</b> a Kubernetes operator that automatically installs and manages the NVIDIA software every GPU node needs: driver, Container Toolkit, device plugin, GPU Feature Discovery, MIG Manager and DCGM monitoring.</p><p><b>Think of it as</b> the specialist IT crew inside the Kubernetes department: whenever a desk has a graphics card, they install and update its drivers and tools, and report how the card is doing.</p></div>
+  </div>
+  <div class="def"><b>Definition: Kubernetes operator</b>A piece of software that runs inside Kubernetes and automates installing, configuring and upgrading an application the way a human operator would, by constantly comparing what is running with what should be running.</div>
+
+  <h3>Where each one works in the stack</h3>
+  <p>The clearest way to separate them is by layer. BCM works from the bare metal up to the workload manager. The GPU Operator only starts once Kubernetes exists, and only touches the GPU software layer.</p>
+  <div class="lat">
+    <div><label id="ownL">Highlight what each tool owns</label><div class="seg" id="ownSeg" role="group" aria-labelledby="ownL"><button data-k="bcm">Base Command Manager</button><button data-k="op">GPU Operator</button><button class="on" data-k="both">Both</button></div></div>
+    <div class="ostack" id="ostack"></div>
+    <p id="ownTxt" style="margin:0;font-size:15px"></p>
+  </div>
+  <p class="small">Conceptual layers of one GPU cluster node, top to bottom. Built from NVIDIA's Base Command Manager and GPU Operator documentation.</p>
+
+  <h3>Side by side</h3>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Base Command Manager</th><th>GPU Operator</th></tr></thead>
+    <tbody>
+      <tr><td><b>Main job</b></td><td>Build, manage and monitor the whole cluster</td><td>Install and manage NVIDIA software on Kubernetes GPU nodes</td></tr>
+      <tr><td><b>Layer</b></td><td>Bare metal, operating system and cluster services</td><td>Inside Kubernetes, per GPU node</td></tr>
+      <tr><td><b>Covers</b></td><td>Every node: head, CPU and GPU nodes, plus their network and storage</td><td>Only nodes that have NVIDIA GPUs</td></tr>
+      <tr><td><b>Needs first</b></td><td>Servers on a network; BCM is installed on a head node</td><td>A running Kubernetes cluster with a container engine (containerd or CRI-O)</td></tr>
+      <tr><td><b>Installs the OS?</b></td><td>Yes, by network-booting nodes from a software image</td><td>No</td></tr>
+      <tr><td><b>Sets up Kubernetes or Slurm?</b></td><td>Yes</td><td>No: it runs inside Kubernetes</td></tr>
+      <tr><td><b>GPU driver</b></td><td>Can put NVIDIA packages into the node image</td><td>Runs the driver as a container, or uses a pre-installed one</td></tr>
+      <tr><td><b>Monitoring</b></td><td>Whole-cluster health and utilisation</td><td>GPU metrics through the DCGM Exporter</td></tr>
+      <tr><td><b>Runs where</b></td><td>On-premises, edge and hybrid or multi-cloud clusters</td><td>Any supported Kubernetes: upstream, OpenShift, Tanzu, and cloud services such as EKS, GKE and AKS</td></tr>
+      <tr><td><b>Installed with</b></td><td>The BCM head-node installer</td><td>A Helm chart, or BCM's Kubernetes setup wizard</td></tr>
+      <tr><td><b>In NVIDIA AI Enterprise</b></td><td>Yes, as Base Command Manager Essentials</td><td>Yes, as infrastructure software</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Watch a new GPU server join the cluster</h3>
+  <p>Follow one new server from the loading dock to running AI jobs. In the server drawing, blue layers are BCM's work and the green layer is the GPU Operator's.</p>
+  <div class="lat">
+    <div class="steps" id="jsteps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))"></div>
+    <div class="build">
+      <div class="nodebox" aria-label="The new server, layer by layer"><b>New GPU server</b><div id="slots" style="display:grid;gap:5px"></div></div>
+      <div class="spanel" id="jpanel" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="small">Conceptual sequence. Assumes the Kubernetes cluster was created earlier with BCM's setup wizard.</p>
+
+  <h3>Three common set-ups: which tools do you actually need?</h3>
+  <div class="setups">
+    <div class="setup"><h4>On-premises Kubernetes AI cluster</h4><span class="own both">Both</span><p>BCM provisions the servers and deploys Kubernetes; its setup wizard normally installs the GPU Operator in the same run. This is Kenari Bank's set-up in the <a href="#casestudy">case study</a>, and the usual path on DGX BasePOD and SuperPOD.</p></div>
+    <div class="setup"><h4>HPC-style Slurm cluster</h4><span class="own bcm">BCM only</span><p>No Kubernetes, so the GPU Operator has nothing to run in. BCM puts the NVIDIA driver and tools into the node software image and sets up Slurm.</p></div>
+    <div class="setup"><h4>Managed cloud Kubernetes (EKS, GKE, AKS)</h4><span class="own op">GPU Operator only</span><p>The cloud provider builds and runs the machines and the OS, so there is no BCM. You install the GPU Operator to equip the GPU nodes.</p></div>
+  </div>
+
+  <h3>Try it: who handles this?</h3>
+  <p>Read each task, decide in your head, then reveal the answer.</p>
+  <div class="tasks" id="tasks"></div>
+
+  <details class="deeper"><summary>Go deeper: who installs the GPU driver, BCM or the GPU Operator?</summary>
+    <p>This is where the overlap is real. BCM can bake NVIDIA driver packages into a node's software image. The GPU Operator can also deploy the driver, as a container. On a BCM-built Kubernetes cluster you choose one owner: BCM's setup wizard can install the GPU Operator <i>without</i> BCM's own NVIDIA GPU packages, and the GPU Operator can be told to use a driver that is already installed (its <code>driver.enabled</code> setting set to false).</p>
+    <p style="margin:0"><b>Rule:</b> one owner per node for the driver. Two tools both trying to install it is a classic cause of broken GPU nodes.</p>
+  </details>
+
+  <div class="tip"><b>Exam angle (AI Operations, 22%):</b> maps to "Describe AI data center management and monitoring essentials" and "Describe AI cluster orchestration and job scheduling essentials"; also AI Infrastructure's "Identify key components and considerations of a cluster of an accelerated infrastructure". Clue words: <b>provisioning, bare metal, OS image, head node, Slurm, whole-cluster health</b> → Base Command Manager. <b>Kubernetes, operator, driver container, device plugin, MIG on Kubernetes, DCGM Exporter</b> → GPU Operator. <b>Who runs first / priorities / quotas</b> → neither: that is the scheduler (Run:ai, Kubernetes or Slurm).</div>
+  <div class="extra"><b>Added context: name update</b>Base Command Manager 10 (2023) is the next release of Bright Cluster Manager 9.2 under the new name, after NVIDIA acquired Bright Computing in 2022. Older material, and possibly the exam, may still say "Bright Cluster Manager". <b>Base Command Manager Essentials</b> is the edition included with NVIDIA AI Enterprise.</div>
+</section>
+
+<!-- ============ PUT IT TOGETHER: CASE STUDY ============ -->
+<section id="casestudy" data-nav="Case study: a bank">
+  <h2>Case study: one bank, from training a fraud model to serving an AI assistant <span class="tag">Added context</span></h2>
+  <p><b>Kenari Bank</b> is a fictitious mid-sized retail bank. Its regulator requires customer data to stay on the bank's own premises, so everything runs in its data centre under an NVIDIA AI Enterprise licence. The bank has two projects that share one GPU cluster:</p>
+  <div class="vs">
+    <div class="side g2"><h4>Scenario A · Training</h4><p>Build a card-fraud detection model that catches fraud rings spread across linked accounts.</p></div>
+    <div class="side g2"><h4>Scenario B · Inference</h4><p>Run "Kenari Assist", a customer assistant in the mobile app and call centre that answers product questions and handles card disputes, using the fraud model from Scenario A.</p></div>
+  </div>
+  <p class="small">The bank, its data and all numbers are illustrative. The tool choices follow NVIDIA's own reference designs: the AI Blueprint for financial fraud detection and the AI Blueprint for retrieval-augmented generation (RAG). Each step lists the NVIDIA tools, why they fit, and the realistic alternatives with their trade-offs.</p>
+
+  <h3>Scenario A: training a card-fraud model</h3>
+  <div class="lat">
+    <div class="cshead"><div><b>The training pipeline at a glance</b><div class="small">Select a step to jump to its details.</div></div></div>
+    <div class="pipe" id="pipeA" role="group" aria-label="Scenario A steps"></div>
+    <div class="journey" aria-label="How the data changes along the way"><span>Card transactions in the data lake</span><i>→</i><span class="g">Clean features + account graph</span><i>→</i><span class="g">GNN account embeddings</span><i>→</i><span class="g">XGBoost fraud model</span><i>→</i><span class="g">Model + serving config in NGC private registry</span><i>→</i><span>Scenario B</span></div>
+    <div class="platform"><b>Runs on</b><span>On-premises GPU cluster</span><span>Kubernetes + GPU Operator</span><span>Run:ai</span><span>NVIDIA AI Enterprise</span></div>
+  </div>
+  <div id="csA"></div>
+
+  <h3>Scenario B: serving an AI assistant (inference)</h3>
+  <p>First, watch one real request travel through the finished system. Then the steps below explain how the bank built it.</p>
+  <div class="lat">
+    <div class="rf" id="rf" aria-label="Request flow through Kenari Assist">
+      <div class="rflbl" style="grid-column:1/5;grid-row:1">Request →</div>
+      <div class="node" data-n="cust" style="grid-column:1;grid-row:2">Customer<small>mobile app or phone</small></div>
+      <div class="node nv" data-n="asr" style="grid-column:2;grid-row:2">Riva ASR<small>speech → text (calls only)</small></div>
+      <div class="node nv" data-n="gin" style="grid-column:3;grid-row:2">NeMo Guardrails<small>check the request</small></div>
+      <div class="node nv" data-n="agent" style="grid-column:4;grid-row:2">Agent<small>Nemotron LLM as a NIM</small></div>
+      <div class="rflbl" style="grid-column:1/3;grid-row:3;align-self:center;text-align:right">Tools the agent calls →</div>
+      <div class="node nv" data-n="rag" style="grid-column:3;grid-row:3">Retriever<small>embedding + reranking NIM, vector DB</small></div>
+      <div class="node nv fr" data-n="fraud" style="grid-column:4;grid-row:3">Fraud API<small>Dynamo-Triton (FIL), Scenario A model</small></div>
+      <div class="rflbl" style="grid-column:1/5;grid-row:4">← Response</div>
+      <div class="node" data-n="out" style="grid-column:1;grid-row:5">Customer<small>hears or reads the answer</small></div>
+      <div class="node nv" data-n="tts" style="grid-column:2;grid-row:5">Riva TTS<small>text → speech (calls only)</small></div>
+      <div class="node nv" data-n="gout" style="grid-column:3;grid-row:5">NeMo Guardrails<small>check the answer</small></div>
+    </div>
+    <div class="rfcap" id="rfCap" aria-live="polite"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="rfNext">Next step</button><button class="btn ghost" id="rfPlay">Play all</button><button class="btn ghost" id="rfReset">Reset</button><span class="small" id="rfCount"></span></div>
+    <div class="platform"><b>Runs on</b><span>Kubernetes + NIM Operator</span><span>GPU Operator with MIG</span><span>Run:ai</span><span>DCGM + Prometheus</span><span>NVIDIA AI Enterprise</span></div>
+  </div>
+  <p class="small">Conceptual flow; the dashed box is the bank's own model from Scenario A.</p>
+  <div class="lat">
+    <div class="cshead"><div><b>The build steps at a glance</b><div class="small">Select a step to jump to its details.</div></div></div>
+    <div class="pipe" id="pipeB" role="group" aria-label="Scenario B steps"></div>
+  </div>
+  <div id="csB"></div>
+
+  <div class="tip"><b>Exam angle:</b> The case study touches all three blueprint domains. Steps about software choices (RAPIDS, PyTorch, TensorRT, NIM, NeMo) map to <b>Essential AI Knowledge</b>. On-premises versus cloud, GPU sizing and sharing map to <b>AI Infrastructure</b>. Provisioning, scheduling (Run:ai), virtualisation (vGPU, MIG) and monitoring (DCGM) map to <b>AI Operations</b>.</div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div><b>vGPU</b> virtualises a physical GPU so many VMs share it (or one VM uses several GPUs). Without it, VDI made the CPU do all graphics work and the user experience suffered.</div></div>
+    <div class="take"><div>vGPU setup: GPU in the server → <b>vGPU Manager (VIB)</b> on the hypervisor → <b>vGPU profile</b> per VM → <b>NVIDIA driver in the guest OS</b>.</div></div>
+    <div class="take"><div>vGPU editions: <b>vPC</b> and <b>vApps</b> for knowledge workers, <b>RTX vWS</b> for professional graphics; compute vGPU (formerly vCS) comes with <b>NVIDIA AI Enterprise</b>. Benefits go beyond sharing: <b>bare-metal performance</b>, <b>live migration</b>, monitoring, utilisation and data security.</div></div>
+    <div class="take"><div>Tell look-alikes apart by their <b>job</b>: <b>TensorRT</b> optimises, <b>Dynamo-Triton</b> serves your own models, <b>NIM</b> serves prepackaged models; <b>NeMo</b> builds, <b>NIM</b> runs, <b>Nemotron</b> is the model; the <b>GPU Operator</b> installs the Container Toolkit and device plugin for you. <b>Base Command Manager</b> builds and runs the whole cluster (OS, Kubernetes or Slurm, monitoring); the <b>GPU Operator</b> only equips GPU nodes inside Kubernetes.</div></div>
+    <div class="take"><div>The AI workflow has four steps: <b>data processing</b> (RAPIDS) → <b>training</b> (PyTorch, TAO, TensorFlow) → <b>optimisation</b> (TensorRT) → <b>inference</b> (Dynamo-Triton, formerly Triton).</div></div>
+    <div class="take"><div><b>Frameworks</b> are high-level building blocks for designing, training and validating models: open source (PyTorch, TensorFlow, scikit-learn), third-party (MATLAB) and NVIDIA (Isaac Lab).</div></div>
+    <div class="take"><div>The DL stack bottom-up: GPU server → host OS → <b>NVIDIA driver</b> → Docker + <b>NVIDIA Container Toolkit</b> → container with CUDA Toolkit, CUDA-X libraries and frameworks.</div></div>
+    <div class="take"><div><b>NGC</b> is NVIDIA's GPU-optimised catalogue: containers, pre-trained models (with model résumés), industry SDKs, Helm charts and collections, deployable on-premises, cloud, hybrid or edge.</div></div>
+    <div class="take"><div><b>DIY open source</b> means community support and risk in production; <b>NVIDIA AI Enterprise</b> adds enterprise support, testing and certification across GPU generations.</div></div>
+    <div class="take"><div>NVIDIA AI Enterprise = <b>application software</b> (NIM, NeMo, SDKs, frameworks) + <b>infrastructure software</b> (drivers, Kubernetes operators, cluster management). <b>Workloads</b> are single jobs; <b>workflows</b> chain them, and NVIDIA's packaged ones are now <b>NVIDIA Blueprints</b>.</div></div>
+  </div>
+</section>
+
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. NGC" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course content comes from the NVIDIA "AI Software Ecosystem" unit (Unit 5). Every Added context item comes from these pages:</p>
+  <ul class="src">
+    <li><a href="https://developer.nvidia.com/dynamo-triton">NVIDIA Dynamo-Triton (formerly Triton Inference Server)</a></li>
+    <li><a href="https://developer.nvidia.com/blog/optimize-ai-inference-performance-with-nvidia-full-stack-solutions">NVIDIA Technical Blog: Triton renamed Dynamo Triton as of 18 March 2025</a></li>
+    <li><a href="https://forums.developer.nvidia.com/t/nvidia-dynamo-faq/327483">NVIDIA Dynamo FAQ (Triton continues as Dynamo-Triton)</a></li>
+    <li><a href="https://developer.nvidia.com/tao-toolkit">NVIDIA TAO (TAO 7)</a> and <a href="https://docs.nvidia.com/deeplearning/riva/archives/170-b/user-guide/docs/release-notes.html">Riva release notes: TLT renamed TAO Toolkit</a></li>
+    <li><a href="https://forums.developer.nvidia.com/t/nvidia-jarvis-has-been-renamed-to-nvidia-riva/185025">NVIDIA Jarvis renamed NVIDIA Riva</a></li>
+    <li><a href="https://blogs.nvidia.com/?p=73861">NVIDIA blog: NIM Agent Blueprints renamed NVIDIA Blueprints (October 2024)</a></li>
+    <li><a href="https://github.com/NVIDIA/modulus">NVIDIA PhysicsNeMo repository (Modulus renamed)</a></li>
+    <li><a href="https://github.com/nvidia-holoscan">NVIDIA Holoscan on GitHub (Clara prefix dropped)</a></li>
+    <li><a href="https://forums.developer.nvidia.com/t/nvidia-docker2-vs-nvidia-container-toolkit/309616">NVIDIA forum: nvidia-docker2 archived, replaced by the Container Toolkit</a> and <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/1.18.1/release-notes.html">Container Toolkit release notes (CRI-O config)</a></li>
+    <li><a href="https://attic.apache.org/projects/mxnet.html">Apache Attic: Apache MXNet</a></li>
+    <li><a href="https://www.nvidia.com/en-us/design-visualization/technologies/virtual-gpu/">NVIDIA Virtual GPUs (vGPU 20, editions)</a> and <a href="https://docs.nvidia.com/vgpu/packaging-pricing-licensing-guide/latest">vGPU packaging and licensing guide</a></li>
+    <li><a href="https://forums.developer.nvidia.com/t/does-nvidia-ai-enterprise-include-vws-vpc-or-vapps-licenses-or-only-vcs-vgpu-for-compute/346037">NVIDIA forum: AI Enterprise includes only the compute (C-series) vGPU profile</a></li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/release-8/8.0/infra-software/vgpu/reference/index.html">NVIDIA AI Enterprise: vGPU types and modes (time-sliced, MIG-backed)</a></li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/latest/quick-start-guide/index.html">NVIDIA AI Enterprise quick start (application and infrastructure software)</a>, <a href="https://docs.nvidia.com/ai-enterprise/latest/user-guide/index.html">user guide</a>, <a href="https://docs.nvidia.com/ai-enterprise/latest/resource-scheduling.html">release branches</a> and <a href="https://docs.nvidia.com/ai-enterprise/sizing-guide/sg-overview.html">composable stack with Run:ai</a></li>
+    <li><a href="https://developer.nvidia.com/nim">NVIDIA NIM for developers</a> and <a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">NIM microservices</a></li>
+    <li><a href="https://docs.nvidia.com/nemo/">NVIDIA NeMo documentation</a> and <a href="https://www.nvidia.com/en-au/ai-data-science/products/nemo/get-started/">NeMo components</a></li>
+    <li><a href="https://developer.nvidia.com/cuda/cuda-x-libraries">NVIDIA CUDA-X libraries</a></li>
+    <li><a href="https://www.nvidia.com/en-in/gpu-cloud/">NVIDIA NGC (monthly security scans and releases)</a> and <a href="https://docs.nvidia.com/ngc/gpu-cloud/ngc-catalog-user-guide/index.html">NGC catalog user guide</a></li>
+    <li><a href="https://developer.nvidia.com/isaac-lab">NVIDIA Isaac Lab</a></li>
+    <li><a href="https://docs.nvidia.com/spark-rapids">RAPIDS Accelerator for Apache Spark</a></li>
+    <li><a href="https://build.nvidia.com/nvidia/financial-fraud-detection">NVIDIA AI Blueprint for financial fraud detection</a> and <a href="https://developer.nvidia.com/blog/supercharging-fraud-detection-in-financial-services-with-graph-neural-networks/">NVIDIA blog: fraud detection with GNNs and XGBoost</a></li>
+    <li><a href="https://build.nvidia.com/nvidia/build-an-enterprise-rag-pipeline">NVIDIA AI Blueprint for RAG</a> and <a href="https://developer.nvidia.com/blog/?p=97161">NeMo Retriever extraction, embedding and reranking</a></li>
+    <li><a href="https://developer.nvidia.com/blog/real-time-serving-for-xgboost-scikit-learn-randomforest-lightgbm-and-more/">Triton FIL backend for XGBoost and other tree models</a></li>
+    <li><a href="https://developer.nvidia.com/tensorrt-llm">NVIDIA TensorRT-LLM</a></li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/">NVIDIA GPU Operator (components it manages)</a>, <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">installing it (prerequisites, driver options)</a> and <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/platform-support.html">platform support</a></li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/base-command-manager/">NVIDIA Base Command Manager</a>, <a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/introduction">administrator manual: provisioning</a>, <a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/monitoring">monitoring</a> and <a href="https://docs.nvidia.com/base-command-manager/product-manuals/containerization/kubernetesoperators">installing the GPU Operator with cm-kubernetes-setup</a></li>
+    <li><a href="https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html">BCM 10 release notes: Bright Cluster Manager merged in; BCM Essentials in AI Enterprise</a> and <a href="https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/bcm10-25-03.html">option to install the GPU Operator without BCM's GPU packages</a></li>
+    <li><a href="https://developer.nvidia.com/dcgm">NVIDIA DCGM</a></li>
+    <li><a href="https://www.nvidia.com/en-gb/software/run-ai/">NVIDIA Run:ai</a></li>
+    <li><a href="https://developer.nvidia.com/isaac-sim">NVIDIA Isaac Sim</a></li>
+    <li><a href="https://developer.nvidia.com/blog/adding-mig-preinstalled-drivers-and-more-to-nvidia-gpu-operator/">MIG with the GPU Operator (up to seven instances on A100)</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero: stack explorer ---------- */
+const L=[
+ {grp:'Application software',id:'agents',n:'AI agents and workflows',s:'What users touch',what:'Finished, use-case-shaped solutions: a contact-centre assistant, a video search agent, a route optimiser. NVIDIA packages them as AI workflows, now called NVIDIA Blueprints.',ex:['NVIDIA Blueprints','AI workflows','Reference apps'],an:'The finished dish on the plate.',sec:'workflows',tag:'Application layer of NVIDIA AI Enterprise'},
+ {id:'micro',n:'Microservices and models',s:'Ready-to-call AI',what:'Models packaged as services you call through an API, plus the tools to customise and guard them.',ex:['NVIDIA NIM','NVIDIA NeMo','Nemotron models','Partner and community models'],an:'Pre-prepared ingredients and ready meals.',sec:'aie',tag:'Application layer of NVIDIA AI Enterprise'},
+ {id:'fw',n:'Frameworks and SDKs',s:'Where models are built',what:'High-level building blocks for designing, training and validating models, plus industry SDKs for speech, video, healthcare and more.',ex:['PyTorch','TensorFlow','RAPIDS','NVIDIA TAO','Riva','DeepStream'],an:'The fitted kitchen and its appliances.',sec:'frameworks',tag:'Application layer of NVIDIA AI Enterprise'},
+ {id:'cudax',n:'CUDA-X libraries',s:'Tuned maths under the frameworks',what:'GPU-accelerated libraries that frameworks call for matrix maths, neural-network primitives, multi-GPU communication and inference optimisation.',ex:['cuDNN','cuBLAS','NCCL','cuDF','TensorRT'],an:'The professional knives and techniques every chef relies on.',sec:'cudax',tag:'Shipped inside framework containers'},
+ {id:'cuda',n:'CUDA platform and toolkit',s:'How code runs on the GPU',what:'NVIDIA\'s parallel programming model. The CUDA Toolkit gives developers the compiler, runtime and tools to run code across thousands of GPU cores.',ex:['CUDA','CUDA Toolkit','HPC SDK'],an:'The language the kitchen staff speak.',sec:'stack',tag:'Part of every NGC framework container'},
+ {grp:'Infrastructure software',id:'cont',n:'Containers and orchestration',s:'Packaging and running it everywhere',what:'Containers bundle an app with all its dependencies; Kubernetes operators deploy and manage GPU software across a cluster.',ex:['NGC containers','NVIDIA Container Toolkit','Docker / containerd / CRI-O','GPU Operator','Helm charts'],an:'Sealed lunchboxes that taste the same in any canteen.',sec:'ngc',tag:'Infrastructure layer of NVIDIA AI Enterprise'},
+ {id:'drv',n:'Drivers and virtualisation',s:'Talks to the hardware',what:'The NVIDIA driver lets software use the GPU. In virtualised data centres, the vGPU Manager on the hypervisor shares GPUs between VMs.',ex:['NVIDIA Data Center Driver','vGPU Manager','vGPU for Compute','DOCA driver'],an:'The building\'s wiring and plumbing.',sec:'vgpu-arch',tag:'Infrastructure layer of NVIDIA AI Enterprise'},
+ {id:'hw',n:'Hardware',s:'GPUs, servers, networking',what:'Workstations and servers with one or more NVIDIA GPUs, connected by high-speed networks. Covered in earlier units.',ex:['NVIDIA GPUs','GPU servers','Networking'],an:'The building itself.',sec:'stack',tag:'Not software: everything above runs on it',hw:1}
+];
+let cur='cudax';
+const lyrs=$('#lyrs');
+lyrs.innerHTML=L.map(l=>(l.grp?`<div class="lgrp">${esc(l.grp)}</div>`:'')+`<button class="lyr${l.hw?' hw':''}" data-id="${l.id}" aria-pressed="false"><span>${esc(l.n)}<br><small>${esc(l.s)}</small></span><span aria-hidden="true">›</span></button>`).join('');
+const showL=id=>{cur=id;const l=L.find(x=>x.id===id);
+ lyrs.querySelectorAll('.lyr').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('#ldetail').innerHTML=`<h3>${esc(l.n)}</h3><div class="who">${esc(l.tag)}</div><p>${esc(l.what)}</p><div class="chips g">${l.ex.map(e=>`<span>${esc(e)}</span>`).join('')}</div><p class="small"><b>Analogy:</b> ${esc(l.an)}</p><a href="#${l.sec}">Read the section →</a>`};
+lyrs.addEventListener('click',e=>{const b=e.target.closest('.lyr');if(b)showL(b.dataset.id)});
+showL(cur);
+
+/* ---------- vGPU share / aggregate sim ---------- */
+let vm='share',vn=4;
+const vsim=()=>{const box=$('#vmsim');const GB=48;
+ if(vm==='share'){const per=GB/vn;
+  box.innerHTML=`<div class="vms" style="grid-template-columns:repeat(${vn},minmax(0,1fr))">${Array.from({length:vn},(_,i)=>`<div class="vm">VM ${i+1}<small>${per} GB</small></div>`).join('')}</div><div class="wire">↓ each VM gets its own vGPU profile ↓</div><div class="gpus"><div class="gpu"><div class="lbl">1 physical GPU · 48 GB</div><div class="slices" style="grid-template-columns:repeat(${vn},minmax(0,1fr))">${Array.from({length:vn},(_,i)=>`<i>${vn<8?'vGPU '+(i+1):i+1}</i>`).join('')}</div></div></div>`;
+  $('#vbig').textContent=per+' GB';$('#vtxt').textContent=`${vn} VM${vn>1?'s':''} share one GPU; each gets a fixed ${per} GB slice of its memory. More VMs = more users per server, smaller slice each.`}
+ else{box.innerHTML=`<div class="vms"><div class="vm">One VM<small>sees ${vn} GPU${vn>1?'s':''}</small></div></div><div class="wire">↓ GPUs in the same server are aggregated ↓</div><div class="gpus" style="grid-template-columns:repeat(${Math.min(vn,4)},minmax(0,1fr))">${Array.from({length:vn},(_,i)=>`<div class="gpu"><div class="lbl">GPU ${i+1}</div><div class="slices"><i>48 GB</i></div></div>`).join('')}</div>`;
+  $('#vbig').textContent=(GB*vn)+' GB';$('#vtxt').textContent=`One VM gets ${vn} whole GPU${vn>1?'s':''} (${GB*vn} GB of GPU memory in total), useful for a large model or heavy workload in a VM.`}};
+$('#vmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vm=b.dataset.m;$('#vmode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));vsim()});
+$('#vcnt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vn=+b.dataset.n;$('#vcnt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));vsim()});
+vsim();
+
+/* ---------- deep learning training loop ---------- */
+const P=[[.34,.33,.33],[.40,.36,.24],[.30,.55,.15],[.18,.72,.10],[.10,.84,.06],[.06,.91,.03],[.04,.94,.02]];
+const C=['Tractor','Truck','Car'];let ep=2;
+const dl=()=>{const p=P[ep];$('#pbars').innerHTML=p.map((v,i)=>`<div>${C[i]}</div><div class="bar"><i class="${i===1?'g':''}" style="width:${v*100}%"></i></div><div class="v">${Math.round(v*100)}%</div>`).join('');
+ $('#epochTxt').textContent=ep===0?'Untrained':`After ${ep} pass${ep>1?'es':''}`;$('#errTxt').textContent=`error ${(1-p[1]).toFixed(2)}`;
+ $('#trainBtn').disabled=ep===P.length-1;$('#trainBtn').textContent=ep===P.length-1?'Trained':'Train one more pass'};
+$('#trainBtn').addEventListener('click',()=>{if(ep<P.length-1){ep++;dl()}});
+$('#trainReset').addEventListener('click',()=>{ep=0;dl()});
+dl();
+
+/* ---------- workflow stepper ---------- */
+const W=[
+ {n:'Data processing',d:'Prepare raw data and make it suitable for the model.',t:['NVIDIA RAPIDS','RAPIDS Accelerator for Apache Spark'],ex:'Millions of camera images and sensor logs are cleaned, de-duplicated, resized and joined with inspection records. RAPIDS runs this pandas-style work on the GPU; the RAPIDS Accelerator speeds up existing Spark jobs with no code change.',note:'Names unchanged. RAPIDS libraries such as cuDF are part of CUDA-X.'},
+ {n:'Training',d:'Teach the model to interpret data and perform a task accurately.',t:['PyTorch','NVIDIA TAO','TensorFlow'],ex:'Instead of training from scratch, the team fine-tunes a pre-trained vision model from NGC on 20,000 labelled "good" and "defect" images, using TAO\'s low-code transfer learning or plain PyTorch.',note:'The course says "TAO Toolkit"; NVIDIA now calls it NVIDIA TAO (version 7).'},
+ {n:'Optimisation',d:'Iteratively improve the model to reduce error and run it efficiently.',t:['TensorRT'],ex:'TensorRT compiles the trained model for the factory\'s GPUs, for example using lower-precision maths, so each image is checked in milliseconds without losing accuracy.',note:'TensorRT-LLM and TensorRT Model Optimizer extend this to large language models.'},
+ {n:'Inference / deployment',d:'Make the model available so other systems send data and receive predictions.',t:['NVIDIA Dynamo-Triton','NVIDIA NIM'],ex:'The model is served behind an API. Line cameras stream images to it (often through DeepStream), and it flags defects in real time to the operators\' dashboard.',note:'The course names "Triton Inference Server". Since March 2025 it is NVIDIA Dynamo-Triton. NIM microservices are NVIDIA\'s prepackaged option.'}
+];
+let ws=0;
+$('#wsteps').innerHTML=W.map((w,i)=>`<button class="step" data-i="${i}"><b>${i+1}</b>${esc(w.n)}</button>`).join('');
+const wshow=i=>{ws=i;const w=W[i];$('#wsteps').querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#wpanel').innerHTML=`<h4>${i+1}. ${esc(w.n)}</h4><p>${esc(w.d)}</p><div class="sgrid"><div><h5>Tools named in the course</h5><div class="chips g">${w.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div><h5>Name check</h5><p>${esc(w.note)} <span class="tag" style="margin:0">Added context</span></p></div><div><h5>In the factory example</h5><p>${esc(w.ex)}</p></div></div>`};
+$('#wsteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)wshow(+b.dataset.i)});
+wshow(0);
+
+/* ---------- NGC assets and need picker ---------- */
+const A=[['Containers','HPC, deep learning and ML software, ready to run'],['Pre-trained models','Computer vision, NLP, recommenders (DLRM)'],['Industry app frameworks','Clara, Riva, Isaac'],['Helm charts','Deploy on Kubernetes: Triton, GPU Operator'],['Collections','Everything for one use case in one place']];
+$('#assets').innerHTML=A.map((a,i)=>`<div class="asset" data-i="${i}"><b>${esc(a[0])}</b>${esc(a[1])}</div>`).join('');
+const N=[
+ ['Run PyTorch on GPUs without fighting library versions',0,'A <b>container</b>: the NGC PyTorch container already has CUDA, cuDNN, NCCL and PyTorch tested together, updated monthly.'],
+ ['Detect people in CCTV video without training from scratch',1,'A <b>pre-trained model</b>: start from a people-detection model, check its model résumé, then fine-tune it on your own footage.'],
+ ['Build a voice assistant for a call centre',2,'An <b>industry application framework</b>: Riva (speech AI) provides the building blocks; models plug in.'],
+ ['Install the GPU Operator the same way on every Kubernetes cluster',3,'A <b>Helm chart</b>: it automates consistent deployment of GPU software on Kubernetes.'],
+ ['Get everything for an object-detection project in one bundle',4,'A <b>collection</b>: containers, models, notebooks and Helm charts for one use case, grouped together.']
+];
+$('#needs').innerHTML=N.map((n,i)=>`<button class="need" data-i="${i}">${esc(n[0])}</button>`).join('');
+const nshow=i=>{$('#needs').querySelectorAll('.need').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#assets').querySelectorAll('.asset').forEach((a,j)=>a.classList.toggle('hot',j===N[i][1]));
+ $('#needAns').innerHTML=N[i][2]};
+$('#needs').addEventListener('click',e=>{const b=e.target.closest('.need');if(b)nshow(+b.dataset.i)});
+nshow(0);
+
+/* ---------- AI Enterprise table ---------- */
+const T=[
+ ['Maxine','AI features (NIM microservices and SDKs) that enhance audio, video and augmented-reality effects for video conferencing and telepresence.','Vision & video',''],
+ ['TAO Toolkit','Open-source tool built on TensorFlow and PyTorch that uses transfer learning to simplify training and optimise models for inference.','Training & frameworks','Now "NVIDIA TAO" (v7)'],
+ ['DeepStream','Streaming analytics toolkit based on GStreamer for multi-sensor processing and video, audio and image understanding.','Vision & video',''],
+ ['Metropolis','Application framework, developer tools and partner ecosystem bringing visual data and AI together for efficiency and safety.','Vision & video',''],
+ ['NeMo','End-to-end platform for custom generative AI: LLMs, multimodal, vision and speech.','Generative AI','Now a modular suite for the AI agent life cycle'],
+ ['TensorRT','Ecosystem of APIs for high-performance deep learning inference.','Inference',''],
+ ['Triton Inference Server','Open-source software that standardises model deployment and serves AI fast and at scale in production.','Inference','Now "NVIDIA Dynamo-Triton" (March 2025)'],
+ ['TensorFlow','Open-source machine learning platform with tools and libraries for deployment across many platforms and devices.','Training & frameworks',''],
+ ['PyTorch','GPU-accelerated tensor computation framework.','Training & frameworks',''],
+ ['PyTorch Geometric (PyG)','Library on PyTorch for writing and training graph neural networks (GNNs).','Training & frameworks',''],
+ ['DGL (Deep Graph Library)','Python package for building and training graph neural networks on top of existing frameworks.','Training & frameworks',''],
+ ['Riva','GPU-accelerated multilingual speech and translation microservices for real-time conversational AI.','Speech & audio','Formerly "Jarvis" (renamed 2021)'],
+ ['MONAI','Free, community-supported, PyTorch-based framework for deep learning in healthcare imaging.','Healthcare',''],
+ ['Clara','Computing platforms and software services for healthcare AI, from imaging to genomics and drug discovery.','Healthcare',''],
+ ['Clara Holoscan','Sensor-processing platform for real-time AI and HPC applications.','Healthcare','Now "NVIDIA Holoscan"'],
+ ['RAPIDS','GPU-accelerated data science and AI libraries with APIs that match popular open-source data tools.','Data science',''],
+ ['cuOpt','Accelerated decision optimisation, such as route planning.','Data science',''],
+ ['Merlin','Builds high-performing recommender systems at scale.','Data science',''],
+ ['Morpheus','Open framework for real-time data monitoring and AI threat detection in data centres and cloud.','Data science',''],
+ ['Modulus','Open-source framework for building, training and fine-tuning physics-ML models in Python.','Science & simulation','Now "NVIDIA PhysicsNeMo" (2025)'],
+ ['HPC SDK','Compilers, libraries and software tools for HPC developer productivity.','Science & simulation',''],
+ ['CUDA','Compute platform from GPU cores to language extensions, drop-in libraries and cloud compute.','Platform',''],
+ ['CUDA Toolkit','Development environment for high-performance, GPU-accelerated applications.','Platform',''],
+ ['Kubernetes Device Plugin','Registers GPUs as compute resources in a Kubernetes cluster.','Platform',''],
+ ['ACE','Listed on the course slide without a description.','Generative AI','']
+];
+const cats=['All',...new Set(T.map(t=>t[2]))];let cat='All';
+$('#aieF').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" class="${c==='All'?'on':''}">${esc(c)}</button>`).join('');
+const tdraw=()=>{$('#aieT tbody').innerHTML=T.filter(t=>cat==='All'||t[2]===cat).map(t=>`<tr><td class="nm">${esc(t[0])}${t[3]?`<span class="ren">${esc(t[3])}</span>`:''}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('')};
+$('#aieF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('#aieF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tdraw()});
+tdraw();
+
+/* ---------- time-sliced vs MIG ---------- */
+let mk='ts';
+const mg=()=>{const g=$('#mgGrid');g.classList.toggle('mig',mk==='mig');
+ g.innerHTML=[0,1,2,3].map(v=>`<div class="lrow"><span>VM ${v+1}${mk==='mig'?' · ¼ GPU':''}</span><div class="cells">${Array.from({length:24},(_,t)=>`<i class="${mk==='mig'||t%4===v?'run':'wait'}"></i>`).join('')}</div></div>`).join('');
+ $('#mgTxt').innerHTML=mk==='ts'?'<b>Time-sliced:</b> the VMs take turns. During its slice each VM has the <b>whole</b> GPU, then it waits. A busy neighbour can slow you down.':'<b>MIG-backed:</b> the GPU is cut into fixed hardware slices. All four VMs run <b>at the same time</b>, each on its own quarter, with its own memory and bandwidth. Nobody waits, and nobody can steal your share.'};
+$('#mgSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk=b.dataset.k;$('#mgSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));mg()});
+mg();
+
+/* ---------- look-alikes ---------- */
+// each: t title, items [name, plain, like], rows [aspect, ...values], why, rule, ex
+const LK=[
+ {t:'CUDA vs CUDA Toolkit vs CUDA-X',items:[
+   ['CUDA','NVIDIA\'s parallel computing platform and programming model: the rules for running code across thousands of GPU cores at once.','Think of it as the language the kitchen speaks.'],
+   ['CUDA Toolkit','The developer kit for writing CUDA code: compiler, runtime libraries, debugging and profiling tools.','Think of it as the language course and dictionary.'],
+   ['CUDA-X','A large collection of ready-made GPU libraries built on CUDA (cuBLAS, cuDNN, NCCL, cuDF, TensorRT and more) that frameworks call for you.','Think of it as recipes already written by expert chefs.']],
+  rows:[['What it is','A platform and programming model','A developer kit','A family of libraries'],['Who touches it','Everything on the GPU, indirectly','Developers writing GPU code','Frameworks, on behalf of data scientists'],['Where you get it','Driver and runtime','Developer download; inside NGC containers','CUDA Toolkit, RAPIDS and NGC containers']],
+  why:'All three start with "CUDA", and slides use "CUDA" loosely to mean the platform, the toolkit, or everything together.',
+  rule:'The idea or platform → CUDA. Compiling your own GPU code → CUDA Toolkit. "A library that already does this job fast on a GPU" → CUDA-X.',
+  ex:'A data scientist\'s PyTorch training is slow on CPU. She never writes CUDA code: PyTorch calls cuDNN and cuBLAS (CUDA-X), which were built with the CUDA Toolkit and run on the CUDA platform.'},
+ {t:'TensorRT vs TensorRT-LLM vs Dynamo-Triton',items:[
+   ['TensorRT','An optimiser: takes a trained model and rebuilds it to run as fast as possible on a specific NVIDIA GPU, producing an "engine".','Think of it as a tailor who alters a suit to fit perfectly.'],
+   ['TensorRT-LLM','The same idea specialised for large language models: an open-source library with LLM tricks such as in-flight batching, paged attention, quantisation and multi-GPU inference.','Think of it as a tailor who only makes wedding dresses.'],
+   ['Dynamo-Triton','A server: loads models (TensorRT engines, PyTorch, ONNX, XGBoost and more) and answers prediction requests over the network, with batching and metrics.','Think of it as the shop counter that hands the suits to customers.']],
+  rows:[['AI workflow step','Optimisation','Optimisation (LLMs)','Inference / deployment'],['You give it','A trained model','A trained LLM','Models in a model repository'],['You get','An optimised engine file','An optimised LLM engine and runtime','Live API endpoints with metrics']],
+  why:'All three are NVIDIA inference products and appear together: Triton often serves TensorRT engines, so people say "TensorRT server".',
+  rule:'Make the model faster → TensorRT (TensorRT-LLM for LLMs). Make the model reachable by applications → Dynamo-Triton. Most production systems use both.',
+  ex:'A bank compiles its cheque-image verification model with TensorRT, then places the engine in a Dynamo-Triton model repository so the branch app can call it.'},
+ {t:'NIM vs Dynamo-Triton vs Dynamo',items:[
+   ['NVIDIA NIM','A ready-made container per model: the model, an optimised inference engine (TensorRT, TensorRT-LLM, vLLM, SGLang and others) and industry-standard APIs, deployed with one command.','Think of it as a ready meal: heat and serve.'],
+   ['NVIDIA Dynamo-Triton','General-purpose, open-source inference server. You bring your own models from many frameworks: TensorRT, PyTorch, ONNX, OpenVINO, Python and RAPIDS FIL.','Think of it as a kitchen you stock with your own recipes.'],
+   ['NVIDIA Dynamo','Newer inference-serving software for large language models at data-centre scale, with LLM-specific features such as disaggregated serving and prefix caching.','Think of it as a central kitchen supplying a whole city.']],
+  rows:[['Best for','Popular models, fast to production','Your own custom models, many frameworks','Very large LLM deployments across many GPUs'],['You manage','Very little: pick a model, deploy','The model repository and configuration','A distributed serving set-up'],['Exam clue','"prebuilt, optimised, standard APIs, microservice"','"multi-framework, model repository, dynamic batching"','"LLM at data-centre scale, disaggregated serving"']],
+  why:'All three "serve models". Triton was renamed into the Dynamo family in 2025, and NIM itself runs NVIDIA inference software inside.',
+  rule:'A well-known model running this week → NIM. Your own custom or non-LLM models → Dynamo-Triton. Huge LLMs for many users across many nodes → Dynamo.',
+  ex:'In the bank case study below, the assistant\'s LLM, embedding and reranking models run as NIM microservices, while the bank\'s home-made XGBoost fraud model runs on Dynamo-Triton.'},
+ {t:'NeMo vs NIM vs Nemotron',items:[
+   ['NeMo','A software suite to build, customise, evaluate and guard generative AI and AI agents: Curator, Customizer, Evaluator, Retriever, Guardrails, Agent Toolkit.','Think of it as the test kitchen where recipes are developed.'],
+   ['NIM','Runs a model as an API in production.','Think of it as the restaurant serving the dish.'],
+   ['Nemotron','NVIDIA\'s family of open AI models for reasoning, RAG, speech, vision and safety. A model, not a tool.','Think of it as the recipe itself.']],
+  rows:[['Is it…','A toolkit / suite','A serving container','A model family'],['Life-cycle stage','Build and customise','Deploy and run','The thing being built and run'],['Typical question','"How do I fine-tune it or add guardrails?"','"How do I deploy it?"','"Which model should I use?"']],
+  why:'Three names starting with "N" on the same agentic AI slide: NIM microservices, NeMo tools, Llama Nemotron models.',
+  rule:'Build or customise → NeMo. Serve → NIM. The model itself → Nemotron. Real projects use all three: customise a Nemotron model with NeMo, then deploy it as a NIM.',
+  ex:'The bank fine-tunes a Nemotron model on its own tone of voice with NeMo Customizer, then serves the result as a NIM.'},
+ {t:'TAO vs NeMo (both fine-tune models)',items:[
+   ['NVIDIA TAO','Low-code transfer learning, mainly for vision: fine-tune pre-trained models with your own data and export them for TensorRT inference, often on edge devices.','Think of it as a photo-studio preset you adjust.'],
+   ['NVIDIA NeMo','Customisation for generative AI, language and speech models: data curation, fine-tuning (including parameter-efficient methods), evaluation and guardrails.','Think of it as a full recording studio for words and voices.']],
+  rows:[['Typical data','Images, video','Text, conversations, speech'],['Typical result','A detector or segmenter for DeepStream or an edge device','A customised LLM or agent served as a NIM'],['Skill needed','Low-code','ML engineering with API-driven microservices']],
+  why:'Both say "start from a pre-trained model and adapt it with your data", and both sit in the training step of the workflow.',
+  rule:'Pixels → TAO. Words, speech and agents → NeMo.',
+  ex:'Spotting tailgating at a branch door from CCTV → TAO. Teaching the chatbot the bank\'s product names → NeMo.'},
+ {t:'RAPIDS vs RAPIDS Accelerator for Apache Spark',items:[
+   ['RAPIDS','GPU data science libraries whose APIs match popular open-source tools: cuDF for tables (pandas-style), cuML for machine learning.','Think of it as a faster engine for one car.'],
+   ['RAPIDS Accelerator for Apache Spark','A plug-in that runs existing Spark SQL and DataFrame jobs on GPUs across a cluster, with no code change: add the plug-in jar and one setting.','Think of it as upgrading a whole fleet of trucks at once.']],
+  rows:[['Scale','A workstation or server','A Spark cluster'],['Code change','Minimal (swap the library)','None'],['Typical user','Data scientist in a notebook','Data engineer running nightly ETL']],
+  why:'Same brand, same workflow step (data processing), and the Accelerator is built on cuDF.',
+  rule:'Python notebooks and pandas-style work → RAPIDS. Existing Spark pipelines → RAPIDS Accelerator for Apache Spark.',
+  ex:'Fraud analysts explore a sample in a notebook with cuDF; the nightly three-year ETL job on the Spark cluster uses the RAPIDS Accelerator.'},
+ {t:'NGC vs build.nvidia.com vs NVIDIA AI Enterprise',items:[
+   ['NGC catalog','Where you download GPU-optimised software: containers, pre-trained models, Helm charts, SDKs and collections.','Think of it as the warehouse.'],
+   ['build.nvidia.com','Where you try NIM microservices and Blueprints, with NVIDIA-hosted APIs for prototyping.','Think of it as the showroom with test drives.'],
+   ['NVIDIA AI Enterprise','A paid software subscription: supported, production-branch versions plus enterprise support. Some NGC items are only available to its subscribers.','Think of it as the warranty and service plan.']],
+  rows:[['Is it…','A catalogue and registry','A try-and-explore portal','A licence and support subscription'],['Main use','Download and deploy','Prototype and evaluate','Run in production with support'],['Exam clue','"containers, Helm charts, pre-trained models"','"try models in the browser, Blueprints"','"enterprise support, certified, production branch"']],
+  why:'All three are places where you "get NVIDIA AI software", and the course itself talks about "NGC and the Enterprise Catalog" together.',
+  rule:'Download it → NGC. Try it first → build.nvidia.com. Run it in production with support → NVIDIA AI Enterprise.',
+  ex:'The bank\'s architect tests a RAG Blueprint on build.nvidia.com, pulls the containers from NGC and runs them in production under the AI Enterprise licence.'},
+ {t:'Riva vs DeepStream vs Maxine',items:[
+   ['Riva','Speech AI: speech recognition (ASR), text-to-speech (TTS) and translation microservices for real-time conversational AI.','Think of it as ears and a voice.'],
+   ['DeepStream','Video analytics: GStreamer-based pipelines that run AI across many camera and sensor streams.','Think of it as eyes in a security room.'],
+   ['Maxine','Video-call AI: improves audio and video quality and adds augmented-reality effects for conferencing and telepresence.','Think of it as a sound and lighting engineer for video calls.']],
+  rows:[['Input','Voice or text','Camera and sensor streams','Video-call audio and video'],['Output','Transcripts, speech, translations','Detections, counts, alerts','Enhanced call streams'],['Bank example','Call-centre voice assistant','Branch queue monitoring','Clearer video-banking calls']],
+  why:'All three handle audio or video and sit side by side in the AI Enterprise SDK list.',
+  rule:'Understand or produce speech → Riva. Analyse what cameras see → DeepStream. Make a video call look and sound better → Maxine.',
+  ex:'Kenari Bank uses Riva in its call centre (see the case study), DeepStream to count queues in branches, and Maxine for video advice calls.'},
+ {t:'GPU Operator vs Container Toolkit vs Kubernetes Device Plugin',items:[
+   ['NVIDIA Container Toolkit','Lets containers on one machine see and use its GPUs, by configuring Docker, containerd or CRI-O.','Think of it as the plug adapter.'],
+   ['Kubernetes Device Plugin','Registers each node\'s GPUs with Kubernetes so it can schedule pods onto them.','Think of it as the room-booking board.'],
+   ['NVIDIA GPU Operator','Automates installing and managing everything on every Kubernetes GPU node: driver, Container Toolkit, device plugin, GPU Feature Discovery, MIG Manager and DCGM monitoring.','Think of it as the facilities team that wires every room.']],
+  rows:[['Scope','One host','Kubernetes scheduling','The whole cluster\'s GPU software stack'],['Installed by','Admin on each host, or the Operator','Kubernetes, or the Operator','One Helm chart from NGC'],['Contains the others?','No','No','Yes']],
+  why:'All three are "make GPUs work with containers" plumbing, and the GPU Operator installs the other two.',
+  rule:'One Docker host → Container Toolkit. A Kubernetes cluster → install the GPU Operator and let it manage the rest.',
+  ex:'The bank\'s platform team installs only the GPU Operator Helm chart. Every new GPU node gets the driver, toolkit, device plugin and monitoring automatically.'},
+ {t:'vGPU vs MIG vs GPU passthrough',items:[
+   ['vGPU','Software that shares GPUs with virtual machines through the hypervisor. Profiles can be time-sliced or MIG-backed.','Think of it as a hotel front desk handing out rooms.'],
+   ['MIG (Multi-Instance GPU)','A hardware feature that splits one GPU into isolated instances (up to seven on an A100), each with its own memory, cache and cores. Works with VMs or containers.','Think of it as building permanent walls inside a flat.'],
+   ['GPU passthrough','The hypervisor hands one entire GPU to one VM.','Think of it as renting the whole house.']],
+  rows:[['How it splits','By time, or by MIG slice','Fixed hardware slices','No split: whole GPU'],['Needs a hypervisor','Yes','No: also bare metal and Kubernetes','Yes'],['Best for','VDI and mixed VM estates','Guaranteed, isolated performance','One big VM workload']],
+  why:'All three divide GPU capacity between users, and MIG can sit underneath vGPU ("MIG-backed vGPU"). See the time-sliced vs MIG section above.',
+  rule:'VMs sharing a GPU → vGPU. Hard isolation and predictable performance → MIG (alone or under vGPU). One VM needs a whole GPU → passthrough.',
+  ex:'The bank\'s analyst VDI farm uses vGPU; small inference models on Kubernetes each get a MIG slice.'},
+ {t:'Base Command Manager vs Run:ai vs DCGM',items:[
+   ['Base Command Manager','Builds and runs the cluster itself: provisioning servers and monitoring the infrastructure.','Think of it as the building contractor and caretaker.'],
+   ['NVIDIA Run:ai','Decides which AI job gets which GPUs and when, on Kubernetes: GPU pooling, team quotas, priorities and GPU sharing.','Think of it as air-traffic control.'],
+   ['NVIDIA DCGM','Monitors and diagnoses the GPUs themselves: health, utilisation, errors and diagnostics, feeding tools like Prometheus.','Think of it as the doctor checking each engine.']],
+  rows:[['Question it answers','"Are the nodes built and configured?"','"Whose job runs next, on which GPUs?"','"Is this GPU healthy and busy?"'],['Level','Cluster infrastructure','Workloads and teams','Individual GPUs'],['AI Operations topic','Management','Orchestration and job scheduling','GPU monitoring']],
+  why:'All three are "management" tools in the AI Operations domain.',
+  rule:'Building the cluster → Base Command Manager. Sharing it fairly between teams → Run:ai (or Slurm in HPC-style clusters). Watching GPU health → DCGM.',
+  ex:'In the case study, Base Command Manager provisions the nodes, Run:ai splits GPUs between the fraud and chatbot teams, and DCGM raises an alert when a GPU reports memory errors.'},
+ {t:'Isaac Sim vs Isaac Lab',items:[
+   ['Isaac Sim','A robotics simulation platform built on Omniverse: physically accurate virtual worlds to design, test and train robots and to generate synthetic data.','Think of it as the flight simulator.'],
+   ['Isaac Lab','A lightweight, open-source framework built on Isaac Sim, optimised for robot learning (reinforcement and imitation learning) at scale.','Think of it as the pilot-training syllabus run inside the simulator.']],
+  rows:[['Main job','Simulate and test robots; synthetic data','Train robot policies'],['Relationship','The platform','Built on top of it']],
+  why:'Same family name, and the course describes Isaac Lab as "based on Isaac Sim".',
+  rule:'Simulate and test → Isaac Sim. Teach a robot a skill with reinforcement or imitation learning → Isaac Lab.',
+  ex:'A warehouse tests a new robot-arm layout in Isaac Sim, then trains the grasping skill in Isaac Lab.'}
+];
+let lk=2;
+$('#lkPick').innerHTML=LK.map((g,i)=>`<button data-i="${i}">${esc(g.t)}</button>`).join('');
+const lkShow=i=>{lk=i;const g=LK[i];$('#lkPick').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+ const head=`<tr><th></th>${g.items.map(it=>`<th>${esc(it[0])}</th>`).join('')}</tr>`;
+ $('#lkPanel').innerHTML=`<h3>${esc(g.t)}</h3><div class="lkcols">${g.items.map(it=>`<div class="lkitem"><h4>${esc(it[0])}</h4><p>${esc(it[1])}</p><p class="like">${esc(it[2])}</p></div>`).join('')}</div>
+ <div class="scroll"><table><thead>${head}</thead><tbody>${g.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="lkgrid"><div class="lkbox"><b>Why people mix them up</b>${esc(g.why)}</div><div class="lkbox rule"><b>Rule of thumb: when to use what</b>${esc(g.rule)}</div><div class="lkbox full"><b>Example scenario</b>${esc(g.ex)}</div></div>`};
+$('#lkPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lkShow(+b.dataset.i)});
+lkShow(lk);
+$('#lkSum tbody').innerHTML=LK.map(g=>`<tr><td><b>${esc(g.t)}</b></td><td>${esc(g.rule)}</td></tr>`).join('');
+
+/* ---------- GPU Operator vs BCM ---------- */
+const OWNL={bcm:'Base Command Manager',op:'GPU Operator',none:'Neither: the scheduler'};
+const OS=[
+ ['AI workloads','Containers, training jobs, NIM microservices',['Kubernetes pods','Slurm jobs'],'none','Scheduled by Kubernetes (often with NVIDIA Run:ai) or by Slurm. Neither tool runs your AI work itself.'],
+ ['NVIDIA GPU software','On each GPU node',['GPU driver','Container Toolkit','Device plugin','GPU Feature Discovery','MIG Manager','DCGM Exporter'],'op','On Kubernetes, the GPU Operator owns this layer. On a Slurm-only cluster, BCM puts the driver into the node image instead.'],
+ ['Workload manager','Kubernetes or Slurm',['Kubernetes','Slurm'],'bcm','BCM deploys and configures it (its cm-kubernetes-setup wizard builds Kubernetes). The GPU Operator runs inside Kubernetes but never installs it.'],
+ ['Node configuration','Settings on every node',['Hostnames','Networks','Storage mounts','Users','Updates'],'bcm','BCM pushes configuration and updates to all nodes from the head node.'],
+ ['Operating system','Every node, from a software image',['Network boot','Linux software image'],'bcm','Nodes network-boot from the BCM head node and receive their operating system from a software image.'],
+ ['Hardware','The physical cluster',['Head node','CPU nodes','GPU nodes','Switches','Storage'],'bcm','BCM monitors the health of every device it manages; the GPU Operator only sees GPU nodes, and only through Kubernetes.']
+];
+let om='both';
+const oDraw=()=>{$('#ostack').innerHTML=OS.map(r=>{const hi=om==='both'?r[3]!=='none':r[3]===om;
+  return `<div class="orow ${hi?r[3]:'dim'}"><div><b>${esc(r[0])}</b><small>${esc(r[1])}</small></div><div class="chips">${r[2].map(c=>`<span>${esc(c)}</span>`).join('')}</div><span class="own ${r[3]}">${esc(OWNL[r[3]])}</span></div>`}).join('');
+ $('#ownTxt').innerHTML=om==='bcm'?'<b>Base Command Manager</b> covers four layers: hardware monitoring, operating system, node configuration and the workload manager. It works whether or not Kubernetes is used.':om==='op'?'<b>GPU Operator</b> covers one layer, the NVIDIA GPU software, and only on Kubernetes GPU nodes. It needs Kubernetes to exist first.':'<b>Both:</b> BCM builds the floors (hardware to Kubernetes); the GPU Operator equips the GPU floor inside Kubernetes. The top layer belongs to neither.'};
+$('#ownSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;om=b.dataset.k;$('#ownSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));oDraw()});
+oDraw();
+
+// journey of a new server
+const SL=[['Hardware: server with 8 GPUs','hw'],['Operating system from BCM image','bcm'],['Node configuration','bcm'],['Kubernetes worker','bcm'],['NVIDIA GPU software','op'],['AI workloads running','wk']];
+const JS=[
+ ['Rack and power on','none','Data-centre team','The new server is racked, cabled and powered on. It is set to boot from the network, so it immediately looks for the BCM head node.'],
+ ['Provision the OS','bcm','Base Command Manager','The server network-boots from the BCM head node and receives its operating system from a software image. Every later boot re-synchronises it with that image, so all nodes stay identical.'],
+ ['Configure the node','bcm','Base Command Manager','BCM applies the node\'s settings: hostname, networks, storage mounts and users. BCM monitoring starts collecting health data for the new node.'],
+ ['Join Kubernetes','bcm','Base Command Manager','BCM adds the node to the Kubernetes cluster it built earlier with its cm-kubernetes-setup wizard. Kubernetes can now place pods on it, but cannot see its GPUs yet.'],
+ ['Equip the GPUs','op','GPU Operator','Node Feature Discovery spots the NVIDIA GPUs. The GPU Operator deploys the driver container, Container Toolkit, device plugin, GPU Feature Discovery, MIG Manager and DCGM Exporter, and its validator checks that everything works. The node now advertises its 8 GPUs to Kubernetes.'],
+ ['Run AI work','none','Scheduler (Kubernetes / Run:ai)','Pods that request GPUs are scheduled onto the node. From now on: the GPU Operator upgrades GPU software and exports GPU metrics; BCM keeps updating the OS image and monitoring the whole node.']
+];
+let js=4;
+$('#jsteps').innerHTML=JS.map((s,i)=>`<button class="step" data-i="${i}"><b>${i+1}</b>${esc(s[0])}</button>`).join('');
+const jShow=i=>{js=i;const s=JS[i];$('#jsteps').querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#slots').innerHTML=SL.slice().reverse().map((x,k)=>{const idx=SL.length-1-k;return `<div class="slot ${idx<=i?'on '+x[1]:''}">${esc(x[0])}</div>`}).join('');
+ $('#jpanel').innerHTML=`<h4>${i+1}. ${esc(s[0])}</h4><p style="margin:0 0 10px"><span class="own ${s[1]}">${esc(s[2])}</span></p><p style="margin:0;font-size:15px">${esc(s[3])}</p>`};
+$('#jsteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)jShow(+b.dataset.i)});
+jShow(js);
+
+// who handles this?
+const TK=[
+ ['Install the operating system on 40 brand-new servers','bcm','Bare-metal provisioning from a software image is BCM\'s core job. The GPU Operator cannot do anything until Kubernetes is running.'],
+ ['Upgrade the GPU driver on every Kubernetes GPU node','op','On Kubernetes, the GPU Operator runs the driver as a container and rolls new versions out across the GPU nodes.'],
+ ['A pod asks for a GPU but stays "Pending", and the nodes report zero GPUs','op','Kubernetes only sees GPUs through the device plugin, which the GPU Operator deploys. Check the Operator\'s pods first.'],
+ ['Set up Slurm for the research team\'s batch jobs','bcm','BCM installs and configures workload managers such as Slurm. The GPU Operator is Kubernetes-only.'],
+ ['Build a new Kubernetes cluster on bare-metal servers','both','BCM\'s cm-kubernetes-setup wizard deploys Kubernetes, and normally installs the GPU Operator as one of its operators in the same run.'],
+ ['Split each A100 into MIG instances on the Kubernetes nodes','op','The GPU Operator\'s MIG Manager applies MIG layouts on Kubernetes GPU nodes.'],
+ ['Watch disk space and network links on every server, GPU or not','bcm','BCM can monitor anything measurable across the whole cluster, including nodes without GPUs. The GPU Operator only covers GPU software.'],
+ ['Send GPU utilisation and temperature to Prometheus on a Kubernetes cluster','op','The GPU Operator deploys the DCGM Exporter, which publishes GPU metrics for Prometheus. (BCM also shows GPU data in its own cluster monitoring.)'],
+ ['Decide which team\'s training job gets GPUs first','none','Neither. Priorities and quotas belong to the scheduler: Kubernetes with NVIDIA Run:ai, or Slurm.'],
+ ['Add GPU nodes to a managed cloud Kubernetes service (EKS, GKE or AKS)','op','The cloud provider runs the machines and OS, so there is no BCM. You install the GPU Operator to equip the GPU nodes.']
+];
+const TKL={bcm:'Base Command Manager',op:'GPU Operator',both:'Both: BCM, which installs the GPU Operator',none:'Neither: the scheduler'};
+$('#tasks').innerHTML=TK.map((t,i)=>`<div class="task"><button class="tq" aria-expanded="false" aria-controls="ta${i}" data-i="${i}">${esc(t[0])}<span>Reveal the answer</span></button><div class="ta" id="ta${i}" hidden><span class="own ${t[1]}">${esc(TKL[t[1]])}</span><div>${esc(t[2])}</div></div></div>`).join('');
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('.tq');if(!b)return;const a=$('#ta'+b.dataset.i),open=b.getAttribute('aria-expanded')==='true';
+ b.setAttribute('aria-expanded',!open);a.hidden=open;b.querySelector('span').textContent=open?'Reveal the answer':'Hide the answer'});
+
+/* ---------- case study ---------- */
+// each step: [tile label, activity, stage, description, tools[], why, alts[[option, trade-off]]]
+const CA=[
+ ['Platform','Provision the GPU platform','Infrastructure set-up','The regulator requires customer transaction data to stay on the bank\'s premises. IT racks GPU servers, installs the operating system and joins them into one Kubernetes cluster, then installs the NVIDIA software every GPU node needs.',['Base Command Manager Essentials','GPU Operator','Network Operator','NVIDIA AI Enterprise licence'],'Base Command Manager provisions the servers and monitors the cluster from one place. The GPU Operator installs and updates the driver, Container Toolkit, device plugin and DCGM monitoring on every GPU node automatically, so nodes never drift out of step. AI Enterprise supplies supported, production-branch versions.',[['Hand-install drivers and the Container Toolkit on each server','Fine for one or two servers; slow and error-prone across a cluster, and versions drift apart.'],['A Slurm (HPC-style) cluster instead of Kubernetes','Excellent for batch training; less natural for the long-running inference microservices in Scenario B.'],['Rent GPUs in a public cloud','Fastest start with no hardware to buy; conflicts with the on-premises data rule, and costs grow with constant use.']]],
+ ['Workspaces','Give data scientists GPU workspaces','Infrastructure · virtualisation','The fraud team needs GPU notebooks. The bank already runs VMware for most systems, so analysts get GPU-enabled VMs; the Kubernetes cluster also hands out small, isolated GPU slices for notebooks.',['NVIDIA vGPU for Compute','MIG','NVIDIA Run:ai','NGC containers: RAPIDS, PyTorch (Production Branch)'],'vGPU for Compute reuses the bank\'s existing VMware tooling, live migration and security controls. MIG gives each notebook an isolated slice instead of a whole idle GPU. Run:ai enforces team quotas and priorities. Production Branch containers keep APIs stable, which suits a regulated bank.',[['A whole GPU per data scientist (passthrough or bare metal)','Simplest, with full performance per person; most GPUs sit idle for much of the day.'],['Time-sliced vGPU instead of MIG','Works on every supported GPU and packs in more users; performance varies with neighbours.'],['Feature Branch containers','Newest features every month; more upgrades and API changes to re-validate.']]],
+ ['Blueprint','Start from a reference workflow','AI workflow (Blueprint)','Rather than design a fraud system from scratch, the team downloads NVIDIA\'s AI Blueprint for financial fraud detection and adapts it to the bank\'s card data.',['NVIDIA AI Blueprint for financial fraud detection','Financial Fraud Training container (NGC)'],'The Blueprint provides reference code, deployment tools and a reference architecture. It combines graph neural networks (GNNs) with XGBoost, so it can catch fraud rings that span linked accounts and devices, without the team needing deep GNN expertise.',[['Build the pipeline from scratch','Full control and no reference to follow; months longer, and the team must master GNNs itself.'],['Buy a packaged vendor fraud product','Fastest to go live; a black box that is harder to explain to the regulator and to tune to the bank\'s own patterns.']]],
+ ['Data prep','Prepare the data','Workflow step 1: data processing','Three years of card transactions, merchant data and device logs sit in the bank\'s data lake. Nightly Spark jobs clean and join them, create features (spending speed, unusual merchant, new device) and build a graph linking cards, accounts, merchants and devices.',['RAPIDS Accelerator for Apache Spark','RAPIDS cuDF'],'Data preparation is often the slowest part of a pipeline. The RAPIDS Accelerator runs the existing Spark SQL and DataFrame code on GPUs with no code change; cuDF speeds up the pandas-style feature work in notebooks.',[['Keep Spark on CPUs','No change at all; jobs take longer and need more servers as data grows.'],['pandas on one CPU machine','Simple for samples; cannot handle years of full transaction history.']]],
+ ['Training','Train the models','Workflow step 2: training','A GNN first learns an embedding (a numeric fingerprint) for every account from its connections. The embeddings are added to each transaction\'s features, and an XGBoost model learns to score transactions as fraud or genuine. Training is spread across several GPUs.',['Financial Fraud Training container','PyTorch + PyTorch Geometric or DGL','XGBoost on GPU','NCCL'],'GNNs see networks of linked accounts that single-transaction models miss, while XGBoost stays fast and explainable. NCCL moves data between GPUs efficiently, so multi-GPU training scales.',[['XGBoost only, no GNN','Simpler and very explainable; misses fraud rings that only show up across connected accounts.'],['One large deep-learning model end to end','Can be very accurate; much harder to explain individual decisions to auditors and regulators.'],['TensorFlow instead of PyTorch','Equally supported in AI Enterprise; the Blueprint and PyTorch Geometric are PyTorch-based, so switching means rewriting.']]],
+ ['Optimise','Validate, optimise and package','Workflow step 3: optimisation','The model is tested on recent months it never saw. Model-risk reviewers check accuracy, false alarms and explanations. The approved model is packaged with its serving configuration and stored as a numbered version.',['Dynamo-Triton FIL backend (tree models)','TensorRT (neural-network parts)','NGC private registry'],'The training container generates the configuration files Dynamo-Triton needs. Triton\'s FIL backend runs XGBoost on GPUs for fast real-time scoring and can return Shapley values that explain each score. The NGC private registry keeps the bank\'s own models and containers in one secure place.',[['Serve XGBoost on CPUs','Fine at low volume; response times suffer at peak card-payment hours.'],['An open-source model registry such as MLflow','Popular and flexible; one more system to run and secure, separate from the NGC containers.']]],
+ ['Operate','Monitor and retrain','AI Operations','GPUs and training jobs are watched continuously. Because fraudsters change tactics, the team retrains monthly on fresh data and compares the new model with the current one before switching.',['NVIDIA DCGM (DCGM Exporter via the GPU Operator)','Prometheus + Grafana','NVIDIA Run:ai dashboards'],'DCGM reports GPU health, utilisation and errors with low overhead and plugs into Prometheus. Run:ai shows which teams use which GPUs, which helps justify capacity.',[['Check nvidia-smi by hand','Fine for one server; no history, alerts or cluster-wide view.'],['Retrain only when results drop','Saves GPU time; fraud losses build up before anyone notices.']]]
+];
+const CB=[
+ ['Prototype','Prototype with a Blueprint','Prototype','The digital team wants "Kenari Assist": an assistant that answers product questions and handles card disputes. They start from NVIDIA\'s RAG Blueprint using NVIDIA-hosted NIM endpoints and only public product FAQs, so no customer data leaves the bank.',['NVIDIA AI Blueprint for RAG','NVIDIA-hosted NIM APIs (build.nvidia.com)'],'A working retrieval-augmented generation (RAG) app in days, not months. The Blueprint can call hosted NIM endpoints while prototyping and switch to self-hosted NIM microservices later, keeping the same standard APIs.',[['Build from open-source parts','Maximum flexibility; weeks of integration work before the first demo.'],['A commercial cloud chatbot API','Very fast demo; customer conversations would leave the bank, which the regulator does not allow in production.']]],
+ ['Knowledge','Ingest the bank\'s knowledge','Data processing (for inference)','Product terms, fee tables and dispute policies live in thousands of PDFs. They are split into passages (including tables and charts), turned into embeddings and indexed in a vector database for search.',['NeMo Retriever extraction','Nemotron embedding NIM','Vector database with GPU-accelerated indexing (Elasticsearch by default)'],'Fee tables matter. NeMo Retriever extracts text, tables and charts from complex documents, so the assistant quotes the right fee instead of guessing.',[['Plain text extraction and chunking','Cheap and simple; tables come out garbled and fee answers go wrong.'],['Keyword search only','No GPUs needed; misses questions worded differently from the policy.']]],
+ ['Models','Self-host the models','Inference / deployment','For production, every model runs inside the bank\'s data centre: a Nemotron reasoning LLM, plus embedding and reranking models for search.',['NVIDIA NIM: LLM, embedding and reranking microservices','Nemotron models'],'NIM packages each model with an optimised engine and standard APIs, so the prototype code keeps working and data never leaves the bank. Reranking puts the most relevant policy passage first, improving answer accuracy.',[['Self-built serving with open-source engines such as vLLM','No subscription cost; the team must tune, patch and secure everything itself.'],['A smaller LLM','Cheaper GPUs and faster replies; weaker reasoning on complicated disputes.']]],
+ ['Customise','Customise and evaluate','Training (fine-tuning)','Anonymised past chat transcripts teach the model the bank\'s product names and tone. Before each release, a test set of real customer questions scores the new version against the current one.',['NeMo Curator','NeMo Customizer (parameter-efficient fine-tuning, e.g. LoRA)','NeMo Evaluator'],'Curator cleans and filters the training text; Customizer fine-tunes efficiently without retraining the whole model; Evaluator gives a repeatable score that model-risk teams can sign off.',[['Prompting and RAG only, no fine-tuning','Cheapest and often good enough, so start here; tone and product jargon may stay generic.'],['Full fine-tuning of all model weights','Maximum adaptation; far more GPU time and training data needed.']]],
+ ['Guardrails','Add guardrails','Safety','The assistant must not give investment advice, must stay on banking topics and must never repeat full card numbers.',['NeMo Guardrails'],'Guardrails add safety checks and topic control to both the customer\'s question and the model\'s answer, in one consistent layer that compliance can review.',[['Hand-written keyword filters','Quick to start; brittle and easy to get around by rephrasing.'],['A third-party moderation API','Little effort; sends conversation text outside the bank.']]],
+ ['Fraud tool','Connect the fraud model','Inference: custom model','When a customer disputes a charge, the assistant calls the fraud model from Scenario A as a tool. It returns a fraud score and the main reasons behind it.',['NVIDIA Dynamo-Triton with the FIL backend'],'The fraud model is the bank\'s own XGBoost model, not a catalogue model, so it runs on Dynamo-Triton, which serves tree models next to deep-learning models and can return Shapley values for explanations.',[['A custom Python web service on CPU','Simple; slower at peak, with no built-in batching or metrics.'],['Ask the LLM to judge fraud from the prompt','No extra service; LLMs are not reliable fraud scorers and cannot be audited the same way.']]],
+ ['Voice','Add voice for the call centre','Speech AI','Call-centre customers speak rather than type. Their speech is transcribed, handled by the same assistant, and the answer is read back in a natural voice.',['NVIDIA Riva ASR and TTS NIM microservices'],'Riva provides GPU-accelerated multilingual speech recognition and speech synthesis for real-time conversation, running on-premises like everything else.',[['A cloud speech-to-text service','Easy and mature; customer voice recordings leave the bank.'],['A text-only assistant','No speech models to run; call-centre customers are not served.']]],
+ ['Deploy','Deploy and scale on Kubernetes','AI Operations: orchestration','All microservices run on the Scenario A cluster. The LLM gets whole GPUs; small models (embedding, reranking, speech) share GPUs. At the morning peak, customer-facing inference gets priority over training jobs.',['NIM Operator','Helm charts from NGC','GPU Operator with MIG','NVIDIA Run:ai'],'The NIM Operator automates deploying, scaling and updating NIM and NeMo microservices on Kubernetes. MIG slices stop small models wasting whole GPUs. Run:ai prioritises inference over batch training when customers need it.',[['Docker Compose on one GPU server','Perfect for a pilot; no failover and no autoscaling.'],['A whole GPU per microservice','Simplest to reason about; many GPUs sit mostly idle.']]],
+ ['Improve','Monitor and improve','AI Operations: monitoring','The team watches GPU health, response time and answer quality. Anonymised conversations, used with consent, feed back into evaluation and periodic fine-tuning: a "data flywheel".',['NVIDIA DCGM Exporter + Prometheus','Dynamo-Triton metrics','NeMo Evaluator and Customizer'],'DCGM covers GPU health and utilisation, Dynamo-Triton reports throughput and latency to Prometheus, and NeMo microservices are designed to run a data flywheel that keeps improving accuracy, latency and cost.',[['Manual spot-checks of chats','Cheap; misses slow drops in quality.'],['Never retrain','Lowest effort; answers go stale as products and policies change.']]]
+];
+const renderCS=(steps,pipeId,boxId,pre)=>{
+ $('#'+pipeId).innerHTML=steps.map((s,i)=>`<button class="ptile" data-i="${i}"><b>${i+1}</b>${esc(s[0])}<small>${esc(s[4][0])}</small></button>`).join('');
+ $('#'+boxId).innerHTML=steps.map((s,i)=>`<article class="cs" id="${pre}${i}"><div class="num">${i+1}</div><div><h4>${esc(s[1])}</h4><div class="stg">${esc(s[2])}</div><p>${esc(s[3])}</p><div class="lbl">NVIDIA tools used</div><div class="chips g">${s[4].map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="cs2"><div class="w"><div class="lbl">Why use it</div>${esc(s[5])}</div><div class="a"><div class="lbl">Alternatives and trade-offs</div><ul>${s[6].map(a=>`<li><b>${esc(a[0])}</b>${esc(a[1])}</li>`).join('')}</ul></div></div></div></article>`).join('');
+ $('#'+pipeId).addEventListener('click',e=>{const b=e.target.closest('.ptile');if(!b)return;const i=+b.dataset.i;
+  $('#'+pipeId).querySelectorAll('.ptile').forEach((x,j)=>x.classList.toggle('on',j===i));
+  document.querySelectorAll('#'+boxId+' .cs').forEach((c,j)=>c.classList.toggle('hot',j===i));
+  $('#'+pre+i).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+};
+renderCS(CA,'pipeA','csA','ca');
+renderCS(CB,'pipeB','csB','cb');
+
+/* request flow */
+const H=[
+ ['cust','<b>1. Customer:</b> "There\'s a charge of IDR 2.4 million on my card that I don\'t recognise."'],
+ ['asr','<b>2. Riva ASR</b> turns the caller\'s speech into text in real time.'],
+ ['gin','<b>3. NeMo Guardrails</b> confirms the request is on-topic and masks the card number.'],
+ ['agent','<b>4. The agent</b> (a Nemotron LLM served as a NIM) plans: look up the dispute policy and check the transaction.'],
+ ['rag','<b>5. The retriever</b> finds the card-dispute policy: the embedding NIM searches the index, the reranking NIM picks the best passage.'],
+ ['fraud','<b>6. The fraud API</b> on Dynamo-Triton scores the charge as high risk, with Shapley values naming "new device" and "unusual merchant" as the top reasons.'],
+ ['agent','<b>7. The agent</b> drafts the reply: card temporarily blocked, dispute opened, refund timeline quoted from the policy.'],
+ ['gout','<b>8. NeMo Guardrails</b> checks the answer: within policy, no full card numbers, no promises the bank can\'t keep.'],
+ ['tts','<b>9. Riva TTS</b> speaks the answer in a natural voice.'],
+ ['out','<b>10. The customer</b> hears the answer. Every step ran on GPUs inside the bank\'s own data centre.']
+];
+let hp=0,rfT=null;
+const rfShow=()=>{const id=H[hp][0];document.querySelectorAll('#rf .node').forEach(n=>n.classList.toggle('hot',n.dataset.n===id));
+ $('#rfCap').innerHTML=H[hp][1];$('#rfCount').textContent=`Step ${hp+1} of ${H.length}`;$('#rfNext').disabled=hp===H.length-1};
+const rfStop=()=>{if(rfT){clearInterval(rfT);rfT=null;$('#rfPlay').textContent='Play all'}};
+$('#rfNext').addEventListener('click',()=>{rfStop();if(hp<H.length-1){hp++;rfShow()}});
+$('#rfReset').addEventListener('click',()=>{rfStop();hp=0;rfShow()});
+$('#rfPlay').addEventListener('click',()=>{if(rfT){rfStop();return}if(hp===H.length-1)hp=0;rfShow();$('#rfPlay').textContent='Pause';
+ rfT=setInterval(()=>{if(hp<H.length-1){hp++;rfShow()}else rfStop()},reduce?2600:1800)});
+rfShow();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ['Which NVIDIA software is installed on the hypervisor host so that several VMs can share one physical GPU?',['The NVIDIA graphics driver inside each guest OS','The NVIDIA vGPU Manager (delivered as a VIB on ESXi)','The NVIDIA Container Toolkit','NVIDIA TensorRT'],1,'The vGPU Manager runs on the host and lets you assign vGPU profiles to VMs. The guest driver is also needed, but it goes inside each VM, not on the hypervisor.'],
+ ['A bank wants GPU-accelerated virtual desktops for staff who use office apps, browsers and HD video. Which vGPU edition fits?',['NVIDIA RTX Virtual Workstation (vWS)','NVIDIA vGPU for Compute','NVIDIA Virtual PC (vPC)','NVIDIA DOCA'],2,'vPC targets knowledge workers with office productivity and multimedia. RTX vWS is for professional graphics like CAD; vGPU for Compute is for AI/ML in VMs.'],
+ ['In the four-step AI workflow, where does TensorRT belong?',['Optimisation','Data processing','Training','Data labelling'],0,'TensorRT optimises a trained model for fast inference. It is not a training framework: PyTorch, TensorFlow and TAO handle training.'],
+ ['Which NGC asset type is designed to deploy software consistently onto Kubernetes clusters?',['Pre-trained model','Collection','Container image','Helm chart'],3,'Helm charts automate deployment on Kubernetes, for example the GPU Operator. A collection groups many assets but is not itself a deployment mechanism.'],
+ ['A bank has its own XGBoost fraud model and needs low-latency scoring on GPUs, next to other models. Which is the best fit?',['NVIDIA NIM for LLMs','NVIDIA TAO','NVIDIA Dynamo-Triton with the FIL backend','NVIDIA Riva'],2,'Dynamo-Triton serves custom models from many frameworks, and its FIL backend runs tree models such as XGBoost on GPUs. NIM targets prepackaged models; TAO fine-tunes vision models; Riva is speech AI.'],
+ ['According to the course, what is a key risk of building an AI platform purely do-it-yourself from open-source software?',['Open-source software cannot use NVIDIA GPUs','It offers only self-service community support and is often limited to the current GPU architecture','Open-source code cannot be modified','It requires an NVIDIA AI Enterprise licence'],1,'Community projects lack dedicated QA and enterprise support. NVIDIA AI Enterprise adds support plus testing and certification across past, current and future GPUs.'],
+ ['Which component automatically installs the NVIDIA driver, Container Toolkit, device plugin and DCGM monitoring on every GPU node of a Kubernetes cluster?',['NVIDIA Container Toolkit','Kubernetes Device Plugin','NVIDIA Base Command Manager','NVIDIA GPU Operator'],3,'The GPU Operator manages the whole GPU software stack on each node. The Container Toolkit and device plugin are pieces it installs; Base Command Manager provisions and monitors the cluster itself.'],
+ ['A company already runs large Spark ETL jobs and wants them faster on GPUs without rewriting code. What is this, and which tool fits?',['A workload; the RAPIDS Accelerator for Apache Spark','A workflow; an NVIDIA Blueprint','A workload; NVIDIA Riva','A workflow; NVIDIA TAO'],0,'A Spark job is a single workload the customer already runs. The RAPIDS Accelerator speeds up Spark SQL and DataFrame work on GPUs with no code change.'],
+ ['Older study material refers to "Triton Inference Server". What is it called today?',['NVIDIA NIM','NVIDIA Dynamo-Triton','NVIDIA TensorRT-LLM','NVIDIA Riva'],1,'Since 18 March 2025 Triton is part of the NVIDIA Dynamo platform as Dynamo-Triton. NIM is a separate, prepackaged microservice approach.'],
+ ['A service provider hosts several customers\' AI VMs on one GPU and must guarantee each one isolated, predictable performance. Which sharing mode fits best?',['Time-sliced vGPU','Running all VMs in one container','MIG-backed vGPU','Giving every VM the same time slice with no memory limits'],2,'MIG-backed vGPU splits the GPU into fixed hardware partitions, so tenants run in parallel with strong isolation. Time-sliced vGPU shares by taking turns, so neighbours affect performance.']
+];
+let answered=0,right=0;const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+ if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+ box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+ box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});
+upd();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['AI workflow','A packaged, tested, multi-step reference solution for a specific use case; NVIDIA\'s are now called NVIDIA Blueprints.'],
+ ['Application software (AI Enterprise)','The layer of NVIDIA AI Enterprise with NIM, NeMo, models, SDKs and frameworks for building AI.'],
+ ['Back-propagation','Sending the training error back through a neural network to adjust its parameters.'],
+ ['Base Command Manager (BCM)','NVIDIA software that provisions, manages and monitors whole HPC and AI clusters, from OS install to Kubernetes or Slurm set-up; formerly Bright Cluster Manager. The Essentials edition is part of AI Enterprise.'],
+ ['cm-kubernetes-setup','Base Command Manager\'s wizard that deploys Kubernetes on a cluster and can install operators such as the GPU Operator.'],
+ ['GPU Feature Discovery','GPU Operator component that labels Kubernetes nodes with details of their GPUs.'],
+ ['Head node','The management server in a BCM cluster that provisions and controls the other nodes.'],
+ ['Kubernetes operator','Software inside Kubernetes that automates installing, configuring and upgrading an application.'],
+ ['MIG Manager','GPU Operator component that applies MIG partition layouts on Kubernetes GPU nodes.'],
+ ['Node Feature Discovery','Kubernetes add-on that detects a node\'s hardware; the GPU Operator uses it to find GPU nodes.'],
+ ['Node provisioning','Installing an operating system and files onto a node from a central software image.'],
+ ['Slurm','A widely used workload manager and job scheduler for HPC-style clusters.'],
+ ['Software image','The master copy of a node\'s operating system and files that BCM provisions onto nodes.'],
+ ['build.nvidia.com','NVIDIA\'s site for trying NIM microservices and Blueprints.'],
+ ['CRI-O','A lightweight container runtime used with Kubernetes; NGC containers run on it.'],
+ ['Collection (NGC)','A bundle of containers, models, notebooks and Helm charts for one use case.'],
+ ['Container','A portable package of an application and all its dependencies that runs the same on any host.'],
+ ['containerd','A widely used container runtime, including under Kubernetes.'],
+ ['CUDA','NVIDIA\'s parallel computing platform and programming model for running code on GPUs.'],
+ ['CUDA Toolkit','The compiler, runtime and tools for building GPU-accelerated applications.'],
+ ['CUDA-X','NVIDIA\'s collection of GPU-accelerated libraries built on CUDA, such as cuDNN, cuBLAS, NCCL and cuDF.'],
+ ['cuBLAS','CUDA-X library for linear algebra (matrix maths).'],
+ ['cuDF','RAPIDS library that accelerates tabular data processing on GPUs.'],
+ ['cuDNN','CUDA-X library of deep neural network building blocks used by frameworks.'],
+ ['Deep learning','Machine learning that trains neural networks on very large datasets.'],
+ ['DeepStream','NVIDIA SDK for streaming video, audio and image analytics.'],
+ ['DIY (do it yourself)','Building an AI platform yourself from open-source software, with community support only.'],
+ ['DOCA','NVIDIA\'s software framework and drivers for networking and DPUs.'],
+ ['Docker','The most common tool for building and running containers.'],
+ ['Dynamo','NVIDIA\'s newer open-source inference-serving software for large language models at data-centre scale.'],
+ ['Dynamo-Triton','The current name (since March 2025) of NVIDIA Triton Inference Server.'],
+ ['Epoch','One full pass of the training data through a model.'],
+ ['ESXi','VMware\'s bare-metal hypervisor, the course\'s example for vGPU.'],
+ ['Framework','High-level building blocks for designing, training and validating ML and DL models.'],
+ ['GPU Operator','Kubernetes operator that installs and manages NVIDIA GPU software across a cluster.'],
+ ['Guest OS','The operating system running inside a virtual machine.'],
+ ['Helm chart','A package that automates deploying an application onto Kubernetes.'],
+ ['Hypervisor','Software that runs virtual machines on a physical server.'],
+ ['Inference','Using a trained model to make predictions on new data.'],
+ ['Infrastructure software (AI Enterprise)','The layer of NVIDIA AI Enterprise with drivers, Kubernetes operators and cluster management.'],
+ ['Isaac Lab','NVIDIA\'s open-source framework for robot learning, built on Isaac Sim.'],
+ ['Kubernetes','Open-source system for deploying and managing containers across a cluster.'],
+ ['Labelled data','Training data that includes the correct answer for each example.'],
+ ['Live migration','Moving a running VM to another host without interrupting users.'],
+ ['MIG (Multi-Instance GPU)','Splitting one GPU into isolated hardware partitions that run in parallel.'],
+ ['Model résumé','A model card on NGC listing training data, epochs, batch size and accuracy.'],
+ ['NCCL','CUDA-X library for fast communication between GPUs during multi-GPU training.'],
+ ['NeMo','NVIDIA\'s suite for building, customising and managing generative AI and AI agents.'],
+ ['Nemotron','NVIDIA\'s family of open AI models, including Llama Nemotron reasoning models.'],
+ ['Neural network','An algorithm loosely modelled on the brain that learns patterns from data.'],
+ ['NGC','NVIDIA\'s catalogue of GPU-optimised containers, models, SDKs, Helm charts and collections.'],
+ ['NIM','NVIDIA Inference Microservices: prebuilt containers that package a model, optimised engine and standard APIs.'],
+ ['NVIDIA AI Enterprise','NVIDIA\'s supported, cloud-native suite of AI application and infrastructure software.'],
+ ['NVIDIA Blueprints','Customisable reference AI workflows built with NIM and NeMo; formerly NIM Agent Blueprints.'],
+ ['NVIDIA Container Toolkit','Software that lets containers use NVIDIA GPUs; replaced nvidia-docker.'],
+ ['Optimisation (AI workflow)','Improving a trained model for accuracy and efficient inference, for example with TensorRT.'],
+ ['PhysicsNeMo','Current name of NVIDIA Modulus, a framework for physics-informed AI.'],
+ ['Pre-trained model','A model already trained on large data that you can fine-tune for your task.'],
+ ['PyTorch','Popular open-source deep learning framework.'],
+ ['RAPIDS','NVIDIA\'s GPU-accelerated data science libraries.'],
+ ['RAPIDS Accelerator for Apache Spark','Plug-in that runs Spark SQL and DataFrame work on GPUs without code changes.'],
+ ['RDSH','Remote Desktop Session Host: serving apps or desktops to many users from one Windows server.'],
+ ['Riva','NVIDIA\'s speech and translation AI SDK and microservices; formerly Jarvis.'],
+ ['RTX vWS','NVIDIA RTX Virtual Workstation: vGPU edition for professional graphics.'],
+ ['scikit-learn','Free Python library for classic machine learning: classification, regression, clustering.'],
+ ['Singularity','A container runtime popular in HPC and research.'],
+ ['TAO','NVIDIA TAO (Train, Adapt, Optimise): low-code transfer learning to fine-tune models.'],
+ ['TensorFlow','Popular open-source machine learning framework.'],
+ ['TensorRT','NVIDIA SDK that optimises trained models for high-performance inference.'],
+ ['Time-sliced vGPU','vGPU sharing where VMs take turns using the whole GPU.'],
+ ['Training','Teaching a model from data by repeatedly reducing its error.'],
+ ['vApps','NVIDIA Virtual Applications: vGPU edition for app streaming (Citrix, RDSH).'],
+ ['VDI','Virtual desktop infrastructure: desktops hosted in the data centre and streamed to users.'],
+ ['vGPU','NVIDIA virtual GPU: software that shares a physical GPU across virtual machines.'],
+ ['vGPU for Compute','vGPU for AI/ML in VMs (formerly Virtual Compute Server), licensed with AI Enterprise.'],
+ ['vGPU Manager','NVIDIA software on the hypervisor host that creates vGPUs; a VIB on ESXi.'],
+ ['vGPU profile','A defined slice of a GPU (memory and capability) assigned to a VM.'],
+ ['VIB','vSphere Installation Bundle: the package format for installing software on ESXi.'],
+ ['VM (virtual machine)','A software computer running on a hypervisor alongside others on one server.'],
+ ['vPC','NVIDIA Virtual PC: vGPU edition for knowledge-worker virtual desktops.'],
+ ['Workflow','A multi-step process from start to finish where each step is a workload.'],
+ ['Workload','Any application, microservice or function that uses compute to accomplish a task.'],
+ ['DCGM','NVIDIA Data Center GPU Manager: tools to monitor, diagnose and manage data-centre GPUs; exports metrics to Prometheus.'],
+ ['Data flywheel','A loop where production feedback is used to evaluate and re-tune a model so it keeps improving.'],
+ ['Embedding','A list of numbers that captures the meaning or connections of a piece of data, used for search and as model input.'],
+ ['FIL (Forest Inference Library)','RAPIDS library, and Dynamo-Triton backend, for fast GPU inference of tree models such as XGBoost.'],
+ ['GNN (graph neural network)','A neural network that learns from connections between items, such as accounts linked by shared devices.'],
+ ['Guardrails','Rules and checks around an AI model that keep its inputs and answers safe, on-topic and compliant.'],
+ ['Kubernetes Device Plugin','Component that registers a node\'s GPUs with Kubernetes so pods can be scheduled onto them.'],
+ ['LoRA','A parameter-efficient fine-tuning method that adapts a model by training a small set of extra weights.'],
+ ['Maxine','NVIDIA AI for video calls: improves audio and video quality and adds augmented-reality effects.'],
+ ['NeMo Curator','NeMo library for cleaning, filtering and generating training data.'],
+ ['NeMo Customizer','NeMo microservice for fine-tuning and aligning models with domain data.'],
+ ['NeMo Evaluator','NeMo microservice for scoring model and agent quality in a repeatable way.'],
+ ['NeMo Guardrails','NeMo microservice that adds safety checks and topic control to model inputs and outputs.'],
+ ['NeMo Retriever','NeMo models and microservices for extracting, embedding and reranking enterprise documents for RAG.'],
+ ['NGC private registry','A secure space in NGC to store an organisation\'s own containers, models and Helm charts.'],
+ ['NIM Operator','Kubernetes operator that deploys, scales and manages NIM and NeMo microservices.'],
+ ['Network Operator','Kubernetes operator that installs and manages NVIDIA networking software on cluster nodes.'],
+ ['Passthrough (GPU)','Giving one whole physical GPU directly to one virtual machine.'],
+ ['RAG (retrieval-augmented generation)','An LLM answers using passages retrieved from your own documents, rather than from memory alone.'],
+ ['Reranking','Re-ordering search results with a model so the most relevant passage comes first.'],
+ ['Run:ai','NVIDIA platform that schedules and shares GPUs between AI workloads and teams on Kubernetes.'],
+ ['Shapley values','Numbers that explain how much each input feature pushed a model\'s prediction up or down.'],
+ ['TensorRT-LLM','Open-source NVIDIA library that optimises large language models for fast inference.'],
+ ['Isaac Sim','NVIDIA robotics simulation platform built on Omniverse for designing, testing and training robots.'],
+ ['Vector database','A database that stores embeddings and finds the most similar ones quickly, used for RAG search.'],
+ ['XGBoost','A popular gradient-boosted decision-tree library, widely used for tabular data such as fraud detection.']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl'),gq=$('#gq');
+const gdraw=()=>{const f=gq.value.trim().toLowerCase();const m=G.filter(g=>!f||g[0].toLowerCase().includes(f)||g[1].toLowerCase().includes(f));
+ gl.innerHTML=m.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#glEmpty').style.display=m.length?'none':'block'};
+gq.addEventListener('input',gdraw);gdraw();
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={'why-vgpu':'The course',names:'Beyond the video',casestudy:'Put it together',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

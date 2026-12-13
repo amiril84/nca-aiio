@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L14.1 · Orchestration, MLOps, and Job Scheduling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+  --rsoft: light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gt)}
+h1{font:700 clamp(34px,5vw,52px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 14px}
+h2{font:700 clamp(27px,3.4vw,36px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+h3{font:700 20px/1.1 "Inter Tight",Inter,sans-serif;margin:28px 0 10px}
+h4{font:700 17px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:70ch}
+.kicker{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.whyline{color:var(--mute);font-size:16px;margin:-2px 0 16px}
+.whyline b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:3px 0}
+code{font-size:14.5px;background:var(--panel);padding:1px 6px;border-radius:6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.main{background:var(--gsoft);color:var(--gt);border-color:transparent}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);border:1px solid var(--line);margin-left:6px;vertical-align:middle;font-family:Inter,sans-serif;letter-spacing:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none;font-family:Inter,sans-serif;letter-spacing:0}
+.nu{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);border:1px solid var(--a);vertical-align:middle;margin-left:4px;text-decoration:none}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.warn{background:var(--rsoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.warn>b:first-child{display:block;color:var(--r);font-size:14px;margin-bottom:4px}
+.scn{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0}
+.scn>b:first-child{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.scn p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:0}
+.kick{font-size:13px;font-weight:600;color:var(--gt);margin-bottom:2px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.gcol{background:var(--gsoft)}td.bcol{background:var(--bsoft)}
+th.gcol{color:var(--gt)}th.bcol{color:var(--b)}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.layer.bl .chips span{background:var(--bsoft);border-color:transparent;color:var(--b)}
+.layer.op .chips span{background:var(--bg);border:1.5px solid var(--g)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.ipanel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.ipanel .seg{background:var(--bg)}
+.ipanel>p.small{margin:10px 0 0}
+/* hero router */
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0 10px}
+.lane{border-radius:12px;padding:14px 16px;background:var(--bg);border:1.5px solid var(--line);transition:background .25s,border-color .25s}
+.lane h4{margin:0 0 4px}
+.lane.k.on{background:var(--gsoft);border-color:var(--g)}
+.lane.s.on{background:var(--bsoft);border-color:var(--b)}
+.lane .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 9px;margin-top:6px;background:var(--panel);color:var(--mute)}
+.lane.k.on .pill{background:var(--g);color:#0b1400}
+.lane.s.on .pill{background:var(--b);color:#fff}
+.verdict{background:var(--bg);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.verdict p{margin:0 0 6px}
+.verdict p:last-child{margin:0}
+/* flow stepper */
+.flow{display:flex;align-items:stretch;gap:6px;margin:14px 0;flex-wrap:nowrap}
+.flow .box{flex:1 1 0;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;font-size:14px;font-weight:600;line-height:1.3;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:background .2s,border-color .2s}
+.flow .box span{font-weight:400;color:var(--mute);font-size:13px}
+.flow .box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px var(--gsoft)}
+.flow .box.hotb{border-color:var(--b);background:var(--bsoft);box-shadow:0 0 0 4px var(--bsoft)}
+.flow .arr{align-self:center;color:var(--mute);font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.step{font:600 15px Inter;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.step.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.stepTxt{margin:12px 0 0;min-height:3.2em}
+/* k8s nested */
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.kbox{border:2px solid var(--line);border-radius:12px;padding:10px;position:relative;transition:box-shadow .2s,border-color .2s,background .2s}
+.kbox>.lbl{font-size:14px;font-weight:700;display:block;margin-bottom:6px}
+.knss{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.kpods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+.kpod{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+.kpod .lbl{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.kc{display:block;font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;margin:4px 0;background:var(--panel)}
+.kv{display:block;font-size:13px;font-weight:600;border:1.5px dashed var(--mute);border-radius:8px;padding:3px 6px;margin-top:6px;text-align:center}
+.ksvc{border:2px dashed var(--mute);border-radius:10px;padding:8px;text-align:center;font-size:14px;font-weight:700;margin-top:8px}
+.knodes{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:14px;font-weight:700;background:var(--panel)}
+.hl{border-color:var(--g)!important;background:var(--gsoft)!important;box-shadow:0 0 0 4px var(--gsoft)}
+.kdef{margin-top:12px;min-height:4.6em}
+/* gpu operator checklist */
+.chk{display:grid;gap:8px;margin:14px 0 0}
+.chk div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.chk i{font-style:normal;font-weight:800;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.chk .man i{background:var(--rsoft);color:var(--r)}
+.chk .auto i{background:var(--g);color:#0b1400}
+.chk small{font-size:13px;color:var(--mute);text-align:right}
+/* network path */
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.hop{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;background:var(--bg);transition:opacity .25s}
+.hop.hg{border-color:var(--g);background:var(--gsoft)}
+.hop.nic{border-color:var(--b);background:var(--bsoft)}
+.hop.cpu{border-color:var(--r);background:var(--rsoft)}
+.hop.skip{opacity:.3;text-decoration:line-through}
+.path .ar{color:var(--mute);font-weight:700}
+.path .ar.skip{opacity:.3}
+.nres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+/* mlops cycle */
+.cyc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.cyc button{font:600 14px/1.3 Inter;min-height:64px;padding:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.cyc button b{display:block;font:800 20px "Inter Tight";color:var(--gt)}
+.cyc button.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px var(--gsoft)}
+.loop{font-size:14px;color:var(--mute);text-align:center;border-top:2px dashed var(--line);padding-top:6px;margin:0 6% 8px}
+/* slurm */
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin:14px 0}
+.slcol h5{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.cmd{display:block;width:100%;font:600 15px Inter;min-height:44px;padding:8px 12px;margin:0 0 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.cmd.on{border-color:var(--b);background:var(--bsoft)}
+.sbox{border:1.5px solid var(--b);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;background:var(--bg);text-align:center}
+.sbox span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.sbox.opt{border-style:dashed;border-color:var(--mute)}
+.sbox.db{border-color:var(--mute);background:var(--panel)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.sdn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sarrow{text-align:center;color:var(--mute);font-size:14px;margin:2px 0 6px}
+.cmdTxt{margin-top:8px;min-height:3em}
+/* enroot stack */
+.estack{display:grid;gap:6px;margin:14px 0}
+.erow{display:grid;gap:6px}
+.e5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.e2{grid-template-columns:minmax(0,1fr) minmax(0,4fr)}
+.eb{border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-size:14px;font-weight:600;background:var(--bg)}
+.eb.top{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.eb.sl{border-color:var(--b)}
+.eb.nv{border:2px solid var(--g)}
+.eb.cmp{background:var(--panel)}
+/* gpu pool */
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.team{background:var(--bg);border-radius:12px;padding:12px}
+.team h5{margin:0 0 8px;font-size:14px}
+.gpus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.gpu{aspect-ratio:1;border-radius:6px;border:2px solid var(--line);background:var(--panel);transition:background .3s,border-color .3s}
+.gpu.busy{background:var(--g);border-color:var(--g)}
+.gpu.idle{background:var(--rsoft);border-color:var(--r)}
+.gpu.lent{background:var(--g);border-color:var(--b);border-width:3px}
+.team .tq{font-size:13px;color:var(--mute);margin-top:8px;min-height:2.6em}
+.poolres{display:flex;flex-wrap:wrap;gap:24px;align-items:end}
+/* landscape map */
+.map td,.map th{font-size:14.5px}
+.map td:first-child{font-weight:700;color:var(--mute);white-space:nowrap}
+.span{text-align:center;background:var(--panel)}
+/* details */
+details.deep{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0}
+details.deep>summary{cursor:pointer;font-weight:700;min-height:28px;list-style:none}
+details.deep>summary::-webkit-details-marker{display:none}
+details.deep>summary:before{content:"+ ";color:var(--gt);font-weight:800}
+details.deep[open]>summary:before{content:"− "}
+details.deep>div{margin-top:10px}
+/* traps */
+.trap{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.trap h4{font-size:18px;margin-bottom:10px}
+.trap p{font-size:15.5px;margin:0 0 8px}
+.trap p b{color:var(--ink)}
+.trap .bad{color:var(--r);font-weight:700}
+.trap details{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 14px}
+.trap summary{cursor:pointer;font-weight:600;font-size:15px}
+.trap details div{margin-top:6px;font-size:15px}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* priority pills */
+.pr{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pr.h{background:var(--g);color:#0b1400}.pr.m{background:var(--gsoft);color:var(--gt)}.pr.l{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.qmeta span{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.why{display:none;font-size:15px;margin-top:8px}
+.why ul{margin:6px 0}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+dd .gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);color:var(--mute);border:1px solid var(--line);margin-right:6px}
+dd a{font-size:14px}
+.srcs li{margin:6px 0;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+.key{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.lanes,.nres,.sl,.knss{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  .map td,.map th{font-size:13px}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dt{border-bottom:0;padding-bottom:0}
+  .flow{flex-direction:column}
+  .flow .arr{transform:rotate(90deg)}
+  .cyc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teams{grid-template-columns:minmax(0,1fr)}
+  .e5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layer{grid-template-columns:minmax(0,1fr);gap:4px}
+  .sdn{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l14-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L13-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L13.1</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 14 contents</b></nav>
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kicker">NVIDIA NCA-AIIO prep · Unit 14 study guide · L14.1</div>
+  <h1>Orchestration, MLOps and job scheduling</h1>
+  <p class="lead">Once a GPU cluster is built, something has to decide which work runs where. This lesson compares the two ways of doing that, container orchestration (Kubernetes) and job scheduling (Slurm), and the NVIDIA tools that make each one GPU-aware.</p>
+  <div class="meta">
+    <span class="chip">Course unit 14 · single part</span>
+    <span class="chip">About 30 min read</span>
+    <span class="chip main">AI Operations · 22%</span>
+    <span class="chip">Essential AI Knowledge · 38%</span>
+    <span class="chip">AI Infrastructure · 40%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small" style="margin-top:4px"><b>Objectives covered:</b> Describe AI cluster orchestration and job scheduling essentials (main) · Describe AI data center management and monitoring essentials · Describe the software components related to the life cycle of AI development and deployment · Explain the purpose and use case of various NVIDIA solutions · Identify key components and considerations of a cluster of an accelerated infrastructure · Determine networking requirements for AI workloads.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>Orchestration (Kubernetes) keeps containerised <b>services</b> running: it scales copies up and down and spreads traffic across them, which suits inference. Job scheduling (Slurm) hands <b>jobs</b> a slice of a bare-metal cluster until they finish, with priority queues built in, which suits HPC-style training. NVIDIA adds the GPU Operator and Network Operator so Kubernetes can use GPUs and GPUDirect RDMA, and Enroot plus Pyxis so Slurm can run containers safely. MLOps tools and NVIDIA Run:ai sit on top to organise the AI life cycle and share GPUs efficiently.</p>
+  <div class="cols">
+    <div class="card"><div class="kick">After this page you can answer</div><p>Is this workload a job for Kubernetes or for Slurm, and why?</p></div>
+    <div class="card"><div class="kick">After this page you can answer</div><p>Which NVIDIA tool installs GPU software on Kubernetes, which enables GPUDirect RDMA, and which runs containers on Slurm?</p></div>
+    <div class="card"><div class="kick">After this page you can answer</div><p>What do MLOps tools and NVIDIA Run:ai add on top of the cluster?</p></div>
+  </div>
+
+  <h3>Try it: where should this workload run?</h3>
+  <div class="ipanel" id="router">
+    <label id="rLbl">Pick a workload</label>
+    <div class="seg" role="group" aria-labelledby="rLbl" id="rSeg"></div>
+    <div class="lanes" aria-live="polite">
+      <div class="lane k" id="laneK"><h4>Orchestration world</h4><div class="small">Kubernetes + GPU Operator, Network Operator, NVIDIA Run:ai</div><span class="pill" id="pillK">Not the best fit</span></div>
+      <div class="lane s" id="laneS"><h4>Job scheduling world</h4><div class="small">Slurm + Enroot and Pyxis containers</div><span class="pill" id="pillS">Not the best fit</span></div>
+    </div>
+    <div class="verdict" id="rVerdict"></div>
+  </div>
+
+  <h3>The big picture</h3>
+  <figure>
+    <div class="vs" aria-hidden="false">
+      <div class="side g2">
+        <h4>Kubernetes path</h4>
+        <div class="layers" style="margin:8px 0 0">
+          <div class="chips"><span>MLOps tools · NVIDIA Run:ai</span></div>
+          <div class="chips"><span>Kubernetes (pods, namespaces, services)</span></div>
+          <div class="chips"><span>GPU Operator</span><span>Network Operator</span></div>
+          <div class="chips"><span>GPU nodes + RDMA NICs</span></div>
+        </div>
+        <p class="small" style="margin:10px 0 0">Long-running services, scales for inference, load-balances traffic.</p>
+      </div>
+      <div class="side c">
+        <h4>Slurm path</h4>
+        <div class="layers" style="margin:8px 0 0">
+          <div class="chips"><span>NGC containers (e.g. BERT PyTorch)</span></div>
+          <div class="chips"><span>Slurm: slurmctld + slurmd</span></div>
+          <div class="chips"><span>Enroot</span><span>Pyxis</span></div>
+          <div class="chips"><span>Bare-metal GPU nodes</span></div>
+        </div>
+        <p class="small" style="margin:10px 0 0">Jobs that run to completion, priority and preemption built in.</p>
+      </div>
+    </div>
+    <figcaption>Concept map of the whole lesson (conceptual shape). Green is the orchestration side, blue the scheduling side, on every diagram on this page.</figcaption>
+  </figure>
+  <div class="tip"><b>Exam angle:</b> This unit maps mainly to <b>AI Operations (22%)</b>: "Describe AI cluster orchestration and job scheduling essentials." The NVIDIA tool names also feed <b>Essential AI Knowledge (38%)</b>: "Explain the purpose and use case of various NVIDIA solutions."</div>
+  <div class="key"><span><i style="background:var(--gsoft)"></i>Green panel: definition</span><span><i style="border:1.5px dashed var(--g)"></i>Dashed: exam tip</span><span><i style="background:var(--asoft)"></i>Amber: added context from NVIDIA sites</span><span><i style="background:var(--rsoft)"></i>Red: correction or risk</span><span><span class="src" style="margin:0">From the video</span> = course content</span></div>
+</section>
+
+<!-- ============ 1. ORCH VS SCHED ============ -->
+<section id="orch-vs-sched" data-nav="Orchestration vs scheduling">
+  <h2>Orchestration runs services; scheduling runs jobs <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> exam scenarios often hinge on picking Kubernetes or Slurm for a described workload.</p>
+  <div class="def"><b>Definition: container orchestration</b>A way to automate the operations around containers: starting them, restarting them, scaling them and routing traffic to them. The orchestration tool does this based on the needs of the environment it manages.</div>
+  <div class="def cpudef"><b>Definition: job scheduling</b>The process of assigning workloads (jobs) to available compute resources. A job waits in a queue, is given a set of nodes, runs, and then releases them.</div>
+  <p>Think of a restaurant and a hospital. A restaurant floor manager (<b>orchestration</b>) never "finishes": as diners arrive they add waiters, as the room empties they send some home, and they seat each guest at whichever table is free. A hospital's operating-theatre booking system (<b>scheduling</b>) gives each operation a specific room, team and time slot; urgent cases can jump the queue, and the room is released when the operation ends.</p>
+
+  <h3>The six differences on the course slide</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Aspect</th><th class="gcol">Orchestration</th><th class="bcol">Scheduling</th></tr></thead>
+    <tbody>
+      <tr><td>Foundation</td><td class="gcol">Container based</td><td class="bcol">Bare-metal based, but supports containers</td></tr>
+      <tr><td>Designed for</td><td class="gcol">Microservices, adapted for AI</td><td class="bcol">High-performance computing (HPC)</td></tr>
+      <tr><td>Inference</td><td class="gcol">Scales up and down to meet inference demand</td><td class="bcol">No built-in inference serving</td></tr>
+      <tr><td>Advanced scheduling</td><td class="gcol">Needs extra "meta-schedulers" for features like priority queues</td><td class="bcol">Built in: priority queues, preemption and more</td></tr>
+      <tr><td>Scope</td><td class="gcol">Manages entire workflows and processes</td><td class="bcol">Assigns tasks and jobs to available resources</td></tr>
+      <tr><td>Placement</td><td class="gcol">Load-balances traffic across containers</td><td class="bcol">Finds hosts with the resources to run containers</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small" style="margin-top:8px">Redrawn from the course slide "Orchestration vs Job Scheduling" (0:23–1:16).</p>
+  <ul>
+    <li><b>Microservices</b>: an application split into many small, independent services (login, search, recommendations) that each run in their own containers.</li>
+    <li><b>HPC (high-performance computing)</b>: large, tightly coupled computations, such as simulations or model training, spread across many servers.</li>
+    <li><b>Bare metal</b>: software runs directly on the physical server's operating system, with no virtual machine layer in between.</li>
+    <li><b>Preemption</b>: pausing or stopping a lower-priority job so a higher-priority one can have its resources.</li>
+  </ul>
+  <div class="scn"><b>Example scenario</b><p>An online shop runs a product-recommendation model that answers shoppers all day. Traffic triples on sale days. That is an <b>orchestration</b> job: Kubernetes adds inference replicas and spreads requests across them. Every weekend the data team retrains the same model on eight GPU servers for twelve hours. That is a <b>scheduling</b> job: Slurm queues it, reserves the eight nodes, runs it to completion and frees them.</p></div>
+  <div class="warn"><b>Careful with the absolutes on this slide</b><p>"Schedulers do not have inferencing capabilities" is a simplification. Slurm can run an inference script as a batch job. What it lacks is the always-on serving model: keeping replicas alive, scaling them with traffic and load-balancing requests. Likewise, "orchestration requires meta-schedulers" means Kubernetes' default scheduler lacks AI batch features, so tools are added on top (see the next panel).</p></div>
+  <details class="deep"><summary>Go deeper: what a "meta-scheduler" looks like today</summary><div>
+    <div class="extra"><b>Added context: KAI Scheduler and Slinky</b>
+    <p>NVIDIA's <b>KAI Scheduler</b> (originally part of Run:ai, now open source) is an example of the extra scheduler the slide means. NVIDIA describes it as applying fair-share, preemption, bin-packing, priorities, gang and topology-aware scheduling, plus quota rules, to GPU workloads on Kubernetes. <a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/getting-started/architecture">NVIDIA Run:ai architecture docs</a></p>
+    <p>The line between the two worlds is also blurring. <b>Slinky</b>, an open-source project from SchedMD (now part of NVIDIA), lets you run and manage Slurm clusters inside Kubernetes. <a href="https://www.nvidia.com/en-us/software/slinky/">NVIDIA Slinky page</a></p></div>
+  </div></details>
+</section>
+
+<!-- ============ 2. KUBERNETES ============ -->
+<section id="kubernetes" data-nav="Kubernetes job flow">
+  <h2>Kubernetes matches each job to a worker node that fits <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> Kubernetes is the most common orchestrator, and the GPU Operator, Network Operator and Run:ai all build on it.</p>
+  <div class="def"><b>Definition: Kubernetes (K8s)</b>An open-source container orchestration system for automating software deployment, scaling and management. Google originally designed it; the Cloud Native Computing Foundation (CNCF) now maintains it.</div>
+  <p>You don't tell Kubernetes <i>which</i> server to use. You describe <i>what</i> you need, and Kubernetes finds a place for it. It works like a warehouse dispatcher: you hand over a delivery order ("one parcel, needs a refrigerated van"), and the dispatcher picks a van that meets the requirement.</p>
+  <div class="ipanel">
+    <label>Step through a GPU job</label>
+    <div class="flow" id="kFlow">
+      <div class="box" data-s="0">UI or CLI<span>you define the job</span></div><span class="arr" aria-hidden="true">→</span>
+      <div class="box" data-s="1">API<span>receives the request</span></div><span class="arr" aria-hidden="true">→</span>
+      <div class="box" data-s="2">Master node<span>checks requirements</span></div><span class="arr" aria-hidden="true">→</span>
+      <div class="box" data-s="3">Worker node<span>with a free GPU</span></div><span class="arr" aria-hidden="true">→</span>
+      <div class="box" data-s="4">Pod<span>runs nvidia-smi</span></div>
+    </div>
+    <div class="steps" id="kSteps"></div>
+    <p class="stepTxt" id="kTxt" aria-live="polite"></p>
+  </div>
+  <p class="small">Redrawn from the course slide "Kubernetes: What is it?" (1:28–2:04).</p>
+  <ul>
+    <li><b>nvidia-smi</b> (NVIDIA System Management Interface): a command-line tool that reports a GPU's status, such as model, memory use and temperature. Running it is the classic "can this container see a GPU?" test.</li>
+    <li><b>CUDA container</b>: a container image that includes NVIDIA's CUDA libraries, so GPU programs can run inside it.</li>
+  </ul>
+  <div class="scn"><b>Example scenario</b><p>A cluster has three worker nodes: two CPU-only and one with GPUs. You submit "run a CUDA container, execute <code>nvidia-smi</code>, needs 1 GPU." The master node rules out the two CPU-only workers and deploys the pod to the GPU worker. The output lists the GPU, which proves the container can reach it.</p></div>
+  <div class="tip"><b>Remember:</b> the <b>master node</b> decides placement; the <b>worker nodes</b> run the pods. Newer Kubernetes material calls the master the <b>control plane</b>. That is Kubernetes' own term, not an NVIDIA product name, so it was not checked against NVIDIA's sites.</div>
+</section>
+
+<!-- ============ 3. K8S COMPONENTS ============ -->
+<section id="k8s-parts" data-nav="Kubernetes building blocks">
+  <h2>Kubernetes building blocks nest inside each other <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> "which component is responsible for…" questions test these exact definitions.</p>
+  <p>An office park is a good picture. The <b>cluster</b> is the whole park. The <b>nodes</b> are the buildings that provide floor space (CPU, memory, GPUs). A <b>namespace</b> is a fenced-off area leased to one tenant, with its own budget cap. A <b>pod</b> is an office suite, and its <b>containers</b> are the desks inside, sharing the suite's phone number (network ID) and filing cabinet (<b>volume</b>). A <b>service</b> is the reception desk that forwards callers to whichever suite can answer.</p>
+  <div class="ipanel">
+    <label id="kpLbl">Click a component to highlight it</label>
+    <div class="seg" role="group" aria-labelledby="kpLbl" id="kpSeg"></div>
+    <figure style="margin:14px 0 0">
+    <div class="kgrid">
+      <div class="kbox" data-k="cluster"><span class="lbl">Cluster</span>
+        <div class="knss">
+          <div class="kbox" data-k="namespace"><span class="lbl">Namespace X</span>
+            <div class="kpods">
+              <div class="kpod" data-k="pod"><span class="lbl">Pod</span><span class="kc" data-k="container">Container A</span><span class="kc" data-k="container">Container B</span><span class="kv" data-k="volume">Volume</span></div>
+              <div class="kpod" data-k="pod"><span class="lbl">Pod</span><span class="kc" data-k="container">Container A</span><span class="kc" data-k="container">Container B</span><span class="kv" data-k="volume">Volume</span></div>
+            </div>
+          </div>
+          <div class="kbox" data-k="namespace"><span class="lbl">Namespace Y</span>
+            <div class="kpods">
+              <div class="kpod" data-k="pod"><span class="lbl">Pod</span><span class="kc" data-k="container">Container A</span><span class="kc" data-k="container">Container B</span><span class="kv" data-k="volume">Volume</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ksvc" data-k="service">Service: one stable network address in front of the pods</div>
+      </div>
+      <div class="knodes" data-k="node">Nodes (servers with CPU, memory, GPUs)</div>
+    </div>
+    <figcaption>Redrawn from the course slide "Kubernetes Components" (2:04–3:27).</figcaption>
+    </figure>
+    <p class="kdef" id="kpTxt" aria-live="polite"></p>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Component</th><th>What it is (course wording, simplified)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Node</b></td><td>A server with defined CPU, memory and GPU resources that Kubernetes can use. Anything that runs an OS, virtual or physical.</td></tr>
+      <tr><td><b>Cluster</b></td><td>A collection of one or more nodes that can run containerised workloads.</td></tr>
+      <tr><td><b>Namespace</b></td><td>An isolated environment for multi-tenancy. Names inside it must be unique, objects belong to one namespace only, and it can be given a resource quota.</td></tr>
+      <tr><td><b>Container</b></td><td>A self-contained runtime with its dependencies, created from a fixed image. It only exists while running.</td></tr>
+      <tr><td><b>Pod</b></td><td>One or more containers controlled as a single application, with their storage, a unique network ID and the configuration for running them.</td></tr>
+      <tr><td><b>Persistent volume</b></td><td>Storage mounted into all containers in a pod. Data survives container restarts, a pod can have several, and volumes exist outside the pod's scope.</td></tr>
+      <tr><td><b>Service</b></td><td>Handles networking (ports, addresses) and related tasks such as deploying pods and creating replicas.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Three workload objects shown on the slide</h3>
+  <div class="cols">
+    <div class="card"><h4>Job</h4><p>Deploys a pod that runs a task and then <b>completes</b>. Example: a one-off data-conversion script.</p></div>
+    <div class="card"><h4>DaemonSet</h4><p>Makes sure a copy of a pod runs on <b>every node</b>. Example: a monitoring agent on each GPU server.</p></div>
+    <div class="card"><h4>Deployment</h4><p>Keeps a pod <b>running</b> and re-deploys a copy if it is deleted. Example: an always-on inference API.</p></div>
+  </div>
+  <p class="small">These three appear on the slide but are not narrated.</p>
+  <div class="scn"><b>Example scenario</b><p>Two teams share one GPU cluster. The research team works in namespace <code>research</code> with a quota of 8 GPUs; the product team serves models from namespace <code>prod</code>. Both teams can name a pod "trainer" without clashing, and research cannot take more than its 8 GPUs.</p></div>
+  <div class="tip"><b>Don't mix these up:</b> a <b>node</b> is a server; a <b>pod</b> is the smallest thing Kubernetes schedules and holds one or more <b>containers</b>; a <b>namespace</b> is a logical fence for multi-tenancy, not a server.</div>
+</section>
+
+<!-- ============ 4. GPU OPERATOR ============ -->
+<section id="gpu-operator" data-nav="NVIDIA GPU Operator">
+  <h2>The GPU Operator installs the whole NVIDIA software stack for you <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> it is the standard answer to "how do I make GPUs usable in Kubernetes at scale?"</p>
+  <div class="def"><b>Definition: NVIDIA GPU Operator</b>Open-source software that gives IT teams everything they need to use GPUs on Kubernetes, by automating the deployment and management of all the NVIDIA software GPUs need there. It is built on the Kubernetes <b>operator framework</b>.</div>
+  <p>Out of the box, Kubernetes doesn't know what a GPU is. Each GPU node needs a driver, a container runtime that can expose the GPU to containers, a <b>device plugin</b> (a small Kubernetes add-on that advertises hardware such as GPUs so pods can request it), and monitoring. Doing that by hand on every node is slow and error-prone. An <b>operator</b> is software that packages that expert know-how and does the installs, upgrades and repairs automatically, like a building's facilities team fitting every new office to the same standard.</p>
+  <figure>
+    <div class="layers">
+      <div class="layer op"><b>GPU Operator manages</b><div class="chips"><span>NVIDIA driver</span><span>NVIDIA Container Toolkit <a class="nu" href="#naming">Name update</a></span><span>Kubernetes device plugin</span><span>GPU Feature Discovery</span><span>DCGM monitoring</span><span>MIG Manager <span class="tag">Added context</span></span></div></div>
+      <div class="layer hw"><b>Orchestrator</b><div class="chips"><span>Kubernetes</span></div></div>
+      <div class="layer"><b>Container engine</b><div class="chips"><span>containerd or CRI-O</span></div></div>
+      <div class="layer"><b>Operating system</b><div class="chips"><span>Linux distribution</span></div></div>
+    </div>
+    <figcaption>Redrawn from the course slide "NVIDIA GPU Operator" (3:27–3:56). The slide labels the runtime "NVIDIA Container Runtime"; it is now packaged as the NVIDIA Container Toolkit.</figcaption>
+  </figure>
+  <p>What the slide says it does: automates GPU node configuration; installs the NVIDIA driver, container runtime, Kubernetes GPU device plugin, GPU feature discovery (automatic labelling of nodes with their GPU details) and GPU monitoring tools; simplifies deployment and management; is fully open source. The payoff, in the narrator's words, is faster time-to-outcome and an error-free automated path to scaling GPU-accelerated apps.</p>
+  <div class="ipanel">
+    <label id="goLbl">Who does the work on each new GPU node?</label>
+    <div class="seg" role="group" aria-labelledby="goLbl" id="goSeg"><button class="on" data-m="auto">With GPU Operator</button><button data-m="man">By hand</button></div>
+    <div class="chk" id="goChk" aria-live="polite"></div>
+    <p class="small">Task list built from the course slide and NVIDIA's GPU Operator docs.</p>
+  </div>
+  <div class="extra"><b>Added context: what a default install deploys today</b><p>NVIDIA's install guide says a default installation deploys the NVIDIA GPU driver, NVIDIA Container Toolkit, NVIDIA Device Plugin, DCGM Exporter and MIG Manager as pods on every GPU worker node. <b>DCGM</b> (Data Center GPU Manager) is NVIDIA's GPU health and telemetry tool; the <b>DCGM Exporter</b> publishes its metrics for monitoring systems. <b>MIG Manager</b> configures Multi-Instance GPU partitions. <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">GPU Operator install guide</a></p></div>
+  <div class="scn"><b>Example scenario</b><p>An operations team adds ten new GPU servers to a Kubernetes cluster. With the GPU Operator already installed, each new node is detected and the driver, toolkit, device plugin and monitoring arrive as pods automatically. Nobody logs in to install drivers on ten machines, and every node ends up with matching versions.</p></div>
+  <div class="tip"><b>Exam angle:</b> "Automate installing drivers, container toolkit and device plugin on Kubernetes GPU nodes" → <b>NVIDIA GPU Operator</b>. GPU monitoring through DCGM links this lesson to the AI Operations objective on monitoring.</div>
+</section>
+
+<!-- ============ 5. NETWORK OPERATOR ============ -->
+<section id="network-operator" data-nav="NVIDIA Network Operator">
+  <h2>The Network Operator adds a fast lane: GPUDirect RDMA <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> multi-node training constantly swaps data between GPUs on different servers, so the network path sets the speed.</p>
+  <div class="def"><b>Definition: NVIDIA Network Operator</b>A tool installed alongside the GPU Operator that deploys and manages the host networking software a Kubernetes cluster needs for RDMA and GPUDirect RDMA.</div>
+  <div class="def"><b>Definition: RDMA (Remote Direct Memory Access)</b>Moving data from one computer's memory straight into another's over the network, without the CPUs and operating systems copying it at each step.</div>
+  <div class="def"><b>Definition: GPUDirect RDMA</b>An NVIDIA GPU technology that lets GPU memory exchange data directly with a peer device, such as a network adapter, over PCI Express. NVIDIA's docs describe it this way. <span class="tag">Added context</span></div>
+  <p>Picture two warehouses passing parcels. Without RDMA, each parcel goes from the shelf to the office, gets re-labelled, then goes to the loading dock. With GPUDirect RDMA, the forklift drives from the GPU's shelf straight onto the truck.</p>
+  <div class="ipanel">
+    <label id="npLbl">Data path from a GPU on server A to a GPU on server B</label>
+    <div class="seg" role="group" aria-labelledby="npLbl" id="npSeg"><button class="on" data-m="on">With GPUDirect RDMA</button><button data-m="off">Without it</button></div>
+    <div class="path" id="npPath"></div>
+    <div class="nres"><div><div class="big" id="npBig">4 hops</div><div class="small">stops along the way (conceptual count)</div></div><p class="small" id="npTxt" style="margin:0"></p></div>
+  </div>
+  <p class="small">Conceptual diagram, not drawn to scale. Hop counts illustrate the idea only.</p>
+  <h3>What the Network Operator installs</h3>
+  <div class="cols">
+    <div class="card"><h4>MLNX_OFED driver <a class="nu" href="#naming">Name update</a></h4><p>Networking libraries and drivers packaged and tested by NVIDIA's networking team, supporting RDMA over InfiniBand and Ethernet. Its successor is <b>DOCA-OFED</b>.</p></div>
+    <div class="card"><h4>Kubernetes RDMA shared device plugin</h4><p>Advertises RDMA-capable network devices to Kubernetes so pods can request them, the same way the GPU device plugin advertises GPUs.</p></div>
+    <div class="card"><h4>NVIDIA peer memory driver <a class="nu" href="#naming">Name update</a></h4><p>Lets the network driver work with GPU memory, which is what makes GPUDirect RDMA possible. Today this is <b>nvidia-peermem</b> or, preferably, DMA-BUF.</p></div>
+  </div>
+  <p class="small">From the course slide "NVIDIA Network Operator" (3:56–4:45). The slide's diagram also labels an "OFED Device" and "GPUDirect RDMA Driver" block next to the GPU Operator's blocks.</p>
+  <div class="warn"><b>Correction: "between GPUs and host memory"</b><p>The narrator says the peer memory driver provides RDMA "between GPUs and host memory." More precisely, it lets an RDMA network adapter read and write <b>GPU memory</b> directly, so data does <b>not</b> have to be staged in host (CPU) memory. NVIDIA describes nvidia-peermem as giving InfiniBand adapters direct peer-to-peer read and write access to GPU memory. <a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">GPUDirect RDMA docs</a></p></div>
+  <div class="extra"><b>Added context: current state of these components</b><p>NVIDIA's Network Operator docs now deploy the <b>DOCA-OFED</b> driver, either pre-installed from the DOCA-Host package or as a container. For GPUDirect RDMA, NVIDIA recommends <b>DMA-BUF</b> (a Linux kernel buffer-sharing interface) when supported, because it doesn't need the legacy nvidia-peermem kernel module. <a href="https://docs.nvidia.com/networking/display/kubernetes2671/platform-support.html">Network Operator platform support</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html">GPU Operator: GPUDirect RDMA</a></p></div>
+  <div class="scn"><b>Example scenario</b><p>Two servers with eight GPUs each train one large model together. After every step, all 16 GPUs exchange gradient updates. With the Network Operator and GPU Operator deployed, those transfers go GPU → NIC → network → NIC → GPU, skipping both CPUs' memory, so the GPUs spend less time waiting.</p></div>
+  <div class="tip"><b>Don't mix these up:</b> the <b>GPU Operator</b> makes GPUs usable in Kubernetes. The <b>Network Operator</b> makes fast RDMA networking usable, and the two <b>together</b> enable GPUDirect RDMA.</div>
+</section>
+
+<!-- ============ 6. MLOPS ============ -->
+<section id="mlops" data-nav="MLOps">
+  <h2>MLOps brings discipline to the AI life cycle <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> the blueprint asks about "software components related to the life cycle of AI development and deployment."</p>
+  <div class="def"><b>Definition: MLOps (machine learning operations)</b>Tools, often used with Kubernetes, that bring an organised, methodical discipline to running and deploying AI projects, and help keep the AI infrastructure well used.</div>
+  <p>MLOps does for models what DevOps did for software. A chemistry lab is a fair comparison: it keeps a lab notebook (versioning), records every experiment and result (tracking), passes products through quality control (validation), and keeps testing them after they ship (monitoring).</p>
+  <div class="ipanel">
+    <label>The five MLOps capabilities from the course. Click one.</label>
+    <div class="cyc" id="mlCyc"></div>
+    <div class="loop">↺ monitoring results feed the next round of data preparation</div>
+    <p id="mlTxt" aria-live="polite" style="margin:8px 0 0"></p>
+  </div>
+  <p class="small">Redrawn from the course slide "Machine Learning Operations: Overview" (4:51–5:14). The cycle arrow is a conceptual addition.</p>
+  <h3>What MLOps tools deliver</h3>
+  <div class="cols">
+    <div class="card"><h4>Productivity</h4><p>Users spend less time on plumbing and more on models.</p></div>
+    <div class="card"><h4>Faster workflows</h4><p>Repeatable pipelines replace hand-run steps.</p></div>
+    <div class="card"><h4>Utilisation</h4><p>Expensive GPUs stay busy instead of idle.</p></div>
+    <div class="card"><h4>Scale</h4><p>Projects grow from one person to many teams.</p></div>
+  </div>
+  <h3>NVIDIA MLOps partners on the slide</h3>
+  <p>The slide shows partner logos for Backend.AI, ClearML, D2iQ, Determined AI, Domino, Pachyderm, Paperspace, Run:ai, Shakudo and Weights &amp; Biases. Logos aren't reproduced here. <b>Run:ai</b> is now an NVIDIA product, covered in its own section below. <a class="nu" href="#naming">Name update</a></p>
+  <p class="small">Partner list read from the course slide "MLOps Partners" (5:28–5:44). The partner list is <b>nice to know, low exam yield</b>.</p>
+  <div class="scn"><b>Example scenario</b><p>A bank's fraud model starts missing new scam patterns. Because MLOps tooling monitored live accuracy, the drop was flagged within days. Because data, code and parameters were versioned, the team retrained from the exact last-good setup on fresh data, compared the experiments and redeployed the winner.</p></div>
+  <div class="extra"><b>Added context: NVIDIA's own definition</b><p>NVIDIA defines MLOps as the principles, practices, culture and tools that let organisations develop, deploy and maintain production ML and AI systems. <a href="https://www.nvidia.com/en-us/glossary/mlops/">NVIDIA MLOps glossary</a></p></div>
+</section>
+
+<!-- ============ 7. SLURM ============ -->
+<section id="slurm" data-nav="Slurm">
+  <h2>Slurm schedules jobs onto bare-metal nodes <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> Slurm is the scheduler you'll meet on most HPC and many AI training clusters.</p>
+  <div class="def cpudef"><b>Definition: Slurm</b>An open-source cluster management and job scheduling system for Linux clusters, created by SchedMD. <a class="nu" href="#naming">Ownership update</a></div>
+  <div class="cols">
+    <div class="card"><h4>Scales and survives</h4><p>Highly scalable and fault-tolerant, with an optional backup controller.</p></div>
+    <div class="card"><h4>No kernel changes</h4><p>Installs without modifying the Linux kernel.</p></div>
+    <div class="card"><h4>Slices the cluster</h4><p>Runs each job on a subset of the cluster's resources.</p></div>
+    <div class="card"><h4>Built for training</h4><p>Highly performant and, in the course's words, excellent for AI training.</p></div>
+    <div class="card"><h4>Unix at heart</h4><p>Closely tied to *nix systems (Unix and Linux).</p></div>
+    <div class="card"><h4>Fits existing security</h4><p>Easy to integrate with existing security mechanisms.</p></div>
+  </div>
+  <h3>System design: one controller, many node daemons</h3>
+  <p>A <b>daemon</b> is a background program that runs continuously on a server. Slurm has two kinds. <b>slurmctld</b> on the controller is the central manager: it watches workloads and the cluster's free resources. <b>slurmd</b> on each compute node receives a job, executes it and returns the results. Users send commands to the controller, which places jobs on compute nodes according to the resources each job asks for. An optional database (through <b>slurmdbd</b>) keeps accounting records.</p>
+  <div class="ipanel">
+    <div class="sl">
+      <div class="slcol"><h5>User commands (partial list). Click one.</h5><div id="slCmds"></div></div>
+      <div class="slcol"><h5>Controller daemons</h5>
+        <div class="srow"><div class="sbox">slurmctld<span>primary</span></div><div class="sbox">slurmctld<span>backup</span></div></div>
+        <div class="srow"><div class="sbox opt">slurmdbd<span>optional</span></div><div class="sbox db">Database<span>accounting records</span></div></div>
+        <div class="sarrow">↓ jobs sent to nodes · results returned ↑</div>
+        <h5>Compute node daemons</h5>
+        <div class="sdn"><div class="sbox">slurmd</div><div class="sbox">slurmd</div><div class="sbox">slurmd</div><div class="sbox">slurmd</div></div>
+      </div>
+    </div>
+    <p class="cmdTxt" id="slTxt" aria-live="polite"></p>
+    <p class="small">Redrawn from the course slide "SLURM: System design" (6:17–6:51). Command descriptions are <span class="tag">Added context</span> general Slurm usage. NVIDIA's sites don't define each command, so they come from no NVIDIA source. <b>Nice to know, low exam yield</b>: the exam isn't about CLI syntax.</p>
+  </div>
+  <div class="scn"><b>Example scenario</b><p>A researcher asks for 4 nodes with 8 GPUs each for 48 hours. slurmctld queues the job, waits until four suitable nodes are free (or preempts lower-priority work if the policy allows), then starts the job's tasks through slurmd on each node. When it finishes, the nodes return to the pool and the run is logged for accounting.</p></div>
+  <div class="extra"><b>Added context: Slurm is now an NVIDIA-owned project</b><p>NVIDIA acquired SchedMD, Slurm's lead developer, on 15 December 2025 and says it will keep Slurm open source and vendor-neutral. NVIDIA also states that Slurm runs on over half of the TOP500 supercomputers. <a href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">NVIDIA blog</a> · <a href="https://www.nvidia.com/en-sg/software/slurm/">NVIDIA Slurm page</a></p></div>
+  <div class="tip"><b>Remember:</b> <b>slurmctld</b> = central manager (the "ctl" is for control). <b>slurmd</b> = daemon on every compute node. <b>slurmdbd</b> = optional accounting database daemon.</div>
+</section>
+
+<!-- ============ 8. ENROOT / PYXIS ============ -->
+<section id="enroot-pyxis" data-nav="Enroot and Pyxis">
+  <h2>Enroot and Pyxis run containers on Slurm without root <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> NVIDIA recommends running jobs in containers, and these are the NVIDIA tools that make that safe on Slurm.</p>
+  <p>On a shared cluster, a container that runs as <b>root</b> (the all-powerful admin account) could tamper with the node it runs on. NVIDIA's answer is a pair of tools that work together so containers never get root access to the compute nodes.</p>
+  <div class="vs">
+    <div class="side g2"><h4>Enroot</h4><p style="font-size:15px;margin:0">An NVIDIA tool that turns container images into <b>unprivileged sandboxes</b>: isolated spaces where the job runs with ordinary user rights. It is the container runtime.</p></div>
+    <div class="side c"><h4>Pyxis</h4><p style="font-size:15px;margin:0">An NVIDIA-developed <b>plugin for Slurm</b> that integrates Enroot, so Slurm commands can launch jobs straight into a container. It is the glue.</p></div>
+  </div>
+  <p>Think of Enroot as a sealed lab glovebox: you work inside with your own tools but can't touch the building's wiring. Pyxis is the adapter that lets the booking system (Slurm) hand out gloveboxes automatically with each booking.</p>
+  <figure>
+    <div class="estack">
+      <div class="eb top">NGC model container: BERT PyTorch</div>
+      <div class="erow e5"><div class="eb sl">Slurm controller</div><div class="eb sl">Slurm daemon</div><div class="eb nv">Enroot</div><div class="eb nv">Pyxis</div><div class="eb">DCGM</div></div>
+      <div class="erow e2"><div class="eb cmp">Login nodes</div><div class="eb cmp">Compute</div></div>
+    </div>
+    <figcaption>Redrawn from the course slide "SLURM: Containerized multi-node training on SLURM" (7:11). NVIDIA tools have green borders. <b>NGC</b> is NVIDIA's catalogue of GPU-optimised containers and models; <b>login nodes</b> are where users sign in and submit jobs, kept apart from the compute nodes.</figcaption>
+  </figure>
+  <div class="extra"><b>Added context: what it looks like in practice</b><p>NVIDIA's DGX SuperPOD user guide says Pyxis lets jobs launch directly into a container with <code>srun</code>, and Enroot runs traditional container images in unprivileged mode. A job then looks like <code>srun --container-image=nvcr.io/nvidia/pytorch:&lt;tag&gt; python train.py</code>. NVIDIA's Base Command Manager docs describe Enroot as an "enhanced unprivileged chroot" and Pyxis as a SPANK plugin for Slurm. <a href="https://docs.nvidia.com/dgx-superpod/user-guide-dgx-superpod/latest/containers.html">DGX SuperPOD: using containers</a> · <a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement">Base Command Manager: workload management</a></p></div>
+  <div class="scn"><b>Example scenario</b><p>A university cluster lets 200 students train models. The admins refuse Docker-style root containers. With Enroot and Pyxis, a student adds one container option to their Slurm job, gets the NGC PyTorch environment on 2 nodes, and never has admin rights on the hardware.</p></div>
+  <div class="tip"><b>Don't mix these up:</b> <b>Enroot</b> = runs the container unprivileged. <b>Pyxis</b> = connects Enroot to Slurm. Neither is a scheduler, and neither is used by Kubernetes.</div>
+</section>
+
+<!-- ============ 9. RUN:AI ============ -->
+<section id="runai" data-nav="NVIDIA Run:ai">
+  <h2>NVIDIA Run:ai pools GPUs so none sit idle <span class="src">From the video</span></h2>
+  <p class="whyline"><b>Why this matters:</b> it is NVIDIA's answer to sharing expensive GPUs across many teams on Kubernetes.</p>
+  <div class="def"><b>Definition: NVIDIA Run:ai</b>A comprehensive AI workload and GPU orchestration platform, built on Kubernetes, that maximises the efficiency and utilisation of GPU resources for AI and machine learning operations.</div>
+  <p>The course names three ways it tackles infrastructure problems: <b>dynamic resource allocation</b> (GPUs move to where work is waiting), <b>comprehensive AI life-cycle support</b> (build, train, deploy, scale) and <b>strategic resource management</b> (quotas and priorities). It gives data scientists, engineers and IT one shared interface, and works across public and private clouds, hybrid setups and on-premises data centres.</p>
+  <p>It's like a car-sharing scheme compared with giving every employee a company car. With fixed cars, many sit parked while others' owners take taxis. With a shared pool, a car goes to whoever needs one now.</p>
+  <div class="ipanel">
+    <label id="raLbl">Three teams, 12 GPUs</label>
+    <div class="seg" role="group" aria-labelledby="raLbl" id="raSeg"><button data-m="static">Fixed allocation</button><button class="on" data-m="pool">Pooled with Run:ai</button></div>
+    <div class="teams" id="raTeams"></div>
+    <div class="poolres"><div><div class="big" id="raIdle">0</div><div class="small">GPUs idle</div></div><div><div class="big" id="raWait" style="color:var(--b)">0</div><div class="small">GPU requests waiting</div></div></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>busy</span><span><i style="background:var(--rsoft);border:2px solid var(--r)"></i>idle</span><span><i style="background:var(--g);border:3px solid var(--b)"></i>lent to another team</span></div>
+    <p class="small">Conceptual illustration, not measured data.</p>
+  </div>
+  <figure>
+    <div class="layers">
+      <div class="layer"><b>Users</b><div class="chips"><span>Data scientists</span><span>ML engineers</span><span>IT / platform team</span></div></div>
+      <div class="layer op"><b>NVIDIA Run:ai</b><div class="chips"><span>Unified interface</span><span>Dynamic GPU allocation</span><span>Quotas and priorities</span><span>AI life-cycle support</span></div></div>
+      <div class="layer hw"><b>Orchestrator</b><div class="chips"><span>Kubernetes</span></div></div>
+      <div class="layer"><b>Resources</b><div class="chips"><span>GPU</span><span>CPU</span><span>RAM</span><span>Cloud or on-prem</span></div></div>
+    </div>
+    <figcaption>Redrawn from the course slides "NVIDIA Run:ai Platform" (7:20–8:28), which show these elements as icons.</figcaption>
+  </figure>
+  <div class="extra"><b>Added context: Run:ai today</b><p>NVIDIA now describes Run:ai as the open-source AI workload and GPU orchestration platform for Kubernetes. With NVIDIA Run:ai 3.0 the complete platform is available as open source. Its parts include the <b>KAI Scheduler</b> (GPU-aware Kubernetes scheduling with fair-share, gang scheduling and preemption) and a GPU fractioning operator for sharing one GPU between workloads. <b>Gang scheduling</b> means starting all of a job's pods together or none at all, which distributed training needs. <a href="https://www.nvidia.com/en-us/software/run-ai/">NVIDIA Run:ai</a> · <a href="https://www.nvidia.com/en-us/data-center/nvidia-run-ai/get-started/">Get started (open source)</a> · <a href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">NVIDIA technical blog</a></p></div>
+  <div class="scn"><b>Example scenario</b><p>A company has 64 GPUs on Kubernetes shared by vision, speech and NLP teams. Each team has a guaranteed quota. On Monday the speech team is idle while NLP has a backlog. Run:ai lends speech's spare GPUs to NLP, and reclaims them (preempting the borrowed work if needed) when speech submits jobs again.</p></div>
+  <div class="tip"><b>Exam angle:</b> "Pool GPUs, enforce team quotas, raise utilisation, Kubernetes-based" → <b>NVIDIA Run:ai</b>. It sits <b>above</b> Kubernetes; it doesn't install drivers (that's the GPU Operator).</div>
+</section>
+
+<!-- ============ 10. LANDSCAPE (BEYOND) ============ -->
+<section id="landscape" data-nav="Where each tool sits">
+  <h2>Every tool in this lesson sits at a different layer <span class="tag">Added context</span></h2>
+  <p class="whyline"><b>Why this matters:</b> "wrong layer" distractors (a real tool, but for a different job) are a favourite exam trick.</p>
+  <p>The video introduces the tools one at a time. This map lines them up by layer, so you can see which ones are equivalents and which work together. Where a cell names something not in the video, it comes from the NVIDIA pages listed under Sources.</p>
+  <div class="scroll">
+  <table class="map">
+    <thead><tr><th>Layer</th><th class="gcol">Kubernetes world</th><th class="bcol">Slurm world</th></tr></thead>
+    <tbody>
+      <tr><td>Platform and MLOps</td><td class="gcol">NVIDIA Run:ai, MLOps tools</td><td class="bcol">Accounting via slurmdbd; MLOps tools can also be used</td></tr>
+      <tr><td>Placing work</td><td class="gcol">Kubernetes scheduler, plus a meta-scheduler such as KAI Scheduler</td><td class="bcol">slurmctld (priority, preemption built in)</td></tr>
+      <tr><td>Running work</td><td class="gcol">Pods on worker nodes</td><td class="bcol">slurmd on compute nodes</td></tr>
+      <tr><td>Containers</td><td class="gcol">containerd or CRI-O + NVIDIA Container Toolkit</td><td class="bcol">Enroot (unprivileged), with Pyxis as the Slurm plugin</td></tr>
+      <tr><td>GPU and NIC software</td><td class="gcol">Installed by the GPU Operator and Network Operator</td><td class="bcol">Installed on the nodes by the cluster admin, e.g. with NVIDIA Base Command Manager</td></tr>
+      <tr><td>GPU monitoring</td><td class="gcol">DCGM Exporter (deployed by the GPU Operator)</td><td class="bcol">DCGM (on the course's Slurm stack slide)</td></tr>
+      <tr><td>Bridge</td><td colspan="2" class="span">Slinky runs Slurm clusters inside Kubernetes</td></tr>
+      <tr><td>Hardware</td><td colspan="2" class="span">GPU servers, RDMA-capable NICs (InfiniBand or Ethernet)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small" style="margin-top:8px">Sources: NVIDIA GPU Operator, Network Operator, Run:ai, Base Command Manager and Slinky pages (see Sources). Arrangement is this page's own.</p>
+  <div class="scn"><b>Example scenario</b><p>A question asks: "Which tool lets Slurm jobs run inside containers?" Look at the Slurm column, containers row: Pyxis (plugin) with Enroot (runtime). The GPU Operator is in the right row but the wrong column. Run:ai is in the right column family but the wrong row.</p></div>
+</section>
+
+<!-- ============ NAMING WATCH ============ -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Some names in the video have changed</h2>
+  <p>Each item below was checked on NVIDIA's own sites on 3 December 2026. The exam may lag behind renames, so learn both names where noted.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Name in video</th><th>Current name or status</th><th>What changed and when</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>MLNX_OFED driver</td><td><b>DOCA-OFED</b> (a profile of the DOCA-Host package)</td><td>The last standalone MLNX_OFED release was October 2024. From January 2025 new features go only into DOCA-OFED, and MLNX_OFED support ends in October 2027. <a href="https://docs.nvidia.com/networking/software/adapter-software/index.html">NVIDIA adapter software</a> · <a href="https://networking-docs.nvidia.com/doca/archive/2-9-0/nvidia-mlnx_ofed-to-doca-ofed-transition-guide">Transition guide</a></td><td>Recognise both. Older material and possibly the exam say MLNX_OFED; current Network Operator docs say DOCA-OFED.</td></tr>
+      <tr><td>NVIDIA peer memory driver (nv_peer_mem)</td><td><b>nvidia-peermem</b> kernel module, shipped with the NVIDIA GPU driver; <b>DMA-BUF</b> now recommended</td><td>nvidia-peermem was added in CUDA 11.4. The old nv_peer_mem module is deprecated from the R470 driver branch, and NVIDIA now recommends DMA-BUF when supported. <a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">GPUDirect RDMA docs</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html">GPU Operator RDMA</a></td><td>Learn the concept: "peer memory driver → enables GPUDirect RDMA." Module names are low exam yield.</td></tr>
+      <tr><td>NVIDIA Container Runtime (slide label)</td><td><b>NVIDIA Container Toolkit</b></td><td>The separate nvidia-container-runtime and nvidia-docker2 packages are deprecated; their function merged into the nvidia-container-toolkit package. The runtime still exists as a component inside the toolkit. <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/arch-overview.html">Container Toolkit architecture</a></td><td>Either name may appear. Both mean "the piece that lets containers see GPUs."</td></tr>
+      <tr><td>Slurm "created by SchedMD"</td><td>Still <b>Slurm</b>; SchedMD is <b>now part of NVIDIA</b></td><td>NVIDIA acquired SchedMD on 15 Dec 2025; Slurm stays open source and vendor-neutral. <a href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">NVIDIA blog</a></td><td>The product name is unchanged. A question saying "developed by SchedMD" is still correct.</td></tr>
+      <tr><td>run:ai (on the MLOps partner slide)</td><td><b>NVIDIA Run:ai</b>, an NVIDIA product, now open source</td><td>The partner slide predates this; the Run:ai section of the same video already says "NVIDIA Run:ai". Run:ai 3.0 released the full platform as open source. <a href="https://www.nvidia.com/en-us/data-center/nvidia-run-ai/get-started/">NVIDIA Run:ai</a></td><td>Treat "Run:ai" and "NVIDIA Run:ai" as the same thing. The acquisition date was not checked here.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small" style="margin-top:10px"><b>Transcript spellings, not renames:</b> the captions write "Enroute" (correct: <b>Enroot</b>), "Pixis" (<b>Pyxis</b>), "SkedMD" (<b>SchedMD</b>) and "nvidiasmi" (<b>nvidia-smi</b>). The GPU Operator, Network Operator, Kubernetes, DCGM and NGC names were all verified as current.</p>
+</section>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Ten things to remember</h2>
+  <div class="takes">
+    <div class="take"><div><b>Orchestration</b> automates container operations for long-running services: it scales replicas for inference and load-balances traffic.</div></div>
+    <div class="take"><div><b>Job scheduling</b> assigns jobs to available resources on bare-metal clusters, with priority queues and preemption built in. It is designed for HPC and suits AI training.</div></div>
+    <div class="take"><div><b>Kubernetes</b> is the leading open-source container orchestrator. The <b>master node</b> picks a worker node that meets a job's requirements and deploys a <b>pod</b> there.</div></div>
+    <div class="take"><div>A <b>pod</b> is one or more containers managed as one app, with shared storage and a network ID. A <b>namespace</b> isolates tenants and can carry a resource quota. A <b>node</b> is a server.</div></div>
+    <div class="take"><div>The <b>NVIDIA GPU Operator</b> automates installing and managing the driver, container toolkit, device plugin, feature discovery and DCGM monitoring on Kubernetes GPU nodes.</div></div>
+    <div class="take"><div>The <b>NVIDIA Network Operator</b> works with the GPU Operator to deploy networking software (OFED driver, RDMA shared device plugin, peer memory) and enable <b>GPUDirect RDMA</b> in Kubernetes.</div></div>
+    <div class="take"><div><b>GPUDirect RDMA</b> lets a network adapter read and write GPU memory directly, skipping host-memory copies.</div></div>
+    <div class="take"><div><b>MLOps</b> covers data preparation, versioning, experiment tracking, deployment for inference and model monitoring, to raise productivity and GPU utilisation.</div></div>
+    <div class="take"><div><b>Slurm</b>: <b>slurmctld</b> is the central controller, <b>slurmd</b> runs jobs on each compute node, and <b>slurmdbd</b> optionally stores accounting. <b>Enroot</b> runs containers unprivileged, and <b>Pyxis</b> plugs Enroot into Slurm.</div></div>
+    <div class="take"><div><b>NVIDIA Run:ai</b> is a Kubernetes-based AI workload and GPU orchestration platform that pools GPUs, allocates them dynamically and raises utilisation across teams and clouds.</div></div>
+  </div>
+</section>
+
+<!-- ============ EXAM ANGLE ============ -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>How this lesson turns into exam points</h2>
+  <h3>Objective map</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Exam objective (domain, weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials. (AI Operations, 22%)</td><td><a href="#orch-vs-sched">Orchestration vs scheduling</a>, <a href="#kubernetes">Kubernetes</a>, <a href="#slurm">Slurm</a>, <a href="#runai">Run:ai</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. (Essential AI Knowledge, 38%)</td><td><a href="#gpu-operator">GPU Operator</a>, <a href="#network-operator">Network Operator</a>, <a href="#enroot-pyxis">Enroot and Pyxis</a>, <a href="#runai">Run:ai</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
+      <tr><td>Describe the software components related to the life cycle of AI development and deployment. (Essential AI Knowledge, 38%)</td><td><a href="#mlops">MLOps</a>, <a href="#runai">Run:ai</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Describe the NVIDIA software stack used in an AI environment. (Essential AI Knowledge, 38%)</td><td><a href="#gpu-operator">GPU Operator</a>, <a href="#landscape">Where each tool sits</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Describe AI data center management and monitoring essentials. (AI Operations, 22%)</td><td><a href="#gpu-operator">GPU Operator (DCGM)</a>, <a href="#slurm">Slurm accounting</a></td><td>Recognize</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. (AI Infrastructure, 40%)</td><td><a href="#k8s-parts">Kubernetes building blocks</a>, <a href="#slurm">Slurm design</a>, <a href="#enroot-pyxis">login vs compute nodes</a></td><td>Recognize</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Determine networking requirements for AI workloads. (AI Infrastructure, 40%)</td><td><a href="#network-operator">Network Operator and GPUDirect RDMA</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Compare and contrast training and inference architecture requirements and considerations. (Essential AI Knowledge, 38%)</td><td><a href="#orch-vs-sched">Orchestration (inference) vs scheduling (training)</a></td><td>Choose for a scenario</td><td><span class="pr l">Low</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given <b>a workload description</b> (always-on inference vs a multi-node training run), can you pick <b>Kubernetes orchestration or Slurm scheduling</b>?</li>
+    <li>Given <b>a goal on a Kubernetes GPU cluster</b> (install GPU software, enable GPUDirect RDMA, share GPUs across teams), can you pick the <b>GPU Operator, Network Operator or Run:ai</b>?</li>
+    <li>Given <b>a Slurm cluster that needs containers without root</b>, can you identify <b>Enroot and Pyxis</b>?</li>
+    <li>Given <b>an MLOps capability</b> (versioning, tracking, monitoring), can you link it to the life-cycle problem it solves?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> individual Slurm commands (scontrol, sinfo…), the MLOps partner list, Kubernetes Job vs DaemonSet vs Deployment details, and kernel-module names such as nvidia-peermem.</p>
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>If the question mentions…</th><th>…think</th></tr></thead>
+    <tbody>
+      <tr><td>microservices, scale up/down, inference endpoint, load balancing</td><td>Kubernetes (orchestration)</td></tr>
+      <tr><td>HPC, bare metal, batch job, priority queue, preemption, multi-node training run</td><td>Slurm (job scheduling)</td></tr>
+      <tr><td>automate driver, container toolkit and device plugin on Kubernetes GPU nodes</td><td>NVIDIA GPU Operator</td></tr>
+      <tr><td>GPUDirect RDMA in Kubernetes, RDMA shared device plugin, OFED driver</td><td>NVIDIA Network Operator (with the GPU Operator)</td></tr>
+      <tr><td>containers on Slurm, unprivileged, no root access</td><td>Enroot + Pyxis</td></tr>
+      <tr><td>pool GPUs, team quotas, dynamic allocation, utilisation across clouds</td><td>NVIDIA Run:ai</td></tr>
+      <tr><td>versioning data and models, experiment tracking, model monitoring</td><td>MLOps</td></tr>
+      <tr><td>multi-tenancy, isolated environment, resource quota</td><td>Kubernetes namespace</td></tr>
+      <tr><td>central manager of a Slurm cluster</td><td>slurmctld</td></tr>
+      <tr><td>group of containers with shared storage and a network ID</td><td>Kubernetes pod</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Likely question patterns</h3>
+  <ol>
+    <li><b>Scenario choice:</b> "A company serves an LLM chatbot whose traffic varies through the day. Which approach best handles scaling?"</li>
+    <li><b>Which component is responsible for…:</b> "Which Slurm daemon runs on compute nodes and executes jobs?"</li>
+    <li><b>Compare and contrast:</b> "Which statement best describes a difference between container orchestration and job scheduling?"</li>
+    <li><b>Order the steps:</b> "Put these in order: define job → master node checks requirements → pod deployed to worker → container runs."</li>
+    <li><b>Best practice:</b> "What does NVIDIA recommend for running jobs on a Slurm cluster?" (containers, via Enroot and Pyxis)</li>
+  </ol>
+  <h3>Memorise vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorise</h4><ul>
+      <li>GPU Operator = GPU software on Kubernetes</li>
+      <li>Network Operator = RDMA/GPUDirect networking on Kubernetes</li>
+      <li>Enroot = unprivileged containers; Pyxis = Slurm plugin for Enroot</li>
+      <li>slurmctld = controller; slurmd = node daemon; slurmdbd = accounting</li>
+      <li>Run:ai = Kubernetes-based GPU pooling and orchestration</li>
+      <li>Pod, namespace, node, service, volume definitions</li>
+    </ul></div>
+    <div class="side c"><h4>Understand</h4><ul>
+      <li>Why always-on inference suits orchestration and finite training runs suit scheduling</li>
+      <li>Why Kubernetes needs add-ons (operators, device plugins, meta-schedulers) for GPU AI work</li>
+      <li>Why GPUDirect RDMA speeds up multi-node training</li>
+      <li>Why root-capable containers are risky on shared clusters</li>
+      <li>How pooling raises GPU utilisation</li>
+    </ul></div>
+  </div>
+  <h3>Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> containers and NGC, GPU vs CPU roles, and RDMA, InfiniBand and Ethernet networking from earlier units.</li>
+    <li><b>Reappears in:</b> AI Operations, under monitoring (DCGM metrics) and virtualisation (sharing GPUs: MIG, fractioning); and AI Infrastructure, under cluster components and networking requirements.</li>
+  </ul>
+</section>
+
+<!-- ============ TRAPS ============ -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Wrong answers that look right</h2>
+  <p>Each card shows a tempting wrong answer, why it tempts, and how to tell it apart. Open "Quick check" to test yourself.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions. Pick an answer to see why it is right, and why each other option is wrong.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button><button class="btn" id="qShuffle">Shuffle</button></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. Pyxis" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course content: NVIDIA NCA-AIIO course video, Unit 14 "Orchestration and Job Scheduling" (about 8.5 minutes), transcript and slides. Every Added context item comes from these NVIDIA pages:</p>
+  <ul class="srcs">
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html">About the NVIDIA GPU Operator</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">Installing the NVIDIA GPU Operator</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html">GPU Operator: GPUDirect RDMA and GPUDirect Storage</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/arch-overview.html">NVIDIA Container Toolkit: architecture overview</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/networking/display/kubernetes2640/getting-started-kubernetes.html">NVIDIA Network Operator: getting started with Kubernetes</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/networking/display/kubernetes2671/platform-support.html">NVIDIA Network Operator: platform support</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/networking/software/adapter-software/index.html">NVIDIA adapter software: MLNX_OFED → DOCA-OFED</a> (docs.nvidia.com)</li>
+    <li><a href="https://networking-docs.nvidia.com/doca/archive/2-9-0/nvidia-mlnx_ofed-to-doca-ofed-transition-guide">MLNX_OFED to DOCA-OFED transition guide</a> (networking-docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">GPUDirect RDMA documentation</a> (docs.nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-us/glossary/mlops/">What is MLOps?</a> (nvidia.com)</li>
+    <li><a href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">NVIDIA acquires SchedMD</a> (blogs.nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-sg/software/slurm/">Slurm: open-source HPC and AI workload manager</a> (nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-us/software/slinky/">Slinky: Slurm workload management for Kubernetes</a> (nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/user-guide-dgx-superpod/latest/containers.html">DGX SuperPOD user guide: using containers</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement">Base Command Manager: workload management (Enroot and Pyxis)</a> (docs.nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-us/software/run-ai/">NVIDIA Run:ai</a> (nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/nvidia-run-ai/get-started/">Get started with NVIDIA Run:ai (open source)</a> (nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/getting-started/architecture">NVIDIA Run:ai architecture and components</a> (docs.nvidia.com)</li>
+    <li><a href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">NVIDIA Run:ai is now open source</a> (developer.nvidia.com)</li>
+    <li><a href="https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/">NCA-AIIO exam blueprint</a> (nvidia.com), which matches the project's Exam Topics file for this lesson's objectives</li>
+  </ul>
+  <p class="small">Not verified on NVIDIA sites: the Kubernetes term "control plane" and the per-command Slurm descriptions. Both are marked where they appear.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- nav ---------- */
+const secs=$$('section[data-nav]');
+const groups={'orch-vs-sched':'The course',landscape:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+
+/* ---------- hero router ---------- */
+const R=[
+ ['Chatbot that must scale with traffic','k','<p><b>Orchestration (Kubernetes).</b> An inference service runs all the time and its load rises and falls. Kubernetes keeps replicas alive, adds more when traffic grows, removes them when it drops, and load-balances requests across them.</p><p class="small">Add the GPU Operator so pods can use GPUs. NVIDIA Run:ai can help share those GPUs across teams.</p>'],
+ ['Week-long multi-node training run','s','<p><b>Job scheduling (Slurm).</b> This is an HPC-style batch job: it needs a fixed set of nodes all at once, runs to completion, then frees them. Slurm has priority queues and preemption built in.</p><p class="small">Run it in an NGC container through Enroot and Pyxis, which is NVIDIA\'s recommended way.</p>'],
+ ['Teams sharing a Kubernetes GPU pool','k','<p><b>Orchestration plus NVIDIA Run:ai.</b> Kubernetes alone hands out GPUs but lacks team quotas and fair sharing. Run:ai, built on Kubernetes, pools the GPUs and allocates them dynamically so idle GPUs go where work is waiting.</p><p class="small">Run:ai adds the advanced scheduling the course says Kubernetes needs a "meta-scheduler" for.</p>'],
+ ['Pods exchanging data across nodes fast','k','<p><b>Orchestration plus the NVIDIA Network Operator.</b> Installed with the GPU Operator, it deploys the networking driver, RDMA device plugin and peer-memory support that enable GPUDirect RDMA in Kubernetes.</p><p class="small">On a Slurm cluster the same drivers would be installed on the nodes directly instead.</p>']
+];
+const rSeg=$('#rSeg');
+rSeg.innerHTML=R.map((r,i)=>`<button data-i="${i}" aria-pressed="false">${esc(r[0])}</button>`).join('');
+const setR=i=>{const r=R[i];
+  rSeg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#laneK').classList.toggle('on',r[1]==='k');$('#laneS').classList.toggle('on',r[1]==='s');
+  $('#pillK').textContent=r[1]==='k'?'Best fit':'Not the best fit';$('#pillS').textContent=r[1]==='s'?'Best fit':'Not the best fit';
+  $('#rVerdict').innerHTML=r[2]};
+rSeg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setR(+b.dataset.i)});
+setR(0);
+
+/* ---------- k8s flow stepper ---------- */
+const KS=[
+ ['Define the job',[0],'1. In the UI or the CLI (command-line interface), you define a container-based job: "use the CUDA container, run nvidia-smi, needs 1 GPU."'],
+ ['Master node decides',[1,2],'2. The request reaches the API, and the master node checks which worker nodes meet the criteria: here, a node with a free GPU.'],
+ ['Deploy to a worker',[3],'3. The master node deploys the job to the worker node that fits.'],
+ ['Pod runs',[4],'4. A pod, the group of containers run as one application, starts on that worker and executes nvidia-smi.']
+];
+const kBoxes=$$('#kFlow .box');
+$('#kSteps').innerHTML=KS.map((s,i)=>`<button class="step" data-i="${i}">${i+1}. ${esc(s[0])}</button>`).join('');
+const setK=i=>{$$('#kSteps .step').forEach((b,j)=>b.classList.toggle('on',j===i));kBoxes.forEach((b,j)=>b.classList.toggle('hot',KS[i][1].includes(j)));$('#kTxt').textContent=KS[i][2]};
+$('#kSteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)setK(+b.dataset.i)});
+setK(3);
+
+/* ---------- k8s components ---------- */
+const KP=[
+ ['node','Node','Node: a server with defined CPU, memory and GPU resources that Kubernetes can use. It can be physical or virtual, as long as it runs an OS.'],
+ ['cluster','Cluster','Cluster: a collection of one or more nodes that can run containerised workloads.'],
+ ['namespace','Namespace','Namespace: an isolated environment for multi-tenancy. Names must be unique inside it, objects belong to only one namespace, and it can be given a resource quota.'],
+ ['pod','Pod','Pod: one or more containers controlled as a single application. It wraps the containers, their storage and a unique network ID, plus the configuration for running them.'],
+ ['container','Container','Container: a self-contained runtime with all its dependencies, created from a fixed image. It exists only while running.'],
+ ['volume','Volume','Persistent volume: storage mounted into all containers in a pod. Data survives container restarts, a pod can have several volumes, and volumes live outside the pod\'s scope.'],
+ ['service','Service','Service: handles networking (ports, a stable address) and related tasks such as deploying pods, creating replicas and deploying copies when needed.']
+];
+const kpSeg=$('#kpSeg');
+kpSeg.innerHTML=KP.map((k,i)=>`<button data-i="${i}">${esc(k[1])}</button>`).join('');
+const setKP=i=>{const k=KP[i][0];kpSeg.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $$('[data-k]').forEach(el=>el.classList.toggle('hl',el.dataset.k===k));$('#kpTxt').textContent=KP[i][2]};
+kpSeg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKP(+b.dataset.i)});
+setKP(3);
+
+/* ---------- gpu operator toggle ---------- */
+const GO=[['Install the NVIDIA driver (enables CUDA)'],['Install and configure the NVIDIA Container Toolkit'],['Deploy the Kubernetes device plugin so pods can request GPUs'],['Label nodes with GPU details (GPU Feature Discovery)'],['Set up DCGM-based GPU monitoring'],['Repeat, and keep versions matched, on every new node']];
+const setGO=m=>{$$('#goSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#goChk').innerHTML=GO.map(g=>m==='auto'?`<div class="auto"><i>✓</i><span>${esc(g[0])}</span><small>operator, as pods</small></div>`:`<div class="man"><i>!</i><span>${esc(g[0])}</span><small>you, per node</small></div>`).join('')};
+$('#goSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGO(b.dataset.m)});
+setGO('auto');
+
+/* ---------- network path ---------- */
+const NP=[["GPU memory (server A)","hg",0],['Host memory (server A)','cpu',1],['NIC A','nic',0],['Network','',0],['NIC B','nic',0],['Host memory (server B)','cpu',1],["GPU memory (server B)","hg",0]];
+const setNP=m=>{$$('#npSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const on=m==='on';
+  $('#npPath').innerHTML=NP.map((h,i)=>{const sk=on&&h[2];return (i?`<span class="ar${sk||(on&&NP[i-1][2])?' skip':''}" aria-hidden="true">→</span>`:'')+`<span class="hop ${h[1]}${sk?' skip':''}">${esc(h[0])}</span>`}).join('');
+  $('#npBig').textContent=on?'4 hops':'6 hops';
+  $('#npTxt').textContent=on?'The NIC reads from and writes to GPU memory directly. The host-memory stops (struck through) are skipped, so the CPUs do no copying.':'Data is first copied into host (CPU) memory, then sent by the NIC, then copied from host memory into the far GPU. The extra copies add latency and CPU work.'};
+$('#npSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setNP(b.dataset.m)});
+setNP('on');
+
+/* ---------- mlops cycle ---------- */
+const ML=[['Data preparation','Clean, label and transform raw data into features (feature engineering) the model can learn from.'],
+ ['Versioning','Version data, models, environments and parameters so any result can be reproduced, kept in central storage for security and collaboration.'],
+ ['Experiments','Track and compare experiment results, and validate a model before it goes anywhere near users.'],
+ ['Deploy for inference','Package the chosen model and serve it so applications can call it, often as a scalable Kubernetes service.'],
+ ['Monitor performance','Watch the live model\'s accuracy and behaviour, and spot when it degrades so the cycle can start again.']];
+$('#mlCyc').innerHTML=ML.map((m,i)=>`<button data-i="${i}"><b>${i+1}</b>${esc(m[0])}</button>`).join('');
+const setML=i=>{$$('#mlCyc button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#mlTxt').innerHTML=`<b>${esc(ML[i][0])}:</b> ${esc(ML[i][1])}`};
+$('#mlCyc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setML(+b.dataset.i)});
+setML(1);
+
+/* ---------- slurm commands ---------- */
+const SC=[['srun','Launches a job, or parallel tasks within one, on allocated nodes. With Pyxis, srun can also start the job inside a container.'],
+ ['squeue','Shows the queue: which jobs are pending or running, and where.'],
+ ['sinfo','Shows the state of nodes and partitions (groups of nodes), such as idle, allocated or down.'],
+ ['scancel','Cancels a pending or running job.'],
+ ['sacct','Reports accounting data about past and current jobs, which is why it connects to slurmdbd and the database.'],
+ ['scontrol','Views or changes Slurm\'s configuration and the state of jobs and nodes. Mostly an admin tool.']];
+$('#slCmds').innerHTML=SC.map((c,i)=>`<button class="cmd" data-i="${i}">${esc(c[0])}</button>`).join('');
+const setSC=i=>{$$('#slCmds .cmd').forEach((b,j)=>b.classList.toggle('on',j===i));$('#slTxt').innerHTML=`<b>${esc(SC[i][0])}:</b> ${esc(SC[i][1])}`};
+$('#slCmds').addEventListener('click',e=>{const b=e.target.closest('.cmd');if(b)setSC(+b.dataset.i)});
+setSC(0);
+
+/* ---------- run:ai pool ---------- */
+// per team: own GPUs 4, demand
+const TM=[['Vision team',4],['Speech team',1],['NLP team',7]];
+const setRA=m=>{$$('#raSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const pool=m==='pool';let spare=0;TM.forEach(t=>{if(t[1]<4)spare+=4-t[1]});
+  let need=0;TM.forEach(t=>{if(t[1]>4)need+=t[1]-4});
+  const lend=pool?Math.min(spare,need):0;let lendLeft=lend;
+  $('#raTeams').innerHTML=TM.map(t=>{let cells=[];for(let i=0;i<4;i++){if(i<t[1])cells.push('busy');else if(pool&&lendLeft>0){cells.push('lent');lendLeft--}else cells.push('idle')}
+    const wait=t[1]>4?(pool?Math.max(0,t[1]-4-lend):t[1]-4):0;
+    const note=t[1]>4?(pool?`Wants ${t[1]}: uses own 4 + ${lend} borrowed`+(wait?`, ${wait} waiting`:''):`Wants ${t[1]}: ${wait} requests stuck waiting`):(t[1]<4?(pool?`Uses ${t[1]}; ${4-t[1]} lent out, reclaimable`:`Uses ${t[1]}; ${4-t[1]} sit idle`):'Uses all 4');
+    return `<div class="team"><h5>${esc(t[0])} · quota 4</h5><div class="gpus">${cells.map(c=>`<span class="gpu ${c}"></span>`).join('')}</div><div class="tq">${esc(note)}</div></div>`}).join('');
+  $('#raIdle').textContent=spare-lend;$('#raWait').textContent=need-lend};
+$('#raSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRA(b.dataset.m)});
+setRA('pool');
+
+/* ---------- traps ---------- */
+const T=[
+ ['Kubernetes vs Slurm for the workload','"Use Slurm for the auto-scaling chatbot" or "use Kubernetes alone for priority-queued HPC training."','Both run containers on GPU clusters, and both "schedule" work in everyday speech.','Long-running services that scale with demand → orchestration. Finite batch jobs on bare metal that need queues, priority and preemption → scheduling.','Does it ever "finish"? No → Kubernetes. Yes, and it needs N nodes at once → Slurm.','A lab runs 3-day training jobs with strict priority queues on bare metal. Which one?','Slurm. Priority queues and preemption are built in, and it is designed for HPC-style batch jobs.','orch-vs-sched'],
+ ['GPU Operator vs Network Operator','"The GPU Operator alone enables GPUDirect RDMA."','Both are NVIDIA Kubernetes operators, deployed together, and GPUDirect has "GPU" in its name.','GPU Operator = GPU software (driver, toolkit, device plugin, monitoring). Network Operator = networking software (OFED driver, RDMA device plugin, peer memory). GPUDirect RDMA needs both.','Is the question about the NIC/RDMA side? → Network Operator, working with the GPU Operator.','Which operator deploys the RDMA shared device plugin?','The NVIDIA Network Operator.','network-operator'],
+ ['Enroot vs Pyxis','"Pyxis converts containers into unprivileged sandboxes."','They are always mentioned together and both come from NVIDIA.','Enroot is the runtime that makes the unprivileged sandbox. Pyxis is the Slurm plugin that wires Enroot into Slurm commands.','Runtime → Enroot. Slurm plugin → Pyxis.','Which one would still be needed if you ran containers by hand without Slurm?','Enroot. Pyxis only exists to integrate Enroot with Slurm.','enroot-pyxis'],
+ ['Wrong layer: Run:ai vs GPU Operator vs Kubernetes','"Install NVIDIA Run:ai to get GPU drivers onto Kubernetes nodes" or "the GPU Operator enforces team GPU quotas."','All three show up in "GPUs on Kubernetes" answers.','GPU Operator = node software layer. Kubernetes = orchestration layer. Run:ai = sharing and quota layer on top of Kubernetes.','Drivers or plugins → GPU Operator. Pods and placement → Kubernetes. Quotas, pooling, utilisation → Run:ai.','Teams complain that GPUs sit idle in one project while another waits. Which tool targets that?','NVIDIA Run:ai, through dynamic allocation and pooling.','runai'],
+ ['Renamed driver names as distractors','"DOCA-OFED and MLNX_OFED are competing products; pick the one the Network Operator uses."','The video says MLNX_OFED, but current NVIDIA docs say DOCA-OFED.','DOCA-OFED is the one-to-one successor of MLNX_OFED, delivered as part of DOCA-Host. They are the same role, at different times.','Either name = the NVIDIA host networking (RDMA) driver stack the Network Operator deploys.','Is DOCA-OFED a GPU driver?','No. It is the networking driver stack for ConnectX and BlueField adapters, the successor of MLNX_OFED.','naming'],
+ ['Absolute words from the slide','"Schedulers cannot run inference" or "Kubernetes cannot do advanced scheduling."','The course slide uses absolute phrasing: "no inferencing capabilities" and "requires meta-schedulers."','Slurm can run an inference batch job; it just isn\'t built for always-on, auto-scaling serving. Kubernetes gains advanced AI scheduling through add-ons such as the KAI Scheduler in Run:ai.','Watch for "cannot" and "never." The exam usually wants the best fit, not a literal impossibility.','True or false: Slurm can never run an inference workload.','False. It can run inference as a job. It is just not the best fit for scalable, always-on serving.','orch-vs-sched'],
+ ['Peer memory "to host memory"','"GPUDirect RDMA moves data between the GPU and host memory faster."','The narrator phrases it that way.','GPUDirect RDMA lets the NIC access GPU memory directly, so the host-memory copy is skipped.','Direct path = GPU ↔ NIC. Host (CPU) memory is what gets bypassed.','In GPUDirect RDMA, which memory does the data avoid?','Host (CPU) system memory. It moves between GPU memory and the network adapter directly.','network-operator'],
+ ['Pod vs node vs namespace','"A pod is a server in the cluster" or "a namespace is a group of nodes."','All three are "containers of things" in Kubernetes.','Node = server. Pod = one or more containers run as one app. Namespace = logical isolation for multi-tenancy, with optional quotas.','Physical capacity → node. Running app unit → pod. Tenant fence → namespace.','Where would you set a resource quota for one team?','On that team\'s namespace.','k8s-parts']
+];
+$('#trapBox').innerHTML=T.map(t=>`<div class="trap"><h4>${esc(t[0])}</h4>
+<p><span class="bad">The trap:</span> ${esc(t[1])}</p>
+<p><b>Why it's tempting:</b> ${esc(t[2])}</p>
+<p><b>Correct thinking:</b> ${esc(t[3])}</p>
+<p><b>How to tell them apart:</b> ${esc(t[4])}</p>
+<p class="small" style="margin:0"><a href="#${t[7]}">Back to the section</a></p>
+<details><summary>Quick check: ${esc(t[5])}</summary><div>${esc(t[6])}</div></details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, options[4], correctIndex, explanation, whyWrong{idx:text}, sectionId, objective, type]
+const Q=[
+ ['In Kubernetes, what is a pod?',['A server added to the cluster, with its own CPU, memory and GPUs','One or more containers controlled as a single application, with shared storage and a network ID','An isolated environment for multi-tenancy that can carry a resource quota','Storage that keeps its data when a container restarts'],1,'A pod wraps one or more containers, their storage and a unique network ID, and Kubernetes manages it as one application.',{0:'That is a node.',2:'That is a namespace.',3:'That is a persistent volume.'},'k8s-parts','AI Ops: orchestration and scheduling essentials','Recall'],
+ ['A retailer serves a product-recommendation model all day. Traffic triples during flash sales. What is the best way to run it?',['Submit it as a Slurm batch job each morning','Run it under Kubernetes orchestration so replicas scale with demand and traffic is load-balanced','Run it inside Enroot sandboxes on login nodes','Give it a fixed set of bare-metal nodes reserved by priority queue'],1,'An always-on inference service whose load varies is the textbook case for orchestration: scale replicas up and down and spread requests across them.',{0:'Slurm runs jobs to completion. It isn\'t built for an always-on, auto-scaling service.',2:'Enroot is a container runtime, not a way to scale a service. Login nodes are for users, not workloads.',3:'Fixed reservations can\'t follow a traffic spike, and this describes a scheduler, not orchestration.'},'orch-vs-sched','AI Ops: orchestration and scheduling essentials','Scenario'],
+ ['A research lab runs multi-day, multi-node training jobs on a bare-metal HPC cluster and needs priority queues and preemption out of the box. What fits best?',['Kubernetes with its default scheduler','NVIDIA Network Operator','Slurm','NVIDIA GPU Operator'],2,'Slurm is designed for HPC, runs jobs on a subset of a bare-metal cluster, and has priority queues and preemption built in.',{0:'The course notes that orchestration needs extra meta-schedulers for advanced features like priority queues.',1:'The Network Operator deploys RDMA networking software. It doesn\'t schedule jobs.',3:'The GPU Operator installs GPU software on Kubernetes nodes. It doesn\'t schedule jobs.'},'slurm','AI Ops: orchestration and scheduling essentials','Scenario'],
+ ['A platform team wants every new Kubernetes GPU node to receive the NVIDIA driver, container toolkit, device plugin and GPU monitoring automatically. Which tool?',['NVIDIA Run:ai','NVIDIA GPU Operator','Pyxis','NVIDIA Network Operator'],1,'The GPU Operator uses the Kubernetes operator framework to automate deploying and managing all the NVIDIA software GPUs need on Kubernetes.',{0:'Run:ai pools and allocates GPUs across teams. It sits above Kubernetes and doesn\'t install drivers.',2:'Pyxis is a Slurm plugin for Enroot containers, not a Kubernetes tool.',3:'The Network Operator installs networking (RDMA) components, not the GPU driver stack.'},'gpu-operator','Essential AI: purpose of NVIDIA solutions','Scenario'],
+ ['Which combination enables GPUDirect RDMA in a Kubernetes cluster?',['The GPU Operator on its own','NVIDIA Run:ai with the KAI Scheduler','The Network Operator working together with the GPU Operator','Slurm with Enroot and Pyxis'],2,'The Network Operator installs the host networking pieces (OFED driver, RDMA device plugin, peer memory) and works with the GPU Operator to enable GPUDirect RDMA.',{0:'Tempting, but the GPU Operator alone does not deploy the RDMA networking stack.',1:'Run:ai handles GPU allocation and scheduling, not the RDMA data path.',3:'That is the Slurm container stack and has nothing to do with Kubernetes networking.'},'network-operator','AI Infra: networking requirements','Trap'],
+ ['Which component is the Slurm plugin that lets jobs launch directly into containers?',['Enroot','slurmdbd','Kubernetes device plugin','Pyxis'],3,'Pyxis is the NVIDIA-developed plugin that integrates Enroot with Slurm, so Slurm commands such as srun can start a job inside a container.',{0:'Enroot is the runtime that creates the unprivileged sandbox. It is not the Slurm plugin.',1:'slurmdbd stores accounting records.',2:'Device plugins advertise hardware to Kubernetes, not to Slurm.'},'enroot-pyxis','Essential AI: purpose of NVIDIA solutions','Trap'],
+ ['Which Slurm daemon runs on every compute node and receives, executes and returns results for jobs?',['slurmd','slurmctld','slurmdbd','sacct'],0,'slurmd is the compute-node daemon. It receives a job, runs it and returns the results.',{1:'slurmctld is the central controller.',2:'slurmdbd is the optional accounting database daemon.',3:'sacct is a user command for accounting data, not a daemon.'},'slurm','AI Infra: cluster components','Recall'],
+ ['Three teams share 64 GPUs on Kubernetes. One team\'s GPUs sit idle while another team\'s jobs wait. Which NVIDIA product targets this?',['NVIDIA Network Operator','Enroot','NVIDIA Run:ai','DCGM'],2,'NVIDIA Run:ai is a Kubernetes-based GPU orchestration platform whose dynamic allocation moves idle GPUs to waiting work while respecting team quotas.',{0:'The Network Operator handles RDMA networking, not GPU sharing.',1:'Enroot runs containers on Slurm. It doesn\'t allocate GPUs across teams.',3:'DCGM would show you the idle GPUs, but it doesn\'t reallocate them.'},'runai','AI Ops: orchestration and scheduling essentials','Scenario'],
+ ['A team can\'t reproduce last month\'s best model because nobody knows which dataset version and hyperparameters were used. Which MLOps capability fixes this?',['Load balancing across containers','Versioning of data, models, environments and parameters','GPUDirect RDMA','Namespace resource quotas'],1,'MLOps versioning records exactly which data, model, environment and parameters produced a result, so it can be reproduced.',{0:'Load balancing spreads traffic. It does nothing for reproducibility.',2:'GPUDirect RDMA speeds data transfer. It doesn\'t track experiments.',3:'Quotas cap resource use. They don\'t record what was used.'},'mlops','Essential AI: AI life-cycle software','Scenario'],
+ ['Current NVIDIA Network Operator docs deploy a networking driver stack that the course video calls MLNX_OFED. What is it called now?',['nvidia-peermem','NVIDIA Container Toolkit','DOCA-OFED','RDMA shared device plugin'],2,'MLNX_OFED has transitioned into DOCA-Host and is now delivered as DOCA-OFED, its one-to-one replacement.',{0:'nvidia-peermem is the GPUDirect RDMA peer-memory kernel module, a different component.',1:'The Container Toolkit lets containers use GPUs. It is not a network driver.',3:'The RDMA shared device plugin advertises RDMA devices to Kubernetes. It is not the driver stack.'},'naming','Essential AI: purpose of NVIDIA solutions','Trap']
+];
+let order=Q.map((_,i)=>i),optOrder=Q.map(q=>[0,1,2,3]),answered=0,right=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=order.map((qi,n)=>{const q=Q[qi];return `<div class="q" id="q${qi}"><div class="qmeta"><span>${esc(q[7])}</span><span>${esc(q[6])}</span></div><h4>${n+1}. ${esc(q[0])}</h4>${optOrder[qi].map(o=>`<button class="opt" data-q="${qi}" data-o="${o}">${esc(q[1][o])}</button>`).join('')}<div class="why"></div></div>`}).join('')};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const q=Q[i];const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach(x=>{const xo=+x.dataset.o;if(xo===q[2])x.classList.add('right');else if(xo===o)x.classList.add('wrong')});
+  const wrongs=optOrder[i].filter(k=>k!==q[2]).map(k=>`<li><b>${esc(q[1][k])}:</b> ${esc(q[4][k])}</li>`).join('');
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}<ul>${wrongs}</ul><a href="#${q[5]}">Review this in the lesson</a>`;upd()});
+const reset=()=>{answered=0;right=0;renderQ();upd()};
+$('#qReset').addEventListener('click',reset);
+$('#qShuffle').addEventListener('click',()=>{order=shuffle(Q.map((_,i)=>i));optOrder=Q.map(()=>shuffle([0,1,2,3]));reset()});
+renderQ();upd();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['Bare metal','Running directly on a physical server\'s operating system, with no virtual machine layer.','Industry concept','orch-vs-sched'],
+ ['CNCF (Cloud Native Computing Foundation)','The open-source foundation that now maintains Kubernetes.','Industry concept','kubernetes'],
+ ['Cluster (Kubernetes)','A collection of one or more nodes that can run containerised workloads.','Industry concept','k8s-parts'],
+ ['Container','A self-contained runtime with its dependencies, created from a fixed image; exists only while running.','Industry concept','k8s-parts'],
+ ['Container engine','The software that actually runs containers on a node, such as containerd or CRI-O.','Industry concept','gpu-operator'],
+ ['Control plane','The current Kubernetes term for the master node\'s role of managing the cluster (Kubernetes terminology).','Industry concept','kubernetes'],
+ ['CUDA container','A container image that includes NVIDIA CUDA libraries so GPU programs can run inside it.','NVIDIA product','kubernetes'],
+ ['Daemon','A background program that runs continuously on a server, such as slurmd.','Industry concept','slurm'],
+ ['DaemonSet','A Kubernetes object that makes sure a copy of a pod runs on every node.','Industry concept','k8s-parts'],
+ ['DCGM (Data Center GPU Manager)','NVIDIA\'s tool for GPU health monitoring and telemetry; the DCGM Exporter publishes its metrics.','NVIDIA product','gpu-operator'],
+ ['Deployment (Kubernetes)','A Kubernetes object that keeps a pod running and re-deploys a copy if it is deleted.','Industry concept','k8s-parts'],
+ ['Device plugin','A Kubernetes add-on that advertises special hardware, such as GPUs or RDMA NICs, so pods can request it.','Industry concept','gpu-operator'],
+ ['DMA-BUF','A Linux kernel buffer-sharing interface that NVIDIA now recommends for GPUDirect RDMA instead of nvidia-peermem.','Standard-protocol','network-operator'],
+ ['DOCA-OFED','NVIDIA\'s host networking driver stack for ConnectX and BlueField adapters, part of DOCA-Host. Formerly MLNX_OFED.','NVIDIA product','network-operator'],
+ ['Enroot','An NVIDIA tool that turns container images into unprivileged sandboxes.','NVIDIA product','enroot-pyxis'],
+ ['Gang scheduling','Starting all the pods of a job together or none at all, which distributed training needs.','Industry concept','runai'],
+ ['GPU Feature Discovery','A component deployed by the GPU Operator that automatically labels nodes with their GPU details.','NVIDIA product','gpu-operator'],
+ ['GPUDirect RDMA','NVIDIA technology letting a peer device such as a NIC exchange data directly with GPU memory over PCIe.','NVIDIA product','network-operator'],
+ ['HPC (high-performance computing)','Large, tightly coupled computations spread across many servers, such as simulations or model training.','Industry concept','orch-vs-sched'],
+ ['Job (Kubernetes)','A Kubernetes object that runs a pod until a task completes.','Industry concept','k8s-parts'],
+ ['Job scheduling','Assigning workloads to available compute resources, usually through a queue.','Industry concept','orch-vs-sched'],
+ ['KAI Scheduler','An open-source, GPU-aware Kubernetes scheduler from NVIDIA Run:ai with fair-share, gang scheduling and preemption.','NVIDIA product','runai'],
+ ['Kubernetes (K8s)','An open-source container orchestration system for automating deployment, scaling and management.','Industry concept','kubernetes'],
+ ['Load balancing','Spreading incoming traffic across several copies of a service.','Industry concept','orch-vs-sched'],
+ ['Login node','A cluster node where users sign in and submit jobs, kept separate from compute nodes.','Hardware','enroot-pyxis'],
+ ['Master node','The Kubernetes node that decides which worker node runs each workload; now usually called the control plane.','Industry concept','kubernetes'],
+ ['Meta-scheduler','An extra scheduler layered on an orchestrator to add features like priority queues and gang scheduling.','Industry concept','orch-vs-sched'],
+ ['Microservices','An application split into many small, independent services, each in its own containers.','Industry concept','orch-vs-sched'],
+ ['MIG Manager','A GPU Operator component that configures Multi-Instance GPU partitions on nodes.','NVIDIA product','gpu-operator'],
+ ['MLNX_OFED','The older name of NVIDIA\'s RDMA networking driver stack; now DOCA-OFED.','NVIDIA product','network-operator'],
+ ['MLOps (machine learning operations)','Practices and tools that bring discipline to developing, deploying and maintaining ML models.','Industry concept','mlops'],
+ ['Namespace','A Kubernetes isolated environment for multi-tenancy that can be given a resource quota.','Industry concept','k8s-parts'],
+ ['NGC','NVIDIA\'s catalogue of GPU-optimised containers, models and tools, such as the BERT PyTorch container.','NVIDIA product','enroot-pyxis'],
+ ['Node','A server with CPU, memory and GPU resources that the cluster can use; physical or virtual.','Hardware','k8s-parts'],
+ ['NVIDIA Container Toolkit','The software that lets containers use NVIDIA GPUs. Formerly also called the NVIDIA Container Runtime.','NVIDIA product','gpu-operator'],
+ ['NVIDIA GPU Operator','Automates deploying and managing all NVIDIA GPU software on Kubernetes nodes.','NVIDIA product','gpu-operator'],
+ ['NVIDIA Network Operator','Deploys host networking software for RDMA and, with the GPU Operator, GPUDirect RDMA on Kubernetes.','NVIDIA product','network-operator'],
+ ['NVIDIA Run:ai','A Kubernetes-based AI workload and GPU orchestration platform that pools and dynamically allocates GPUs.','NVIDIA product','runai'],
+ ['nvidia-peermem','The kernel module, shipped with the GPU driver, that gives RDMA adapters access to GPU memory. Formerly nv_peer_mem.','NVIDIA product','network-operator'],
+ ['nvidia-smi','NVIDIA System Management Interface: a command-line tool that reports GPU status.','NVIDIA product','kubernetes'],
+ ['Operator (Kubernetes)','Software built on the Kubernetes operator framework that automates installing and managing an application.','Industry concept','gpu-operator'],
+ ['Orchestration (container)','Automating container operations such as start, restart, scaling and traffic routing.','Industry concept','orch-vs-sched'],
+ ['Persistent volume','Storage mounted into a pod\'s containers that survives container restarts.','Industry concept','k8s-parts'],
+ ['Pod','One or more containers run as a single application, with shared storage and a network ID.','Industry concept','k8s-parts'],
+ ['Preemption','Pausing or stopping lower-priority work so higher-priority work can have its resources.','Industry concept','orch-vs-sched'],
+ ['Pyxis','An NVIDIA-developed Slurm plugin that integrates Enroot so jobs can launch directly into containers.','NVIDIA product','enroot-pyxis'],
+ ['RDMA (Remote Direct Memory Access)','Moving data between computers\' memory over the network without CPU copies at each step.','Standard-protocol','network-operator'],
+ ['RDMA shared device plugin','A Kubernetes device plugin that advertises RDMA-capable network devices to pods.','NVIDIA product','network-operator'],
+ ['Resource quota','A cap on how much CPU, memory or GPU a namespace may use.','Industry concept','k8s-parts'],
+ ['Root access','Full administrator rights on a Linux system.','Industry concept','enroot-pyxis'],
+ ['SchedMD','The company that created and develops Slurm, now part of NVIDIA.','Industry concept','slurm'],
+ ['Service (Kubernetes)','Handles networking (ports, a stable address) in front of pods, plus tasks like creating replicas.','Industry concept','k8s-parts'],
+ ['Slinky','An open-source SchedMD (now NVIDIA) project for running Slurm clusters inside Kubernetes.','NVIDIA product','landscape'],
+ ['Slurm','An open-source cluster management and job scheduling system for Linux clusters.','NVIDIA product','slurm'],
+ ['slurmctld','The central Slurm controller daemon that manages workloads and cluster resources.','NVIDIA product','slurm'],
+ ['slurmd','The Slurm daemon on each compute node that receives, executes and returns results for jobs.','NVIDIA product','slurm'],
+ ['slurmdbd','The optional Slurm database daemon that stores accounting records.','NVIDIA product','slurm'],
+ ['Unprivileged sandbox','An isolated space where a container runs with ordinary user rights, not root.','Industry concept','enroot-pyxis'],
+ ['Versioning','Recording exact versions of data, models, environments and parameters so results can be reproduced.','Industry concept','mlops'],
+ ['Worker node','A Kubernetes node that runs pods assigned by the master node.','Hardware','kubernetes']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+$('#gl').innerHTML=G.map(g=>`<dt data-t="${esc((g[0]+' '+g[1]+' '+g[2]).toLowerCase())}">${esc(g[0])}</dt><dd><span class="gt">${esc(g[2])}</span>${esc(g[1])} <a href="#${g[3]}">See section</a></dd>`).join('');
+$('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
+  $$('#gl dt').forEach(dt=>{const show=!v||dt.dataset.t.includes(v);dt.style.display=show?'':'none';dt.nextElementSibling.style.display=show?'':'none';if(show)n++});
+  $('#glEmpty').style.display=n?'none':'block'});
+}
+</script>
+</body>
+</html>

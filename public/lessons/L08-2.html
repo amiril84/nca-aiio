@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L08.2 · InfiniBand and Ethernet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: following one chunk of AI data from server to server, and counting who has to touch it
+   PICTURE: clickable concept map in the hero; data-path toggle, link-speed calculator, packet builder, GPUDirect stepper, fabric chooser below
+   COLOUR and TYPE: design-system tokens; green = InfiniBand / RDMA / direct path, blue = traditional Ethernet and TCP/IP path; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.fix{border:1.5px solid var(--r);border-radius:12px;padding:14px 18px;margin:18px 0}
+.fix b:first-child{color:var(--r)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.box:focus-visible,summary:focus-visible,.pcard:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+/* hero concept map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+/* chain: server - switch - storage */
+.chain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:6px;margin:18px 0 6px}
+.nd{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-weight:600;font-size:15px}
+.nd small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.wire{text-align:center;font-size:13px;color:var(--gt);font-weight:700;border-bottom:4px solid var(--g);padding-bottom:4px;line-height:1.3}
+.usebar{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;font-size:15px;text-align:center;margin:8px 0 16px}
+/* RDMA path diagram */
+.rd{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(3.4em,6.5em) minmax(0,1fr);gap:4px 8px;margin:16px 0 8px}
+.rd .rl{font-size:13px;color:var(--mute);font-weight:600;align-self:center}
+.rd .hd{font:700 15px "Inter Tight",sans-serif;text-align:center}
+.rd .cell{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:var(--bg);transition:opacity .25s,background .25s}
+.rd .cell b{display:block;font-size:15px}
+.rd .cell.g{border-color:var(--g);background:var(--gsoft)}
+.rd .cell.b{border-color:var(--b);background:var(--bsoft)}
+.rd .cell.dim{opacity:.45;border-style:dashed}
+.rd .cn{font-size:13px;text-align:center;padding:1px 0;font-weight:600}
+.rd .cn.g{color:var(--gt)}.rd .cn.b{color:var(--b)}.rd .cn.m{color:var(--mute);font-weight:500}
+.rd .mid{text-align:center;font-size:13px;color:var(--mute);align-self:center;line-height:1.35}
+.rd .sw{border:1.5px solid var(--ink);border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;font-size:14px;align-self:center}
+@media (prefers-reduced-motion:reduce){.rd .cell{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
+.stat{background:var(--panel);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:13px;color:var(--mute);font-weight:600}
+.stat .v{font:800 21px/1.2 "Inter Tight",sans-serif}
+.stat .v.g{color:var(--gt)}.stat .v.b{color:var(--b)}
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* fat tree */
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,12em);gap:16px;align-items:center;background:var(--panel);border-radius:14px;padding:16px;margin:16px 0}
+.tree svg{width:100%;height:auto;display:block}
+.tree ul{font-size:15px;margin:0;padding-left:18px}
+/* packet builder */
+.pkt{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.pkt div{border-radius:8px;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.25;flex:1 1 auto;text-align:center}
+.pkt div small{display:block;font-weight:500;font-size:13px}
+.pkt .e{background:var(--b);color:#fff}
+.pkt .i{background:var(--g);color:#0b1400}
+.pkt .p{background:var(--bg);border:1.5px dashed var(--line);color:var(--ink);flex-grow:3}
+.subnets{display:grid;grid-template-columns:minmax(0,1fr) minmax(4em,9em) minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}
+.subnets .sn{border-radius:50%;aspect-ratio:1;max-width:150px;width:100%;justify-self:center;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;border:2px solid var(--b);background:var(--bsoft)}
+.subnets .sn.b2{border-color:var(--g);background:var(--gsoft)}
+.subnets .rt{text-align:center;font-size:13px;font-weight:700;border-top:4px solid var(--b);padding-top:6px}
+/* GPUDirect flow */
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 6px}
+.box{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 8px;min-height:44px;position:relative;transition:opacity .25s}
+.box b{display:block;font:700 15px/1.2 "Inter Tight",sans-serif;margin:2px 0}
+.box small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.box .n{display:block;font:800 14px "Inter Tight",sans-serif;color:var(--mute)}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hotb{border-color:var(--b);background:var(--bsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 25%,transparent)}
+.box.skip{opacity:.4;border-style:dashed}
+.box.skip small::after{content:" · bypassed"}
+@media (prefers-reduced-motion:reduce){.box{transition:none}}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#gdOut h4{margin:0 0 4px;font-size:18px}
+/* fabric chooser + scale layers */
+.plat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:14px 0}
+.pcard{background:var(--panel);border-radius:12px;padding:14px;border:2px solid transparent}
+.pcard.hit{border-color:var(--g);background:var(--gsoft)}
+.pcard .k{font-size:13px;color:var(--mute);font-weight:600}
+.pcard h4{margin:2px 0 4px}
+.pcard p{font-size:14.5px;margin:0}
+.verdict{font:700 20px/1.25 "Inter Tight",sans-serif;color:var(--gt);margin:10px 0 4px}
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tree{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.layer,.trap .row,.calc{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}
+  .chain{grid-template-columns:minmax(0,1fr)}
+  .wire{border-bottom:0;border-left:4px solid var(--g);text-align:left;padding:6px 10px;margin-left:calc(50% - 2px)}
+  .rd{grid-template-columns:4.3em minmax(0,1fr) 3.4em minmax(0,1fr);gap:4px 5px}
+  .rd .mid{visibility:hidden}
+  .rd .sw{padding:8px 2px}
+  .rd .cell{padding:6px 7px;font-size:13px}.rd .cell b{font-size:14px}
+  .rd .sw{font-size:13px}
+  .subnets .rt{font-size:13px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+/* ---------- IB vs Spectrum-X deep dive ---------- */
+.ixlegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:6px 0 10px}
+.ixlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ixcmp td:first-child{font-weight:600;white-space:normal}
+.ixcmp td.ib{background:color-mix(in srgb,var(--gsoft) 60%,transparent)}
+.ixcmp td.sx{background:color-mix(in srgb,var(--bsoft) 60%,transparent)}
+.ixcmp th.ib{color:var(--gt)}.ixcmp th.sx{color:var(--b)}
+.lanes{display:grid;gap:8px;margin:14px 0 6px}
+.lane{display:grid;grid-template-columns:minmax(5.5em,7em) minmax(0,1fr) minmax(6.5em,max-content);gap:10px;align-items:center;font-size:14.5px}
+.lane>b{font-size:14px;color:var(--mute)}
+.lane .pipe{display:flex;gap:3px;min-height:40px;padding:4px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);transition:border-color .25s}
+.lane .pipe.hotr{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.lane .pipe.idle{border-style:dashed;opacity:.6}
+.lane .pipe span{flex:1 1 0;display:flex;align-items:center;justify-content:center;border-radius:7px;font-weight:700;font-size:13px;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.lane .pipe .f0{background:#1666c5}.lane .pipe .f1{background:#7a4cc2}.lane .pipe .f2{background:#a35a00}.lane .pipe .f3{background:#2b7a6b}
+.lane .ld{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
+@media (prefers-reduced-motion:reduce){.lane .pipe{transition:none}}
+.lossy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.lossy .side{border-radius:12px;padding:16px}
+.lossy .ibs{background:var(--gsoft)}.lossy .sxs{background:var(--bsoft)}
+.lossy h4{margin:0 0 8px;font-size:18px}
+.lossy .ibs h4{color:var(--gt)}.lossy .sxs h4{color:var(--b)}
+.lossy ol{margin:0;padding-left:20px;font-size:15px}
+.lossy ol li{margin:0 0 6px}
+.lossy .res{margin-top:10px;font-size:14.5px;font-weight:600;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:8px}
+.gap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(8.5em,max-content) minmax(0,1.6fr);gap:6px 14px;align-items:center;margin:14px 0;font-size:15px}
+.gap .hd{font-size:13px;font-weight:600;color:var(--mute)}
+.gap .dots{display:flex;gap:4px}
+.gap .dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.gap .dots i.on{background:var(--g)}
+.gap .nt{font-size:14px;color:var(--mute)}
+.gap .rowline{grid-column:1/-1;border-top:1px solid var(--line)}
+.helper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 16px;background:var(--panel);border-radius:14px;padding:18px;margin:16px 0 10px}
+.meter{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--g),color-mix(in srgb,var(--g) 30%,var(--line)) 42%,var(--line) 50%,color-mix(in srgb,var(--b) 30%,var(--line)) 58%,var(--b));margin:16px 0 8px}
+.meter b{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--bg);border:4px solid var(--ink);transition:left .3s}
+@media (prefers-reduced-motion:reduce){.meter b{transition:none}}
+.meterlab{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.meterlab .l{color:var(--gt)}.meterlab .r{color:var(--b)}
+.cases{margin:14px 0}
+.case{background:var(--panel);border-radius:14px;padding:18px;margin-top:12px}
+.case h4{margin:0 0 2px;font-size:20px}
+.case .who{font-size:14px;color:var(--mute);margin-bottom:10px}
+.case .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.case h5{margin:10px 0 4px;font-size:14px;color:var(--mute)}
+.case ul{margin:0;padding-left:20px;font-size:15px}
+.case .pick{display:inline-block;font:700 16px "Inter Tight",sans-serif;padding:6px 12px;border-radius:10px;margin:4px 0 2px}
+.case .pick.ib{background:var(--gsoft);color:var(--gt)}
+.case .pick.sx{background:var(--bsoft);color:var(--b)}
+.case .pick.both{background:var(--asoft);color:var(--a)}
+.case .flip{border:1.5px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:12px}
+.case .real{font-size:14px;color:var(--mute);margin-top:10px}
+.case p{font-size:15px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px}
+.pill.ib{background:var(--gsoft);color:var(--gt)}.pill.sx{background:var(--bsoft);color:var(--b)}.pill.both{background:var(--asoft);color:var(--a)}
+@media(max-width:640px){
+  .lossy,.case .grid2{grid-template-columns:minmax(0,1fr)}
+  .lane{grid-template-columns:minmax(0,1fr);gap:4px}
+  .lane .ld{font-size:13.5px}
+  .gap{grid-template-columns:minmax(0,1fr) max-content}
+  .gap .nt{grid-column:1/-1}
+  .gap .hd:nth-child(3){display:none}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l08-2" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L08-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L08.1</a><a href="L08-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L08.3 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 8.2 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 8 study guide · Lesson 8.2</div>
+  <h1>InfiniBand and Ethernet for AI workloads</h1>
+  <p class="lead">AI clusters spend a lot of time moving data between servers, GPUs and storage. This lesson answers three questions: what makes InfiniBand fast, how RDMA moves data without bothering the CPU, and how Ethernet (with RoCE) and GPUDirect RDMA bring the same tricks to the wider data center.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 8</span>
+    <span class="chip">Video: "InfiniBand and Ethernet for AI Workloads", 5 min 40 s</span>
+    <span class="chip">Reading time: about 35 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">Names verified on 3 Dec 2026 (InfiniBand vs Spectrum-X deep dive: 7 Dec 2026)</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Determine networking requirements for AI workloads · Identify and describe data center networking protocols and key concepts · Identify high-speed data center network options and their use cases · Identify key components and considerations of a cluster of an accelerated infrastructure · Explain the purpose and use case of various NVIDIA solutions.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p><b>InfiniBand</b> is a networking technology built for one job: to be the fastest possible interconnect between compute and storage, with high throughput, low latency and little work for the CPU. Its key feature is <b>RDMA</b> (remote direct memory access): the network adapter reads and writes memory on another server directly, skipping the operating system and the TCP/IP software stack. <b>Ethernet</b> is the everywhere network: it serves homes, offices and data centers and has grown from 10 Mb/s to hundreds of Gb/s without breaking compatibility. <b>RoCE</b> carries InfiniBand-style RDMA over Ethernet, and <b>GPUDirect RDMA</b> goes one step further by letting the network adapter write straight into GPU memory.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Why is InfiniBand the most common fabric for large AI and HPC clusters, and what does RDMA have to do with it?</li>
+      <li>A customer runs Ethernet but wants RDMA. What technology lets them do that, and what changes in the packet?</li>
+      <li>What does GPUDirect RDMA remove from the data path, and why does that cut latency and CPU load?</li>
+      <li>Given a customer's requirements, should they choose Quantum InfiniBand or Spectrum-X Ethernet, and what performance difference should they expect?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>Move AI data fast, without wasting CPU time</b><span>High bandwidth + low latency + offload work from the CPU</span></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>InfiniBand</b><span>A fabric built only for top performance</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>RDMA</b><span>Memory to memory, OS bypassed</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>Ethernet + RoCE</b><span>RDMA over the everywhere network</span></button>
+    <button class="node" data-k="3" style="grid-area:e"><b>GPUDirect RDMA</b><span>Network adapter → GPU memory directly</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <div class="tip"><b>Exam angle:</b> this lesson is core <b>AI Infrastructure (40%)</b>: "networking requirements for AI workloads", "data center networking protocols" and "high-speed network options". Expect "which technology fits this scenario" and "what does RDMA / RoCE / GPUDirect do" questions, not header formats or port numbers.</div>
+  <p class="small"><b>How to read this page:</b> green = the InfiniBand / RDMA / direct path · blue = the traditional Ethernet and TCP/IP path · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · <span class="nu" style="margin:0">Name update</span> = the video's name or figure has changed · grey <span class="src">From the video</span> = content from the course.</p>
+</section>
+
+<!-- ================= INFINIBAND ================= -->
+<section id="infiniband" data-nav="What InfiniBand is">
+  <h2>InfiniBand is a network built for one thing: top performance</h2>
+  <p class="why"><b>Why this matters:</b> "which interconnect for a large AI training cluster?" is a classic exam scenario, and InfiniBand is the usual answer.</p>
+  <p><span class="src">From the video · 0:00–1:17</span></p>
+  <p>InfiniBand is a networking technology that delivers <b>high throughput</b> (lots of data per second) and <b>low latency</b> (little delay per message) while keeping <b>processing overhead</b> low, meaning the servers' CPUs do little work to move the data. It is an <b>interconnect</b>: the wiring and switches that join compute systems to each other and to storage.</p>
+  <p>The specification is maintained by an industry group, the <b>InfiniBand Trade Association (IBTA)</b>. It is a complete solution that runs from the hardware layer (cables, adapters, switches) all the way up to the application layer. When a cluster has many compute and storage nodes, something like InfiniBand is needed so that transfers stay high-bandwidth and efficient.</p>
+
+  <figure>
+    <div class="chain" aria-label="Server connected by InfiniBand 800 Gb/s to a switch, connected by InfiniBand 800 Gb/s to storage">
+      <div class="nd">Server<small>compute</small></div>
+      <div class="wire">InfiniBand<br>800 Gb/s</div>
+      <div class="nd">Switch<small>InfiniBand</small></div>
+      <div class="wire">InfiniBand<br>800 Gb/s</div>
+      <div class="nd">Storage<small>shared data</small></div>
+    </div>
+    <figcaption>Redrawn from the course slide "What Is InfiniBand?" (0:20). The slide's subtitle says InfiniBand connects more than 50% of the TOP500 supercomputer list.</figcaption>
+  </figure>
+
+  <div class="def"><b>Definition: InfiniBand</b>An interconnect technology, specified by the IBTA, that gives high-speed, low-latency, low-overhead connections between compute systems and storage, from the hardware layer up to the application.</div>
+
+  <h3>Where InfiniBand is used</h3>
+  <p>InfiniBand is a long-time favourite of traditional <b>HPC</b> (high-performance computing): scientific simulations and models running on parallel clusters. It is also used in cloud data centers and for GPU-accelerated AI. The video calls InfiniBand the <b>most deployed high-speed interconnect for large-scale machine learning</b>, used for both training and inference systems. Besides speed, it adds <b>intelligent offloading</b>: work that would normally burn CPU cycles is done by the network hardware instead.</p>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))">
+    <div class="card"><h4>HPC</h4><p>Scientific simulations on parallel clusters</p></div>
+    <div class="card"><h4>Cloud computing</h4><p>Cloud data centers</p></div>
+    <div class="card"><h4>Data centers</h4><p>Compute-to-storage traffic</p></div>
+    <div class="card"><h4>AI · ML / DL</h4><p>Training and inference at scale</p></div>
+  </div>
+  <div class="usebar">Low latency · High throughput · CPU offloads</div>
+  <p class="small" style="margin-top:-8px">Redrawn from the course slide "InfiniBand Key Features" (1:00): every use case rests on the same three properties.</p>
+
+  <p><b>Analogy:</b> a city's ordinary roads carry everyone (cars, buses, bikes, delivery vans) and have traffic lights everywhere. InfiniBand is a dedicated freight railway between the factory and the warehouse: it only does one job, but it does it very fast and very predictably, and nobody in the factory office has to stop work to load the trains.</p>
+
+  <h3>Try it: how long does a transfer take?</h3>
+  <p class="small">Network speeds are quoted in <b>gigabits</b> per second (Gb/s); file sizes are in <b>gigabytes</b> (GB). One byte is 8 bits. Move the slider to see what that means for a real job.</p>
+  <div class="calc" id="calc">
+    <div>
+      <label for="cSize">Data to move: <span id="cSizeTxt"></span></label>
+      <input type="range" id="cSize" min="1" max="2000" step="1" value="500">
+      <label for="cLink" style="margin-top:10px">Link speed</label>
+      <select id="cLink">
+        <option value="100">100 Gb/s (e.g. EDR InfiniBand, 100GbE)</option>
+        <option value="200">200 Gb/s (e.g. HDR InfiniBand, 200GbE)</option>
+        <option value="400">400 Gb/s (e.g. NDR InfiniBand, 400GbE)</option>
+        <option value="800" selected>800 Gb/s (e.g. XDR InfiniBand, 800GbE)</option>
+      </select>
+    </div>
+    <div aria-live="polite">
+      <div class="small">Best-case time on one link</div>
+      <div class="big" id="cTime"></div>
+      <p class="small" id="cNote" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+  <p class="small">Ideal maths only: time = size × 8 ÷ link speed. Real transfers add protocol overhead. Generation names (EDR, HDR, NDR, XDR) are added context from NVIDIA's InfiniBand pages.</p>
+
+  <div class="extra"><b>Added context: InfiniBand today</b>
+    <p>NVIDIA's InfiniBand product line is <b>NVIDIA Quantum InfiniBand</b>. Its latest generation, <b>Quantum-X800</b> (XDR), runs at 800 Gb/s end to end and includes the Quantum-X800 switch and ConnectX-8 SuperNICs (<a href="https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/">nvidia.com</a>). The "intelligent offloading" the video mentions includes <b>In-Network Computing</b> with <b>SHARP</b> (Scalable Hierarchical Aggregation and Reduction Protocol): the switches themselves do collective maths such as AllReduce, which AI training uses to combine results from many GPUs (<a href="https://developer.nvidia.com/blog/advancing-performance-with-nvidia-sharp-in-network-computing/">developer.nvidia.com</a>). On the June 2026 TOP500 list, NVIDIA reports that Quantum InfiniBand connects 293 systems, or 59% (<a href="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/top500-interconnect">resources.nvidia.com</a>), which matches the slide's "more than 50%".</p>
+  </div>
+  <div class="tip"><b>Remember:</b> the three InfiniBand words to link in your head are <b>low latency, high throughput, CPU offload</b>. If a question asks why AI clusters choose InfiniBand, the answer uses those words.</div>
+</section>
+
+<!-- ================= RDMA ================= -->
+<section id="rdma" data-nav="RDMA and CPU offload">
+  <h2>RDMA moves data memory to memory without disturbing the CPU</h2>
+  <p class="why"><b>Why this matters:</b> RDMA is the idea behind InfiniBand, RoCE and GPUDirect RDMA. Understand it once and the rest of the lesson follows.</p>
+  <p><span class="src">From the video · 1:17–2:19</span></p>
+  <p>Start with plain <b>DMA</b> (direct memory access): a device such as a GPU or network adapter reads or writes the server's own memory directly, without the CPU copying the data for it. <b>RDMA</b> (remote direct memory access) extends that across the network: an adapter can access memory <b>on another server</b> without interrupting the processing of that server's CPU.</p>
+  <div class="cols">
+    <div class="def" style="margin:0"><b>Definition: DMA (direct memory access)</b>A device reads or writes host memory directly, with no CPU involvement in the copy. Local to one server.</div>
+    <div class="def" style="margin:0"><b>Definition: RDMA (remote direct memory access)</b>DMA across the network: access memory on a remote system without interrupting that system's CPU.</div>
+  </div>
+  <div class="fix"><b>Watch the wording:</b> at 1:24 the narration says "Remote Memory Access, or DMA". That is a slip: DMA stands for <b>direct</b> memory access, and the "remote" version is RDMA.</div>
+  <p>InfiniBand network adapters are called <b>host channel adapters (HCAs)</b>; NVIDIA's are its ConnectX cards <a class="nu" href="#naming">Name update</a>. They have <b>hardware offloading</b>: the adapter itself handles the transport work, so data moves faster with less CPU overhead, because it <b>bypasses the TCP/IP stack</b> altogether.</p>
+
+  <h3>See the difference: TCP/IP path vs RDMA path</h3>
+  <div class="seg" role="group" aria-label="Data path"><button data-m="tcp">Traditional TCP/IP</button><button class="on" data-m="rdma">RDMA</button></div>
+  <div class="rd" id="rd" aria-label="Data path between two servers through user, kernel and hardware layers"></div>
+  <div class="stats" id="rdStats"></div>
+  <p class="small" id="rdNote"></p>
+  <p class="small">Redrawn from the course slide "CPU Offloads and RDMA" (1:30–2:19). The TCP/IP view is added for comparison; it is a conceptual shape, not a byte-exact count.</p>
+
+  <h3>What RDMA gives you</h3>
+  <p>The slide and narration list four benefits:</p>
+  <ol>
+    <li><b>Efficient data transfer.</b> OS bypass gives the fastest possible access to remote data.</li>
+    <li><b>Efficient computing.</b> Less CPU work per byte means less power, cooling and space for the same job.</li>
+    <li><b>Broad protocol support.</b> RDMA supports message passing (MPI), sockets and storage protocols.</li>
+    <li><b>Broad OS support.</b> All major operating systems support it.</li>
+  </ol>
+  <p><b>Analogy:</b> with TCP/IP, a parcel goes from your desk to the mailroom, where a clerk opens it, repacks it, and sends it on; at the other end another clerk unpacks it and walks it to the recipient's desk. With RDMA, a courier with a key walks from your desk straight to the recipient's desk. The clerks (the CPUs and OS kernels) keep doing their real jobs.</p>
+  <p><b>Example:</b> 64 servers train one model. After every step, each server must swap gradient data with the others. Over TCP/IP, each CPU spends cycles copying buffers and running protocol code, and the GPUs wait. Over RDMA, the HCAs move the buffers directly, and the CPUs stay free to feed the GPUs.</p>
+
+  <div class="extra"><b>Added context: RDMA's roots</b>
+    <p>NVIDIA's blog traces RDMA to a 1993 Hewlett-Packard patent; Mellanox (now NVIDIA Networking) built InfiniBand around it (<a href="https://blogs.nvidia.com/blog/what-is-rdma/">blogs.nvidia.com</a>). NVIDIA's RoCE documentation describes RDMA as direct memory-to-memory transfer between servers, bypassing CPU involvement (<a href="https://docs.nvidia.com/doca/sdk/rdma+over+converged+ethernet/index.html">docs.nvidia.com</a>). The CPU still sets up the connection and registers the memory; it is the data movement itself that skips it.</p>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> <b>DMA</b> = a device touches <i>local</i> memory without the CPU. <b>RDMA</b> = an adapter touches <i>remote</i> memory without the remote CPU. <b>HCA</b> = the InfiniBand adapter that does the work.</div>
+</section>
+
+<!-- ================= ETHERNET ================= -->
+<section id="ethernet" data-nav="Ethernet for AI">
+  <h2>Ethernet won the LAN by getting faster without breaking compatibility</h2>
+  <p class="why"><b>Why this matters:</b> most data centers already run Ethernet, so "InfiniBand or Ethernet?" is a real design choice, and the exam tests why each exists.</p>
+  <p><span class="src">From the video · 2:19–3:26</span></p>
+  <p><b>Ethernet</b> was introduced in 1979 and standardised in the 1980s by the IEEE (as the IEEE 802.3 family). It describes how network devices format and send data to other devices on the same <b>local area network (LAN)</b>. It became the dominant LAN technology because it kept delivering more performance while staying <b>backward compatible</b>: new equipment still talks to old.</p>
+
+  <h3>Ethernet speeds grew about 40,000-fold</h3>
+  <div class="hb" id="ethBars"></div>
+  <div class="legend"><span><i style="background:var(--b)"></i>From the video</span><span><i style="background:var(--a)"></i>Added context</span></div>
+  <p class="small">Log scale: each extra bar step is ten times faster. Course figures: 10 Mb/s originally, 100 Mb/s in the mid-1990s, "currently up to 400 Gb/s" <a class="nu" href="#naming">Name update</a>. The 800 Gb/s row is added context from NVIDIA (see Naming Watch). The 1979 date is the course's; NVIDIA's sites do not cover Ethernet's history, so it was not checked there.</p>
+
+  <h3>Generalist vs specialist</h3>
+  <div class="vs">
+    <div class="side c"><h4>Ethernet</h4><p style="font-size:15px;margin:0">Built for a broad range of uses.</p>
+      <ul><li>Home networks, corporate LANs, data center interconnects</li><li>Each use has its own needs and protocols to support</li><li>Huge ecosystem, backward compatible</li><li>Usually carries TCP/IP traffic</li></ul></div>
+    <div class="side g2"><h4>InfiniBand</h4><p style="font-size:15px;margin:0">One focus only.</p>
+      <ul><li>Be the highest-performance data center interconnect possible</li><li>RDMA and CPU offload built in</li><li>Used for HPC, AI and storage fabrics</li><li>Specified end to end by the IBTA</li></ul></div>
+  </div>
+
+  <div class="tree">
+    <svg viewBox="0 0 320 170" aria-hidden="true">
+      <g stroke="var(--mute)" stroke-width="1">
+        <path d="M80 30L50 80M80 30L120 80M80 30L200 80M80 30L270 80M160 30L50 80M160 30L120 80M160 30L200 80M160 30L270 80M240 30L50 80M240 30L120 80M240 30L200 80M240 30L270 80"/>
+        <path d="M50 80L30 135M50 80L70 135M120 80L105 135M120 80L140 135M200 80L180 135M200 80L215 135M270 80L250 135M270 80L290 135"/>
+      </g>
+      <g fill="var(--gsoft)" stroke="var(--g)" stroke-width="2">
+        <rect x="64" y="18" width="32" height="22" rx="4"/><rect x="144" y="18" width="32" height="22" rx="4"/><rect x="224" y="18" width="32" height="22" rx="4"/>
+        <rect x="34" y="70" width="32" height="22" rx="4"/><rect x="104" y="70" width="32" height="22" rx="4"/><rect x="184" y="70" width="32" height="22" rx="4"/><rect x="254" y="70" width="32" height="22" rx="4"/>
+      </g>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="21" y="130" width="18" height="28" rx="2"/><rect x="61" y="130" width="18" height="28" rx="2"/><rect x="96" y="130" width="18" height="28" rx="2"/><rect x="131" y="130" width="18" height="28" rx="2"/>
+        <rect x="171" y="130" width="18" height="28" rx="2"/><rect x="206" y="130" width="18" height="28" rx="2"/><rect x="241" y="130" width="18" height="28" rx="2"/><rect x="281" y="130" width="18" height="28" rx="2"/>
+      </g>
+    </svg>
+    <ul>
+      <li><b>Top row:</b> spine switches</li>
+      <li><b>Middle row:</b> leaf switches, each linked to every spine</li>
+      <li><b>Bottom row:</b> servers</li>
+      <li>Many equal paths between any two servers</li>
+    </ul>
+  </div>
+  <p class="small">Redrawn from the course slide "Ethernet for AI Workloads" (3:20), which shows an InfiniBand switch fabric under the caption "InfiniBand has one focus". <span class="tag">Added context</span> This multi-tier, many-path layout is called a <b>fat tree</b>; NVIDIA's DGX SuperPOD reference architectures use a rail-optimised fat tree for the compute fabric (<a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-b300-xdr/latest/_downloads/f2d6423ee942e3f144511f5df58e3080/RA11339001-DSPB300-XDR-ReferenceArch.pdf">docs.nvidia.com</a>).</p>
+
+  <p><b>Example:</b> a company's office Wi-Fi, its storage network and its web servers all run on Ethernet, from many vendors, at many speeds. A national lab's 2,000-GPU training cluster wants one thing only, the fastest possible link between GPUs, so it picks InfiniBand for the compute fabric.</p>
+  <div class="tip"><b>Exam angle:</b> if a question stresses <i>broad compatibility, existing LAN, many applications</i>, think <b>Ethernet</b>. If it stresses <i>lowest latency, highest performance, dedicated HPC/AI fabric</i>, think <b>InfiniBand</b>.</div>
+</section>
+
+<!-- ================= RoCE ================= -->
+<section id="roce" data-nav="RoCE">
+  <h2>RoCE brings InfiniBand-style RDMA to Ethernet networks</h2>
+  <p class="why"><b>Why this matters:</b> RoCE is how Ethernet-based AI clusters get RDMA, so it shows up whenever the exam asks about Ethernet for AI.</p>
+  <p><span class="src">From the video · 3:26–4:16</span></p>
+  <p><b>RoCE</b> (RDMA over Converged Ethernet, pronounced "rocky") lets RDMA run on Ethernet networks. It keeps the <b>InfiniBand transport header</b> (the part that carries RDMA's instructions) and wraps it in a <b>UDP</b> header that travels over the Ethernet network. UDP (User Datagram Protocol) is a very simple, flexible transport protocol that works with almost any network equipment, including legacy hardware.</p>
+  <p>Because the RDMA data sits inside a normal UDP/IP packet, RoCE can <b>cross Layer 3 networks</b>: IP routers can forward it from one subnet to another. RoCE is a formal <b>IBTA standard</b>. The video calls it fundamental to accelerating AI, storage and big data applications, while noting that InfiniBand's native RDMA is still <b>"leaner and meaner"</b>.</p>
+  <div class="def"><b>Definition: RoCE (RDMA over Converged Ethernet)</b>An IBTA standard that carries InfiniBand RDMA transport inside Ethernet packets, so RDMA can run on Ethernet networks. The routable version wraps it in UDP/IP.</div>
+
+  <h3>Build the packet</h3>
+  <div class="seg" role="group" aria-label="Packet type"><button data-p="ib">Native InfiniBand</button><button data-p="v1">RoCEv1</button><button class="on" data-p="v2">RoCEv2</button></div>
+  <div class="pkt" id="pkt" aria-live="polite"></div>
+  <div class="stats" id="pktStats"></div>
+  <p class="small">Simplified: CRC checksums at the end of the packet are left out. Green = InfiniBand parts, blue = Ethernet/IP parts. The RoCEv1 and RoCEv2 headers are <span class="tag" style="margin:0">Added context</span> from NVIDIA's RoCE documentation (<a href="https://docs.nvidia.com/doca/sdk/rdma+over+converged+ethernet/index.html">docs.nvidia.com</a>); the video describes the routable (v2) form without naming a version.</p>
+
+  <figure>
+    <div class="subnets" aria-label="Subnet A connected through a router to subnet B">
+      <div class="sn">Subnet A</div>
+      <div class="rt">IP router<br><span style="font-weight:500;color:var(--mute)">RoCEv2 crosses it</span></div>
+      <div class="sn b2">Subnet B</div>
+    </div>
+    <figcaption>Redrawn from the course slide "What is RoCE?" (3:57): UDP encapsulation lets RDMA traffic move between subnets.</figcaption>
+  </figure>
+
+  <p><b>Analogy:</b> InfiniBand is a train that only runs on its own railway. RoCE puts the same train carriage on a lorry trailer (UDP/IP) so it can use the public road network (Ethernet), including motorway junctions (routers). It arrives with the same cargo, but the road has more traffic to deal with than the private railway.</p>
+  <p><b>Example:</b> a cloud provider's data center is all Ethernet, run by a team that knows Ethernet well. It wants RDMA for storage and GPU traffic without building a separate InfiniBand fabric. It enables RoCE on its adapters and switches.</p>
+
+  <div class="fix"><b>Correction:</b> the narration says RoCE is "open-source". RoCE is an <b>open standard</b> defined by the IBTA, not an open-source software project. NVIDIA describes it as an open standard (<a href="https://developer.nvidia.com/blog/oci-accelerates-hpc-ai-and-database-using-roce-and-nvidia-connectx/">developer.nvidia.com</a>) defined and specified by the IBTA (<a href="https://docs.nvidia.com/networking/display/rdmaawareprogrammingv17/rdma+over+converged+ethernet+(roce)">docs.nvidia.com</a>).</div>
+  <div class="extra"><b>Added context: two RoCE versions, and why the network must be "lossless"</b>
+    <p><b>RoCEv1</b> uses a dedicated Ethernet type and stays inside one Layer 2 network; it cannot be routed. <b>RoCEv2</b> wraps RDMA in UDP/IP (UDP port 4791), so routers can carry it. Both are supported by NVIDIA adapters (<a href="https://docs.nvidia.com/doca/sdk/rdma+over+converged+ethernet/index.html">docs.nvidia.com</a>). RoCE relies on <b>lossless Ethernet</b> and congestion control: <b>PFC</b> (priority flow control) is required for RoCEv1, and <b>ECN</b> (explicit congestion notification) is recommended for routed RoCEv2 (<a href="https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Network-Solutions/RDMA-over-Converged-Ethernet-RoCE/">docs.nvidia.com</a>). NVIDIA's AI Ethernet platform, <b>Spectrum-X</b>, is built around lossless RoCE for GPU-to-GPU (east-west) traffic (<a href="https://docs.nvidia.com/networking/display/kubernetes2640/spectrum-x/spectrum-x.html">docs.nvidia.com</a>).</p>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> RoCE is <b>not</b> InfiniBand hardware. It runs on <b>Ethernet</b> switches and adapters, but speaks InfiniBand's RDMA transport inside the packet.</div>
+</section>
+
+<!-- ================= GPUDirect ================= -->
+<section id="gpudirect" data-nav="GPUDirect RDMA">
+  <h2>GPUDirect RDMA lets the network adapter write straight into GPU memory</h2>
+  <p class="why"><b>Why this matters:</b> it is the reason multi-node GPU training scales well, and the exam expects you to know what it skips.</p>
+  <p><span class="src">From the video · 4:16–5:34</span></p>
+  <p><b>GPUDirect RDMA</b> gives direct communication between NVIDIA GPUs in different servers. It creates a direct, <b>peer-to-peer</b> data path between <b>GPU memory</b> and the <b>NVIDIA network adapter</b>, so data no longer has to be staged in the server's system memory. That cuts CPU use and removes buffer copies. The video writes it "GPU Direct"; NVIDIA's official spelling is one word, <b>GPUDirect</b> <a class="nu" href="#naming">Name update</a>.</p>
+  <p>NVIDIA's adapter cards also have their own onboard processing. They can gather data and send the CPU <b>smart interrupts</b> (one summarised notice instead of many), using close to 0% of the CPU's processing cycles, according to the video.</p>
+  <div class="def"><b>Definition: GPUDirect RDMA</b>An NVIDIA technology that gives a direct peer-to-peer data path between GPU memory and an NVIDIA network adapter, so remote data reaches the GPU without being copied through system memory by the CPU.</div>
+
+  <h3>Step through a packet's journey</h3>
+  <div class="seg" role="group" aria-label="Packet flow"><button data-g="before">Regular flow (before GPUDirect)</button><button class="on" data-g="gd">With GPUDirect RDMA</button></div>
+  <div class="flow" id="gdFlow"></div>
+  <div class="steps" id="gdSteps"></div>
+  <div class="panel" id="gdOut" aria-live="polite"></div>
+  <div class="stats" id="gdStats"></div>
+  <p class="small">Redrawn from the course slides "Regular packets flow (Before GPU Direct)" (5:00) and "GPU Direct" (5:15). The counts follow the narration and are conceptual.</p>
+
+  <p><b>Analogy:</b> before GPUDirect, a delivery to the chef (GPU) is first dropped at the front desk (system memory), signed for by the manager (CPU), then carried again to the kitchen. With GPUDirect RDMA, the courier walks straight into the kitchen and puts the box on the chef's bench. The manager just gets a short note that it arrived.</p>
+  <p><b>Example:</b> two DGX servers train one large model together. After each step, server A's GPUs must receive gradients from server B's GPUs. With GPUDirect RDMA, B's network adapter sends from GPU memory, and A's adapter writes straight into A's GPU memory. No trip through either server's system memory, and the CPUs stay free.</p>
+  <p>In summary, GPUDirect RDMA <b>saves full copy operations</b>, <b>reduces PCIe transactions</b> and <b>CPU usage</b>, and <b>improves end-to-end latency</b>.</p>
+
+  <div class="extra"><b>Added context: the GPUDirect family</b>
+    <p>NVIDIA GPUDirect is a family of technologies, part of <b>Magnum IO</b>, that lets network adapters and storage drives read and write GPU memory directly. It includes <b>GPUDirect RDMA</b> (network adapter ↔ GPU, across servers), <b>GPUDirect Storage</b> (storage ↔ GPU memory) and <b>GPUDirect Peer to Peer</b> (GPU ↔ GPU inside one server) (<a href="https://developer.nvidia.com/gpudirect">developer.nvidia.com</a>). GPUDirect RDMA uses standard PCI Express features and works over InfiniBand and over RoCE with NVIDIA ConnectX adapters (<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/">docs.nvidia.com</a>, <a href="https://networking-docs.nvidia.com/gpudirectrdma/">networking-docs.nvidia.com</a>).</p>
+  </div>
+  <div class="tip"><b>Exam angle:</b> keywords <i>bypass system memory, GPU memory to network adapter, multi-node GPU communication, fewer copies</i> → <b>GPUDirect RDMA</b>. <i>Storage straight into GPU memory</i> → GPUDirect Storage. <i>GPUs inside one server</i> → NVLink or GPUDirect Peer to Peer.</div>
+</section>
+
+<!-- ================= BEYOND: CHOOSE ================= -->
+<section id="choose" data-nav="Choosing a fabric">
+  <h2>Choosing the fabric: InfiniBand, Spectrum-X Ethernet, or something else <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the video explains the technologies; the exam asks you to pick one for a scenario. This section is from NVIDIA's websites, not the video.</p>
+  <p>NVIDIA now sells two scale-out fabrics for AI. <b>NVIDIA Quantum InfiniBand</b> (latest: Quantum-X800) is positioned for the highest-performance, AI-dedicated infrastructure. <b>NVIDIA Spectrum-X Ethernet</b> is a standards-based Ethernet platform built for AI, using lossless RoCE and NVIDIA SuperNICs, aimed at multi-tenant AI clouds and enterprises (<a href="https://nvidianews.nvidia.com/news/networking-switches-gpu-computing-ai">nvidianews.nvidia.com</a>, <a href="https://www.nvidia.com/en-us/networking/spectrumx/">nvidia.com</a>). NVIDIA states that both conform to the IBTA's InfiniBand and RoCE specifications (<a href="https://blogs.nvidia.com/blog/networking-matters-more-than-ever/">blogs.nvidia.com</a>).</p>
+
+  <h3>Where each network sits</h3>
+  <div class="layers">
+    <div class="layer"><b>Scale-up · GPUs in one server or rack</b><div class="chips"><span>NVLink</span></div></div>
+    <div class="layer hw"><b>Scale-out · between servers</b><div class="chips"><span>Quantum InfiniBand</span><span>Spectrum-X Ethernet (RoCE)</span></div></div>
+    <div class="layer"><b>Scale-across · between data centers</b><div class="chips"><span>Spectrum-XGS Ethernet</span></div></div>
+  </div>
+  <p class="small">After NVIDIA's networking overview (<a href="https://www.nvidia.com/en-us/networking/">nvidia.com</a>). This lesson is about the green scale-out row.</p>
+
+  <h3>Try it: which fits?</h3>
+  <div class="seg" role="group" aria-label="Scenario" id="scen"></div>
+  <p id="scenQ" style="margin:12px 0 4px"></p>
+  <div class="plat" id="plat">
+    <div class="pcard" data-c="ib"><span class="k">Scale-out fabric</span><h4>Quantum InfiniBand</h4><p>Native RDMA, In-Network Computing (SHARP), 800 Gb/s with Quantum-X800.</p></div>
+    <div class="pcard" data-c="sx"><span class="k">Scale-out fabric</span><h4>Spectrum-X Ethernet</h4><p>AI-tuned Ethernet using RoCE and SuperNICs; standards-based, multi-tenant.</p></div>
+    <div class="pcard" data-c="gd"><span class="k">Data-path technology</span><h4>GPUDirect RDMA</h4><p>Adapter ↔ GPU memory directly; works over InfiniBand or RoCE.</p></div>
+    <div class="pcard" data-c="nv"><span class="k">Scale-up interconnect</span><h4>NVLink</h4><p>GPU-to-GPU inside a server or rack (covered in Unit 7).</p></div>
+  </div>
+  <div class="verdict" id="scenV"></div>
+  <p id="scenW" style="font-size:15px"></p>
+  <p class="small">Need more than a one-line answer? The next section, <a href="#ibvsx">InfiniBand vs Spectrum-X</a>, compares the two fabrics in depth with performance data, trade-offs and customer case studies.</p>
+</section>
+
+<!-- ================= DEEP DIVE: IB vs SPECTRUM-X ================= -->
+<section id="ibvsx" data-nav="InfiniBand vs Spectrum-X">
+  <h2>InfiniBand or Spectrum-X Ethernet? A practical decision guide <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> both fabrics are fast enough for AI, so the real question is which one fits the customer's workload, team, tenancy and growth plan. The exam asks for the BEST fit, and so do real customers. This whole section comes from NVIDIA's websites, not the video.</p>
+
+  <p>The short version you see in NVIDIA's marketing is "InfiniBand for AI factories, Spectrum-X for AI clouds." That is a useful headline, but it hides the reasoning. Real deployments break the headline in both directions: Microsoft Azure, a public cloud, runs a cluster of more than 4,600 Blackwell Ultra GPUs on <b>Quantum-X800 InfiniBand</b> (<a href="https://blogs.nvidia.com/blog/microsoft-azure-worlds-first-gb300-nvl72-supercomputing-cluster-openai/">blogs.nvidia.com</a>), while xAI built one of the world's largest single-company training clusters, 100,000 Hopper GPUs, on <b>Spectrum-X Ethernet</b> (<a href="https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus">nvidianews.nvidia.com</a>). So this section goes one level deeper: what each fabric actually does differently, what performance difference you can expect, what you trade away, and how to map a customer's requirements to a choice.</p>
+
+  <div class="def"><b>Analogy: a dedicated rail line vs a smart highway</b>
+    <p><b>InfiniBand</b> is like a dedicated high-speed rail line. It was designed from the start for one kind of traffic. Its own signalling system (the Subnet Manager) plans every route in advance, and a train only leaves when the next station has confirmed there is room (credit-based flow control), so trains never pile up. You need staff trained for that railway.</p>
+    <p><b>Spectrum-X Ethernet</b> is like the national highway system, upgraded for heavy freight. It adds smart traffic lights that send each truck down the emptiest lane (adaptive routing), traffic police who slow down drivers before a jam forms (congestion control), and reserved lanes so one company's convoy cannot block another's (performance isolation). Every driver already knows how to use a highway, and it connects to every road you already have.</p>
+  </div>
+
+  <h3>1. First, what NVIDIA is really comparing</h3>
+  <p>There are three networks in this conversation, not two. Keep them apart:</p>
+  <div class="cols">
+    <div class="card"><h4 style="color:var(--a)">Off-the-shelf Ethernet</h4><p>Ordinary data center Ethernet (with or without RoCE). Fine for web, storage and business apps. For large AI jobs it suffers flow collisions, packet drops and noisy neighbours. NVIDIA says this is <b>not</b> a valid choice for serious AI scale-out (<a href="https://perspectives.nvidia.com/networking/faq/i-keep-hearing-both-infiniband-and-ethernet-are-valid-for-ai-now-and-i-need-to-make-the-call-for-our-13283c/">perspectives.nvidia.com</a>).</p></div>
+    <div class="card" style="background:var(--bsoft)"><h4 style="color:var(--b)">NVIDIA Spectrum-X Ethernet</h4><p>Standards-based Ethernet built for AI. Its features come from the tight pairing of the <b>Spectrum-X Ethernet switch</b> and the <b>Spectrum-X Ethernet SuperNIC</b> (ConnectX-8 or BlueField-3 SuperNIC) (<a href="https://www.nvidia.com/en-us/networking/spectrumx/">nvidia.com</a>).</p></div>
+    <div class="card" style="background:var(--gsoft)"><h4 style="color:var(--gt)">NVIDIA Quantum InfiniBand</h4><p>A purpose-built HPC and AI fabric. Latest generation: <b>Quantum-X800</b>, 800 Gb/s end to end, with SHARP v4 In-Network Computing, adaptive routing and telemetry-based congestion control (<a href="https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/">nvidia.com</a>).</p></div>
+  </div>
+  <div class="fix"><b>Watch the baseline.</b> NVIDIA's famous "<b>1.6x</b> better AI networking performance" figure compares Spectrum-X with <b>off-the-shelf Ethernet</b>, not with InfiniBand (<a href="https://resources.nvidia.com/en-us-networking-ai/networking-ethernet-1">Spectrum-X datasheet</a>). NVIDIA does not publish one universal "InfiniBand is X% faster than Spectrum-X" number. Anyone who quotes one is guessing or measuring one specific workload.</div>
+
+  <h3>2. The five jobs every AI fabric must do, and how each one does them</h3>
+  <p>AI training traffic is unusual. Thousands of GPUs finish a step at the same moment and all start sending at once (a <b>collective operation</b>, such as AllReduce). The step is only as fast as the <b>slowest</b> flow. So an AI fabric must do five jobs well. Both NVIDIA fabrics do all five; they just do them in different ways.</p>
+  <div class="ixlegend"><span><i style="background:var(--g)"></i>Quantum InfiniBand</span><span><i style="background:var(--b)"></i>Spectrum-X Ethernet</span></div>
+  <div class="scroll"><table class="stack ixcmp">
+    <thead><tr><th>Job</th><th class="ib">Quantum InfiniBand does it by…</th><th class="sx">Spectrum-X Ethernet does it by…</th><th>What it means for you</th></tr></thead>
+    <tbody>
+      <tr><td>1. Never drop packets (lossless)</td><td class="ib"><b>Credit-based flow control</b> built into the link: a sender only sends what the receiver has said it has room for. Lossless by design, nothing to tune.</td><td class="sx"><b>Lossless RoCE</b> on Ethernet, using standard tools (PFC, ECN) plus NVIDIA's telemetry-based congestion control. Lossless by configuration, automated in NVIDIA's reference designs.</td><td>InfiniBand is lossless "out of the box". Spectrum-X gets there through validated settings; plain Ethernet needs careful hand tuning.</td></tr>
+      <tr><td>2. Spread traffic across all paths</td><td class="ib"><b>Adaptive routing</b> in Quantum switches, with paths pre-planned by the Subnet Manager.</td><td class="sx">Per-packet <b>adaptive routing</b> in the switch sends each packet to the least-busy port; the SuperNIC puts packets back in order on arrival (<b>Direct Data Placement</b>).</td><td>Both avoid the "two big flows stuck on one cable" problem shown below. Spectrum-X needs NVIDIA switches <i>and</i> SuperNICs to do it.</td></tr>
+      <tr><td>3. Calm congestion fast</td><td class="ib">Telemetry-based congestion control in switch and adapter.</td><td class="sx">Telemetry-based congestion control that reacts within one network round trip, used only after adaptive routing has run out of options.</td><td>Both keep "tail latency" (the slowest messages) short, which is what synchronized training cares about.</td></tr>
+      <tr><td>4. Keep jobs and tenants apart</td><td class="ib"><b>Partitions (P_Keys)</b> enforced in hardware, managed by the Subnet Manager and UFM; one-click multi-tenant security profiles (<a href="https://developer.nvidia.com/blog/one-click-multi-tenant-security-with-nvidia-quantum-infiniband/">developer.nvidia.com</a>).</td><td class="sx"><b>Performance isolation</b> plus the familiar Ethernet cloud toolkit (VRFs, VXLAN/EVPN overlays) and BlueField for isolation at the server edge.</td><td>Both can run multi-tenant. Ethernet cloud teams already know the Spectrum-X toolkit; InfiniBand needs UFM skills.</td></tr>
+      <tr><td>5. Do math inside the network</td><td class="ib"><b>SHARP</b> In-Network Computing: switches add up (reduce) data during AllReduce. NVIDIA says this doubles data bandwidth for reductions (<a href="https://blogs.nvidia.com/blog/networking-matters-more-than-ever/">blogs.nvidia.com</a>).</td><td class="sx">Not the headline feature; collectives run on the GPUs and NICs (NCCL) over the Ethernet fabric.</td><td>This is InfiniBand's clearest technical edge for huge, reduction-heavy training and for HPC.</td></tr>
+      <tr><td>Who manages the fabric</td><td class="ib">A central <b>Subnet Manager</b> plus <b>NVIDIA UFM</b> (Unified Fabric Manager) for telemetry and health.</td><td class="sx">Standard Ethernet network operating systems: <b>Cumulus Linux</b> or open-source <b>SONiC</b>, with Ethernet monitoring and automation tools.</td><td>The biggest day-to-day difference: who on your team can run it at 3 a.m.</td></tr>
+    </tbody></table></div>
+  <p class="small">Sources: <a href="https://developer.nvidia.com/blog/giga-scale-ai-ethernet-evolution-spectrum-x-ethernet-rewrites-rules/">Spectrum-X control loops (developer.nvidia.com)</a>, <a href="https://networking-docs.nvidia.com/bluefieldbmc/2410ltsu1/overview">SuperNIC Direct Data Placement</a>, <a href="https://network.nvidia.com/pdf/whitepapers/InfiniBandFAQ_FQ_100.pdf">InfiniBand credit-based flow control and Subnet Manager</a>, <a href="https://blogs.nvidia.com/blog/networking-matters-more-than-ever/">Cumulus Linux and SONiC on Spectrum-X</a>.</p>
+
+  <h3>See it: why ordinary Ethernet hurts AI, and what both NVIDIA fabrics fix</h3>
+  <p>Four servers each send one huge flow (an "elephant flow") at the same moment. There are four equal paths through the spine. Ordinary Ethernet uses <b>ECMP</b> (equal-cost multi-path): it picks a path for each flow with a fixed hash, without looking at how busy the paths are. Toggle to compare.</p>
+  <div class="seg" role="group" aria-label="Routing mode" id="arSeg">
+    <button data-m="ecmp">Off-the-shelf Ethernet (static ECMP)</button>
+    <button data-m="ar">Spectrum-X or InfiniBand (adaptive routing)</button>
+  </div>
+  <div class="lanes" id="arLanes" aria-live="polite"></div>
+  <div class="stats" id="arStats"></div>
+  <p class="small" id="arNote"></p>
+
+  <h3>See it: two ways to never drop a packet</h3>
+  <div class="lossy">
+    <div class="side ibs"><h4>InfiniBand: ask before you send</h4><ol>
+      <li>The receiver tells the sender, "I have room for 8 packets" (credits).</li>
+      <li>The sender sends at most 8, then waits for new credits.</li>
+      <li>The receiver's buffer can never overflow.</li>
+    </ol><div class="res">Result: lossless by design. No pause frames to tune, no drop-and-retry cycle.</div></div>
+    <div class="side sxs"><h4>Spectrum-X: watch, steer, then slow down</h4><ol>
+      <li>Switches measure queue depth in real time (telemetry).</li>
+      <li>First, adaptive routing steers packets around the busy port.</li>
+      <li>Only if every path is busy, ECN marks tell senders to slow down within one round trip; PFC is the safety net.</li>
+    </ol><div class="res">Result: lossless and congestion-free in practice, using standard Ethernet tools, automated by NVIDIA's reference settings.</div></div>
+  </div>
+
+  <h3>3. Expected real-world performance</h3>
+  <p>Here is what NVIDIA has measured and published. Notice that every head-to-head number below is <b>Spectrum-X vs off-the-shelf Ethernet</b>. That is the gap you should expect if a customer is choosing between "normal Ethernet" and an AI fabric.</p>
+  <div class="ixlegend"><span><i style="background:var(--a)"></i>Off-the-shelf Ethernet</span><span><i style="background:var(--b)"></i>Spectrum-X Ethernet</span></div>
+  <h4 style="margin:14px 0 0">Effective data throughput at 100,000-GPU scale (higher is better)</h4>
+  <div class="hb" id="pfThr"></div>
+  <h4 style="margin:14px 0 0">P99 tail latency at 75% network load (lower is better)</h4>
+  <div class="hb" id="pfLat"></div>
+  <h4 style="margin:14px 0 0">DeepSeek-V3 training step time with a "noisy neighbour" job running (lower is better)</h4>
+  <div class="hb" id="pfStep"></div>
+  <div class="stats" id="pfStats"></div>
+  <p class="small">Sources: xAI Colossus 95% vs 60% throughput (<a href="https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus">nvidianews.nvidia.com</a>); tail latency, step time, failover and link-failure results (<a href="https://developer.nvidia.com/blog/giga-scale-ai-ethernet-evolution-spectrum-x-ethernet-rewrites-rules/">developer.nvidia.com</a>). These are NVIDIA's own tests.</p>
+
+  <h3>So where does InfiniBand still pull ahead?</h3>
+  <p>Once both options are AI-class fabrics, the difference shrinks and depends on the workload. InfiniBand's extra edge comes from three things: <b>SHARP</b> In-Network Computing (reductions done inside the switch), <b>lossless-by-design</b> links with very low, steady latency, and a long HPC software track record (MPI acceleration such as tag matching in Quantum-X800, <a href="https://resources.nvidia.com/en-us-accelerated-networking-resource-library/solution-overview-gt">resources.nvidia.com</a>). NVIDIA also says InfiniBand fabrics self-heal from link failures 1,000x faster than traditional networking (<a href="https://www.nvidia.com/en-us/networking/">nvidia.com</a>). The chart below shows how much those edges typically matter for each kind of work.</p>
+  <div class="gap" id="gapChart"></div>
+  <p class="small"><b>Rule of thumb, not a benchmark.</b> The dots are a reading of NVIDIA's positioning (InfiniBand as the "gold standard" for HPC and AI factories, Spectrum-X for AI clouds and enterprises), not a published measurement. Always ask the customer for their own workload benchmark before promising a number.</p>
+
+  <h3>4. Trade-offs beyond raw speed</h3>
+  <p>Most real decisions are won or lost here, not on the speed chart.</p>
+  <div class="cols">
+    <div class="card"><h4>People and skills</h4><p><span class="pill ib">IB</span> needs staff who know the Subnet Manager, UFM and InfiniBand troubleshooting; common in HPC centres, rarer in enterprise IT. <span class="pill sx">SX</span> uses Ethernet skills that almost every network team already has.</p></div>
+    <div class="card"><h4>Existing tools and processes</h4><p><span class="pill sx">SX</span> plugs into existing Ethernet automation, monitoring, security and change processes (Cumulus Linux or SONiC). <span class="pill ib">IB</span> is a separate world with its own tools; that is fine in a greenfield AI cluster, harder in a bank's tightly audited network.</p></div>
+    <div class="card"><h4>Multi-tenancy</h4><p>Both can do it. <span class="pill sx">SX</span> offers performance isolation plus the cloud networking toolkit cloud teams already use. <span class="pill ib">IB</span> uses hardware partitions (P_Keys) and UFM security profiles; Azure proves it works at public-cloud scale.</p></div>
+    <div class="card"><h4>One network or two?</h4><p><span class="pill sx">SX</span> lets the same Ethernet world carry compute (east-west), storage and user traffic (north-south), with NVIDIA reporting up to 48% faster storage reads than standard RoCE (<a href="https://developer.nvidia.com/blog/accelerating-ai-storage-by-up-to-48-with-nvidia-spectrum-x-networking-platform-and-partners/">developer.nvidia.com</a>). <span class="pill ib">IB</span> clusters normally still need an Ethernet network for storage, management and users.</p></div>
+    <div class="card"><h4>Spreading across sites</h4><p>When power or space forces an AI factory across several data centers, NVIDIA's scale-across product is <span class="pill sx">Spectrum-XGS Ethernet</span>. InfiniBand is designed for the fabric inside a site.</p></div>
+    <div class="card"><h4>"Standards-based" is not "mix and match"</h4><p><span class="pill sx">SX</span> is standards-based Ethernet, but its AI features need NVIDIA Spectrum-X switches <i>and</i> SuperNICs together. Swap in a third-party switch or plain NIC and you lose Spectrum-X features such as adaptive routing; you are back to ordinary RoCE behaviour. <span class="pill ib">IB</span> is an IBTA standard, but in practice the AI-scale ecosystem is NVIDIA end to end.</p></div>
+    <div class="card"><h4>Cost</h4><p>NVIDIA does not publish list prices. Compare <b>total</b> cost: switches, SuperNICs, optics and cables, software licences, and the salaries or training of the people who will run it. Don't assume either fabric is always cheaper; the skills line often decides it.</p></div>
+    <div class="card"><h4>Both fabrics at once</h4><p>It is rarely all-or-nothing. NVIDIA's DGX SuperPOD with GB300 uses <span class="pill ib">Quantum-X800 InfiniBand</span> for the GPU compute fabric <i>and</i> <span class="pill sx">Spectrum Ethernet</span> for storage and management (<a href="https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf">docs.nvidia.com</a>).</p></div>
+  </div>
+
+  <h3>5. Try it: turn customer requirements into a recommendation</h3>
+  <p>Pick the answer that best describes the customer. The needle shows which way the requirements lean, and the list explains why. Change one answer at a time to see which requirement really drives the decision.</p>
+  <div class="helper" id="helper"></div>
+  <div class="meterlab"><span class="l">← Quantum InfiniBand</span><span class="r">Spectrum-X Ethernet →</span></div>
+  <div class="meter" aria-hidden="true"><b id="needle" style="left:50%"></b></div>
+  <div class="verdict" id="hVerdict" aria-live="polite"></div>
+  <ul id="hWhy" style="font-size:15px"></ul>
+  <p class="small">The weights are a teaching model built from NVIDIA's decision factors (scale, operations model, time to production, existing Ethernet expertise), not an NVIDIA sizing tool.</p>
+
+  <h3>6. Case studies: customer requirements that fit each one</h3>
+  <p>The first six are realistic customer briefs written for practice, the kind a pre-sales architect receives. Each one ends with what would flip the decision. The real deployments that inspired them are listed after.</p>
+  <div class="seg" role="group" aria-label="Case study" id="caseSeg"></div>
+  <div class="cases" id="caseBox" aria-live="polite"></div>
+
+  <h4 style="margin:24px 0 6px">Real deployments, and what each one teaches</h4>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Deployment</th><th>Fabric</th><th>Scale and use</th><th>Lesson for your reasoning</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus">xAI Colossus</a> (Oct 2024)</td><td><span class="pill sx">Spectrum-X</span></td><td>100,000 Hopper GPUs training the Grok models; 95% data throughput, no packet loss from flow collisions.</td><td>Ethernet <i>can</i> run giant, single-company training. "Big training = InfiniBand only" is false.</td></tr>
+      <tr><td><a href="https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Spectrum-X-Ethernet-Switches-Speed-Up-Networks-for-Meta-and-Oracle/default.aspx">Meta and Oracle</a> (Oct 2025)</td><td><span class="pill sx">Spectrum-X</span></td><td>Standardizing their AI data center networks on Spectrum-X switches; Oracle for giga-scale Vera Rubin AI factories.</td><td>Hyperscalers with deep Ethernet operations and their own switch software choose Ethernet.</td></tr>
+      <tr><td><a href="https://blogs.nvidia.com/blog/microsoft-azure-worlds-first-gb300-nvl72-supercomputing-cluster-openai/">Microsoft Azure NDv6 GB300</a> (Oct 2025)</td><td><span class="pill ib">Quantum-X800 IB</span></td><td>4,600+ Blackwell Ultra GPUs in GB300 NVL72 racks for OpenAI's most demanding work.</td><td>A public cloud can run InfiniBand. "Cloud = Ethernet" is a headline, not a rule.</td></tr>
+      <tr><td><a href="https://nvidianews.nvidia.com/news/nvidia-partners-ai-infrastructure-america">Los Alamos (Mission, Vision)</a> and <a href="https://blogs.nvidia.com/blog/tag/supercomputing/feed/">Berkeley Lab (Doudna)</a></td><td><span class="pill ib">Quantum-X800 IB</span></td><td>Vera Rubin systems for simulation plus AI science.</td><td>Mixed HPC + AI with MPI simulations is InfiniBand's home ground.</td></tr>
+      <tr><td><a href="https://docs.nvidia.com/enterprise-reference-architectures/index.html">NVIDIA Enterprise Reference Architectures</a></td><td><span class="pill sx">Spectrum-X</span></td><td>RTX PRO and HGX AI Factory designs, roughly 4 to 32 servers, for enterprise training, fine-tuning and inference.</td><td>NVIDIA's own default for enterprise on-prem AI is Spectrum-X Ethernet.</td></tr>
+      <tr><td><a href="https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf">DGX SuperPOD with GB300</a></td><td><span class="pill both">Both</span></td><td>Quantum-X800 InfiniBand compute fabric plus Spectrum Ethernet for storage and management.</td><td>"InfiniBand or Ethernet" is often "InfiniBand <i>and</i> Ethernet", each for a different job.</td></tr>
+    </tbody></table></div>
+
+  <div class="tip"><b>Exam shortcut:</b> <i>dedicated, maximum performance, HPC, MPI, In-Network Computing, SHARP, lowest latency</i> → <b>Quantum InfiniBand</b>. <i>Multi-tenant AI cloud, existing Ethernet team and tools, standards-based, enterprise AI factory, converged storage, across data centers</i> → <b>Spectrum-X Ethernet</b>. <i>"1.6x"</i> → Spectrum-X vs <b>off-the-shelf</b> Ethernet. If the scenario gives both kinds of clues, the <b>people and operations</b> clue usually decides "BEST".</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: names and figures that have moved on</h2>
+  <p class="why"><b>Why this matters:</b> the exam can lag product changes, so recognise both the video's wording and today's.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed, when</th><th>NVIDIA source</th><th>Exam note</th></tr></thead>
+    <tbody id="nwBody"></tbody>
+  </table></div>
+  <p class="small">All rows checked on NVIDIA websites on 3 Dec 2026. No change found for InfiniBand, the IBTA, RDMA, HCA or RoCE. The slide's "InfiniBand 800 Gbps" matches today's Quantum-X800 (XDR) generation.</p>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div><b>InfiniBand</b> is an interconnect for compute and storage, specified by the <b>IBTA</b>, built for <b>high throughput, low latency and low CPU overhead</b>.</div></div>
+    <div class="take"><div>InfiniBand is the favourite of <b>HPC</b> and the most deployed high-speed interconnect for <b>large-scale ML</b>, for both training and inference.</div></div>
+    <div class="take"><div><b>DMA</b> lets a device access local memory without the CPU; <b>RDMA</b> lets an adapter access a <b>remote</b> server's memory without interrupting that server's CPU.</div></div>
+    <div class="take"><div>InfiniBand adapters are <b>HCAs</b> (host channel adapters). Their hardware offload <b>bypasses the OS and TCP/IP stack</b>.</div></div>
+    <div class="take"><div>RDMA benefits: fastest remote data access, <b>less power, cooling and space</b>, support for message passing, sockets and storage protocols, and all major operating systems.</div></div>
+    <div class="take"><div><b>Ethernet</b> (IEEE standard) dominates LANs because it got faster while staying <b>backward compatible</b>; it serves many uses, while InfiniBand has <b>one focus</b>: top performance.</div></div>
+    <div class="take"><div><b>RoCE</b> carries InfiniBand RDMA over Ethernet. The routable form wraps it in <b>UDP/IP</b>, so it can cross Layer 3 routers. It is an <b>IBTA open standard</b>.</div></div>
+    <div class="take"><div><b>GPUDirect RDMA</b> gives a direct path between <b>GPU memory and the network adapter</b>, skipping system memory: fewer copies, fewer PCIe transactions, less CPU, lower latency.</div></div>
+    <div class="take"><div>Link speeds are in <b>gigabits</b>: 800 Gb/s ≈ <b>100 GB/s</b>. Divide by 8 to get bytes.</div></div>
+    <div class="take"><div><b>Quantum InfiniBand</b> and <b>Spectrum-X Ethernet</b> are both AI-class fabrics. Choose by workload, team skills, existing tools, tenancy and number of sites, not by "fast vs slow".</div></div>
+    <div class="take"><div>NVIDIA's <b>1.6x</b> and <b>95% vs 60%</b> figures compare Spectrum-X with <b>off-the-shelf Ethernet</b>. InfiniBand's extra edge (SHARP, lossless by design) matters most for HPC and huge, reduction-heavy training.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <p class="why"><b>Why this matters:</b> it tells you where to spend revision time.</p>
+
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective (domain, weight)</th><th>Where on this page</th><th>Expected depth</th><th>Priority</th></tr></thead>
+    <tbody id="objBody"></tbody>
+  </table></div>
+
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given an AI cluster that needs the <b>lowest latency and highest throughput</b> between nodes, can you pick <b>InfiniBand</b> and say why (RDMA, offload)?</li>
+    <li>Given a site that is <b>all Ethernet</b> but wants RDMA, can you identify <b>RoCE</b> (or Spectrum-X Ethernet)?</li>
+    <li>Given a customer's workload, team skills, tenancy and sites, can you pick <b>Quantum InfiniBand</b> or <b>Spectrum-X Ethernet</b> as the BEST fit, and avoid the "1.6x vs InfiniBand" misreading?</li>
+    <li>Given a description like "data goes from the network adapter straight to GPU memory", can you name <b>GPUDirect RDMA</b>?</li>
+    <li>Given a term (DMA, RDMA, HCA, IBTA, UDP), can you say <b>what it does</b> in one line?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> Ethernet's 1979 date, the exact header layout, UDP port 4791, EDR/HDR/NDR/XDR generation letters, and the TOP500 percentage.</p>
+
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>lowest latency, highest throughput, dedicated HPC/AI fabric</td><td>InfiniBand (NVIDIA Quantum)</td></tr>
+      <tr><td>who maintains the InfiniBand / RoCE specification</td><td>IBTA (InfiniBand Trade Association)</td></tr>
+      <tr><td>access remote memory without the remote CPU</td><td>RDMA</td></tr>
+      <tr><td>bypass the OS kernel / TCP/IP stack, hardware offload</td><td>RDMA via an HCA</td></tr>
+      <tr><td>InfiniBand network adapter</td><td>HCA (host channel adapter), e.g. ConnectX</td></tr>
+      <tr><td>RDMA over an existing Ethernet network</td><td>RoCE</td></tr>
+      <tr><td>RDMA traffic crossing IP routers / subnets</td><td>RoCEv2 (UDP/IP encapsulation)</td></tr>
+      <tr><td>broad compatibility, LAN, backward compatible</td><td>Ethernet</td></tr>
+      <tr><td>network adapter writes directly to GPU memory, skip system memory</td><td>GPUDirect RDMA</td></tr>
+      <tr><td>800 Gb/s in GB/s</td><td>÷ 8 → about 100 GB/s</td></tr>
+      <tr><td>SHARP, In-Network Computing, MPI-heavy HPC, dedicated maximum-performance training</td><td>Quantum InfiniBand</td></tr>
+      <tr><td>multi-tenant AI cloud, existing Ethernet team and tools, enterprise AI factory, across data centers</td><td>Spectrum-X Ethernet (Spectrum-XGS across sites)</td></tr>
+      <tr><td>"1.6x better AI networking performance"</td><td>Spectrum-X vs <b>off-the-shelf</b> Ethernet, not vs InfiniBand</td></tr>
+    </tbody></table></div>
+
+  <h3>d. Likely question patterns</h3>
+  <ol>
+    <li><i>Scenario choice:</i> "A company with an all-Ethernet data center wants RDMA for its AI storage traffic. What should it use?"</li>
+    <li><i>Which component is responsible:</i> "Which device performs the hardware offload that lets InfiniBand bypass the TCP/IP stack?"</li>
+    <li><i>Compare / contrast:</i> "How does InfiniBand's design goal differ from Ethernet's?"</li>
+    <li><i>Order the steps:</i> "Put the regular (pre-GPUDirect) receive flow in order."</li>
+    <li><i>Best practice:</i> "What is the main benefit of GPUDirect RDMA for multi-node training?"</li>
+  </ol>
+
+  <h3>e. Memorize vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorize</h4><ul>
+      <li>IBTA maintains InfiniBand and RoCE</li>
+      <li>RDMA = remote direct memory access; HCA = host channel adapter</li>
+      <li>RoCE = RDMA over Converged Ethernet, uses UDP</li>
+      <li>GPUDirect RDMA = adapter ↔ GPU memory, no system-memory copy</li>
+      <li>InfiniBand's three words: low latency, high throughput, CPU offload</li>
+    </ul></div>
+    <div class="side c"><h4>Understand</h4><ul>
+      <li>Why skipping the CPU and kernel lowers latency and power</li>
+      <li>Why UDP encapsulation lets RoCE cross routers</li>
+      <li>Why InfiniBand's single focus vs Ethernet's breadth matters</li>
+      <li>Why fewer copies and PCIe trips help multi-node training</li>
+      <li>Gb vs GB, and bandwidth vs latency</li>
+    </ul></div>
+  </div>
+
+  <h3>f. Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> Unit 7's accelerated server and DPU idea (offloading work from the CPU), and multi-GPU systems with NVLink.</li>
+    <li><b>Reappears:</b> under AI Infrastructure (high-speed network options, cluster components, scaling GPU infrastructure, DPU benefits, since BlueField also offloads networking), and under AI Operations (monitoring network and GPU health in a cluster).</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="why"><b>Why this matters:</b> these are the distractors most likely to cost you points on this topic.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Thirteen questions in the style of the exam. Pick an answer to see why it is right and why each other option is wrong.</p>
+  <div class="btns" style="margin-bottom:6px"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 13 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. RoCE" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Course: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 8.2, video "InfiniBand and Ethernet for AI Workloads" (transcript and slides). Every Added context item and name check comes from an NVIDIA website, checked on 3 Dec 2026; the InfiniBand vs Spectrum-X deep dive was checked on 7 Dec 2026.</p>
+  <ol class="src-list" id="srcList"></ol>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- hero concept map ---------- */
+const MAP=[
+  ["InfiniBand","An IBTA-specified interconnect between compute and storage, built only for top performance: low latency, high throughput and CPU offload. The usual fabric for HPC and large-scale AI.","#infiniband"],
+  ["RDMA","Remote direct memory access: the network adapter (HCA) reads and writes another server's memory directly, bypassing the OS and TCP/IP stack, so neither CPU is disturbed.","#rdma"],
+  ["Ethernet + RoCE","Ethernet is the everywhere LAN, backward compatible and now hundreds of Gb/s fast. RoCE carries InfiniBand RDMA inside UDP/IP packets, so Ethernet networks get RDMA and can route it.","#ethernet"],
+  ["GPUDirect RDMA","A direct peer-to-peer path between GPU memory and the NVIDIA network adapter. Data skips system memory: fewer copies, fewer PCIe trips, less CPU, lower latency.","#gpudirect"]
+];
+const setMap=k=>{$$('.node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));
+  const m=MAP[k];$('#mapOut').innerHTML=`<b style="font-family:'Inter Tight',sans-serif;font-size:18px">${esc(m[0])}</b><p style="margin:4px 0 8px;font-size:15px">${esc(m[1])}</p><a href="${m[2]}">Go to the section →</a>${k===2?' · <a href="#roce">RoCE →</a>':''}`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)setMap(+n.dataset.k)});
+setMap(1);
+
+/* ---------- transfer calculator ---------- */
+const fmtT=s=>s<1?`${(s*1000).toFixed(0)} ms`:s<120?`${s.toFixed(s<10?1:0)} s`:`${(s/60).toFixed(1)} min`;
+const calc=()=>{const gb=+$('#cSize').value,link=+$('#cLink').value,sec=gb*8/link;
+  $('#cSizeTxt').textContent=gb>=1000?`${(gb/1000).toFixed(2)} TB`:`${gb} GB`;
+  $('#cTime').textContent=fmtT(sec);
+  $('#cNote').textContent=`${link} Gb/s ÷ 8 = ${link/8} GB/s. ${gb} GB × 8 = ${gb*8} gigabits to send.`};
+$('#cSize').addEventListener('input',calc);$('#cLink').addEventListener('input',calc);calc();
+
+/* ---------- RDMA path diagram ---------- */
+const RD={
+  tcp:{app:['b','Application','buffer'],k:['b','OS kernel','TCP/IP stack + socket buffers'],hw:['b','NIC','buffer'],c1:['b','↕ CPU copies data'],c2:['b','↕ CPU runs protocol code'],mid:'TCP/IP over the network',
+    stats:[['Data copies by the CPU','Several per side','b'],['OS kernel in data path','Yes, both sides','b'],['Who moves the data','CPU, in software','b']],
+    note:'Traditional path: data climbs down through the kernel on the sender and back up on the receiver. Each CPU copies buffers and runs TCP/IP code, which costs time, power and cycles.'},
+  rdma:{app:['g','Application','buffer'],k:['dim','OS kernel','skipped (OS bypass)'],hw:['g','HCA','hardware offload'],c1:['g','↕ HCA reads/writes app buffer'],c2:['m','kernel bypassed'],mid:'RDMA: CPU offloading',
+    stats:[['Data copies by the CPU','None (zero-copy)','g'],['OS kernel in data path','No (bypassed)','g'],['Who moves the data','HCA, in hardware','g']],
+    note:'RDMA path: the HCA moves data straight between the two application buffers. The kernels and TCP/IP stacks are out of the data path, and neither CPU is interrupted for the copy.'}
+};
+const setRd=m=>{const d=RD[m];$$('#rdma .seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const cell=(c)=>`<div class="cell ${c[0]}"><b>${esc(c[1])}</b>${esc(c[2])}</div>`;
+  const cn=(c)=>`<div class="cn ${c[0]}">${esc(c[1])}</div>`;
+  $('#rd').innerHTML=`<div></div><div class="hd">Server 1</div><div></div><div class="hd">Server 2</div>
+  <div class="rl">User</div>${cell(d.app)}<div class="mid">${esc(d.mid)}</div>${cell(d.app)}
+  <div></div>${cn(d.c1)}<div></div>${cn(d.c1)}
+  <div class="rl">Kernel</div>${cell(d.k)}<div></div>${cell(d.k)}
+  <div></div>${cn(d.c2)}<div></div>${cn(d.c2)}
+  <div class="rl">Hardware</div>${cell(d.hw)}<div class="sw">Switch</div>${cell(d.hw)}`;
+  $('#rdStats').innerHTML=d.stats.map(s=>`<div class="stat"><div class="k">${esc(s[0])}</div><div class="v ${s[2]}">${esc(s[1])}</div></div>`).join('');
+  $('#rdNote').textContent=d.note};
+$('#rdma .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRd(b.dataset.m)});
+setRd('rdma');
+
+/* ---------- Ethernet speed bars (log scale) ---------- */
+const ETH=[["Original (1979–80s)",10,"b","10 Mb/s"],["Mid-1990s",100,"b","100 Mb/s"],["Course: \"currently\"",400000,"b","400 Gb/s"],["Today (added)",800000,"a","800 Gb/s"]];
+const lmax=Math.log10(800000);
+$('#ethBars').innerHTML=ETH.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]}" style="width:${Math.max(3,Math.log10(r[1])/lmax*100)}%"></i></div><div class="v">${esc(r[3])}</div>`).join('');
+
+/* ---------- RoCE packet builder ---------- */
+const PK={
+  ib:{parts:[['i','IB link header','LRH'],['i','IB global header','GRH, optional'],['i','IB transport header','BTH: the RDMA instructions'],['p','Payload','your data']],
+    stats:[['Runs on','InfiniBand switches and HCAs','g'],['Crosses IP routers?','No (InfiniBand fabric)',''],['Defined by','IBTA','g']]},
+  v1:{parts:[['e','Ethernet header','dedicated EtherType'],['i','IB global header','GRH'],['i','IB transport header','BTH'],['p','Payload','your data']],
+    stats:[['Runs on','Ethernet switches and adapters','b'],['Crosses IP routers?','No (one Layer 2 network)',''],['Defined by','IBTA (RoCE)','g']]},
+  v2:{parts:[['e','Ethernet header','Layer 2'],['e','IP header','Layer 3: routable'],['e','UDP header','port 4791'],['i','IB transport header','BTH'],['p','Payload','your data']],
+    stats:[['Runs on','Ethernet switches and adapters','b'],['Crosses IP routers?','Yes (UDP/IP)','g'],['Defined by','IBTA (RoCE)','g']]}
+};
+const setPk=p=>{const d=PK[p];$$('#roce .seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('#pkt').innerHTML=d.parts.map(x=>`<div class="${x[0]}">${esc(x[1])}<small>${esc(x[2])}</small></div>`).join('');
+  $('#pktStats').innerHTML=d.stats.map(s=>`<div class="stat"><div class="k">${esc(s[0])}</div><div class="v ${s[2]}">${esc(s[1])}</div></div>`).join('')};
+$('#roce .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPk(b.dataset.p)});
+setPk('v2');
+
+/* ---------- GPUDirect stepper ---------- */
+const BOX=[["Remote node","network"],["HCA","NVIDIA adapter"],["PCIe bus","trip 1"],["System memory","host RAM"],["CPU","handles packets"],["PCIe bus","trip 2"],["GPU memory","destination"]];
+const GD={
+  before:{skip:[],cls:'hotb',steps:[
+    [[0,1],"Packets arrive","Packets from a remote node are received by the host channel adapter (HCA)."],
+    [[2,3],"Copy 1: to system memory","The packets are sent over the PCIe bus and copied into system memory."],
+    [[4],"CPU handles them","The CPU processes the packets in system memory."],
+    [[5,6],"Copy 2: to GPU memory","The data is copied again over the PCIe bus into GPU memory, where the GPU can finally use it."]],
+    stats:[['Copies','2','b'],['PCIe trips','2','b'],['CPU work on the data','Every packet','b']]},
+  gd:{skip:[3,4,5],cls:'hot',steps:[
+    [[0,1],"Packets arrive","Packets from a remote node are received by the HCA."],
+    [[2,6],"Straight into GPU memory","The HCA sends the data over PCIe directly into GPU memory (peer-to-peer). System memory and the CPU are skipped."],
+    [[6],"GPU processes it","The GPU works on the data. The adapter can send the CPU a single smart interrupt, using near 0% of its cycles."]],
+    stats:[['Copies','1 (direct)','g'],['PCIe trips','1','g'],['CPU work on the data','None (smart interrupt only)','g']]}
+};
+let gMode='gd',gStep=0;
+const drawGd=()=>{const d=GD[gMode],st=d.steps[gStep];
+  $$('#gpudirect .seg button').forEach(b=>b.classList.toggle('on',b.dataset.g===gMode));
+  $('#gdFlow').innerHTML=BOX.map((b,i)=>{const skip=d.skip.includes(i),hot=st[0].includes(i);return `<div class="box ${skip?'skip':''} ${hot?d.cls:''}"><span class="n">${i+1}</span><b>${esc(b[0])}</b><small>${esc(b[1])}</small></div>`}).join('');
+  $('#gdSteps').innerHTML=d.steps.map((s,i)=>`<button class="btn ${i===gStep?'':'ghost'}" data-s="${i}">${i+1}. ${esc(s[1])}</button>`).join('');
+  $('#gdOut').innerHTML=`<h4>Step ${gStep+1} of ${d.steps.length}: ${esc(st[1])}</h4><p style="margin:0;font-size:15px">${esc(st[2])}</p>`;
+  $('#gdStats').innerHTML=d.stats.map(s=>`<div class="stat"><div class="k">${esc(s[0])}</div><div class="v ${s[2]}">${esc(s[1])}</div></div>`).join('')};
+$('#gpudirect .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gMode=b.dataset.g;gStep=0;drawGd()}});
+$('#gdSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gStep=+b.dataset.s;drawGd()}});
+drawGd();
+
+/* ---------- fabric chooser ---------- */
+const SCEN=[
+  ["Dedicated training","A research lab is building a single-tenant AI supercomputer and wants the highest possible performance between thousands of GPUs.","ib","Quantum InfiniBand","NVIDIA positions Quantum-X800 InfiniBand for the highest-performance, AI-dedicated infrastructure: native RDMA, In-Network Computing and 800 Gb/s."],
+  ["Multi-tenant cloud","A GPU cloud provider serves many customers on shared infrastructure, and its operations team runs Ethernet tools everywhere.","sx","Spectrum-X Ethernet","Spectrum-X is NVIDIA's standards-based Ethernet platform for multi-tenant AI clouds, using lossless RoCE and SuperNICs, so the team keeps Ethernet operations and still gets RDMA."],
+  ["Skip the bounce","Profiling shows data from other nodes is copied into system memory before reaching the GPUs, and CPU load is high.","gd","GPUDirect RDMA","This is exactly the copy GPUDirect RDMA removes: the adapter writes straight into GPU memory, on InfiniBand or RoCE."],
+  ["Inside one server","Eight GPUs in the same server need to exchange data as fast as possible.","nv","NVLink (scale-up)","GPUs inside one server or rack talk over NVLink, not over InfiniBand or Ethernet. Those are for traffic between servers."]
+];
+$('#scen').innerHTML=SCEN.map((s,i)=>`<button data-i="${i}">${esc(s[0])}</button>`).join('');
+const setScen=i=>{const s=SCEN[i];$$('#scen button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $$('#plat .pcard').forEach(c=>c.classList.toggle('hit',c.dataset.c===s[2]));
+  $('#scenQ').textContent=s[1];$('#scenV').textContent='Best fit: '+s[3];$('#scenW').textContent=s[4]};
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScen(+b.dataset.i)});
+setScen(0);
+
+/* ---------- naming watch ---------- */
+const NW=[
+  ["“GPU Direct” / “GPU Direct RDMA” (narration and slide titles)","NVIDIA GPUDirect RDMA (one word)","No rename. NVIDIA writes GPUDirect as one word; GPUDirect RDMA is part of the GPUDirect family under Magnum IO, alongside GPUDirect Storage and GPUDirect Peer to Peer.","https://developer.nvidia.com/gpudirect","Recognise both spellings. Know the family: RDMA = network ↔ GPU, Storage = storage ↔ GPU, P2P = GPU ↔ GPU in one server."],
+  ["Ethernet “currently supports up to 400 Gbps”","800 Gb/s Ethernet now shipping","Superseded generation. NVIDIA announced Spectrum-X800 Ethernet with end-to-end 800 Gb/s at GTC 2024; ConnectX-8 SuperNICs support up to 800 Gb/s for InfiniBand and Ethernet.","https://nvidianews.nvidia.com/news/networking-switches-gpu-computing-ai","The course figure is 400 Gb/s. Speed-ceiling questions are unlikely; if one appears, the exam may use the course number."],
+  ["“NVIDIA networking adapters” / InfiniBand HCAs","NVIDIA ConnectX adapters and SuperNICs (latest: ConnectX-8 SuperNIC)","Formerly Mellanox ConnectX; older NVIDIA docs still say “Mellanox InfiniBand-based HCAs”. Mellanox is now NVIDIA Networking.","https://resources.nvidia.com/en-us-accelerated-networking-resource-library/connectx-datasheet-c","Treat Mellanox ConnectX and NVIDIA ConnectX as the same line. HCA is the generic InfiniBand term."]
+];
+$('#nwBody').innerHTML=NW.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td><a href="${esc(r[3])}">${esc(new URL(r[3]).hostname)}</a></td><td>${esc(r[4])}</td></tr>`).join('');
+
+/* ---------- objective map ---------- */
+const OBJ=[
+  ["Determine networking requirements for AI workloads.","AI Infrastructure · 40%","#infiniband","What InfiniBand is, RDMA","Explain","High"],
+  ["Identify and describe data center networking protocols and key concepts.","AI Infrastructure · 40%","#rdma","RDMA, Ethernet, RoCE","Explain","High"],
+  ["Identify high-speed data center network options and their use cases.","AI Infrastructure · 40%","#ibvsx","InfiniBand, Ethernet, RoCE, Choosing a fabric, InfiniBand vs Spectrum-X deep dive","Choose-for-a-scenario","High"],
+  ["Identify key components and considerations of a cluster of an accelerated infrastructure.","AI Infrastructure · 40%","#gpudirect","HCAs, switches, GPUDirect RDMA","Recognize","Medium"],
+  ["Scale a GPU infrastructure for different use cases.","AI Infrastructure · 40%","#choose","Choosing a fabric (scale-up vs scale-out)","Recognize","Medium"],
+  ["Explain the purpose and use case of various NVIDIA solutions.","Essential AI Knowledge · 38%","#gpudirect","GPUDirect RDMA, Quantum InfiniBand, Spectrum-X","Explain","Medium"],
+  ["Explain the purpose and benefits of a DPU in a data center.","AI Infrastructure · 40%","#rdma","Same offload idea (CPU offload) only","Recognize","Low"]
+];
+$('#objBody').innerHTML=OBJ.map(o=>`<tr><td>${esc(o[0])} <span class="small">(${esc(o[1])})</span></td><td><a href="${o[2]}">${esc(o[3])}</a></td><td>${esc(o[4])}</td><td><b style="color:${o[5]==='High'?'var(--gt)':o[5]==='Low'?'var(--mute)':'var(--ink)'}">${esc(o[5])}</b></td></tr>`).join('');
+
+/* ---------- traps ---------- */
+const TRAPS=[
+  ["InfiniBand vs Ethernet vs RoCE","“RoCE requires InfiniBand switches.” / “RoCE is a kind of InfiniBand network.”","RoCE carries InfiniBand headers and is defined by the InfiniBand Trade Association.","RoCE runs on Ethernet switches and adapters. Only the RDMA transport inside the packet comes from InfiniBand.","Ask what the cables and switches are: InfiniBand fabric → native InfiniBand; Ethernet fabric + RDMA → RoCE.","A site has only Ethernet switches but runs RDMA. What protocol is it using?","RoCE (RDMA over Converged Ethernet)."],
+  ["DMA vs RDMA vs GPUDirect RDMA","“RDMA lets a GPU read the host's own memory without the CPU.”","All three avoid the CPU, and the video's narration even calls DMA “Remote Memory Access”.","DMA = a device and local memory. RDMA = an adapter and a remote server's memory. GPUDirect RDMA = the adapter and GPU memory, across servers.","Local memory → DMA · remote server memory → RDMA · remote data straight into GPU memory → GPUDirect RDMA.","A network adapter writes data from another server directly into this server's GPU memory. Which technology?","GPUDirect RDMA."],
+  ["Wrong scope: GPUDirect RDMA vs NVLink","“GPUDirect RDMA is how 8 GPUs inside one server talk to each other.”","Both are NVIDIA GPU-to-GPU data paths with similar marketing.","GPUDirect RDMA connects GPU memory to a network adapter, for traffic between servers. Inside one server, GPUs use NVLink (or GPUDirect Peer to Peer over PCIe).","Crosses the network → GPUDirect RDMA. Stays in the box → NVLink / P2P.","Which technology lets GPUs in the same server exchange data at the highest bandwidth?","NVLink."],
+  ["Units: Gb vs GB, and bandwidth vs latency","“An 800 Gb/s link moves 800 GB every second.” / “More bandwidth fixes latency.”","The numbers look the same, and “fast network” blurs both properties.","Network speeds are in bits: 800 Gb/s ÷ 8 ≈ 100 GB/s. Bandwidth is how much per second; latency is how long one message takes. InfiniBand is chosen for both.","Lower-case b = bits, capital B = bytes. Bandwidth = width of the pipe; latency = length of the pipe.","Roughly how many GB/s is a 400 Gb/s link?","About 50 GB/s (400 ÷ 8)."],
+  ["Oversimplification in the video: “RoCE crosses Layer 3” and “RoCE is open-source”","“Any RoCE traffic can be routed between subnets.” / “RoCE is open-source software.”","The video says UDP lets RoCE transcend Layer 3, and calls RoCE “open-source”.","Only RoCEv2 (UDP/IP) is routable; RoCEv1 stays in one Layer 2 network. RoCE is an open IBTA standard, not an open-source project.","Routable → RoCEv2. Standard → IBTA. Software you download → not what RoCE is.","Which RoCE version can cross IP routers?","RoCEv2."],
+  ["“Possible” vs BEST: InfiniBand everywhere","“InfiniBand is always the best network for AI.”","The video calls InfiniBand the most deployed interconnect for large-scale ML.","“Most deployed” is not “always best”. For a multi-tenant cloud or an Ethernet-run data center, RoCE on Ethernet (e.g. Spectrum-X) can be the most appropriate answer.","Look for the constraint: dedicated top-performance fabric → InfiniBand; existing Ethernet or multi-tenant cloud → Ethernet with RoCE.","A cloud provider standardised on Ethernet operations wants RDMA for AI tenants. Is InfiniBand automatically the BEST answer?","No. Ethernet with RoCE (e.g. Spectrum-X) fits that constraint better."],
+  ["Absolute words: “RDMA uses no CPU at all”","“With RDMA, the CPU is never involved.”","The slide says “minimal CPU intervention” and the video mentions near 0% CPU.","The CPU still sets up connections and registers memory. RDMA removes it from the data movement, not from the whole process.","Setup → CPU. Moving the bytes → adapter hardware.","True or false: RDMA removes the CPU from moving the data, but not from setting it up.","True."],
+["“1.6x” means Spectrum-X vs InfiniBand","“Spectrum-X is 1.6x faster than InfiniBand.” / “InfiniBand is 1.6x faster than Ethernet.”","The 1.6x figure appears on almost every Spectrum-X page, often near InfiniBand.","NVIDIA's 1.6x compares Spectrum-X with off-the-shelf Ethernet. NVIDIA publishes no single Spectrum-X vs InfiniBand ratio; the gap depends on the workload.","Always ask “1.6x compared with what?” → off-the-shelf Ethernet.","Spectrum-X's 1.6x AI networking gain is measured against which network?","Off-the-shelf (ordinary) Ethernet."],
+  ["Tenancy decides everything","“A cloud must use Spectrum-X because InfiniBand can't isolate tenants.” / “A single-company training cluster must use InfiniBand.”","NVIDIA's headline pairs InfiniBand with AI factories and Spectrum-X with AI clouds.","InfiniBand isolates tenants with hardware Partition Keys (Azure runs a public-cloud InfiniBand cluster), and xAI trains on 100,000 GPUs over Spectrum-X. Tenancy is one factor; skills, tools, workload and sites matter too.","Strongest clue wins: Ethernet team/tools or several sites → Spectrum-X; MPI/HPC, SHARP, dedicated maximum performance → InfiniBand.","Which InfiniBand feature isolates tenants on a shared fabric?","Partitions, using Partition Keys (P_Keys), managed by the Subnet Manager and UFM."],
+  ["“Standards-based” means mix and match","“Spectrum-X is standard Ethernet, so any vendor's switch or NIC gives the same AI performance.”","“Standards-based” sounds like full interchangeability.","Spectrum-X's adaptive routing and congestion control come from the pairing of NVIDIA Spectrum-X switches and SuperNICs. With other gear in the path it behaves like ordinary RoCE.","Standards-based = interoperable and familiar to run. Full Spectrum-X features = NVIDIA switch + SuperNIC working together.","Which two NVIDIA components must work together to get Spectrum-X features?","The Spectrum-X Ethernet switch and the Spectrum-X SuperNIC (ConnectX-8 or BlueField-3 SuperNIC)."]
+];
+$('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, type, [options], correct, why-right, [why each option wrong or ''], section, objective]
+const Q0=[
+  ["Which organisation maintains the InfiniBand specification?","Recall",
+   ["IEEE","InfiniBand Trade Association (IBTA)","NVIDIA alone","IETF"],1,"The IBTA maintains the InfiniBand specification, and also defines RoCE.",
+   ["The IEEE standardises Ethernet (802.3), not InfiniBand.","","NVIDIA builds InfiniBand products, but the specification belongs to the IBTA.","The IETF defines internet protocols such as TCP/IP, not InfiniBand."],"#infiniband","AI Infrastructure · networking protocols and key concepts"],
+  ["What does RDMA allow a network adapter to do?","Recall",
+   ["Run TCP/IP faster on the CPU","Speed up the remote server's CPU","Read or write memory on a remote system without interrupting that system's CPU","Compress data before it leaves the server"],2,"RDMA extends DMA across the network: the adapter accesses remote memory without disturbing the remote CPU.",
+   ["RDMA bypasses the TCP/IP stack rather than running it faster.","RDMA does not speed up the CPU; it keeps the CPU out of the data path.","","Compression is not what RDMA does."],"#rdma","AI Infrastructure · networking protocols and key concepts"],
+  ["A training cluster's CPUs are busy copying buffers and running TCP/IP code while GPUs wait for data from other nodes. Which change addresses the cause MOST directly?","Scenario",
+   ["Use RDMA-capable adapters (InfiniBand HCAs or RoCE) so data moves with hardware offload","Add more CPU cores to each server","Add more system memory to each server","Move to faster local SSDs"],0,"RDMA offloads transport work to the adapter and bypasses the OS and TCP/IP stack, so the CPUs stop copying data.",
+   ["","More cores spend more silicon on the same wasted work; they do not remove the copies.","More memory does not reduce copying or protocol processing.","Local storage speed is not the bottleneck described; the network data path is."],"#rdma","AI Infrastructure · networking requirements for AI workloads"],
+  ["A company's data center uses only Ethernet switches. It wants RDMA for AI and storage traffic without building a separate InfiniBand fabric. What should it use?","Scenario",
+   ["Replace every switch with InfiniBand switches","NVLink between servers","Plain TCP/IP sockets over faster Ethernet","RoCE (RDMA over Converged Ethernet)"],3,"RoCE carries RDMA over Ethernet networks, so the existing fabric can carry RDMA traffic.",
+   ["That would work, but it is exactly the separate InfiniBand fabric the company wants to avoid.","NVLink connects GPUs inside a server or rack, not servers across a data center network.","TCP/IP sockets still go through the kernel and CPU; that is not RDMA.",""],"#roce","AI Infrastructure · high-speed network options and use cases"],
+  ["RDMA traffic between storage servers must pass through an IP router to reach GPU servers in another subnet. Which option supports this?","Scenario",
+   ["RoCEv1","RoCEv2","GPUDirect Peer to Peer","DMA"],1,"RoCEv2 wraps RDMA in UDP/IP, so IP routers can forward it across Layer 3 boundaries.",
+   ["RoCEv1 uses a dedicated EtherType and stays inside one Layer 2 network.","","GPUDirect Peer to Peer is GPU-to-GPU inside one server, not a network protocol.","DMA is local to one server; it does not travel over a network at all."],"#roce","AI Infrastructure · networking protocols and key concepts"],
+  ["In multi-node training, profiling shows incoming data is copied into system memory and then copied again into GPU memory. Which NVIDIA technology removes that extra hop?","Scenario",
+   ["GPUDirect RDMA","GPUDirect Storage","NVLink","RoCEv1"],0,"GPUDirect RDMA gives a direct path between the network adapter and GPU memory, skipping system memory.",
+   ["","GPUDirect Storage is for storage ↔ GPU memory, not network traffic from other nodes.","NVLink connects GPUs inside a server; it does not change how network data reaches the GPU.","RoCEv1 is a way to carry RDMA over Ethernet; it does not by itself deliver data into GPU memory."],"#gpudirect","Essential AI Knowledge · purpose of NVIDIA solutions"],
+  ["Put the regular (pre-GPUDirect) receive flow in order.","Order",
+   ["CPU handles packets → HCA receives → copy to GPU memory → copy to system memory","HCA receives → copy to GPU memory → CPU handles packets → copy to system memory","HCA receives → copy to system memory over PCIe → CPU handles packets → copy to GPU memory over PCIe","Copy to system memory → HCA receives → copy to GPU memory → CPU handles packets"],2,"The HCA receives the packets, sends them over PCIe into system memory, the CPU handles them, then they are copied again over PCIe to GPU memory.",
+   ["The CPU cannot handle packets before the adapter has received them.","Going straight to GPU memory is the GPUDirect flow, and the order of the rest is wrong.","","Nothing can be copied before the HCA has received it."],"#gpudirect","AI Infrastructure · cluster components and considerations"],
+  ["A network link is rated at 800 Gb/s. Roughly how much data can it move per second, in gigabytes?","Trap",
+   ["8 GB/s","800 GB/s","6,400 GB/s","100 GB/s"],3,"Network speeds are in bits. 800 gigabits ÷ 8 bits per byte = 100 gigabytes per second.",
+   ["8 GB/s divides by 100 instead of 8.","800 GB/s confuses gigabits with gigabytes.","6,400 GB/s multiplies by 8 instead of dividing.",""],"#infiniband","AI Infrastructure · networking requirements for AI workloads"],
+  ["Which statement about RoCE is correct?","Trap",
+   ["It needs InfiniBand switches to run","It carries InfiniBand RDMA transport inside Ethernet packets and is an IBTA standard","It is an NVIDIA-proprietary protocol","It is open-source software that replaces TCP/IP on every server"],1,"RoCE puts InfiniBand's RDMA transport into Ethernet (and, for v2, UDP/IP) packets, and it is defined by the IBTA.",
+   ["RoCE runs on Ethernet switches; that is its whole point.","","RoCE is an open IBTA standard, not proprietary to NVIDIA.","RoCE is an open standard, not open-source software, and it does not replace TCP/IP for all traffic."],"#roce","AI Infrastructure · networking protocols and key concepts"],
+  ["According to the course, how does InfiniBand's design goal differ from Ethernet's?","Recall",
+   ["InfiniBand has one focus, the highest-performance data center interconnect; Ethernet serves a broad range from home networks to data centers","InfiniBand is designed for home and office LANs; Ethernet only for supercomputers","InfiniBand favours backward compatibility over speed; Ethernet favours speed","They have the same goals and differ only in cable type"],0,"The course contrasts Ethernet's breadth (home, corporate LAN, data center) with InfiniBand's single focus on top performance.",
+   ["","This reverses the two: Ethernet is the LAN technology.","Backward compatibility is Ethernet's strength; InfiniBand's focus is performance.","They have very different design goals, not just different cables."],"#ethernet","AI Infrastructure · high-speed network options and use cases"],
+["A bank plans a 16-server on-premises AI cluster for fine-tuning and RAG inference. Its network team runs only Ethernet and must keep its existing monitoring and change tools. Which scale-out fabric is the MOST appropriate?","Scenario",
+   ["Quantum-X800 InfiniBand, because it is the fastest fabric","NVIDIA Spectrum-X Ethernet","Off-the-shelf Ethernet with plain TCP/IP","NVLink between the 16 servers"],1,"Spectrum-X gives AI-class Ethernet that fits the team's skills and tools, and NVIDIA's Enterprise Reference Architectures for this size use it. At 16 servers InfiniBand's extra edge would hardly show.",
+   ["It would work, but at 16 servers its extra edge hardly shows and the team would need new skills and tools, so it is not the BEST fit.","","Ordinary Ethernet lacks the adaptive routing, congestion control and isolation tuned for AI; NVIDIA does not recommend it for AI scale-out.","NVLink is scale-up inside a server or rack, not a network between 16 servers."],"#ibvsx","AI Infrastructure · high-speed network options and use cases"],
+  ["A product sheet says NVIDIA Spectrum-X delivers “1.6x better AI networking performance”. What is that figure compared against?","Trap",
+   ["NVIDIA Quantum InfiniBand","Off-the-shelf Ethernet","NVLink","The previous Spectrum-X generation"],1,"NVIDIA's 1.6x compares Spectrum-X with off-the-shelf (ordinary) Ethernet.",
+   ["NVIDIA publishes no single Spectrum-X vs InfiniBand ratio; this is the classic misreading.","","NVLink is a scale-up GPU interconnect, a different layer entirely.","The figure compares AI-built Ethernet with ordinary Ethernet, not one generation with the next."],"#ibvsx","Essential AI Knowledge · purpose of NVIDIA solutions"],
+  ["A national lab runs MPI weather simulations and AI training on a 2,000-server cluster. Jobs are very sensitive to latency, and the HPC team already runs InfiniBand. Which scale-out fabric is the BEST fit?","Scenario",
+   ["NVIDIA Quantum InfiniBand","Spectrum-XGS Ethernet","NVIDIA BlueField DPUs","Off-the-shelf Ethernet with RoCEv2"],0,"Latency-sensitive MPI work and reduction-heavy training gain most from InfiniBand's steady low latency and SHARP In-Network Computing, and the team already has the skills.",
+   ["","Spectrum-XGS joins separate data centers (scale-across); it is not the fabric inside one cluster.","A DPU offloads infrastructure services inside a server; it is not a scale-out fabric.","Ordinary RoCE on off-the-shelf Ethernet suffers flow collisions and drops at scale; it is the weakest option for this workload."],"#ibvsx","AI Infrastructure · high-speed network options and use cases"]
+];
+let Q=Q0.map(q=>({q:q[0],t:q[1],o:q[2].map((x,j)=>({x,j})),a:q[3],r:q[4],w:q[5],s:q[6],obj:q[7]}));
+let answered=0,right=0;
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+const render=()=>{answered=0;right=0;$('#quizBox').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.t)} · ${esc(q.obj)}</div>${q.o.map((o,k)=>`<button class="opt" data-q="${i}" data-k="${k}">${String.fromCharCode(65+k)}. ${esc(o.x)}</button>`).join('')}<div class="ans"></div></div>`).join('');upd()};
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,k=+b.dataset.k,q=Q[i],box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=q.o[k].j===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,m)=>{if(q.o[m].j===q.a)x.classList.add('right');else if(m===k)x.classList.add('wrong')});
+  const wl=q.o.map((o,m)=>o.j===q.a?'':`<li><b>${String.fromCharCode(65+m)}</b> is wrong: ${esc(q.w[o.j])}</li>`).join('');
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q.r)}<ul>${wl}</ul><a href="${q.s}">Review the section →</a>`;upd()});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',render);
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q.slice()).map(q=>({...q,o:shuf(q.o.slice())}));render()});
+render();
+
+/* ---------- glossary ---------- */
+const GL=[
+  ["Bandwidth / throughput","How much data a link moves per second, e.g. 800 Gb/s.","Industry concept","#infiniband"],
+  ["Bit vs byte (Gb vs GB)","Network speeds use bits (b); file sizes use bytes (B). 8 bits = 1 byte, so 800 Gb/s ≈ 100 GB/s.","Industry concept","#infiniband"],
+  ["BTH (base transport header)","The InfiniBand transport header that carries RDMA's instructions; RoCE keeps it inside Ethernet packets.","Standard-protocol","#roce"],
+  ["ConnectX","NVIDIA's line of network adapters (HCAs/NICs and SuperNICs) for InfiniBand and Ethernet; formerly Mellanox ConnectX. Latest: ConnectX-8 SuperNIC, up to 800 Gb/s.","NVIDIA product","#naming"],
+  ["CPU offload","Moving work such as data copying or protocol processing from the CPU to dedicated hardware like an HCA.","Industry concept","#rdma"],
+  ["DMA (direct memory access)","A device reads or writes the server's own memory directly, without the CPU doing the copy.","Industry concept","#rdma"],
+  ["ECN (explicit congestion notification)","A way for switches to signal congestion instead of dropping packets; recommended for routed RoCEv2.","Standard-protocol","#roce"],
+  ["Ethernet","The IEEE-standardised (802.3) networking technology for LANs and data centers; backward compatible, from 10 Mb/s to 800 Gb/s.","Standard-protocol","#ethernet"],
+  ["Fat tree","A multi-tier switch layout (leaf and spine) with many equal paths between servers, used for InfiniBand and AI fabrics.","Industry concept","#ethernet"],
+  ["GPUDirect","NVIDIA family of technologies (part of Magnum IO) that let network adapters and storage access GPU memory directly. Video spelling: “GPU Direct”.","NVIDIA product","#gpudirect"],
+  ["GPUDirect Peer to Peer","GPUDirect variant for direct GPU-to-GPU transfers inside one server.","NVIDIA product","#gpudirect"],
+  ["GPUDirect RDMA","Direct peer-to-peer data path between GPU memory and an NVIDIA network adapter, skipping system memory.","NVIDIA product","#gpudirect"],
+  ["GPUDirect Storage","GPUDirect variant for a direct path between storage and GPU memory.","NVIDIA product","#gpudirect"],
+  ["GRH (global route header)","An optional InfiniBand header used for routing; RoCEv1 keeps it, RoCEv2 replaces it with an IP header.","Standard-protocol","#roce"],
+  ["HCA (host channel adapter)","The InfiniBand network adapter in a server; it does RDMA and hardware offload. NVIDIA's are ConnectX cards.","Hardware","#rdma"],
+  ["HPC (high-performance computing)","Using large parallel clusters for scientific simulations and models; a traditional InfiniBand stronghold.","Industry concept","#infiniband"],
+  ["IBTA (InfiniBand Trade Association)","The industry group that maintains the InfiniBand specification and defines RoCE.","Standard-protocol","#infiniband"],
+  ["IEEE","The standards body that standardised Ethernet (the 802.3 family).","Standard-protocol","#ethernet"],
+  ["In-Network Computing","Doing computation, such as AllReduce, inside the network switches; NVIDIA's SHARP on Quantum InfiniBand.","Industry concept","#infiniband"],
+  ["InfiniBand","An IBTA-specified interconnect for compute and storage, built for high throughput, low latency and low CPU overhead.","Standard-protocol","#infiniband"],
+  ["Interconnect","The links and switches that join compute systems to each other and to storage.","Industry concept","#infiniband"],
+  ["LAN (local area network)","A network within one site, such as a home, office or data center; Ethernet's home ground.","Industry concept","#ethernet"],
+  ["Latency","How long one message takes to arrive; different from bandwidth.","Industry concept","#infiniband"],
+  ["Layer 2 / Layer 3","Layer 2 = switching within one network segment (Ethernet); Layer 3 = routing between networks (IP).","Industry concept","#roce"],
+  ["Lossless Ethernet","Ethernet configured not to drop packets under congestion (using PFC, ECN), which RoCE relies on.","Industry concept","#roce"],
+  ["Magnum IO","NVIDIA's IO subsystem for accelerated data centers; GPUDirect is part of it.","NVIDIA product","#gpudirect"],
+  ["NIC (network interface card)","A server's network adapter. In InfiniBand it is called an HCA.","Hardware","#rdma"],
+  ["NVLink","NVIDIA's high-speed GPU-to-GPU interconnect inside a server or rack (scale-up).","NVIDIA product","#choose"],
+  ["OS bypass / kernel bypass","Moving data without passing through the operating system kernel and its TCP/IP stack.","Industry concept","#rdma"],
+  ["PCIe (PCI Express)","The server bus that connects adapters and GPUs to the CPU and memory; GPUDirect RDMA cuts trips across it.","Hardware","#gpudirect"],
+  ["PFC (priority flow control)","An Ethernet mechanism that pauses traffic per priority to avoid drops; required for RoCEv1.","Standard-protocol","#roce"],
+  ["Quantum InfiniBand","NVIDIA's InfiniBand switch and platform family; latest generation Quantum-X800 at 800 Gb/s.","NVIDIA product","#choose"],
+  ["RDMA (remote direct memory access)","Accessing memory on a remote system without interrupting that system's CPU.","Standard-protocol","#rdma"],
+  ["RoCE (RDMA over Converged Ethernet)","An IBTA open standard that carries InfiniBand RDMA transport over Ethernet networks.","Standard-protocol","#roce"],
+  ["RoCEv1","RoCE inside Ethernet frames with a dedicated EtherType; stays in one Layer 2 network.","Standard-protocol","#roce"],
+  ["RoCEv2","RoCE wrapped in UDP/IP (UDP port 4791), so it can be routed across Layer 3.","Standard-protocol","#roce"],
+  ["Scale-out / scale-up","Scale-out = adding servers joined by a network (InfiniBand, Ethernet). Scale-up = more GPUs joined inside a server or rack (NVLink).","Industry concept","#choose"],
+  ["SHARP","Scalable Hierarchical Aggregation and Reduction Protocol: NVIDIA's In-Network Computing that offloads collective operations to InfiniBand switches.","NVIDIA product","#infiniband"],
+  ["Smart interrupt","A summarised notification from an adapter to the CPU, instead of one interrupt per packet.","Industry concept","#gpudirect"],
+  ["Spectrum-X Ethernet","NVIDIA's AI-optimised, standards-based Ethernet platform using lossless RoCE and SuperNICs.","NVIDIA product","#choose"],
+  ["SuperNIC","NVIDIA's name for high-speed AI network adapters (ConnectX-8, BlueField-3 based) used with Spectrum-X and Quantum.","Hardware","#choose"],
+  ["Switch","A network device that forwards traffic between servers and storage in a fabric.","Hardware","#infiniband"],
+  ["System memory","The server's main RAM, attached to the CPU; the regular flow stages network data here before the GPU.","Hardware","#gpudirect"],
+  ["TCP/IP","The standard internet protocol stack, usually run in software by the CPU and OS kernel.","Standard-protocol","#rdma"],
+  ["TOP500","The twice-yearly list of the world's 500 most powerful supercomputers.","Industry concept","#infiniband"],
+  ["UDP (User Datagram Protocol)","A simple, flexible transport protocol; RoCEv2 uses it to wrap RDMA so it can travel over IP networks.","Standard-protocol","#roce"],
+  ["Adaptive routing","Switches send each packet or flow down the least-busy path instead of a fixed one; used by both Quantum InfiniBand and Spectrum-X.","Industry concept","#ibvsx"],
+  ["AllReduce / collective operation","A step where many GPUs combine (for example, add up) their results and all receive the answer; training waits for it to finish.","Industry concept","#ibvsx"],
+  ["Credit-based flow control","InfiniBand's way of never dropping packets: a sender only sends as much as the receiver has said it has room for.","Standard-protocol","#ibvsx"],
+  ["Direct Data Placement (DDP)","A SuperNIC feature that writes packets arriving out of order straight to the right place in memory, so Spectrum-X can spread packets across paths.","NVIDIA product","#ibvsx"],
+  ["ECMP (equal-cost multi-path)","Ordinary Ethernet's way to share traffic over equal paths with a fixed hash, blind to congestion; big AI flows can collide on one path.","Standard-protocol","#ibvsx"],
+  ["Effective bandwidth","The share of a link's rated speed that applications really get under load, e.g. 95% vs about 60%.","Industry concept","#ibvsx"],
+  ["Elephant flow","A very large, long-lived data flow, typical of AI training traffic.","Industry concept","#ibvsx"],
+  ["Noisy neighbour","Another job or tenant whose traffic slows yours down on a shared network.","Industry concept","#ibvsx"],
+  ["Off-the-shelf (OTS) Ethernet","Ordinary data center Ethernet not tuned for AI; the baseline for NVIDIA's 1.6x Spectrum-X figure.","Industry concept","#ibvsx"],
+  ["P_Key (Partition Key)","A 16-bit InfiniBand key enforced in hardware; only ports in the same partition can talk, which isolates tenants.","Standard-protocol","#ibvsx"],
+  ["Performance isolation","Keeping one job's or tenant's traffic from slowing others down; a feature of Spectrum-X and Quantum InfiniBand.","Industry concept","#ibvsx"],
+  ["SONiC / Cumulus Linux","Network operating systems for Ethernet switches; Spectrum-X supports both (SONiC is open source).","Industry concept","#ibvsx"],
+  ["Spectrum-XGS Ethernet","NVIDIA's scale-across Ethernet for joining several data centers into one AI factory.","NVIDIA product","#ibvsx"],
+  ["Subnet Manager (SM)","The InfiniBand software that discovers the fabric, plans routes and enforces partitions and keys.","Standard-protocol","#ibvsx"],
+  ["Tail latency (P99)","The delay of the slowest 1% of messages; synchronized AI training is held back by it.","Industry concept","#ibvsx"],
+  ["Telemetry-based congestion control","Switches measure queues in real time and tell senders to slow down before buffers overflow; used by Quantum InfiniBand and Spectrum-X.","Industry concept","#ibvsx"],
+  ["UFM (Unified Fabric Manager)","NVIDIA's management, telemetry and security platform for InfiniBand fabrics.","NVIDIA product","#ibvsx"],
+  ["Zero-copy","Moving data without the CPU copying it between buffers, as RDMA does.","Industry concept","#rdma"]
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const drawGl=f=>{const s=f.trim().toLowerCase();const rows=GL.filter(g=>!s||(g[0]+' '+g[1]).toLowerCase().includes(s));
+  $('#gl').innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">see section</a></dd>`).join('');
+  $('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>drawGl(e.target.value));drawGl('');
+
+/* ---------- sources ---------- */
+const SRC=[
+  ["NVIDIA Quantum-X800 InfiniBand platform","https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/"],
+  ["NVIDIA Quantum InfiniBand switches","https://www.nvidia.com/en-us/networking/infiniband-switching/"],
+  ["Accelerating the TOP500 supercomputers (June 2026 interconnect view)","https://resources.nvidia.com/en-us-accelerated-networking-resource-library/top500-interconnect"],
+  ["Advancing performance with NVIDIA SHARP In-Network Computing","https://developer.nvidia.com/blog/advancing-performance-with-nvidia-sharp-in-network-computing/"],
+  ["DGX SuperPOD with DGX B300 and Quantum-X800 reference architecture (fat tree)","https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-b300-xdr/latest/_downloads/f2d6423ee942e3f144511f5df58e3080/RA11339001-DSPB300-XDR-ReferenceArch.pdf"],
+  ["What is RDMA and RoCE (NVIDIA blog)","https://blogs.nvidia.com/blog/what-is-rdma/"],
+  ["RDMA over Converged Ethernet: RoCEv1 and RoCEv2 (DOCA docs)","https://docs.nvidia.com/doca/sdk/rdma+over+converged+ethernet/index.html"],
+  ["RoCE defined and specified by the IBTA (RDMA-aware programming guide)","https://docs.nvidia.com/networking/display/rdmaawareprogrammingv17/rdma+over+converged+ethernet+(roce)"],
+  ["RoCE as an open standard (OCI and ConnectX blog)","https://developer.nvidia.com/blog/oci-accelerates-hpc-ai-and-database-using-roce-and-nvidia-connectx/"],
+  ["RoCE, PFC and ECN (Cumulus Linux docs)","https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Network-Solutions/RDMA-over-Converged-Ethernet-RoCE/"],
+  ["NVIDIA GPUDirect family","https://developer.nvidia.com/gpudirect"],
+  ["GPUDirect RDMA documentation (CUDA)","https://docs.nvidia.com/cuda/gpudirect-rdma/"],
+  ["NVIDIA GPUDirect RDMA user manual (ConnectX, RoCE)","https://networking-docs.nvidia.com/gpudirectrdma/"],
+  ["NVIDIA ConnectX-8 SuperNIC datasheet","https://resources.nvidia.com/en-us-accelerated-networking-resource-library/connectx-datasheet-c"],
+  ["NVIDIA announces Quantum-X800 InfiniBand and Spectrum-X800 Ethernet","https://nvidianews.nvidia.com/news/networking-switches-gpu-computing-ai"],
+  ["NVIDIA Spectrum-X Ethernet platform","https://www.nvidia.com/en-us/networking/spectrumx/"],
+  ["Spectrum-X and lossless RoCE for east-west traffic (Network Operator docs)","https://docs.nvidia.com/networking/display/kubernetes2640/spectrum-x/spectrum-x.html"],
+  ["Gearing up for the gigawatt data center age (IBTA conformance, SuperNICs)","https://blogs.nvidia.com/blog/networking-matters-more-than-ever/"],
+  ["NVIDIA networking overview (scale-up, scale-out, scale-across)","https://www.nvidia.com/en-us/networking/"],
+["Spectrum-X Ethernet platform datasheet (1.6x vs off-the-shelf Ethernet)","https://resources.nvidia.com/en-us-networking-ai/networking-ethernet-1"],
+  ["Giga-scale AI and the Ethernet evolution: Spectrum-X control loops and test results","https://developer.nvidia.com/blog/giga-scale-ai-ethernet-evolution-spectrum-x-ethernet-rewrites-rules/"],
+  ["InfiniBand or Ethernet for AI: decision factors (NVIDIA Perspectives)","https://perspectives.nvidia.com/networking/faq/i-keep-hearing-both-infiniband-and-ethernet-are-valid-for-ai-now-and-i-need-to-make-the-call-for-our-13283c/"],
+  ["NVIDIA Ethernet networking accelerates xAI Colossus (95% vs 60% throughput)","https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus"],
+  ["Spectrum-X Ethernet switches speed up networks for Meta and Oracle","https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Spectrum-X-Ethernet-Switches-Speed-Up-Networks-for-Meta-and-Oracle/default.aspx"],
+  ["Microsoft Azure GB300 NVL72 cluster for OpenAI on Quantum-X800 InfiniBand","https://blogs.nvidia.com/blog/microsoft-azure-worlds-first-gb300-nvl72-supercomputing-cluster-openai/"],
+  ["NVIDIA and partners build America's AI infrastructure (Los Alamos on Quantum-X800)","https://nvidianews.nvidia.com/news/nvidia-partners-ai-infrastructure-america"],
+  ["NVIDIA blog, supercomputing (Berkeley Lab Doudna on Quantum-X800)","https://blogs.nvidia.com/blog/tag/supercomputing/feed/"],
+  ["Quantum-X800 InfiniBand solution overview (SHARP v4, MPI tag matching)","https://resources.nvidia.com/en-us-accelerated-networking-resource-library/solution-overview-gt"],
+  ["InfiniBand FAQ: credit-based flow control and the Subnet Manager","https://network.nvidia.com/pdf/whitepapers/InfiniBandFAQ_FQ_100.pdf"],
+  ["One-click multi-tenant security with Quantum InfiniBand (P_Keys, UFM)","https://developer.nvidia.com/blog/one-click-multi-tenant-security-with-nvidia-quantum-infiniband/"],
+  ["BlueField SuperNIC overview (RoCE adaptive routing, Direct Data Placement)","https://networking-docs.nvidia.com/bluefieldbmc/2410ltsu1/overview"],
+  ["Accelerating AI storage by up to 48% with Spectrum-X","https://developer.nvidia.com/blog/accelerating-ai-storage-by-up-to-48-with-nvidia-spectrum-x-networking-platform-and-partners/"],
+  ["NVIDIA Enterprise Reference Architectures (Spectrum-X, 4 to 32 nodes)","https://docs.nvidia.com/enterprise-reference-architectures/index.html"],
+  ["DGX SuperPOD with GB300 reference architecture (InfiniBand + Spectrum Ethernet)","https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf"]
+];
+$('#srcList').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a> <span class="small">· ${esc(new URL(s[1]).hostname)}</span></li>`).join('');
+
+/* ---------- label stacked table cells for phones ---------- */
+$$('table.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(th=>th.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+
+/* ---------- nav ---------- */
+const secs=$$('section[data-nav]');
+const groups={infiniband:'The course',choose:'Beyond the video',naming:'Name check',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+<script>
+/* ---------- InfiniBand vs Spectrum-X deep dive ---------- */
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ECMP vs adaptive routing */
+const AR={
+  ecmp:{lanes:[[[0,1],'hotr','2 flows share it: each gets 50%'],[[],'idle','idle'],[[2,3],'hotr','2 flows share it: each gets 50%'],[[],'idle','idle']],
+    stats:[['Paths in use','2 of 4','b'],['Speed of each flow','About 50%','b'],['Training step','Waits for the slowest flow: about 2x longer','b']],
+    note:'The fixed hash happened to put two elephant flows on path 1 and two on path 3, while paths 2 and 4 sit idle. Every flow crawls at half speed, and because a collective step waits for its slowest flow, the whole job slows down. NVIDIA measured some GPU pairs dropping to 25 Gb/s on traditional Ethernet in this kind of test.'},
+  ar:{lanes:[[[0,1,2,3],'','balanced, about full'],[[1,2,3,0],'','balanced, about full'],[[2,3,0,1],'','balanced, about full'],[[3,0,1,2],'','balanced, about full']],
+    stats:[['Paths in use','4 of 4','g'],['Speed of each flow','Near line rate (Spectrum-X: 98% in NVIDIA tests)','g'],['Training step','Not held back by the network','g']],
+    note:'Adaptive routing sends packets down whichever path is least busy right now, so all four paths share the load. In Spectrum-X the switch sprays packets per packet and the SuperNIC puts them back in order with Direct Data Placement. Quantum InfiniBand switches also do adaptive routing. Simplified picture: real fabrics have many more paths.'}
+};
+const drawAr=m=>{const d=AR[m];$$('#arSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#arLanes').innerHTML=d.lanes.map((l,i)=>`<div class="lane"><b>Path ${i+1}</b><div class="pipe ${l[1]}">${l[0].length?l[0].map(f=>`<span class="f${f}">F${f+1}</span>`).join(''):'<span style="color:var(--mute);background:none">empty</span>'}</div><div class="ld" style="color:${l[1]==='hotr'?'var(--r)':l[1]==='idle'?'var(--mute)':'var(--gt)'}">${esc(l[2])}</div></div>`).join('');
+  $('#arStats').innerHTML=d.stats.map(s=>`<div class="stat"><div class="k">${esc(s[0])}</div><div class="v ${s[2]}" style="font-size:18px">${esc(s[1])}</div></div>`).join('');
+  $('#arNote').textContent=d.note};
+$('#arSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawAr(b.dataset.m)});
+drawAr('ecmp');
+
+/* performance bars */
+const bars=(id,rows,max)=>{$(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]}" style="width:${Math.max(3,r[1]/max*100)}%"></i></div><div class="v">${esc(r[3])}</div>`).join('')};
+bars('#pfThr',[["Standard Ethernet",60,"a","about 60%"],["Spectrum-X",95,"b","95%"]],100);
+bars('#pfLat',[["Traditional Ethernet",22,"a","up to 22 µs"],["Spectrum-X",9,"b","8–9 µs"]],22);
+bars('#pfStep',[["Traditional, alone",735,"a","735 ms"],["Traditional + noisy job",1180,"a","1.18 s (1.6x slower)"],["Spectrum-X, alone",668,"b","668 ms"],["Spectrum-X + noisy job",668,"b","668 ms (no change)"]],1180);
+$('#pfStats').innerHTML=[["Recovery after a link flaps","Traditional about 1.08 s → Spectrum-X 2.68 ms (about 400x faster)"],["10% of fabric links fail","Traditional can lose 50% or more bandwidth; Spectrum-X loses about 11%"],["Headline vs off-the-shelf Ethernet","1.6x better AI networking performance"]].map(s=>`<div class="stat"><div class="k">${esc(s[0])}</div><div class="v b" style="font-size:16px;line-height:1.35">${esc(s[1])}</div></div>`).join('');
+
+/* where InfiniBand pulls ahead */
+const GAP=[
+  ["HPC simulations using MPI (weather, physics, molecular dynamics)",5,"Many small, latency-sensitive messages plus MPI offloads: InfiniBand's home ground."],
+  ["Frontier-scale synchronous training (tens of thousands of GPUs)",4,"SHARP doubles reduction bandwidth and steady latency keeps every step tight. Spectrum-X is still proven here (xAI)."],
+  ["Large training jobs (hundreds to a few thousand GPUs)",3,"Both fabrics do well; skills, tooling and cost usually decide."],
+  ["Multi-tenant GPU cloud with many mid-size jobs",2,"Both isolate tenants. Ethernet cloud tooling usually tips it to Spectrum-X."],
+  ["Fine-tuning and post-training on 4 to 32 servers",1,"The network is rarely the bottleneck at this size. NVIDIA's enterprise designs use Spectrum-X."],
+  ["Inference serving, RAG and agents",1,"Mostly north-south and storage traffic; a converged Ethernet fabric fits."],
+  ["Storage and data-loading traffic",1,"Both carry GPUDirect Storage. Spectrum-X lets storage share the Ethernet world (up to 48% faster reads than standard RoCE)."]
+];
+$('#gapChart').innerHTML=`<div class="hd">Workload</div><div class="hd">InfiniBand's extra edge</div><div class="hd">Why</div>`+GAP.map(g=>`<div class="rowline"></div><div>${esc(g[0])}</div><div class="dots" role="img" aria-label="${g[1]} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=g[1]?'on':''}"></i>`).join('')}</div><div class="nt">${esc(g[2])}</div>`).join('');
+
+/* decision helper: [question, default index, [[option, ib points, sx points, reason]]] */
+const HQ=[
+  ["Main workload",2,[["HPC simulations plus AI (MPI codes)",3,0,"MPI simulations are latency-bound and gain from InfiniBand's In-Network Computing and HPC track record."],["Frontier-scale training, one huge job",2,0,"Huge synchronized jobs gain most from SHARP reductions and lossless-by-design links."],["Mixed training, fine-tuning and inference",0,1,"A mixed workload rarely needs InfiniBand's extra edge; flexibility matters more."],["Mostly inference, RAG and agents",0,2,"Inference traffic is mostly north-south and storage; a converged Ethernet fabric fits."]]],
+  ["Who uses the cluster",1,[["One team or one company",1,0,"A single owner can run a dedicated fabric tuned for one purpose."],["Many internal teams sharing GPUs",0,0,""],["Outside paying tenants (GPU cloud)",0,2,"Selling capacity to outside tenants fits Spectrum-X performance isolation and familiar cloud network tools (InfiniBand can do it too, with P_Key partitions)."]]],
+  ["Network team skills",2,[["HPC / InfiniBand experience in-house",2,0,"The team can already run a Subnet Manager and UFM, so InfiniBand carries no skills penalty."],["Strong Ethernet team, no InfiniBand experience",0,3,"Running a fabric your team doesn't know is the biggest hidden cost; Spectrum-X uses Ethernet skills."],["Small team, will hire or use a partner",0,1,"A small team benefits from the tools most network engineers already know."]]],
+  ["Existing tools and processes",1,[["Must reuse Ethernet automation, monitoring and security processes",0,2,"Spectrum-X runs Cumulus Linux or SONiC and fits existing Ethernet operations."],["Greenfield: new tools are fine",0,0,""]]],
+  ["Cluster size",1,[["Small: 4 to 32 servers",0,1,"At 4 to 32 servers, NVIDIA's Enterprise Reference Architectures use Spectrum-X."],["Medium: hundreds of servers",0,0,""],["Very large: thousands of servers or more",0,0,"Both fabrics are proven at this scale (Azure on InfiniBand, xAI on Spectrum-X); size alone doesn't decide."]]],
+  ["Storage and user traffic",1,[["Want one converged Ethernet world",0,1,"One Ethernet world can carry compute, storage and user traffic."],["A separate compute fabric is fine",0,0,""]]],
+  ["Sites",0,[["One data center",0,0,""],["Must span several data centers",0,2,"Joining data centers into one AI factory uses Spectrum-XGS Ethernet (scale-across)."]]],
+  ["Top priority",1,[["Lowest, steadiest latency and in-network reductions",2,0,"Lowest steady latency and in-network reductions are InfiniBand's strongest cards."],["Fastest time to production with today's team",0,1,"Familiar Ethernet operations shorten time to production for most IT teams."],["Open, standards-based operations and switch software choice",0,1,"Spectrum-X is standards-based Ethernet with Cumulus Linux or open-source SONiC."]]]
+];
+$('#helper').innerHTML=HQ.map((q,i)=>`<div><label for="h${i}">${i+1}. ${esc(q[0])}</label><select id="h${i}">${q[2].map((o,k)=>`<option value="${k}"${k===q[1]?' selected':''}>${esc(o[0])}</option>`).join('')}</select></div>`).join('');
+const calcH=()=>{let ib=0,sx=0;const why=[];
+  HQ.forEach((q,i)=>{const o=q[2][+$('#h'+i).value];ib+=o[1];sx+=o[2];if(o[3])why.push([o[1]>o[2]?'ib':o[2]>o[1]?'sx':'',o[3]])});
+  const d=sx-ib;$('#needle').style.left=(50+Math.max(-10,Math.min(10,d))*4.5)+'%';
+  const v=d>=3?['Leans Spectrum-X Ethernet','var(--b)']:d<=-3?['Leans Quantum InfiniBand','var(--gt)']:['Close call: both fit. Decide on total cost, skills and a benchmark of the customer’s own workload.','var(--ink)'];
+  $('#hVerdict').textContent=`${v[0]} (InfiniBand ${ib} · Spectrum-X ${sx})`;$('#hVerdict').style.color=v[1];
+  $('#hWhy').innerHTML=why.map(w=>`<li>${w[0]?`<span class="pill ${w[0]}">${w[0]==='ib'?'IB':'SX'}</span> `:''}${esc(w[1])}</li>`).join('')||'<li>No strong requirement either way yet.</li>'};
+$('#helper').addEventListener('change',calcH);calcH();
+
+/* case studies */
+const CASES=[
+  {tab:"Research HPC centre",t:"National research supercomputer",who:"A national research centre serving universities: climate, materials and drug-discovery teams.",
+   req:["About 2,000 GPU servers, one operator","MPI simulations (weather, molecular dynamics) plus AI training on the same machine","Jobs are very sensitive to latency and jitter","In-house HPC team already runs an InfiniBand cluster","An Ethernet network already exists for storage and logins"],
+   p:"ib",pt:"Quantum-X800 InfiniBand",
+   why:["MPI codes send many small, latency-sensitive messages; InfiniBand's low, steady latency and MPI offloads help directly.","SHARP In-Network Computing speeds up the reductions that both MPI and AI training use.","The team already has InfiniBand and UFM skills, so there is no operations penalty.","The existing Ethernet keeps doing storage and logins: the usual split."],
+   perf:"Expect the clearest InfiniBand advantage of any case here, because the workload is latency-bound and reduction-heavy.",
+   flip:"If the team were Ethernet-only and the work were mostly AI inference, Spectrum-X would become the better fit.",
+   real:"Real-world echo: Los Alamos (Mission, Vision) and Berkeley Lab (Doudna) chose Vera Rubin with Quantum-X800 InfiniBand."},
+  {tab:"Frontier model lab",t:"Dedicated frontier-model training cluster",who:"An AI lab training its own frontier model.",
+   req:["Tens of thousands of Blackwell Ultra GPUs in GB300 NVL72 racks","One giant synchronous training job for months; step time is the business metric","Greenfield site, no legacy network to integrate","Will hire a dedicated fabric team"],
+   p:"ib",pt:"Quantum-X800 InfiniBand (plus Ethernet for storage and management)",
+   why:["Every step waits for the slowest AllReduce; SHARP doubles reduction bandwidth and keeps steps tight.","Lossless-by-design links and fast self-healing reduce stalls in a months-long job.","Greenfield plus a dedicated team removes the usual InfiniBand objection (skills and tools).","NVIDIA positions InfiniBand for dedicated, maximum-performance training superclusters."],
+   perf:"Expect a modest but real step-time edge over Spectrum-X for reduction-heavy jobs; over off-the-shelf Ethernet the gap is large.",
+   flip:"If the lab's network engineers are Ethernet veterans and build speed matters most, Spectrum-X is proven at this scale (see xAI).",
+   real:"Real-world echo: Microsoft Azure's GB300 NVL72 cluster for OpenAI runs on Quantum-X800 InfiniBand."},
+  {tab:"GPU cloud provider",t:"Regional GPU cloud selling to many customers",who:"A cloud provider renting GPU capacity to many outside tenants.",
+   req:["Hundreds of HGX servers, rented in slices from 8 to 512 GPUs","Strict tenant isolation: no tenant may slow down or see another","Existing cloud network uses Ethernet overlays (VXLAN/EVPN) and automation","Network team of Ethernet engineers; no InfiniBand experience","The same fabric should carry tenants' storage traffic"],
+   p:"sx",pt:"Spectrum-X Ethernet",
+   why:["Performance isolation stops one tenant's burst from hurting another (on ordinary Ethernet a noisy neighbour can cut All-to-All bandwidth by over 80%).","Plugs into the provider's existing overlays, automation and monitoring.","The team already has the skills, so there is no new fabric to learn before launch.","Storage shares the Ethernet world and gets Spectrum-X's storage gains."],
+   perf:"Expect stable, near line-rate performance per tenant under load, and about 1.6x better AI network performance than ordinary Ethernet.",
+   flip:"If the provider targets HPC customers who demand InfiniBand and can hire UFM skills, InfiniBand with P_Key partitions and UFM security profiles also works.",
+   real:"Real-world echo: NVIDIA positions Spectrum-X for multi-tenant AI clouds; Oracle Cloud Infrastructure is standardizing on it."},
+  {tab:"Bank enterprise AI",t:"A bank's on-premises AI factory",who:"A bank building private AI: fraud detection, document AI and an internal assistant.",
+   req:["16 GPU servers (RTX PRO or HGX), may grow to 32","Fine-tuning, RAG and inference, not frontier training","Network and security teams audit every change with Ethernet tools","Data stays on-premises; the cluster must reach storage and core banking apps","Small AI platform team"],
+   p:"sx",pt:"Spectrum-X Ethernet (Enterprise Reference Architecture)",
+   why:["At 16 to 32 servers the network is rarely the bottleneck, so InfiniBand's extra edge would hardly show.","NVIDIA's Enterprise Reference Architectures for this size are built on Spectrum-X.","Security and change processes stay the same; auditors see familiar Ethernet tooling.","One converged Ethernet world reaches storage and business systems."],
+   perf:"Expect no user-visible difference from InfiniBand at this size, and a big gain over the bank's ordinary data center Ethernet for multi-server fine-tuning.",
+   flip:"If the bank later builds a dedicated training cluster of thousands of GPUs with a specialist team, revisit InfiniBand for that cluster only.",
+   real:"Real-world echo: NVIDIA's RTX PRO and HGX AI Factory reference designs (about 4 to 32 servers) use Spectrum-X."},
+  {tab:"Hyperscale, built fast",t:"Single-company hyperscale cluster on a deadline",who:"An internet company that already runs Ethernet at hyperscale.",
+   req:["100,000+ GPUs for its own model training","Must be online in months, not years","Large Ethernet operations team with its own switch software and automation","Wants one network architecture across all its data centers"],
+   p:"sx",pt:"Spectrum-X Ethernet",
+   why:["Proven at 100,000-GPU scale with 95% data throughput.","Reuses the company's Ethernet skills, tooling and switch software, which speeds deployment.","Fits a company-wide Ethernet architecture."],
+   perf:"Expect around 95% effective throughput at scale, against about 60% for standard Ethernet.",
+   flip:"If the work were reduction-heavy, HPC-style and the company had InfiniBand expertise, InfiniBand would compete strongly.",
+   real:"Real-world echo: xAI Colossus (100,000 Hopper GPUs on Spectrum-X, built in 122 days); Meta standardizing on Spectrum-X switches."},
+  {tab:"Multi-site AI factory",t:"AI factory split across data centers",who:"A company that cannot get enough power in one building.",
+   req:["Three data centers in the same metro region","They should act as one AI factory for large jobs","Each site has hundreds of GPU servers"],
+   p:"sx",pt:"Spectrum-X inside each site + Spectrum-XGS between sites",
+   why:["Spectrum-XGS Ethernet is NVIDIA's scale-across product for joining data centers into one AI factory.","Using Ethernet inside and between sites gives one operating model."],
+   perf:"Distance adds latency no fabric can remove; the goal is to keep jobs efficient despite it.",
+   flip:"A site whose workload is HPC-heavy could still use InfiniBand inside its building, with Ethernet between sites.",
+   real:"Source: NVIDIA networking overview (scale-up NVLink, scale-out Quantum InfiniBand or Spectrum-X, scale-across Spectrum-XGS)."},
+  {tab:"Turnkey SuperPOD",t:"Turnkey DGX SuperPOD",who:"An enterprise buying NVIDIA's validated AI supercomputer design.",
+   req:["DGX GB300 systems in a SuperPOD","Wants NVIDIA's validated design end to end","Separate storage system from a certified partner"],
+   p:"both",pt:"Both: InfiniBand for compute, Ethernet for storage and management",
+   why:["The reference design uses Quantum-X800 InfiniBand for GPU-to-GPU compute traffic.","Spectrum Ethernet carries storage, in-band management and user traffic.","Each fabric does the job it is best at."],
+   perf:"Follow the reference architecture; deviating from it risks support and performance.",
+   flip:"A customer committed to Ethernet-only operations can start from NVIDIA's Spectrum-X based Enterprise Reference Architectures instead.",
+   real:"Source: NVIDIA DGX SuperPOD with GB300 reference architecture."}
+];
+$('#caseSeg').innerHTML=CASES.map((c,i)=>`<button data-i="${i}">${esc(c.tab)}</button>`).join('');
+const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+const drawCase=i=>{const c=CASES[i];$$('#caseSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $('#caseBox').innerHTML=`<div class="case"><h4>${esc(c.t)}</h4><div class="who">${esc(c.who)}</div>
+  <div class="grid2"><div><h5>Customer requirements</h5><ul>${li(c.req)}</ul></div>
+  <div><h5>Recommended fabric</h5><span class="pick ${c.p}">${esc(c.pt)}</span><h5>Why</h5><ul>${li(c.why)}</ul></div></div>
+  <h5>Expected performance</h5><p style="margin:0">${esc(c.perf)}</p>
+  <div class="flip"><b>What would flip the decision:</b> ${esc(c.flip)}</div>
+  <div class="real">${esc(c.real)}</div></div>`};
+$('#caseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawCase(+b.dataset.i)});
+drawCase(0);
+}
+</script>
+</body>
+</html>

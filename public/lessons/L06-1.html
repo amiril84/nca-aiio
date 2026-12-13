@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L06.1 · Data Center and Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* NCA-AIIO Study Page Design System v1.0 — Unit 6.
+   Green = the AI-ready / accelerated side; blue = traditional or general-purpose side; amber = added context only; red = waste, risk, traps. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);--rsoft:light-dark(#fdecec,#2c1515);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);margin:0 0 12px}
+h3{font-size:20px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:3px 0}
+
+/* panels */
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:14px 0}
+.key span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key .k1:before{background:var(--gsoft);border:1px solid var(--g)}.key .k2:before{border:1.5px dashed var(--g)}.key .k3:before{background:var(--asoft);border:1px solid var(--a)}.key .k4:before{background:var(--bsoft);border:1px solid var(--b)}
+
+/* cards */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:16px}
+.use svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.use .k{font-size:13px;color:var(--gt);font-weight:600}
+.use h4{margin:2px 0 4px;font-size:16px}
+.use p{font-size:14.5px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+.vs p{font-size:15px;margin:0 0 6px}
+
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .35s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}.hb .bar i.r{background:var(--r)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+
+/* figures, tables */
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px;margin:0}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.seg button:focus-visible,.nb:focus-visible,.stage:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.ctl{margin-bottom:12px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ctl .row b{font-variant-numeric:tabular-nums;font-size:15px}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.bad{color:var(--r)}
+.verdict{font-weight:600;margin:8px 0 4px}
+
+/* cluster explorer */
+.dc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:10px;margin:16px 0}
+.nb{font:600 15px Inter,sans-serif;text-align:center;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 8px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.nb small{font-weight:500;color:var(--mute);font-size:13px}
+.nb.comp{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.nb.on{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.gpus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.gpus i{display:block;height:26px;border-radius:5px;background:var(--g)}
+.netbar{grid-column:1/-1}
+.netbar.nb{background:var(--panel);flex-direction:row}
+.pwr{grid-column:1/-1}
+.explain{background:var(--panel);border-radius:12px;padding:14px 16px;min-height:96px}
+.explain h4{margin:0 0 4px;font-size:17px}
+.explain p{margin:0;font-size:15px}
+
+/* layers / ref arch */
+.layers{display:grid;gap:6px;margin:16px 0}
+.ly{border-radius:10px;padding:10px 14px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.ly small{font-weight:500;font-size:13px}
+.ly.use{background:var(--bg);border:1.5px solid var(--ink)}
+.ly.nv{background:var(--gsoft);color:var(--gt)}
+.ly.opt{background:var(--panel);border:1.5px dashed var(--mute);color:var(--mute)}
+.ly.sep{background:var(--bsoft);color:var(--b)}
+.lyrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px}
+.pod{border:2px dotted var(--b);border-radius:14px;padding:8px;display:grid;gap:6px}
+.pod .cap{font-size:13px;color:var(--b);font-weight:600;padding:0 4px}
+
+/* hierarchy */
+.hier{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);gap:8px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hier .bar{height:26px;border-radius:6px;background:var(--g);display:flex;align-items:center;padding-left:8px;color:#0b1400;font-size:13px;font-weight:600;white-space:nowrap}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:6px;margin:16px 0}
+.pbox{background:var(--panel);border-radius:12px;padding:12px;text-align:center;font-size:14.5px}
+.pbox b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+.pbox.gpu{background:var(--gsoft);color:var(--gt)}
+.arr{text-align:center;color:var(--mute);font-size:22px;font-weight:700}
+.shards{display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.shards i{width:18px;height:22px;border-radius:3px;background:var(--b);opacity:.35}
+.shards i.on{opacity:1}
+
+/* stage ring (cloud) */
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:10px;margin:16px 0;align-items:center}
+.stage{font:600 15px Inter,sans-serif;min-height:52px;border-radius:99px;border:2px solid var(--g);background:var(--bg);color:var(--gt);cursor:pointer;padding:8px 12px}
+.stage.on{background:var(--g);color:#0b1400}
+.core{grid-column:2;grid-row:2;background:var(--panel);border-radius:14px;padding:10px;display:grid;gap:6px}
+.core span{background:var(--g);color:#0b1400;border-radius:8px;padding:8px;text-align:center;font-weight:700;font-size:14px}
+.s1{grid-column:1;grid-row:1}.s2{grid-column:3;grid-row:1}.s3{grid-column:3;grid-row:3}.s4{grid-column:1;grid-row:3}
+.ringtxt{grid-column:1/-1}
+
+/* timeline / map */
+.map{display:grid;gap:12px;margin:16px 0}
+.msec{background:var(--panel);border-radius:12px;padding:12px 14px}
+.msec>b{font-size:14px;color:var(--mute);display:block;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.chips span.here{background:var(--g);color:#0b1400;border-color:transparent}
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--g))}
+.ev{position:relative;margin:0 0 14px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px}
+.ev p{margin:2px 0 0;font-size:15px}
+
+/* gantt */
+.gantt{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 8px;margin:14px 0;font-size:13px;align-items:center}
+.track{position:relative;height:26px;background:var(--panel);border-radius:6px}
+.blk{position:absolute;top:2px;bottom:2px;border-radius:5px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;transition:left .4s,width .4s}
+.blk.A{background:var(--line);color:var(--ink)}
+.blk.B{background:var(--g);color:#0b1400}
+.blk.C{background:var(--b);color:#fff}
+.axis{position:relative;height:18px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.pre{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--r);border-radius:2px}
+
+/* persona tabs */
+.persona{background:var(--panel);border-radius:14px;padding:18px;margin:16px 0}
+.persona .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.persona .pg div{background:var(--bg);border-radius:10px;padding:12px;font-size:15px}
+.persona .pg b{display:block;font-size:14px;color:var(--mute);margin-bottom:2px}
+
+/* traps */
+.traps{display:grid;gap:12px;margin:16px 0}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.trap div{padding:12px 14px;font-size:15px}
+.trap .t{background:var(--rsoft)}
+.trap .t b{color:var(--r)}
+.trap .ok{background:var(--gsoft)}
+.trap .ok b{color:var(--gt)}
+.trap b{display:block;font-size:13.5px}
+
+/* takeaways, quiz, glossary */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter,sans-serif}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:var(--rsoft)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+.src li{margin:6px 0;font-size:15px}
+
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap,.persona .pg,.lyrow{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl{grid-template-columns:minmax(0,1fr)} dt{border-bottom:0;padding-bottom:0}
+  .dc{grid-template-columns:minmax(0,1fr)}
+  .pipe{grid-template-columns:minmax(0,1fr)} .arr{transform:rotate(90deg)}
+  .ring{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .core{grid-column:1/-1;grid-row:auto;order:5}
+  .s1,.s2,.s3,.s4{grid-column:auto;grid-row:auto}
+  .ringtxt{order:6}
+  .hier{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l06-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L05-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L05.1</a><a href="L07-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L07.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 6 contents</b></nav>
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 6 study guide</div>
+  <h1>Data Center and Cloud Computing</h1>
+  <p class="lead">Where does AI actually run? This unit answers that: in data centers and clouds built from compute, storage and networking, kept alive by power and cooling, and run by people with the right management tools. It is also the map for the next eight units of the course.</p>
+
+  <h3>Try it: a cluster is only as fast as its slowest part</h3>
+  <p>The core idea of this unit is <b>balance</b>. Fast GPUs are wasted if storage can't feed them data or the network can't keep them in sync. Move the sliders and watch which part becomes the bottleneck.</p>
+  <div class="calc" id="balance">
+    <div>
+      <div class="ctl"><div class="row"><label for="bN">GPUs in the cluster</label><b id="bNv"></b></div><input type="range" id="bN" min="8" max="512" step="8" value="64"></div>
+      <div class="ctl"><div class="row"><label for="bS">Storage read speed (whole system)</label><b id="bSv"></b></div><input type="range" id="bS" min="10" max="600" step="10" value="100"></div>
+      <div class="ctl"><label for="bW">Network bandwidth per GPU</label>
+        <select id="bW"><option value="25">25 Gb/s (ordinary office-style Ethernet)</option><option value="100">100 Gb/s</option><option value="200" selected>200 Gb/s</option><option value="400">400 Gb/s</option><option value="800">800 Gb/s (latest AI fabrics)</option></select></div>
+    </div>
+    <div aria-live="polite">
+      <div class="small">GPUs kept busy</div>
+      <div class="big" id="bBig">–</div>
+      <div class="verdict" id="bVerdict"></div>
+      <div class="hb" id="bBars"></div>
+      <div class="small" id="bNote"></div>
+    </div>
+  </div>
+  <p class="small">Conceptual model with simplified numbers: each GPU is assumed to need 2 GB/s of training data and 200 Gb/s of network bandwidth to stay in sync. Up to 8 GPUs fit in one server and talk over internal links, so the network doesn't limit them. Real figures depend on the model and are covered in Units 7–9.</p>
+
+  <h3>Learning objectives</h3>
+  <div class="cols">
+    <div class="card"><h4>Summarise</h4><p>The AI ideas from Units 1–5: AI → ML → DL → generative AI, GPUs and accelerated computing, and the software stack.</p></div>
+    <div class="card"><h4>Outline</h4><p>The hosting environments for AI workloads: on-premises data centers and the cloud.</p></div>
+    <div class="card"><h4>Enumerate</h4><p>The components of an AI data center: compute, networking, storage, power and cooling, reference architectures.</p></div>
+    <div class="card"><h4>Indicate</h4><p>What it takes to manage and monitor an AI data center: provisioning, workload management, monitoring, orchestration and scheduling.</p></div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> This unit is a short overview, but it introduces nearly every topic in the <b>AI Infrastructure</b> domain (40% of the exam) and the <b>AI Operations</b> domain (22%). Learn its vocabulary now; Units 7–14 add the details.</div>
+  <div class="key"><span class="k1">Definition (course wording)</span><span class="k2">Exam tip</span><span class="k3">Added context (outside the course, see Sources)</span><span class="k4">Traditional / comparison side</span></div>
+</section>
+
+<!-- ============ RECAP ============ -->
+<section id="recap" data-nav="Recap and course map">
+  <h2>Units 1–5 built the case; Unit 6 opens the infrastructure</h2>
+  <p>The unit opens with a quick recap of the first five units. Here is the one-line version of each, in the course's order.</p>
+  <div class="timeline">
+    <div class="ev"><b>Unit 1</b>AI transformation across industries<p>AI brings value to many industries, and familiar everyday technologies are increasingly powered by it.</p></div>
+    <div class="ev"><b>Unit 2</b>Introduction to AI<p>AI evolved into machine learning, then deep learning, then generative AI. Each phase unlocked new capabilities.</p></div>
+    <div class="ev"><b>Unit 3</b>Generative AI<p>Generative AI quickly produces new content (stories, emails, music, images, video) for creatives, engineers, researchers and scientists.</p></div>
+    <div class="ev"><b>Unit 4</b>Accelerating AI with GPUs<p>As CPU scaling reaches its limits, accelerated computing with GPUs supplies the processing power complex AI needs.</p></div>
+    <div class="ev"><b>Unit 5</b>AI software ecosystem<p>A suitable software stack is the backbone that connects hardware to AI algorithms, for performance and efficiency.</p></div>
+  </div>
+  <p>Then the speaker asks the question that drives the rest of the course: <b>"So where does this AI magic happen?"</b> The answer is the data center and the cloud. The course splits that answer into two later sections:</p>
+  <div class="map" aria-label="Course map">
+    <div class="msec"><b>Section 1 · Introduction to AI</b><div class="chips"><span>1 AI across industries</span><span>2 Intro to AI</span><span>3 Generative AI</span><span>4 GPUs</span><span>5 Software ecosystem</span><span class="here">6 Data center and cloud ← you are here</span></div></div>
+    <div class="msec"><b>Section 2 · AI Infrastructure (six aspects)</b><div class="chips"><span>7 AI compute platforms</span><span>8 Networking for AI</span><span>9 Storage for AI</span><span>10 Energy-efficient computing</span><span>11 Reference architectures</span><span>12 AI in the cloud</span></div></div>
+    <div class="msec"><b>Section 3 · AI Operations</b><div class="chips"><span>13 Data center management and monitoring</span><span>14 Cluster orchestration and job scheduling</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course slides "Course Journey", "AI Infrastructure – Section 2" and "AI Operations – Section 3".</p>
+  <div class="tip"><b>Remember:</b> the course calls Section 2 "six comprehensive aspects" for designing AI data centers: <b>compute, networking, storage, energy efficiency, reference architectures and cloud</b>. That list is a ready-made checklist for any "what do you need to consider?" question.</div>
+</section>
+
+<!-- ============ DATA CENTER ============ -->
+<section id="datacenter" data-nav="What a data center is">
+  <h2>A data center is compute, storage and networking working as one</h2>
+  <div class="def"><b>Definition: data center</b>A physical or cloud facility designed to host essential business applications and information. Its components fall into three groups: <b>storage, compute and networking</b>.</div>
+  <p>Notice that the definition includes <b>cloud</b>. A cloud is still a data center; someone else owns and runs it, and you rent a slice. The building blocks are the same.</p>
+  <figure>
+    <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))" aria-hidden="true">
+      <div class="use"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg><div class="k">Group 1</div><h4>Compute</h4><p>Servers with CPUs, memory and GPUs that run training and inference.</p></div>
+      <div class="use"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="7" rx="1"/><rect x="13" y="14" width="9" height="7" rx="1"/><path d="M11 6h6v6M13 18H7v-6"/></svg><div class="k">Group 2</div><h4>Networking</h4><p>Links that join every node so they can share data and work together.</p></div>
+      <div class="use"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div class="k">Group 3</div><h4>Storage</h4><p>Systems that hold datasets, models and checkpoints and serve them quickly.</p></div>
+      <div class="use"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/></svg><div class="k">Same blocks, rented</div><h4>Cloud</h4><p>A provider's data center that you use on demand instead of owning.</p></div>
+    </div>
+    <figcaption>Redrawn from the course slide "Data Center and Cloud Computing". The slide also brackets three goals around it: renewable energy, energy efficiency and a green environment.</figcaption>
+  </figure>
+
+  <h3>Why a traditional data center may fall short for AI</h3>
+  <p>AI workloads are both <b>data-intensive</b> and <b>compute-intensive</b>. That pushes every part of the building harder than ordinary business IT does.</p>
+  <div class="vs">
+    <div class="side c"><h4>Traditional enterprise data center</h4><ul><li>Many small, independent applications (email, ERP, web apps)</li><li>Each app fits on one or a few servers</li><li>General-purpose networking is enough</li><li>Storage tuned for transactions and files</li><li>Moderate power and heat per rack</li></ul></div>
+    <div class="side g2"><h4>AI-ready data center</h4><ul><li>Few, very large jobs that span many servers</li><li>Computation runs on <b>multiple accelerated systems</b></li><li>Network must be <b>high-performance and low-latency</b> so it isn't the bottleneck</li><li>Storage must be <b>high-performance and high-speed</b> for massive datasets</li><li>Specialised <b>power and cooling</b> infrastructure</li></ul></div>
+  </div>
+
+  <h3>Explore the parts of an AI cluster</h3>
+  <p>To get enough power, the data center connects many <b>compute, storage and management nodes</b> over a network to form a <b>cluster</b>. Select a part to see its job.</p>
+  <div class="dc" id="dc">
+    <button class="nb" data-k="mgmt">Management nodes<small>run the cluster</small></button>
+    <button class="nb comp" data-k="comp">Compute nodes (GPU servers)<span class="gpus" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button class="nb" data-k="stor">Storage nodes<small>hold the data</small></button>
+    <button class="nb netbar" data-k="net">High-performance, low-latency network connecting everything</button>
+    <button class="nb pwr" data-k="pwr">Power and cooling infrastructure</button>
+  </div>
+  <div class="explain" id="dcx" aria-live="polite"></div>
+  <p class="small" style="margin-top:8px">Built from the course narration on clusters; the management-node detail is <span class="tag" style="margin-left:0">Added context</span>.</p>
+  <div class="tip"><b>Don't mix these up:</b> the course's three <b>component groups</b> are storage, compute and networking. Power and cooling are the <b>supporting infrastructure</b> that keeps those groups running, not a fourth group.</div>
+</section>
+
+<!-- ============ COMPUTE ============ -->
+<section id="compute" data-nav="Compute platforms">
+  <h2>Accelerated servers are the building block of AI compute</h2>
+  <p>The course calls an accelerated system "the next phase in the evolution of computers". AI applications need huge amounts of computing power, and that demand comes from <b>both training and inference</b>, not just training.</p>
+  <div class="def"><b>Definition: accelerated system</b>A server that uses specialised hardware (high-powered CPUs, high-speed memory and GPUs) to process large amounts of data efficiently, with the work spread across interconnected nodes.</div>
+  <figure><div class="shot"><img src="img/L06-1/accelerated_system.jpg" alt="Course slide: a cutaway of an accelerated server labelled GPU, system memory, CPU and internal drives; beside it a server rack with the NVIDIA logo and the OEM logos Dell, HPE and Lenovo followed by dots" loading="lazy" width="1080" height="480"></div>
+  <figcaption>From the course slide "Compute Platforms for AI". Left: what is inside one accelerated server. Right: you buy GPU-accelerated servers from your OEM of choice (Dell, HPE, Lenovo and others), not only from NVIDIA.</figcaption></figure>
+  <p><b>Example:</b> a bank that wants to train a fraud-detection model doesn't need to buy NVIDIA-branded hardware. It can buy GPU servers from the server vendor it already uses, as long as they carry NVIDIA GPUs and are designed for AI.</p>
+  <div class="extra"><b>Added context: three ways to buy the same GPUs</b>
+    <p><b>NVIDIA DGX</b> systems are NVIDIA's own fully integrated servers. <b>NVIDIA HGX</b> is the GPU baseboard that OEMs build into their own servers. <b>NVIDIA-Certified Systems</b> are OEM servers that NVIDIA has tested; the current list includes Dell PowerEdge and HPE ProLiant servers with RTX PRO 6000 Blackwell Server Edition and H200 NVL GPUs. Unit 7 covers these in depth.</p></div>
+  <div class="tip"><b>Exam angle:</b> "AI needs enormous compute, driven by <b>training and inference</b>" is the course's exact framing. Don't pick an answer that says only training needs accelerated systems.</div>
+</section>
+
+<!-- ============ NETWORKING ============ -->
+<section id="networking" data-nav="Networking for AI">
+  <h2>The network defines the data center</h2>
+  <p>AI jobs are too big for one machine, so they are spread over hundreds or thousands of nodes. That is <b>distributed computing</b>.</p>
+  <div class="def"><b>Definition: distributed computing</b>Using multiple interconnected nodes that work together to perform a task. The workload is spread across many machines connected by a high-speed, low-latency network.</div>
+  <figure>
+    <div class="pipe" aria-hidden="true">
+      <div class="pbox gpu"><b>Group of nodes</b>Node 1 · Node 2 · Node 3<br><small>+ servers</small></div>
+      <div class="arr">⇄</div>
+      <div class="pbox"><b>Network</b>high speed, low latency</div>
+      <div class="arr">⇄</div>
+      <div class="pbox gpu"><b>Group of nodes</b>Node 1 · Node 2 · Node 3<br><small>+ servers</small></div>
+    </div>
+    <figcaption>Redrawn from the course slide "The distributed computing process": groups of nodes and servers exchanging work over a network.</figcaption>
+  </figure>
+  <p>Because every node must constantly share results with the others, the network serves as the <b>backbone</b> of the AI infrastructure. The course says you must consider the network's capabilities and its <b>end-to-end</b> implementation when deploying a data center for AI.</p>
+
+  <h3>Try it: why a slow network wastes GPUs</h3>
+  <p>Each training step has two parts: the GPUs compute, then they exchange results. Adding servers shrinks the compute part, but the exchange part grows. Compare an ordinary network with a purpose-built AI fabric.</p>
+  <div class="persona" style="margin-top:10px">
+    <div class="btns"><span class="small" style="margin-right:4px">Servers:</span><div class="seg" id="scaleSeg"><button data-n="1">1</button><button data-n="4">4</button><button data-n="16" class="on">16</button></div></div>
+    <div class="hb" id="scaleBars" style="grid-template-columns:minmax(9em,max-content) minmax(0,1fr) max-content"></div>
+    <div class="legend small"><span style="display:inline-block;width:12px;height:12px;background:var(--g);border-radius:3px;vertical-align:-1px"></span> computing &nbsp; <span style="display:inline-block;width:12px;height:12px;background:var(--r);border-radius:3px;vertical-align:-1px"></span> waiting on the network</div>
+    <p class="small" id="scaleNote" style="margin:8px 0 0"></p>
+  </div>
+  <p class="small">Conceptual timings (arbitrary units) to show the shape of the effect, not measured results.</p>
+  <div class="extra"><b>Added context: what "the network" means in an AI data center</b>
+    <p>AI clusters usually separate traffic. <b>East-west</b> traffic flows between GPU servers during training; <b>north-south</b> traffic goes to storage, users and the outside world. NVIDIA's reference designs today use the <b>Spectrum-X Ethernet</b> platform with Spectrum switches, ConnectX SuperNICs and BlueField-3 DPUs, and DGX BasePOD supports both InfiniBand and Ethernet. Unit 8 covers these.</p></div>
+  <div class="tip"><b>Exam angle:</b> if a question asks what turns many servers into one AI system, the answer is the <b>high-performance, low-latency network</b>. The course's slogan is "the network defines the data center".</div>
+</section>
+
+<!-- ============ STORAGE ============ -->
+<section id="storage" data-nav="Storage for AI">
+  <h2>Storage has to keep the GPUs fed</h2>
+  <p>Accelerated systems can only finish jobs on time if storage delivers data at a <b>high, sustained rate</b>. High-speed storage gives rapid data access and fast transfers, which improves performance and reduces latency.</p>
+  <figure>
+    <div class="pipe" aria-hidden="true">
+      <div class="pbox"><b>Storage</b>training dataset<div class="shards" id="shards"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="arr">→</div>
+      <div class="pbox"><b>Network</b>moves the data</div>
+      <div class="arr">→</div>
+      <div class="pbox gpu"><b>GPUs</b>train the model</div>
+    </div>
+    <figcaption>Conceptual diagram. During training the dataset is read in order, shard after shard, and then read again for the next pass (epoch).</figcaption>
+  </figure>
+  <div class="def"><b>Key fact: sequential read</b>Sequential read is the most common pattern of storage access when training a neural network.</div>
+  <p>Think of reading a book from cover to cover rather than flipping to random pages. Training streams through big chunks of the dataset in order, again and again.</p>
+  <h3>What the data center must plan for</h3>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">
+    <div class="card"><h4>Capacity</h4><p>Enough space for datasets, model versions and checkpoints.</p></div>
+    <div class="card"><h4>Performance</h4><p>High sustained read speed so GPUs never sit idle.</p></div>
+    <div class="card"><h4>Network hardware</h4><p>Links between storage and compute fast enough to carry the data.</p></div>
+    <div class="card"><h4>Data transfer protocols</h4><p>Efficient ways of moving data from storage into GPU memory.</p></div>
+  </div>
+  <div class="extra"><b>Added context: what NVIDIA's storage guidance adds</b>
+    <p>NVIDIA's DGX SuperPOD documentation says the key I/O operation in deep-learning training is <b>re-read</b>: the same data is used again every epoch. It also points out that <b>writes</b> matter: checkpoint files can be terabytes in size and are usually written synchronously, which pauses training. Systems therefore use a caching hierarchy, from fastest and smallest to biggest and shared:</p>
+    <div class="hier" aria-hidden="true">
+      <span>Server RAM</span><div class="bar" style="width:100%">fastest</div>
+      <span>Local NVMe drives</span><div class="bar" style="width:62%">fast cache</div>
+      <span>Shared high-speed storage</span><div class="bar" style="width:34%;background:var(--b);color:#fff">biggest, shared</div>
+    </div>
+    <p><b>GPUDirect Storage</b> creates a direct path from storage into GPU memory, skipping the extra copy through CPU memory, which reduces CPU load and latency. Unit 9 covers this.</p></div>
+</section>
+
+<!-- ============ ENERGY ============ -->
+<section id="energy" data-nav="Energy-efficient computing">
+  <h2>More AI means more power and heat, so efficiency is a design goal</h2>
+  <p>AI applications use more power, and more power means more heat. If cooling is inefficient, the course lists three consequences:</p>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">
+    <div class="card"><h4 style="color:var(--r)">Shorter equipment life</h4><p>Heat wears out expensive hardware faster.</p></div>
+    <div class="card"><h4 style="color:var(--r)">Poorer performance</h4><p>Hot chips slow themselves down to protect themselves.</p></div>
+    <div class="card"><h4 style="color:var(--r)">Heavier cooling load</h4><p>Cooling systems have to work harder and use more energy.</p></div>
+  </div>
+  <div class="def"><b>Definition: sustainable computing</b>Computing that maximises energy efficiency to reduce the environmental impact of technology growth. Sustainable practices help data centers lower their carbon footprint and energy use.</div>
+  <h3>The two levers the course names</h3>
+  <div class="vs">
+    <div class="side g2"><h4>1. Accelerated computing</h4><p><b>The most cost-effective way</b> to achieve energy efficiency in a data center.</p><p>Specialised hardware does common, complex computations faster and more efficiently, so the data center performs more computations with less energy.</p></div>
+    <div class="side g2"><h4>2. Efficient cooling</h4><p>Technologies such as <b>direct liquid cooling</b> remove heat efficiently. Benefits named in the course:</p><ul><li>improved heat transfer</li><li>reduced airflow needs</li><li>targeted cooling</li><li>waste heat reuse</li></ul></div>
+  </div>
+  <p><b>Analogy:</b> accelerated computing is like moving goods with one big truck instead of fifty cars: the job gets done with far less fuel. Liquid cooling is like a radiator in a car engine: water carries heat away far better than air blowing over it.</p>
+
+  <h3>Try it: what PUE tells you <span class="tag">Added context</span></h3>
+  <p><b>Power usage effectiveness (PUE)</b> is the standard data center efficiency ratio: total facility power divided by the power used by the IT equipment. A PUE of 1.0 would mean every watt goes to computing; anything above that is overhead for cooling, power conversion and lighting.</p>
+  <div class="calc" id="pue">
+    <div>
+      <div class="ctl"><div class="row"><label for="pIT">IT load (servers, storage, network)</label><b id="pITv"></b></div><input type="range" id="pIT" min="1" max="50" step="1" value="10"></div>
+      <div class="ctl"><div class="row"><label for="pP">PUE</label><b id="pPv"></b></div><input type="range" id="pP" min="1.05" max="2.0" step="0.05" value="1.5"></div>
+      <div class="btns"><span class="small">Presets:</span><button class="btn ghost" data-p="1.8">Older air-cooled</button><button class="btn ghost" data-p="1.15">Modern, liquid-cooled</button></div>
+    </div>
+    <div aria-live="polite">
+      <div class="small">Power spent on overhead, not computing</div>
+      <div class="big" id="pBig"></div>
+      <div class="hb" id="pBars"></div>
+      <div class="small" id="pNote"></div>
+    </div>
+  </div>
+  <p class="small">Preset PUE values are illustrative round numbers, not measurements of any specific facility.</p>
+  <div class="extra"><b>Added context: why liquid cooling took over AI racks</b>
+    <p>NVIDIA notes that cooling has historically used up to 40% of a data center's electricity. Its liquid-cooled GB200 NVL72 rack is quoted at 25× more energy efficiency and 300× more water efficiency than traditional air-cooled designs, because a closed coolant loop doesn't evaporate water and warm-water cooling reduces the need for chillers. Partner liquid-cooling systems for GB200 NVL72 support up to 132 kW per rack, far beyond what air can cool. Unit 10 covers this.</p></div>
+  <div class="tip"><b>Exam angle:</b> asked for the <b>most cost-effective</b> way to improve data center energy efficiency, the course's answer is <b>accelerated computing</b>, not cooling, not renewable energy.</div>
+</section>
+
+<!-- ============ REFERENCE ARCHITECTURES ============ -->
+<section id="refarch" data-nav="Reference architectures">
+  <h2>Reference architectures give you a proven blueprint</h2>
+  <p>Dense computing environments have many parts: several server types, networking fabrics, multi-tiered storage and management servers. Getting the best performance out of that mix is very difficult. A reference architecture removes the guesswork.</p>
+  <div class="def"><b>Definition: reference architecture</b>A document showing a recommended design for the implementation of a system. It uses best-of-breed designs to provide high-performance solutions, and it can be used as a foundation for building designs, using systems and components.</div>
+  <figure><div class="shot" style="max-width:520px"><img src="img/L06-1/dgx_racks.jpg" alt="Course illustration: two long rows of black server racks with green status lights standing on a white floor tile" loading="lazy" width="1040" height="660"></div>
+  <figcaption>From the course slide "Reference Architectures – Overview". A reference architecture describes a deployment like this one, rack by rack.</figcaption></figure>
+  <h3>The full-stack example on the slide</h3>
+  <p>The course shows a full-stack reference architecture as layers. Colour tells you who supplies each layer.</p>
+  <div class="layers" aria-label="Full stack reference architecture">
+    <div class="ly use">NLP / Fraud detection / Health and life sciences<small>industry applications and use cases</small></div>
+    <div class="ly nv">NVIDIA AI Enterprise<small>NVIDIA software</small></div>
+    <div class="ly opt">AI workflow management and MLOps<small>optional (DGX MLOps POD solution)</small></div>
+    <div class="pod"><span class="cap">DGX BasePOD (the dotted box)</span>
+      <div class="ly nv">Base Command<small>NVIDIA cluster software</small></div>
+      <div class="lyrow"><div class="ly nv">DGX systems</div><div class="ly sep">Storage partner ecosystem<small>required but separate</small></div></div>
+      <div class="ly nv">NVIDIA Networking</div>
+    </div>
+  </div>
+  <div class="key"><span class="k1">NVIDIA</span><span style="color:var(--mute)">dashed grey = optional</span><span class="k4">Required but separate (partner)</span></div>
+  <p class="small">Redrawn from the course slide "Reference Architectures – Full stack solution". Some of these names have since changed; see <a href="#naming">Product name updates</a>.</p>
+  <p><b>Read it bottom-up:</b> NVIDIA networking connects DGX compute systems and a partner's storage appliance; Base Command software manages them. Together they form <b>DGX BasePOD</b>. On top, optional MLOps tools manage AI workflows, NVIDIA AI Enterprise supplies the AI software, and the industry application sits at the very top.</p>
+  <div class="tip"><b>Exam angle:</b> a reference architecture is a <b>document</b> (a recommended design), not a product SKU. Its purpose is to help you build systems with <b>minimal bottlenecks</b>.</div>
+</section>
+
+<!-- ============ CLOUD ============ -->
+<section id="cloud" data-nav="AI in the cloud">
+  <h2>The cloud is the flexible alternative to building your own</h2>
+  <p>Building and maintaining a robust on-premises AI infrastructure is hard. Cloud services, especially those with GPUs, offer a flexible and accessible alternative to physical data centers. The course slide shows the whole AI workflow running in the cloud. Select a stage.</p>
+  <div class="ring" id="ring">
+    <button class="stage s1" data-s="0">1 · Data preparation</button>
+    <button class="stage s2" data-s="1">2 · AI training</button>
+    <div class="core" aria-label="Cloud AI stack"><span>AI models and services</span><span>AI platform software</span><span>AI supercomputer</span></div>
+    <button class="stage s3" data-s="2">3 · Optimise for inference</button>
+    <button class="stage s4" data-s="3">4 · Deploy at scale</button>
+    <div class="explain ringtxt" id="ringx" aria-live="polite"></div>
+  </div>
+  <p class="small">Redrawn from the course slide "AI in the Cloud – The power of accelerated computing in the cloud". The stack in the centre runs on the public cloud.</p>
+  <h3>Benefits the slide lists</h3>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><h4>Minimise OPEX, maximise ROI</h4><p>Pay for what you use instead of buying and running hardware.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/></svg><h4>Cloud solutions on demand</h4><p>Get GPUs when you need them, release them when you don't.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 12l3-3 2 2 4-4"/></svg><h4>Performance-optimised software stack</h4><p>Tuned AI software ready to run on the provider's GPUs.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg><h4>Extend to on-prem, hybrid and edge</h4><p>Use the same tools across your own sites and the cloud.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg><h4>Enterprise-grade support</h4><p>Vendor support for production AI running in the cloud.</p></div>
+  </div>
+  <h3>On-premises or cloud? <span class="tag">Added context</span></h3>
+  <p>The exam blueprint asks you to compare the two. Neither is always better; most enterprises end up <b>hybrid</b>.</p>
+  <div class="vs">
+    <div class="side c"><h4>On-premises</h4><h5>Strengths</h5><ul><li>Full control of data, security and hardware</li><li>Lower cost per GPU-hour when GPUs are busy all the time</li><li>Data stays in your country or building (data sovereignty)</li></ul><h5>Challenges</h5><ul><li>Large upfront spend (CAPEX) and long lead times</li><li>Your facility must supply the power, cooling and space</li><li>You need staff to build and operate it</li></ul></div>
+    <div class="side g2"><h4>Cloud</h4><h5>Strengths</h5><ul><li>Start in minutes; no hardware to buy (OPEX)</li><li>Scale up for a project, scale down after</li><li>Access to the newest GPUs without a refresh cycle</li></ul><h5>Challenges</h5><ul><li>Costs add up for always-on workloads</li><li>Moving large datasets in and out takes time and money</li><li>Less control; capacity in a region can be limited</li></ul></div>
+  </div>
+  <p><b>Example:</b> a start-up fine-tuning a model for six weeks rents cloud GPUs. A hospital network running medical-imaging inference around the clock, with strict privacy rules, builds on-premises and bursts to the cloud for occasional big training runs.</p>
+  <div class="tip"><b>Exam angle:</b> the "AI in the cloud" slide is NVIDIA's DGX Cloud story. Know the four workflow stages (data preparation → training → optimise for inference → deploy at scale) and the benefits, especially <b>OPEX vs CAPEX</b> and <b>on demand</b>.</div>
+</section>
+
+<!-- ============ OPERATIONS ============ -->
+<section id="operations" data-nav="Managing an AI data center">
+  <h2>Three groups of people need three kinds of management</h2>
+  <p>Once the data center is built, managing and monitoring it becomes essential. AI makes this harder than ordinary IT because data-science workloads use <b>GPU acceleration</b>, <b>high-speed networking</b> and are often <b>container-based</b>. The course splits the challenge by who feels it. Pick a role.</p>
+  <div class="persona" id="persona">
+    <div class="seg" id="perSeg"><button data-p="0" class="on">IT admins</button><button data-p="1">Data scientists</button><button data-p="2">Line-of-business owners</button></div>
+    <div class="pg" id="perBody" aria-live="polite"></div>
+  </div>
+  <p class="small">Areas, roles, challenges and goals are from the course slide "AI Infrastructure Management and Monitoring – Purpose-built for enterprise AI infrastructure management". Tool examples are <span class="tag" style="margin-left:0">Added context</span>.</p>
+  <div class="tip"><b>Remember the pairs:</b> infrastructure <b>provisioning</b> → IT admins · <b>workload management</b> → data scientists · <b>resource monitoring</b> → line-of-business owners. Expect a scenario question that describes the person and asks for the area.</div>
+</section>
+
+<!-- ============ ORCHESTRATION ============ -->
+<section id="orchestration" data-nav="Orchestration and scheduling">
+  <h2>Orchestration runs the containers; scheduling decides who runs when</h2>
+  <p>Two more tools keep an AI data center efficient. They are related but not the same thing.</p>
+  <div class="def cpudef"><b>Definition: container orchestration</b>Automating container-related operations, including provisioning, deployment, management, scaling and load balancing. Orchestration tools handle these tasks based on the needs of the managed environment.</div>
+  <div class="def"><b>Definition: scheduling</b>Assigning workloads to available compute resources. Schedulers provide a framework for launching and monitoring jobs, managing jobs in the queue, and making sure jobs get the resources they need to run.</div>
+  <div class="vs">
+    <div class="side c"><h4>Orchestration</h4><ul><li>Container based</li><li>Automates provisioning and deployment</li><li>Load balancing</li><li>Designed for microservices, adapted for AI</li><li>Requires additional "meta-schedulers" for advanced scheduling features</li></ul><p style="margin-top:8px" class="small">Typical example: Kubernetes <span class="tag">Added context</span></p></div>
+    <div class="side g2"><h4>Scheduling</h4><ul><li>Assigns workloads to compute nodes</li><li>Provides a framework for launching and monitoring jobs</li><li>Manages the pending job queue</li><li>Advanced scheduling features built in (for example priority queues and pre-emption)</li></ul><p style="margin-top:8px" class="small">Typical example: Slurm <span class="tag">Added context</span></p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Orchestration and Job Scheduling".</p>
+  <p>The course adds that for advanced scheduling you can use an <b>additional scheduling tool together with an orchestration tool</b>. That combination is the "meta-scheduler" idea.</p>
+
+  <h3>Try it: what priority and pre-emption change</h3>
+  <p>A cluster has 8 GPUs. Job <b>A</b> (a big, low-priority research run) starts at hour 0 and needs all 8 GPUs for 4 hours. At hour 1, an <b>urgent</b> fraud-model retrain <b>B</b> (4 GPUs, 2 h) and a notebook experiment <b>C</b> (2 GPUs, 2 h) arrive. Switch the scheduling policy.</p>
+  <div class="persona">
+    <div class="seg" id="polSeg"><button data-m="0">First come, first served</button><button data-m="1" class="on">Priority + pre-emption</button></div>
+    <div class="gantt" id="gantt" aria-hidden="true"></div>
+    <div class="hb" id="ganttStats" style="grid-template-columns:minmax(10em,max-content) minmax(0,1fr) max-content"></div>
+    <p class="small" id="ganttNote" style="margin:4px 0 0"></p>
+  </div>
+  <p class="small">Illustrative scenario. Grey = job A, green = urgent job B, blue = job C. The red line marks the moment A is pre-empted (paused after saving a checkpoint) and returned to the queue.</p>
+  <div class="extra"><b>Added context: today's NVIDIA names for these tools</b>
+    <p><b>Slurm</b> is the most widely used HPC/AI batch scheduler; NVIDIA acquired its developer, SchedMD, in December 2025 and says Slurm stays open source and vendor-neutral. <b>NVIDIA Run:ai</b> adds AI-aware scheduling on top of Kubernetes (its KAI Scheduler core is open source, and the full platform is now open source too). That is the "meta-scheduler" pattern the course describes. Unit 14 covers both.</p></div>
+  <div class="tip"><b>Exam angle:</b> a question that mentions <b>containers, microservices, load balancing</b> points to <b>orchestration</b>. One that mentions <b>job queues, priority, pre-emption</b> points to <b>scheduling</b>. If it asks how a container orchestrator gets advanced scheduling, the answer is <b>an additional meta-scheduler</b>.</div>
+  <p>The course closes the unit by pointing ahead: Section 3 (Units 13 and 14) goes deeper into management, monitoring, orchestration and scheduling, and the next unit, Unit 7, starts Section 2 with compute platforms.</p>
+</section>
+
+<!-- ============ BEYOND: NAMING ============ -->
+<section id="naming" data-nav="Product name updates">
+  <h2>Several product names on the slides have moved on <span class="tag">Added context</span></h2>
+  <p>The course was recorded before several NVIDIA product changes. Here is what each name on the slides means today (checked against NVIDIA's own pages in December 2026). The exam may still use the course-era names, so learn both.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Name in the course</th><th>Status today</th><th>What changed</th></tr></thead>
+    <tbody id="nameRows"></tbody>
+  </table></div>
+  <div class="tip"><b>Exam angle:</b> if an answer option says "Base Command" and another says "Mission Control", read the question's wording. Course-era questions describing cluster management for DGX will expect <b>Base Command</b>; the two are related (Mission Control includes Base Command Manager), not competitors.</div>
+</section>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>A <b>data center</b> is a physical or cloud facility for business applications and data. Its components fall into three groups: <b>storage, compute and networking</b>.</div></div>
+    <div class="take"><div>AI is <b>data- and compute-intensive</b>, so traditional data centers may fall short. Compute, storage and management nodes are networked into a <b>cluster</b>, supported by specialised <b>power and cooling</b>.</div></div>
+    <div class="take"><div><b>Accelerated systems</b> (CPUs, fast memory, GPUs) power both <b>training and inference</b>, and are available from your <b>OEM of choice</b>.</div></div>
+    <div class="take"><div>AI uses <b>distributed computing</b> over many nodes, so <b>the network defines the data center</b>: it must be high-performance, low-latency and considered end to end.</div></div>
+    <div class="take"><div>Storage must deliver <b>high sustained throughput</b>. <b>Sequential read</b> is the most common access pattern in training. Plan capacity, performance, network hardware and transfer protocols.</div></div>
+    <div class="take"><div><b>Accelerated computing</b> is the most cost-effective path to energy efficiency; <b>direct liquid cooling</b> adds better heat transfer, less airflow, targeted cooling and heat reuse.</div></div>
+    <div class="take"><div>A <b>reference architecture</b> is a document with a recommended, best-of-breed design that minimises bottlenecks (for example DGX BasePOD).</div></div>
+    <div class="take"><div><b>Cloud GPUs</b> are a flexible alternative to on-prem: on demand, lower OPEX, optimised software, and extendable to hybrid and edge.</div></div>
+    <div class="take"><div>Management splits into <b>provisioning (IT admins)</b>, <b>workload management (data scientists)</b> and <b>resource monitoring (line-of-business owners)</b>.</div></div>
+    <div class="take"><div><b>Orchestration</b> automates containers (deploy, scale, load-balance); <b>scheduling</b> assigns jobs to resources and manages queues, priority and pre-emption. Orchestrators need a <b>meta-scheduler</b> for advanced scheduling.</div></div>
+  </div>
+</section>
+
+<!-- ============ EXAM ANGLE ============ -->
+<section id="exam-angle" data-nav="Exam angle">
+  <h2>How this unit maps to the exam</h2>
+  <p>The NCA-AIIO exam has 50 questions in 60 minutes across three domains. This unit touches all of them, but mostly the two infrastructure and operations domains.</p>
+  <div class="hb" aria-label="Exam domain weights">
+    <div>AI Infrastructure</div><div class="bar"><i class="g" style="width:100%"></i></div><div class="v">40%</div>
+    <div>Essential AI Knowledge</div><div class="bar"><i style="width:95%"></i></div><div class="v">38%</div>
+    <div>AI Operations</div><div class="bar"><i class="g" style="width:55%"></i></div><div class="v">22%</div>
+  </div>
+  <p class="small">Domain weights from the NCA-AIIO exam guide. Green marks the domains this unit feeds most.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Blueprint topic</th><th>Domain</th><th>What to be able to say after this unit</th></tr></thead>
+    <tbody>
+      <tr><td>Advantages, challenges and considerations of on-prem vs cloud</td><td>AI Infrastructure</td><td>Cloud = on demand, OPEX, optimised stack, hybrid/edge; on-prem = control, sovereignty, but heavy build and operate effort.</td></tr>
+      <tr><td>Key components of an accelerated cluster</td><td>AI Infrastructure</td><td>Compute, storage and management nodes joined by a high-performance, low-latency network.</td></tr>
+      <tr><td>Power and cooling requirements</td><td>AI Infrastructure</td><td>AI raises power and heat; inefficient cooling shortens equipment life, hurts performance and raises cooling demand; direct liquid cooling helps.</td></tr>
+      <tr><td>Networking requirements for AI workloads</td><td>AI Infrastructure</td><td>Distributed computing needs end-to-end high bandwidth and low latency; the network is the backbone.</td></tr>
+      <tr><td>Hardware requirements; scaling GPU infrastructure</td><td>AI Infrastructure</td><td>Accelerated systems from OEMs; scale by adding nodes, which only works if network and storage keep up.</td></tr>
+      <tr><td>AI data center management and monitoring essentials</td><td>AI Operations</td><td>Provisioning, workload management, resource monitoring, and who owns each.</td></tr>
+      <tr><td>Cluster orchestration and job scheduling essentials</td><td>AI Operations</td><td>Orchestration features vs scheduling features; meta-schedulers.</td></tr>
+      <tr><td>Purpose and use of NVIDIA solutions</td><td>Essential AI Knowledge</td><td>DGX BasePOD as a reference architecture; NVIDIA AI Enterprise as the software layer; NVIDIA networking.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Question patterns to expect</h3>
+  <div class="cols">
+    <div class="card"><h4>"Which of the following…"</h4><p>Recall of lists: the three component groups, the four storage considerations, the four DLC benefits.</p></div>
+    <div class="card"><h4>Scenario → role or area</h4><p>"Data scientists can't use central GPUs without IT help" → workload management.</p></div>
+    <div class="card"><h4>Feature → tool type</h4><p>"Priority queues and pre-emption" → scheduler. "Load balancing microservices" → orchestrator.</p></div>
+    <div class="card"><h4>"Most cost-effective" / "most common"</h4><p>Superlatives with a fixed course answer: accelerated computing; sequential read.</p></div>
+  </div>
+</section>
+
+<!-- ============ EXAM TRAPS ============ -->
+<section id="exam-traps" data-nav="Exam traps">
+  <h2>Exam traps to avoid</h2>
+  <p>These are the tempting wrong answers this unit sets up. Read the trap, then the reality.</p>
+  <div class="traps" id="traps"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. PUE" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course content comes from the NVIDIA "AI Infrastructure and Operations Fundamentals" Unit 6 video and slides. Everything marked <span class="tag" style="margin-left:0">Added context</span> comes from these sources:</p>
+  <ul class="src">
+    <li><a href="https://docs.nvidia.com/mission-control/">NVIDIA Mission Control documentation</a> and <a href="https://docs.nvidia.com/mission-control/docs/systems-quick-start-guide/2.3.0/nmc-release-notes.html">Mission Control 2.3.0 release notes</a></li>
+    <li><a href="https://docs.nvidia.com/base-command-platform/getting-started/latest">NVIDIA Base Command Platform: getting started</a></li>
+    <li><a href="https://docs.nvidia.com/dgx-basepod/reference-architecture-infrastructure-foundation-enterprise-ai/latest/dgx-basepod-overview.html">DGX BasePOD reference architecture overview</a> and <a href="https://www.nvidia.com/en-us/data-center/dgx-basepod/">DGX BasePOD product page</a></li>
+    <li><a href="https://www.nvidia.com/en-us/technologies/enterprise-reference-architecture/">NVIDIA Enterprise Reference Architectures</a> and <a href="https://docs.nvidia.com/enterprise-reference-architectures/white-paper/latest/design-tenets.html">design tenets</a></li>
+    <li><a href="https://docs.nvidia.com/ngc/ngc-deploy-on-premises/nvidia-certified-systems/">List of NVIDIA-Certified Systems</a></li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/storage-architecture.html">DGX SuperPOD (B200) storage architecture</a> and <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/storage.html">DGX GB200 user guide: storage</a></li>
+    <li><a href="https://docs.nvidia.com/cuda/gpudirect-storage/">NVIDIA GPUDirect Storage overview</a></li>
+    <li><a href="https://blogs.nvidia.com/blog/blackwell-platform-water-efficiency-liquid-cooling-data-centers/">NVIDIA blog: Blackwell platform water efficiency and liquid cooling</a> and <a href="https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/">"Hotter than a hot tub: the 45°C breakthrough"</a></li>
+    <li><a href="https://blogs.nvidia.com/?p=80020">NVIDIA blog: partner liquid-cooling infrastructure for GB200 NVL72</a></li>
+    <li><a href="https://www.techtarget.com/searchdatacenter/definition/power-usage-effectiveness-PUE">TechTarget: power usage effectiveness (PUE)</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-dgx-cloud-lepton-to-connect-developers-to-nvidias-global-compute-ecosystem">NVIDIA newsroom: DGX Cloud Lepton announced</a> and <a href="https://nvidianews.nvidia.com/news/nvidia-dgx-cloud-lepton-connects-europes-developers-to-global-nvidia-compute-ecosystem">expansion with AWS and Azure</a></li>
+    <li><a href="https://www.tomshardware.com/tech-industry/nvidia-restructures-dgx-cloud-team-refocuses-cloud-efforts-internally">Tom's Hardware: NVIDIA restructures DGX Cloud team</a></li>
+    <li><a href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd">NVIDIA blog: NVIDIA acquires SchedMD (Slurm)</a></li>
+    <li><a href="https://www.nvidia.com/en-us/software/run-ai/">NVIDIA Run:ai</a> and <a href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">Run:ai open-source announcement</a></li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/latest">NVIDIA AI Enterprise documentation</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/dsx-infrastructure-ai-factory">NVIDIA newsroom: DSX platform</a> and <a href="https://www.nvidia.com/en-us/data-center/products/dsx/os/">NVIDIA DSX OS</a></li>
+    <li><a href="https://developer.nvidia.com/dcgm">NVIDIA Data Center GPU Manager (DCGM)</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bars=(el,rows,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));el.innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,Math.min(100,r[1]/m*100))}%"></i></div><div class="v">${esc(r[3]||r[1])}</div>`).join('')};
+
+/* ---- hero: balance calculator ---- */
+const bN=$('#bN'),bS=$('#bS'),bW=$('#bW');
+const balance=()=>{
+  const n=+bN.value,s=+bS.value,w=+bW.value;
+  $('#bNv').textContent=n+' GPUs';$('#bSv').textContent=s+' GB/s';
+  const need=n*2,stor=Math.min(1,s/need),net=n<=8?1:Math.min(1,w/200),busy=Math.min(stor,net);
+  const pct=Math.round(busy*100);
+  $('#bBig').textContent=pct+'%';$('#bBig').classList.toggle('bad',pct<70);
+  let v;
+  if(busy>=0.999)v='Balanced: nothing is holding the GPUs back.';
+  else if(stor<net)v='Bottleneck: storage can\'t deliver data fast enough.';
+  else if(net<stor)v='Bottleneck: the network can\'t keep the GPUs in sync.';
+  else v='Bottleneck: storage and network are both too slow.';
+  $('#bVerdict').textContent=v;
+  bars($('#bBars'),[
+    ['GPU compute',100,'g','100%'],
+    ['Storage keeps up',stor*100,stor<1?'r':'b',Math.round(stor*100)+'%'],
+    ['Network keeps up',net*100,net<1?'r':'b',Math.round(net*100)+'%']],100);
+  $('#bNote').textContent=`${n} GPUs need about ${need} GB/s of data; storage supplies ${s} GB/s.`+(n<=8?' One server: GPUs talk over internal links.':'');
+};
+[bN,bS,bW].forEach(e=>e.addEventListener('input',balance));balance();
+
+/* ---- cluster explorer ---- */
+const DC={
+  comp:['Compute nodes','GPU-accelerated servers that do the actual training and inference. AI jobs are spread across many of them at once, so you rarely look at one in isolation.'],
+  stor:['Storage nodes','High-performance, high-speed storage that holds the massive datasets AI trains on and delivers them at a sustained rate, so the GPUs never wait.'],
+  mgmt:['Management nodes','Servers that run the cluster itself: provisioning, monitoring, user access and the job scheduler. They do no AI work themselves but keep everything else organised.'],
+  net:['The network','Joins every node into one system. It must be high-performance and low-latency, otherwise it becomes the bottleneck that slows down every GPU in the cluster.'],
+  pwr:['Power and cooling','AI hardware draws far more power and produces far more heat than ordinary servers. Specialised power and cooling keeps the hardware working at its best.']};
+const dcShow=k=>{document.querySelectorAll('#dc .nb').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#dcx').innerHTML=`<h4>${esc(DC[k][0])}</h4><p>${esc(DC[k][1])}</p>`};
+$('#dc').addEventListener('click',e=>{const b=e.target.closest('.nb');if(b)dcShow(b.dataset.k)});dcShow('comp');
+
+/* ---- scale-out ---- */
+const SC={1:[64,0,64,0],4:[16,12,16,3],16:[4,16,4,4]};
+const scale=n=>{
+  document.querySelectorAll('#scaleSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+  const [c1,w1,c2,w2]=SC[n],t1=c1+w1,t2=c2+w2,M=64;
+  const seg=(c,w)=>`<div class="bar" style="display:flex"><i class="g" style="width:${c/M*100}%;border-radius:5px 0 0 5px"></i><i class="r" style="width:${w/M*100}%;border-radius:0 5px 5px 0"></i></div>`;
+  $('#scaleBars').innerHTML=`<div>Ordinary network</div>${seg(c1,w1)}<div class="v">${t1} units</div><div>AI network fabric</div>${seg(c2,w2)}<div class="v">${t2} units</div>`;
+  $('#scaleNote').textContent=n===1?'One server: there is nothing to exchange, so both networks give the same time (64 units per step).':
+    `Speed-up over one server: ${(64/t1).toFixed(1)}× with the ordinary network vs ${(64/t2).toFixed(1)}× with the AI fabric. On the slow network, the GPUs spend ${Math.round(w1/t1*100)}% of each step waiting.`;
+};
+$('#scaleSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)scale(+b.dataset.n)});scale(16);
+
+/* ---- storage shards animation ---- */
+const sh=[...document.querySelectorAll('#shards i')];let si=0;
+const tick=()=>{sh.forEach((x,i)=>x.classList.toggle('on',i===si));si=(si+1)%sh.length};
+tick();if(!reduce){const shardTimer=setInterval(tick,700);}
+
+/* ---- PUE ---- */
+const pIT=$('#pIT'),pP=$('#pP');
+const pue=()=>{const it=+pIT.value,p=+pP.value,tot=it*p,ov=tot-it;
+  $('#pITv').textContent=it+' MW';$('#pPv').textContent=p.toFixed(2);
+  $('#pBig').textContent=ov.toFixed(1)+' MW';
+  bars($('#pBars'),[['IT equipment',it,'g',it.toFixed(1)+' MW'],['Overhead',ov,'r',ov.toFixed(1)+' MW'],['Whole facility',tot,'b',tot.toFixed(1)+' MW']],tot);
+  $('#pNote').textContent=`${Math.round(ov/tot*100)}% of every watt drawn goes to cooling, power conversion and lighting rather than computing.`};
+[pIT,pP].forEach(e=>e.addEventListener('input',pue));
+$('#pue').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pP.value=b.dataset.p;pue()}});pue();
+
+/* ---- cloud ring ---- */
+const RG=[
+  ['Data preparation','Collect, clean and label data using cloud storage and GPU-accelerated data processing. You rent the capacity only while the work runs.'],
+  ['AI training','Train or fine-tune models on cloud GPU clusters (the "AI supercomputer" layer), with a performance-optimised software stack already in place.'],
+  ['Optimise for inference','Shrink and tune the trained model so it answers quickly and cheaply in production, using the AI platform software layer.'],
+  ['Deploy at scale','Serve the model to users as AI services, scaling up for busy periods and down when quiet, and extending to on-prem, hybrid or edge sites.']];
+const ring=i=>{document.querySelectorAll('#ring .stage').forEach(b=>b.classList.toggle('on',+b.dataset.s===i));$('#ringx').innerHTML=`<h4>${esc(RG[i][0])}</h4><p>${esc(RG[i][1])}</p>`};
+$('#ring').addEventListener('click',e=>{const b=e.target.closest('.stage');if(b)ring(+b.dataset.s)});ring(1);
+
+/* ---- personas ---- */
+const PER=[
+  ['Infrastructure provisioning','IT admins handle diverse, often container-based data-science workloads that differ from traditional enterprise IT, on complex infrastructure with GPU acceleration and high-speed networking.','Maintain a secure, up-to-date and reliable AI infrastructure.','Cluster managers such as NVIDIA Base Command Manager, now inside NVIDIA Mission Control.'],
+  ['Workload management','Data scientists need more than their laptops. They need centralised compute but often lack the IT knowledge to use it alone, and their needs grow from experiments to large-scale testing.','Easily provide data scientists with all the tools and resources they need.','GPU orchestration platforms such as NVIDIA Run:ai, or a Slurm job queue.'],
+  ['Resource monitoring','Line-of-business owners must make sure expensive compute is used well, and need accurate usage data to make decisions for their stakeholders.','Get detailed insights for informed decision-making.','GPU telemetry from NVIDIA DCGM shown in dashboards such as Grafana.']];
+const per=i=>{document.querySelectorAll('#perSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.p===i));const p=PER[i];
+  $('#perBody').innerHTML=`<div><b>Area</b>${esc(p[0])}</div><div><b>Challenge</b>${esc(p[1])}</div><div><b>Goal</b>${esc(p[2])}<br><br><b>Tool example</b>${esc(p[3])}</div>`};
+$('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)per(+b.dataset.p)});per(0);
+
+/* ---- gantt ---- */
+const G=[
+  {rows:[['GPU 0–3',[['A',0,4],['B',4,6]]],['GPU 4–5',[['A',0,4],['C',4,6]]],['GPU 6–7',[['A',0,4]]]],pre:null,
+   stats:[['B (urgent) waited',3,'r','3 h'],['C waited',3,'r','3 h'],['A finished at',4,'','hour 4']],
+   note:'The urgent job sits in the queue for 3 hours behind a low-priority run. Simple, but bad for business-critical work.'},
+  {rows:[['GPU 0–3',[['A',0,1],['B',1,3],['A',3,6]]],['GPU 4–5',[['A',0,1],['C',1,3],['A',3,6]]],['GPU 6–7',[['A',0,1],['A',3,6]]]],pre:1,
+   stats:[['B (urgent) waited',0.05,'g','0 h'],['C waited',0.05,'g','0 h'],['A finished at',6,'','hour 6']],
+   note:'The urgent job starts immediately. The trade-off: job A is paused, resumes from its checkpoint and finishes 2 hours later.'}];
+const gantt=m=>{document.querySelectorAll('#polSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));const g=G[m];
+  $('#gantt').innerHTML=g.rows.map(r=>`<div>${esc(r[0])}</div><div class="track">${r[1].map(b=>`<div class="blk ${b[0]}" style="left:${b[1]/6*100}%;width:${(b[2]-b[1])/6*100}%">${b[0]}</div>`).join('')}${g.pre!==null?`<div class="pre" style="left:calc(${g.pre/6*100}% - 1px)"></div>`:''}</div>`).join('')
+   +`<div></div><div class="axis">${[0,1,2,3,4,5,6].map(h=>`<span style="left:${h/6*100}%">${h}h</span>`).join('')}</div>`;
+  bars($('#ganttStats'),g.stats,6);$('#ganttNote').textContent=g.note};
+$('#polSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gantt(+b.dataset.m)});gantt(1);
+
+/* ---- naming table ---- */
+const NM=[
+  ['Base Command (cluster software in DGX BasePOD)','Renamed and folded in','Cluster management is now NVIDIA Base Command Manager. For DGX B200/B300 and DGX GB200/GB300 it ships inside NVIDIA Mission Control, which NVIDIA lists as the recommended operations software and which GB200/GB300 NVL72 systems require. Base Command Platform (the cloud-hosted hub) is still documented separately.'],
+  ['DGX MLOps POD solution','Re-described','Current BasePOD documentation calls this layer "optional MLOps solutions" that can be integrated with DGX BasePOD; NVIDIA lists certified MLOps tools under DGX-Ready Software.'],
+  ['DGX BasePOD','Still current','The BasePOD reference architecture now features DGX B200, H200 and H100 systems, with a deployment guide using Mission Control.'],
+  ['"Reference architectures" in general','Expanded','NVIDIA now publishes Enterprise Reference Architectures for partner servers in three families: RTX PRO AI Factory, HGX AI Factory and NVL72 AI Factory.'],
+  ['NVIDIA Networking','Still current, product names to know','Spectrum-X Ethernet (Spectrum switches, ConnectX SuperNICs, BlueField-3 DPUs) and Quantum InfiniBand.'],
+  ['"AI in the cloud" (DGX Cloud)','Repositioned','DGX Cloud was folded into NVIDIA engineering in a reported internal restructure. The customer-facing offer is now DGX Cloud Lepton, a marketplace (launched May 2025) that connects developers to GPU capacity from partner clouds, including AWS and Microsoft Azure.'],
+  ['Orchestration / meta-scheduler (generic)','New NVIDIA products','NVIDIA acquired Run:ai (now NVIDIA Run:ai, open source on Kubernetes) and SchedMD, the developer of Slurm (December 2025), which stays open source.'],
+  ['NVIDIA AI Enterprise','Still current','Now organised as two layers: application software (NIM and NeMo microservices, frameworks, SDKs) and infrastructure software (drivers, Kubernetes operators, cluster management).'],
+  ['(not in course)','New in 2026','NVIDIA DSX is NVIDIA\'s AI-factory platform; its DSX OS layer bundles open, modular software for AI-factory operations: lifecycle management, scheduling, health automation and multi-tenancy.']];
+$('#nameRows').innerHTML=NM.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---- traps ---- */
+const TR=[
+  ['"A data center\'s three component groups are compute, storage and power."','The course\'s three groups are storage, compute and networking. Power and cooling support them.'],
+  ['"A data center is a physical building; the cloud is something else."','The course defines a data center as a physical or cloud facility. The cloud runs on data centers.'],
+  ['"Better cooling is the most cost-effective way to save energy."','The course says accelerated computing is the most cost-effective way. Efficient cooling is the second lever.'],
+  ['"AI training mostly does random reads from storage."','Sequential read is the most common storage access pattern when training a neural network.'],
+  ['"Only training needs accelerated compute; inference is light."','The course says AI\'s huge compute demand is driven by both training and inference.'],
+  ['"The network is just plumbing; GPUs decide performance."','"The network defines the data center." A slow network becomes the bottleneck for every GPU.'],
+  ['"A reference architecture is a hardware bundle you order."','It is a document showing a recommended design, used as a foundation for building systems.'],
+  ['"Kubernetes gives you priority queues and pre-emption out of the box."','Orchestrators are designed for microservices; advanced scheduling needs an additional meta-scheduler.'],
+  ['"Resource monitoring is the IT admins\' job."','In the course, resource monitoring serves line-of-business owners; IT admins own provisioning; data scientists need workload management.'],
+  ['"Base Command and Mission Control are rival products."','Mission Control includes Base Command Manager. Mission Control is the newer, broader operations stack.']];
+$('#traps').innerHTML=TR.map(t=>`<div class="trap"><div class="t"><b>Trap</b>${esc(t[0])}</div><div class="ok"><b>Reality</b>${esc(t[1])}</div></div>`).join('');
+
+/* ---- quiz ---- */
+const Q=[
+  ['According to the course, the components of a data center can be broadly grouped into which three categories?',['Compute, power and cooling','Servers, racks and cables','Storage, compute and networking','Hardware, software and people'],2,'The course names storage, compute and networking. Power and cooling are supporting infrastructure, and "servers, racks and cables" are physical parts, not categories.'],
+  ['What is the most common pattern of storage access when training a neural network?',['Sequential read','Random write','Random read','Sequential write'],0,'Training streams through the dataset in order, epoch after epoch. Writes matter for checkpoints, but reads dominate.'],
+  ['Which does the course call the most cost-effective way to achieve energy efficiency in a data center?',['Switching to renewable energy','Accelerated computing','Direct liquid cooling','Raising the server room temperature'],1,'Specialised hardware does more computation with less energy. Liquid cooling is the second lever the course names, not the most cost-effective one.'],
+  ['What is a reference architecture?',['A certified server model sold by an OEM','A monitoring dashboard for GPU clusters','A cloud subscription for AI workloads','A document showing a recommended design for implementing a system'],3,'A reference architecture is a document with best-of-breed designs that helps you build high-performance systems with minimal bottlenecks, for example DGX BasePOD.'],
+  ['Data scientists need access to central GPU resources but lack the IT knowledge to use them independently, and their needs grow from experiments to large-scale testing. Which management area addresses this?',['Infrastructure provisioning','Resource monitoring','Workload management','Facility management'],2,'Workload management serves data scientists. Provisioning is for IT admins; resource monitoring is for line-of-business owners.'],
+  ['A team uses a container orchestration tool but needs priority queues and pre-emption. What does the course recommend?',['Add an additional scheduling tool (a meta-scheduler) alongside the orchestrator','Replace containers with virtual machines','Increase network bandwidth','Use more load balancing'],0,'Orchestrators are built for microservices and need an additional "meta-scheduler" for advanced scheduling features.'],
+  ['Why must the network in an AI data center be high-performance and low-latency?',['Because AI models are stored on the network switches','Because users access AI through web browsers','Because cooling systems are controlled over the network','Because AI workloads are distributed across many nodes, and a slow network becomes the bottleneck'],3,'Distributed computing spreads one job over many nodes that constantly exchange data. That is why "the network defines the data center".'],
+  ['In the course, which group relies on resource monitoring to make informed business decisions?',['IT admins','Line-of-business owners','Data scientists','Facility engineers'],1,'Line-of-business owners need accurate usage data to make sure compute resources are used well.'],
+  ['A start-up needs a large GPU cluster for a six-week project and has no data center. Which benefit of AI in the cloud fits best?',['Full control over hardware','Data never leaves the building','Lower cost for always-on workloads','Cloud solutions on demand with lower OPEX'],3,'The cloud gives on-demand capacity paid as operating expense. Full control and data-in-building are on-prem strengths; always-on workloads often favour on-prem.'],
+  ['Which current NVIDIA software is the recommended operations stack for DGX B200/B300 and DGX GB200/GB300 systems, and includes Base Command Manager?',['NVIDIA Mission Control','NVIDIA DGX Cloud Lepton','NVIDIA AI Enterprise','NVIDIA NIM'],0,'Mission Control bundles Base Command Manager with other operations tools. DGX Cloud Lepton is a GPU marketplace; AI Enterprise and NIM are AI software, not cluster operations.']];
+let answered=0,right=0;const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});upd();
+
+/* ---- glossary ---- */
+const GL=[
+  ['Accelerated computing','Using specialised hardware such as GPUs to run common, complex computations faster and with less energy than CPUs alone.'],
+  ['Accelerated system','A server combining high-powered CPUs, high-speed memory and GPUs to process large amounts of data efficiently.'],
+  ['Bandwidth','How much data a link can carry per second, for example 400 Gb/s.'],
+  ['Base Command','The course-era name for NVIDIA\'s cluster software in DGX BasePOD; today NVIDIA Base Command Manager, included in Mission Control.'],
+  ['BlueField DPU','NVIDIA\'s data processing unit, a network card with its own processors that offloads networking, storage and security work from the CPU.'],
+  ['CAPEX','Capital expenditure: money spent upfront to buy equipment such as servers and buildings.'],
+  ['Checkpoint','A saved copy of a model\'s state during training, so a job can resume after a failure or pre-emption.'],
+  ['Cluster','Many compute, storage and management nodes networked together to work as one system.'],
+  ['Container','A lightweight, portable package of an application with everything it needs to run.'],
+  ['Container orchestration','Automating container operations: provisioning, deployment, management, scaling and load balancing.'],
+  ['Data center','A physical or cloud facility that hosts essential business applications and information, built from storage, compute and networking.'],
+  ['DCGM','NVIDIA Data Center GPU Manager: tools that collect GPU health and usage metrics in clusters.'],
+  ['DGX','NVIDIA\'s own fully integrated AI servers and systems.'],
+  ['DGX BasePOD','NVIDIA\'s reference architecture combining DGX systems, NVIDIA networking, partner storage and management software.'],
+  ['DGX Cloud','NVIDIA\'s cloud AI service shown in the course; since repositioned, with DGX Cloud Lepton as the customer-facing marketplace.'],
+  ['DGX Cloud Lepton','An NVIDIA platform and marketplace that connects developers to GPU capacity from many partner cloud providers.'],
+  ['Direct liquid cooling','Cooling that pumps liquid through cold plates on the hottest chips, removing heat far better than air.'],
+  ['Distributed computing','Many interconnected nodes working together on one task over a high-speed, low-latency network.'],
+  ['DSX OS','NVIDIA\'s open, modular software layer for operating AI factories, part of the NVIDIA DSX platform.'],
+  ['East-west traffic','Data moving between servers inside the cluster, such as GPUs exchanging results during training.'],
+  ['Epoch','One full pass of the training process over the whole dataset.'],
+  ['GPU','Graphics processing unit: a processor with thousands of cores that work in parallel, ideal for AI maths.'],
+  ['GPUDirect Storage','NVIDIA technology that moves data directly from storage into GPU memory without an extra copy through the CPU.'],
+  ['HGX','NVIDIA\'s GPU baseboard platform that OEMs build into their own AI servers.'],
+  ['Hybrid cloud','Using on-premises infrastructure and public cloud together for the same workloads.'],
+  ['InfiniBand','A very high-bandwidth, low-latency network technology widely used in AI and HPC clusters (NVIDIA Quantum).'],
+  ['Inference','Using a trained model to make predictions or generate content.'],
+  ['Job scheduling','Assigning workloads to available compute resources and managing the queue of waiting jobs.'],
+  ['Kubernetes','The most widely used open-source container orchestration platform.'],
+  ['Latency','The delay before data starts arriving; low latency means a quick response.'],
+  ['Line-of-business owner','A business leader responsible for a unit\'s results, who needs usage data to judge whether compute is well used.'],
+  ['Load balancing','Spreading work evenly across resources so no single one is overloaded.'],
+  ['Management node','A server that runs cluster services such as provisioning, monitoring and scheduling rather than AI jobs.'],
+  ['Meta-scheduler','An extra scheduling tool added to a container orchestrator to provide advanced features such as priority queues and pre-emption.'],
+  ['Microservices','Applications built as many small, independent services, usually run in containers.'],
+  ['Mission Control','NVIDIA\'s operations software for DGX and NVL72 AI factories; it includes Base Command Manager and Run:ai.'],
+  ['MLOps','Practices and tools for managing the machine-learning lifecycle, from data and training to deployment and monitoring.'],
+  ['NIM','NVIDIA inference microservices: pre-packaged, optimised containers for serving AI models, part of NVIDIA AI Enterprise.'],
+  ['North-south traffic','Data moving into and out of the cluster, for example to storage, users or the internet.'],
+  ['NVIDIA AI Enterprise','NVIDIA\'s supported software suite for building, deploying and running AI, including NIM microservices and infrastructure software.'],
+  ['OEM','Original equipment manufacturer: a server vendor such as Dell, HPE or Lenovo that builds systems with NVIDIA GPUs.'],
+  ['On-premises (on-prem)','Infrastructure owned and run in your own facility rather than rented from a cloud provider.'],
+  ['OPEX','Operating expenditure: ongoing pay-as-you-go spending, such as cloud bills.'],
+  ['Pre-emption','Pausing a running lower-priority job so a higher-priority job can use its resources.'],
+  ['Priority queue','A job queue where more important jobs are run before less important ones.'],
+  ['PUE','Power usage effectiveness: total facility power divided by IT equipment power; closer to 1.0 is better.'],
+  ['Reference architecture','A document showing a recommended, best-of-breed design for implementing a system.'],
+  ['ROI','Return on investment: the value gained compared with what was spent.'],
+  ['Run:ai','NVIDIA Run:ai, an open-source platform that orchestrates and schedules AI workloads and GPUs on Kubernetes.'],
+  ['Sequential read','Reading data in order, in large chunks; the most common storage access pattern when training neural networks.'],
+  ['Slurm','A widely used open-source job scheduler for HPC and AI clusters, developed by SchedMD (acquired by NVIDIA in 2025).'],
+  ['Spectrum-X','NVIDIA\'s Ethernet networking platform built for AI, combining Spectrum switches and SuperNICs.'],
+  ['Sustainable computing','Computing that maximises energy efficiency to reduce the environmental impact of technology growth.'],
+  ['Training','Teaching a model by repeatedly showing it data and adjusting its parameters.'],
+  ['Waste heat reuse','Capturing heat removed from servers and using it elsewhere, such as heating buildings.']];
+const gl=$('#gl'),gq=$('#gq');
+const glDraw=()=>{const f=gq.value.trim().toLowerCase();const rows=GL.filter(g=>!f||g[0].toLowerCase().includes(f)||g[1].toLowerCase().includes(f));
+  gl.innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#glEmpty').style.display=rows.length?'none':'block'};
+gq.addEventListener('input',glDraw);glDraw();
+
+/* ---- navigation ---- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={recap:'The course',naming:'Beyond the video',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

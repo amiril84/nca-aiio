@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L10.1 · Energy Efficient Computing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: a data center is a fixed budget of power, cooling and space; efficiency means more AI work per watt inside that budget
+   PICTURE: clickable concept map in the hero; resource squeeze, energy-area calculator, MIG toggle, case-study bars, rack-power calculator, heat ranges, PUE calculator, cooling chooser, airflow stepper, A/B power toggle
+   COLOUR and TYPE: design-system tokens; green = accelerated / efficient path (GPU, liquid, water heat rejection), blue = traditional baseline (CPU, cold air); Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:22ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+li{margin-bottom:4px}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.extra ul,.def ul,.tip ul{margin:4px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px;border:1.5px solid transparent}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;max-width:420px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.step:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:10px}
+.calc .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.b{color:var(--b)}.big.r{color:var(--r)}
+/* hero concept map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:8px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.map .tri3{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.map .tri3 i{font-style:normal;font-size:13px;font-weight:700;background:var(--g);color:#0b1400;border-radius:99px;padding:3px 10px}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* five domains ring */
+.ring{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.ring div{background:var(--panel);border-radius:12px;padding:12px 10px;text-align:center;font:700 15px/1.25 "Inter Tight",sans-serif}
+.ring div small{display:block;font:400 13px/1.35 Inter,sans-serif;color:var(--mute);margin-top:4px}
+.ringloop{font-size:14px;color:var(--mute);border:1.5px dashed var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 12px 6px;text-align:center;margin:0 0 14px}
+/* resource squeeze */
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.res .card{text-align:center}
+.res .card b{display:block;font:800 20px "Inter Tight",sans-serif}
+.res .card small{display:block;font-size:14px;color:var(--mute);margin-top:4px;min-height:3em}
+.res .card.chg{border-color:var(--g);background:var(--gsoft)}
+.res .card.chg b{color:var(--gt)}
+.res .card.hit{border-color:var(--r)}
+.res .card.hit b{color:var(--r)}
+/* energy area chart */
+.ea{display:grid;gap:12px}
+.ea .lane{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:end}
+.ea .lane>b{font-size:15px;align-self:center}
+.ea .trk{position:relative;height:96px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute)}
+.ea .blk{position:absolute;left:0;bottom:0;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;transition:width .3s,height .3s;overflow:hidden;white-space:nowrap}
+.ea .blk.c{background:var(--b);color:#fff}
+.ea .blk.g{background:var(--g);color:#0b1400}
+.ea .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(5.5em + 10px)}
+/* MIG */
+.mig{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 8px;background:#1d2a12;border:2px solid var(--g);border-radius:12px;padding:8px}
+.mig div{height:54px;border-radius:6px;background:#2f3d22;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;color:#c9d9b5;transition:background .25s}
+.mig div.on{background:var(--g);color:#0b1400}
+/* tabs */
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.qbtn{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.qbtn b{display:block;font:700 16px "Inter Tight",sans-serif}
+.qbtn span{font-size:14px;color:var(--mute)}
+.qbtn.on{border-color:var(--g);background:var(--gsoft)}
+.qbtn.on b{color:var(--gt)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 12px}
+.stats div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font:800 26px/1.1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--mute)}
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .3s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.hbt{font-size:15px;font-weight:700;margin:18px 0 0}
+/* range bars */
+.rng{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);gap:8px 12px;align-items:center;margin:14px 0 4px;font-size:15px}
+.rng .t{position:relative;height:24px;border-radius:6px;background:var(--panel)}
+.rng .t i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--mute)}
+.rng .t i.b{background:var(--b)}.rng .t i.g{background:var(--g)}.rng .t i.a{background:var(--a)}.rng .t i.r{background:var(--r)}
+.rng .t em{position:absolute;top:2px;font:600 13px Inter,sans-serif;font-style:normal;white-space:nowrap}
+.rng small{display:block;color:var(--mute);font-size:13px}
+.rax{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);gap:12px;font-size:13px;color:var(--mute)}
+.rax div:last-child{display:flex;justify-content:space-between}
+/* rack */
+.rackv{display:grid;gap:4px;background:light-dark(#2b302d,#0a0c0b);border-radius:10px;padding:8px;max-width:220px;margin:0 auto}
+.rackv div{height:30px;border-radius:5px;border:1.5px dashed #5b645f;display:flex;align-items:center;justify-content:center;font:600 13px Inter,sans-serif;color:#a3aea7}
+.rackv div.on{background:var(--g);border:0;color:#0b1400}
+.rackv div.over{background:transparent;border:1.5px dashed var(--r);color:#ff9b9b}
+/* cooling chooser */
+.cool{display:grid;gap:8px;margin:12px 0}
+.crow{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:12px;align-items:center;border:1.5px solid transparent;border-radius:10px;padding:6px 8px}
+.crow b{font-size:15px}.crow small{display:block;font-size:13px;color:var(--mute)}
+.crow .t{position:relative;height:22px;border-radius:6px;background:var(--line)}
+.crow .t i{position:absolute;top:0;bottom:0;border-radius:6px}
+.crow .t i.b{background:var(--b)}.crow .t i.g{background:var(--g)}.crow .t i.a{background:var(--a)}
+.crow .t .mk{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
+.crow.ok{border-color:var(--g);background:var(--gsoft)}
+.crow.no{opacity:.55}
+/* airflow */
+.aisle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:16px 0 8px}
+.aisle .cell{border-radius:8px;padding:8px 4px;text-align:center;font:600 13px/1.25 Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);transition:background .25s,border-color .25s}
+.aisle .ceil{grid-column:1/-1;background:light-dark(#fdecec,#2c1515);border-color:transparent;color:var(--r)}
+.aisle .floor{grid-column:1/-1;background:var(--bsoft);border-color:transparent;color:var(--b)}
+.aisle .crah{background:var(--panel)}
+.aisle .rk{background:light-dark(#2b302d,#0a0c0b);color:#e9eeea;border-color:transparent;min-height:110px;display:flex;align-items:center;justify-content:center}
+.aisle .hot{color:var(--r)}
+.aisle .cold{color:var(--b);border-style:dashed;border-color:var(--b)}
+.aisle .cell.lit{border-color:var(--g);background:var(--gsoft);color:var(--gt);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.aisle .rk.lit{background:#1d2a12;color:#eaf5d6}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.step{font:600 15px Inter,sans-serif;min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* power feeds */
+.feeds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:center;margin:16px 0 8px}
+.fd{border-radius:12px;padding:14px;text-align:center;font:700 16px "Inter Tight",sans-serif;border:1.5px solid var(--g);background:var(--gsoft);color:var(--gt)}
+.fd small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.fd.off{border-color:var(--r);background:light-dark(#fdecec,#2c1515);color:var(--r)}
+.rk2{border-radius:12px;padding:14px;background:light-dark(#2b302d,#0a0c0b);color:#e9eeea;text-align:center}
+.rk2 b{display:block;font:700 16px "Inter Tight",sans-serif}
+.rk2 .psu{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.rk2 .psu span{font-size:13px;font-weight:700;border-radius:6px;padding:4px 8px;background:var(--g);color:#0b1400}
+.rk2 .psu span.off{background:transparent;border:1.5px dashed #ff9b9b;color:#ff9b9b}
+.rk2 small{font-size:13px;color:#c9d9b5}
+/* generations */
+.gens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:16px 0}
+.gen{border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.gen.add{border-color:var(--a)}
+.gen .yr{font:800 26px/1 "Inter Tight",sans-serif;color:var(--gt)}
+.gen.add .yr{color:var(--a)}
+.gen h4{margin:6px 0 4px;font-size:16px}
+.gen p{font-size:14.5px;margin:0;color:var(--mute)}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .ring{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ring div:last-child{grid-column:1/-1}
+  .feeds{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap .row,.quad,.res{grid-template-columns:minmax(0,1fr)}
+  .rng,.rax,.crow{grid-template-columns:minmax(0,1fr)}
+  .rax div:first-child{display:none}
+  .aisle .cell{font-size:13px;padding:6px 2px}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l10-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L09-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L09.1</a><a href="L11-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L11.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 10.1 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 10 study guide · Lesson 10.1</div>
+  <h1>Energy-efficient computing: more AI work from every watt</h1>
+  <p class="lead">A data center has a fixed budget of power, cooling and space, and AI is eating it fast. This lesson answers three questions: why accelerated computing uses less energy even though GPUs draw more power, how GPU racks are powered and cooled, and what to do when your building can't handle them.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 10 · Energy Efficient Computing</span>
+    <span class="chip">Video: "Energy Efficient Computing", 15 min 29 s</span>
+    <span class="chip">Reading time: about 30 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Identify key concepts and high-level specifications related to power and cooling requirements within a data center · Identify facility requirements · Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures · Scale a GPU infrastructure for different use cases · Compare and contrast GPU and CPU architectures · Explain the purpose and use case of various NVIDIA solutions. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>Planning a data center means balancing five teams and three finite resources: <b>power, cooling and space</b>. Change one and the other two move. AI has made all three scarce. NVIDIA's answer is <b>accelerated computing</b>: a GPU draws more power than a CPU, but it finishes the job so much faster that it uses far <b>less energy</b> in total, in a fraction of the rack space. Software, DPUs, efficient switches and better cooling design add more savings. The catch is <b>heat density</b>: almost every watt becomes heat, and GPU racks run from 12 kW to 45 kW and beyond, past the roughly 30 kW limit of cold-air cooling. So GPU data centers need hot aisle/cold aisle airflow, water-based heat rejection, redundant A+B power and careful provisioning. Companies whose buildings can't do this can place their DGX systems in an <b>NVIDIA DGX-Ready colocation</b> partner's data center.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul>
+      <li>Why can a GPU server that draws more power still use less energy than the CPU servers it replaces?</li>
+      <li>Given a rack's power density (for example 12 kW, 35 kW or 120 kW), which cooling approach fits?</li>
+      <li>A company wants DGX systems but its data center supports only 8–15 kW per rack. What are its options?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>More AI work per watt</b><span>Every data center has a finite budget. Change one resource and the other two move.</span><div class="tri3"><i>Power</i><i>Cooling</i><i>Space</i></div></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>Plan the budget</b><span>Five process domains · power, cooling, space · AI demand</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>Use less energy</b><span>GPUs finish fast · MIG · software · DPUs · switches · case studies</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>Move the heat</b><span>99.99% becomes heat · cold air vs water · airflow · A+B power</span></button>
+    <button class="node" data-k="3" style="grid-area:e"><b>Find a home</b><span>DGX-Ready colocation · generation gains · net zero</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <h3>The unit's four objectives</h3>
+  <div class="objs">
+    <div><b>Articulate</b> what goes into planning a data center deployment, and how space, power and cooling shape the plan.</div>
+    <div><b>Discuss</b> how NVIDIA's methods and servers improve energy efficiency in data centers.</div>
+    <div><b>Describe</b> the cooling architecture used for GPUs in data centers.</div>
+    <div><b>Understand</b> how colocation improves efficiency.</div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> This lesson sits mostly in <b>AI Infrastructure (40%)</b>: power and cooling concepts and facility requirements are named exam topics. Expect scenario questions such as "this rack needs X kW; which cooling or which deployment option fits?" rather than spec-sheet recall.</div>
+  <p class="small"><b>How to read this page:</b> green panels = definitions and the efficient path · blue = the traditional baseline (CPU, cold air) · dashed green = exam tips · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · unmarked text = from the video.</p>
+</section>
+
+<!-- ================= PLANNING ================= -->
+<section id="planning" data-nav="Planning and resources">
+  <h2>Planning balances five teams and three finite resources</h2>
+  <p class="why"><b>Why this matters:</b> every AI deployment decision (how many GPUs, which rack, which room) is a trade inside a fixed power, cooling and space budget. <span class="src">From the video</span></p>
+  <p>A data center deployment is never one team's project. The course names <b>five process domains</b> that must be coordinated continuously. If one is ignored, the others inherit the problem: a server the network team can't connect, or a rack the facility can't power.</p>
+  <div class="ring" aria-label="Five process domains">
+    <div>Data center operations<small>Facilities: power, cooling, floor space</small></div>
+    <div>IT operations<small>Servers, operating systems, day-to-day running</small></div>
+    <div>NOC support<small>Network operations center: 24/7 monitoring</small></div>
+    <div>Application owner<small>The team whose AI workload this is</small></div>
+    <div>Network operations<small>Switches, cabling, fabric design</small></div>
+  </div>
+  <div class="ringloop">continuously coordinated and balanced, like a ring</div>
+  <p class="small">Redrawn from the course slide "Planning a Data Center Deployment". A solution to a limit in one domain can change plans, staff or budget in another.</p>
+
+  <h3>Power, cooling and space are linked</h3>
+  <p>At a high level, every data center's resources fall into three buckets: <b>power</b> (electricity you can deliver to racks), <b>cooling</b> (heat you can remove) and <b>space</b> (racks and floor area). They are finite, and they are linked: almost all power becomes heat, so more power needs more cooling, and packing work into less space concentrates both. Try a change and see what moves.</p>
+  <div class="panel">
+    <div class="seg" id="resSeg" role="group" aria-label="Choose a change">
+      <button data-s="0" class="on">Add 4 GPU servers to a rack</button>
+      <button data-s="1">Lose a cooling unit</button>
+      <button data-s="2">Run out of floor space</button>
+    </div>
+    <div class="res" id="resOut"></div>
+    <p class="small" id="resNote" style="margin:0"></p>
+  </div>
+  <p><b>Analogy:</b> think of a kitchen with a fixed fuse box (power), one extractor fan (cooling) and limited counter space (space). Add a second oven and you may trip the fuse and overheat the room, even though there's counter space left.</p>
+
+  <h3>AI is driving demand up</h3>
+  <p>The course shows three panels: massive AI models (transformers behind conversational AI) create new use cases; the compute needed to train transformer models grew steeply from 2019 to 2022; and data center electricity use was already over 200 TWh a year. Conclusion: <b>the data center must become more efficient</b>.</p>
+  <figure><div class="fig" id="demand" style="min-height:260px"></div>
+  <figcaption>Conceptual shape redrawn from the course slide "Skyrocketing Energy Usage in Data Centers" (PetaFLOPS to train transformer models, 2019–2022; slide sources: model sizes from GitHub "AI and Memory Wall" and arXiv papers, electricity from an IEA report). Not to scale.</figcaption></figure>
+  <div class="def"><b>Definition: TWh (terawatt-hour)</b>A unit of energy: one trillion watt-hours. A 1 kW heater running for a billion hours uses 1 TWh.</div>
+</section>
+
+<!-- ================= ACCELERATED ================= -->
+<section id="accel" data-nav="Power vs energy">
+  <h2>GPUs draw more power but use less energy</h2>
+  <p class="why"><b>Why this matters:</b> this is the core argument of the lesson and a likely exam distractor ("GPUs use more power, so they are less efficient"). <span class="src">From the video</span></p>
+  <p>The slide "Accelerated Computing Drives Efficient Data Centers" makes three points. First, an application's code has a small <b>compute-intensive</b> part and a larger sequential part. The compute-intensive part drives most of the energy use, and that is what the GPU takes over, while the CPU keeps the rest. Second, a GPU has a <b>higher peak power</b> than a CPU, but it completes the work <b>much faster</b> and then drops back to idle. Third, partitioning a GPU raises utilisation.</p>
+  <div class="def"><b>Definition: power vs energy</b>Power is how fast electricity is used at a moment, in watts (W) or kilowatts (kW). Energy is power multiplied by time, in kilowatt-hours (kWh). Your electricity bill and the data center's carbon footprint depend on energy. <a class="tag" href="#src-glossary">Added context</a></div>
+  <p>So the right question is not "which chip draws more watts?" but "which finishes the job with the fewest kilowatt-hours?" In the chart below, the <b>area</b> of each block is the energy. Move the sliders.</p>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="pr">GPU server power vs CPU server <span id="prv"></span></label><input id="pr" type="range" min="1" max="10" step="0.5" value="3"></div>
+      <div class="f"><label for="sp">GPU speed-up on this job <span id="spv"></span></label><input id="sp" type="range" min="1" max="40" step="1" value="15"></div>
+      <div class="ea" aria-hidden="true">
+        <div class="lane"><b style="color:var(--b)">CPU</b><div class="trk"><div class="blk c" id="eaC"></div></div></div>
+        <div class="lane"><b style="color:var(--gt)">GPU</b><div class="trk"><div class="blk g" id="eaG"></div></div></div>
+        <div class="ax"><span>start</span><span>time →</span><span>CPU finishes</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="small">GPU energy as a share of CPU energy</div>
+      <div class="big" id="eaBig">20%</div>
+      <p class="small" id="eaTxt" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <p class="small">Conceptual model of the course chart "Energy Used in a Typical AI Inference Job" (server TDP in kW on the vertical axis, time on the horizontal). Energy ratio = power ratio ÷ speed-up. Idle power after the GPU finishes is ignored.</p>
+  <div class="tip"><b>Remember:</b> the GPU saves energy whenever its <b>speed-up is larger than its extra power draw</b>. In AI and HPC that speed-up is usually 10x to 50x, while the power ratio is a few times, so energy falls sharply.</div>
+  <div class="def"><b>Definition: TDP (thermal design power)</b>The maximum sustained power, and therefore heat, a chip or system is designed to handle. Planners use it as a worst-case power figure. The course's case studies assume both CPU and GPU systems run at TDP.</div>
+
+  <h3>Partition a GPU to raise utilisation</h3>
+  <p><b>Multi-Instance GPU (MIG)</b> splits one GPU into isolated partitions. Each partition runs its own workload at the same time, and the course stresses that this <b>doesn't increase the GPU's power consumption</b>. Many small jobs that would each leave a whole GPU mostly idle now share one GPU, so fewer GPUs (and servers) are needed.</p>
+  <div class="panel">
+    <div class="seg" id="migSeg" role="group" aria-label="MIG mode"><button data-m="0">One small job, no MIG</button><button data-m="1" class="on">Seven jobs with MIG</button></div>
+    <div class="mig" id="mig" aria-hidden="true"></div>
+    <p class="small" id="migTxt" style="margin:0"></p>
+  </div>
+  <div class="extra"><b>Added context: MIG details from NVIDIA</b>MIG partitions a GPU into as many as <b>seven</b> instances, each with its own high-bandwidth memory, cache and compute cores. It started with the Ampere architecture and is supported on Hopper, Blackwell and Rubin GPUs. MIG is <b>spatial</b> partitioning (each job gets its own slice all the time), unlike time-slicing, where jobs take turns on the whole GPU. <a href="#src-mig">NVIDIA MIG page and user guide</a></div>
+</section>
+
+<!-- ================= PLATFORM ================= -->
+<section id="platform" data-nav="Efficient platform">
+  <h2>Efficiency comes from the whole platform, not just the GPU</h2>
+  <p class="why"><b>Why this matters:</b> exam questions often ask which NVIDIA component delivers a given saving. Knowing the four levers (hardware, software, networking, cooling) lets you place each product. <span class="src">From the video</span></p>
+  <p>The course slide "Modern, Energy-Efficient Supercomputers Run on the NVIDIA Platform" fills in four quadrants. Pick one.</p>
+  <div class="quad" id="quad">
+    <button class="qbtn on" data-q="0"><b>Hardware</b><span>Less rack space and energy</span></button>
+    <button class="qbtn" data-q="1"><b>Software</b><span>Faster on the same GPU</span></button>
+    <button class="qbtn" data-q="2"><b>Networking</b><span>DPUs and efficient switches</span></button>
+    <button class="qbtn" data-q="3"><b>Cooling</b><span>Designed with simulation</span></button>
+  </div>
+  <div class="panel" id="quadOut" aria-live="polite"></div>
+  <p class="small">Figures as stated in the course (NVIDIA's own measurements at the time). Redrawn from the course slide.</p>
+  <div class="extra"><b>Added context: the "1/47th" figure in other NVIDIA documents</b>NVIDIA's FY2021 corporate social responsibility report gives the same 1/47th rack-space figure for a hyperscale data center with NVIDIA GPUs and TensorRT, but quotes <b>95%</b> lower energy cost, not 93%. Treat both as "roughly 95% less energy cost"; the exam is unlikely to test the exact percentage. <a href="#src-csr">NVIDIA FY2021 CSR report</a></div>
+  <div class="def"><b>Definition: DPU (data processing unit)</b>A processor on the network card that moves data around the data center and runs infrastructure tasks (networking, storage, security) so the host CPU doesn't have to. NVIDIA's DPU family is <b>BlueField</b>. Covered in depth in Lesson 7.4.</div>
+  <div class="extra"><b>Added context: where DPU savings come from</b>NVIDIA explains that BlueField DPUs use hardware acceleration for networking, storage and security tasks, giving the equivalent of 30 to 300 CPU cores for those jobs, which frees server CPUs for applications. In tests with Ericsson, Red Hat and VMware, servers with BlueField-2 DPUs used up to 24% less power. <a href="#src-dpu">NVIDIA blogs on BlueField efficiency</a></div>
+  <div class="tip"><b>Don't mix these up:</b> <b>MIG</b> raises GPU utilisation · <b>CUDA-X / NGC software</b> makes the same GPU faster · <b>BlueField DPU</b> offloads the CPU · <b>Spectrum-4 switch</b> cuts network power · <b>CFD and PINNs</b> improve cooling design.</div>
+</section>
+
+<!-- ================= CASE STUDIES ================= -->
+<section id="case-study" data-nav="Case studies">
+  <h2>Fifty GPU servers do the work of 1,150 CPU servers</h2>
+  <p class="why"><b>Why this matters:</b> the exam favours "fewer servers, less energy, lower cost" reasoning when scaling infrastructure. These two studies are the course's proof. <span class="src">From the video</span></p>
+  <p>NVIDIA measures efficiency as <b>application throughput per kilowatt-hour</b>: how much useful work you get for each unit of energy. The first study ran nine common HPC (high-performance computing) simulation codes (AMBER, Chroma, FUN3D, GROMACS, ICON, MILC, NAMD, Quantum Espresso and VASP) on an <b>HGX H100 4-GPU</b> server and on a dual-socket Intel Sapphire Rapids CPU server, with equal runtime for each application.</p>
+  <div class="def"><b>Definition: HGX H100</b>NVIDIA's GPU baseboard platform that server makers build into their own servers. The 4-GPU version links four H100 GPUs with NVLink. Contrast <b>DGX</b>, NVIDIA's own complete system.</div>
+  <p>The GPU server came out <b>22.9x</b> faster on the geometric mean (an average suited to ratios), so you'd need about 23 CPU servers for each GPU server. Assuming every system runs at TDP, the course compares a 50-node HGX supercomputer with the 1,150 CPU servers needed for the same throughput:</p>
+  <div class="hbt">Servers needed</div><div class="hb" id="csSrv"></div>
+  <div class="hbt">Annual energy use</div><div class="hb" id="csEn"></div>
+  <div class="hbt">CAPEX (purchase cost)</div><div class="hb" id="csCap"></div>
+  <p class="small">From the course slide "H100s Consume a 5th of the Energy at a 4th of the Cost" (HPC data center case study, NVIDIA H100 vs Intel Sapphire Rapids). 12.1 ÷ 2.6 ≈ 4.7x more energy for CPUs; $33.4M ÷ $8.2M ≈ 4.1x more cost.</p>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="kwh">Electricity price, US$ per kWh <span id="kwhv"></span></label><input id="kwh" type="range" min="0.05" max="0.30" step="0.01" value="0.12"></div>
+      <p class="small" style="margin:0">Energy cost per year = annual energy × price. Uses the course's 2.6 GWh and 12.1 GWh.</p>
+    </div>
+    <div>
+      <div class="small">Yearly electricity saved by the GPU cluster</div>
+      <div class="big" id="kwhBig"></div>
+      <p class="small" id="kwhTxt" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <h3>Newer GPUs: same AI work, a fifth of the servers</h3>
+  <p>The second study compares an <b>A100</b> (Ampere) AI data center with an <b>H100</b> (Hopper) one delivering equivalent AI performance. The course concludes that HGX H100 is the better choice:</p>
+  <div class="hb" id="csA100"></div>
+  <div class="stats"><div><b>3x</b><span>lower TCO (total cost of ownership)</span></div><div><b>5x</b><span>fewer server nodes</span></div><div><b>3.5x</b><span>more energy efficient</span></div></div>
+  <p class="small">From the course slide "NVIDIA Platform Delivers Both Cost and Energy Savings": 320 HGX A100 vs 64 HGX H100. The video's captions say "HDX H100"; the product is HGX H100.</p>
+  <div class="def"><b>Definition: TCO (total cost of ownership)</b>All costs over a system's life: purchase (CAPEX, capital expense) plus running costs such as power, cooling, space and staff (OPEX, operating expense).</div>
+</section>
+
+<!-- ================= DGX H100 ================= -->
+<section id="dgx" data-nav="DGX H100 needs">
+  <h2>One DGX H100 needs 10.2 kW and air between 5 and 30 °C</h2>
+  <p class="why"><b>Why this matters:</b> the DGX H100's power draw is the number that makes most enterprise racks too small. <span class="src">From the video</span></p>
+  <p>The <b>DGX H100</b> is NVIDIA's integrated AI server with eight H100 GPUs, and the compute building block of the <b>DGX SuperPOD</b>, NVIDIA's large-scale AI cluster design. To deliver its performance it has specific power, environmental and cooling requirements. The course stresses that it is <b>air-cooled</b>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Specification</th><th>DGX H100</th><th>What it means for planners</th></tr></thead>
+    <tbody>
+      <tr><td>System power</td><td>10.2 kW max</td><td>One system alone exceeds many enterprise rack budgets</td></tr>
+      <tr><td>Weight</td><td>287.6 lb (130.45 kg) max</td><td>Check floor and rack load ratings</td></tr>
+      <tr><td>Size</td><td>8 rack units (8U)</td><td>A 48U rack has physical room for several, but not the power</td></tr>
+      <tr><td>Dimensions</td><td>14.0 × 19.0 × 35.3 in (356 × 482.3 × 897.1 mm)</td><td>Deep racks needed</td></tr>
+      <tr><td>Operating temperature</td><td>5–30 °C (41–86 °F)</td><td>Inlet air must stay in this band</td></tr>
+      <tr><td>Cooling</td><td>Air</td><td>Room airflow design decides whether it runs well</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">From the course slide "DGX H100 System: Power and physical dimensions". Values confirmed against NVIDIA's DGX SuperPOD data center design guide. <a class="tag" href="#src-dgx">Added context</a></p>
+  <h3>How many fit in your rack?</h3>
+  <p>Many enterprise data centers can't supply more than 8–15 kW per rack, and some less. NVIDIA's DGX SuperPOD reference architecture goes beyond 40 kW per rack. Slide the rack power budget.</p>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="rk">Rack power budget, kW <span id="rkv"></span></label><input id="rk" type="range" min="5" max="60" step="1" value="12"></div>
+      <div class="btns"><button class="btn ghost" data-rk="12">Typical enterprise (12)</button><button class="btn ghost" data-rk="42">SuperPOD-style (42)</button></div>
+      <p class="small" id="rkTxt" style="margin-top:10px"></p>
+    </div>
+    <div><div class="rackv" id="rackv" aria-hidden="true"></div><p class="small" style="text-align:center;margin:6px 0 0">48U rack · six 8U slots · green = can be powered</p></div>
+  </div>
+  <div class="extra"><b>Added context: what NVIDIA's design guide says</b><ul>
+    <li>A DGX SuperPOD is typically deployed with <b>four DGX H100 systems per rack</b> (about 41 kW), though lower densities are possible.</li>
+    <li>NVIDIA's FAQ notes that <b>two per rack</b> is the practical maximum in an ordinary air-cooled data center unless it was designed for much higher power and cooling density.</li>
+    <li>Air-cooled designs need at least about 157 ft³/min (4.445 m³/min) of airflow per kW, and the DGX H100's power supplies are N+2 redundant: it keeps full performance if one or two PSUs fail.</li>
+  </ul><a href="#src-dgx">NVIDIA DGX SuperPOD design guide and FAQ</a></div>
+</section>
+
+<!-- ================= HEAT ================= -->
+<section id="heat" data-nav="Heat and PUE">
+  <h2>Almost every watt a chip uses becomes heat</h2>
+  <p class="why"><b>Why this matters:</b> cooling capacity, not just power, is what limits how many GPUs fit in a room. <span class="src">From the video</span></p>
+  <p>The course puts it bluntly: GPUs are "the hottest thing in computing". <b>99.99%</b> of the power a chip uses turns into heat, so every kilowatt you deliver is a kilowatt you must remove. As CPUs grew, their heat rose from about 8 W to 150 W per chip. GPUs run at 250–500 W per chip, and rack heat climbs with them:</p>
+  <div class="rng" id="heatR"></div>
+  <div class="rax"><div></div><div><span>0 kW</span><span>50</span><span>100</span><span>150 kW per rack</span></div></div>
+  <div class="legend"><span><i style="background:var(--b)"></i>CPU racks (course)</span><span><i style="background:var(--g)"></i>GPU racks (course)</span><span><i style="background:var(--a)"></i>Today's NVIDIA racks (added)</span></div>
+  <p class="small">Course values from the slide "Data Center Cooling: GPU chips are the hottest thing in computing". Amber rows: NVIDIA documentation, see below.</p>
+  <div class="extra"><b>Added context: the "future" racks have arrived</b>The course's per-chip and per-rack numbers come from the Hopper era. NVIDIA now documents an HGX H100 GPU limit of 700 W, a GB200 NVL72 rack (72 Blackwell GPUs, liquid-cooled) at about <b>120 kW</b>, and a GB300 NVL72 rack at up to <b>142 kW</b>. The course's "future 100–120 kW racks" are shipping products. <a href="#src-liquid">NVIDIA GB200/GB300 documentation</a></div>
+
+  <h3>PUE: how much energy goes to overhead</h3>
+  <p>The course says liquid-cooled GPUs are smaller, need less rack space and help meet NVIDIA's efficiency target of a <b>PUE below 1.2</b>.</p>
+  <div class="def"><b>Definition: PUE (power usage effectiveness)</b>Total energy used by the data center facility ÷ energy delivered to IT equipment. 1.0 would mean zero overhead; everything above 1.0 is cooling, power conversion losses and lighting. Lower is better. <a class="tag" href="#src-glossary">Added context</a></div>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="pue">PUE <span id="puev"></span></label><input id="pue" type="range" min="1.05" max="2.0" step="0.05" value="1.5"></div>
+      <p class="small" style="margin:0">For an IT load of 1,000 kW (1 MW) running all year.</p>
+    </div>
+    <div>
+      <div class="small">Overhead power (cooling, losses)</div>
+      <div class="big b" id="pueBig"></div>
+      <p class="small" id="pueTxt" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <div class="extra"><b>Added context: typical PUE values NVIDIA quotes</b>An NVIDIA technical blog uses about 1.4 for an air-cooled data center and about 1.15 for a liquid-cooled one. When NVIDIA launched liquid-cooled PCIe GPUs for mainstream servers, it estimated a liquid-cooled data center could reach 1.15 PUE versus 1.6 for an air-cooled one. PUE measures facility overhead only: it says nothing about how much useful AI work the IT equipment does. <a href="#src-pue">NVIDIA blogs on PUE</a></div>
+  <div class="tip"><b>Exam angle:</b> PUE is about the <b>building</b> (overhead), while throughput per kWh is about the <b>computers</b> (useful work). A data center can have an excellent PUE and still waste energy on idle or slow CPUs.</div>
+</section>
+
+<!-- ================= COOLING OPTIONS ================= -->
+<section id="cooling-options" data-nav="Cooling options">
+  <h2>Cold air is cheap up to about 30 kW per rack; water goes further</h2>
+  <p class="why"><b>Why this matters:</b> "which cooling fits this rack density?" is a classic scenario question. <span class="src">From the video</span></p>
+  <div class="vs">
+    <div class="side c"><h4>Option 1: Cold air</h4><h5>Strengths</h5><ul><li>Inexpensive</li><li>The industry standard, with contained aisles</li></ul><h5>Limit</h5><ul><li>Tops out around <b>30 kW per rack</b></li></ul></div>
+    <div class="side g2"><h4>Option 2: Water-cooled heat exchangers</h4><h5>Strengths</h5><ul><li>More efficient heat rejection</li><li>Now the accepted standard for high-density cooling</li><li>Serves about <b>20–60 kW per rack</b>; some makers claim over 100 kW</li></ul><h5>Weakness</h5><ul><li>More expensive</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Cooling Options: Current options for cooling GPU chips".</p>
+  <h3>Which option fits this rack?</h3>
+  <div class="panel">
+    <label for="ck">Rack heat load, kW <span id="ckv" style="float:right;font-variant-numeric:tabular-nums"></span></label>
+    <input id="ck" type="range" min="4" max="140" step="1" value="35">
+    <div class="cool" id="cool"></div>
+    <p class="small" id="ckTxt" style="margin:0"></p>
+  </div>
+  <p class="small">Capacity ranges from the course (the rear-door slide states up to 50 kW per rack). The direct liquid cooling row is added context from NVIDIA's current rack designs.</p>
+  <div class="def"><b>Definition: heat rejection</b>Moving heat out of the data center to the outside world. Air carries heat poorly; water carries far more per litre, so water-based systems handle denser racks.</div>
+</section>
+
+<!-- ================= AIRFLOW ================= -->
+<section id="air-flow" data-nav="Direct air cooling">
+  <h2>Direct air cooling separates cold aisles from hot aisles</h2>
+  <p class="why"><b>Why this matters:</b> the order of the airflow steps, and where hot and cold air go, are easy exam questions to lose. <span class="src">From the video</span></p>
+  <p>Most air-cooled data centers use <b>CRAH units</b> (computer room air handlers) and a <b>raised floor</b>: a false floor with an empty space beneath it that carries cold air. Step through the cycle.</p>
+  <div class="aisle" id="aisle" aria-hidden="true">
+    <div class="cell ceil" id="a-ceil">Ceiling return: hot air flows back to the CRAH ←</div>
+    <div class="cell crah" id="a-crah">CRAH<br>coils + fans</div>
+    <div class="cell hot" id="a-h1">Hot aisle</div>
+    <div class="cell rk" id="a-r1">Rack<br>← exhaust</div>
+    <div class="cell cold" id="a-cold">Cold aisle<br>▲ grates ▲</div>
+    <div class="cell rk" id="a-r2">Rack<br>exhaust →</div>
+    <div class="cell hot" id="a-h2">Hot aisle</div>
+    <div class="cell floor" id="a-floor">Raised floor plenum: pressurised cold air →</div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Airflow steps"></div>
+  <div class="panel" id="stepOut" aria-live="polite" style="margin-top:6px"></div>
+  <p class="small">Redrawn from the course slide "Option 1: Direct Air Cooling: The industry standard with contained aisles". The cold aisle (dashed) is contained.</p>
+  <div class="def"><b>Definition: hot aisle/cold aisle</b>A layout where rack fronts face each other across a cold aisle and rack backs face each other across a hot aisle, so cold supply air and hot exhaust air don't mix. Containing the cold aisle (doors and a roof) keeps the cold air where server fans can pull it in.</div>
+  <div class="tip"><b>Remember:</b> install <b>blanking panels</b> in every empty rack slot. Without them, hot exhaust air circles back through the gap to the front of the rack and servers breathe their own heat.</div>
+  <p><b>Example:</b> a technician removes a 2U server and leaves the gap open. The servers above it start reporting higher inlet temperatures, because hot air from the back of the rack leaks through the gap into the cold aisle side.</p>
+</section>
+
+<!-- ================= REAR DOOR ================= -->
+<section id="rear-door" data-nav="Rear-door exchangers">
+  <h2>Rear-door heat exchangers catch heat six inches from the servers</h2>
+  <p class="why"><b>Why this matters:</b> it is the course's example of the second cooling option and fits buildings without raised floors. <span class="src">From the video</span></p>
+  <div class="vs">
+    <div><p>The second option, <b>heat rejection to air or water</b>, replaces the rack's back door with a door full of <b>chilled water coils</b>:</p>
+      <ol><li>Cold room air enters the front of the rack.</li><li>Servers heat it and blow it out of the back.</li><li>The hot air passes through the door's coils, only about 6 inches (15 cm) from the servers.</li><li>The chilled water captures the heat and carries it away.</li><li>The heat is moved to the exterior and dissipated.</li></ol>
+      <p class="small">The course slide states up to 50 kW per rack.</p></div>
+    <figure style="margin:0"><div class="shot"><img src="data:image/jpeg;base64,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" alt="Course diagram of a server rack with a rear-door heat exchanger: blue arrows show air entering the front, passing through the servers, and leaving the rear door after the chilled-water coils; water pipes connect at the bottom" width="360" height="320" loading="lazy"></div>
+    <figcaption>From the course slide "Option 2: Heat Rejection to Air or Water" (11:00). Air passes through the servers and out through the water-cooled rear door.</figcaption></figure>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Facility floor</th><th>Common cooling choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Raised floor</td><td>Cold aisle containment, air-cooled</td><td>The floor plenum can deliver cold air to grates in the aisle</td></tr>
+      <tr><td>Solid or slab floor</td><td>Rear-door heat exchangers</td><td>No underfloor space for air, so cooling is brought to each rack with water pipes</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">From the video (10:44–11:15).</p>
+</section>
+
+<!-- ================= POWER ================= -->
+<section id="power" data-nav="Power provisioning">
+  <h2>Provision redundant A+B power before anything is plugged in</h2>
+  <p class="why"><b>Why this matters:</b> power redundancy and verification are the "facility requirements" side of the blueprint. <span class="src">From the video</span></p>
+  <p>Data center power provisioning must be <b>complete before</b> power is connected to the in-rack <b>PDUs</b> (power distribution units, the power strips inside the rack) and systems are deployed. NVIDIA recommends <b>redundant power sources</b> for every component, usually called A side and B side. Try losing a feed.</p>
+  <div class="panel">
+    <div class="seg" id="pwSeg" role="group" aria-label="Power feed state"><button data-p="0" class="on">Both feeds live</button><button data-p="1">Feed A fails</button><button data-p="2">Feed B fails</button></div>
+    <div class="feeds" aria-hidden="true">
+      <div class="fd" id="fdA">A side power<small>separate source</small></div>
+      <div class="rk2"><b>Rack</b><div class="psu"><span id="psA">PSU A</span><span id="psB">PSU B</span></div><small id="rkSt">Running on both feeds</small></div>
+      <div class="fd" id="fdB">B side power<small>separate source</small></div>
+    </div>
+    <p class="small" id="pwTxt" style="margin:0"></p>
+  </div>
+  <h3>The checklist the course gives</h3>
+  <ol>
+    <li>Finish data center power provisioning before connecting in-rack PDUs and deploying systems.</li>
+    <li>Supply each component from redundant power sources.</li>
+    <li>Validate AC power redundancy at <b>each rack</b>.</li>
+    <li>Have an electrician or facility representative verify that AC voltage and total kW are within specification at each floor-mounted PDU and each circuit (the "power drops" that feed racks).</li>
+    <li>Clearly label the equipment served by each circuit breaker in the PDU.</li>
+  </ol>
+  <p><b>Example:</b> during maintenance, facilities must switch off breaker 14. Because every breaker is labelled, they know it feeds only the B side of racks 3 and 4, and that those racks will keep running on the A side.</p>
+  <div class="extra"><b>Added context: redundancy inside the system too</b>The DGX H100 has N+2 power supply redundancy: losing one or two of its PSUs leaves it at full performance; losing three or more stops it. NVIDIA's DGX SuperPOD electrical guide plans circuits with N+1 provisioning. <a href="#src-dgx">NVIDIA DGX SuperPOD design guide</a></div>
+</section>
+
+<!-- ================= COLOCATION ================= -->
+<section id="colo" data-nav="DGX-Ready colocation">
+  <h2>No suitable building? Put the DGX systems in a DGX-Ready partner's data center</h2>
+  <p class="why"><b>Why this matters:</b> it is the course's answer to "our facility can't support AI hardware", and it connects to the on-prem vs cloud exam topic. <span class="src">From the video</span></p>
+  <p>DGX systems have been adopted by internet companies, healthcare, government labs, financial institutions, oil and gas and more. But many businesses lack modern facilities: a single DGX H100 draws up to <b>10.2 kW</b>, the DGX SuperPOD reference architecture exceeds <b>40 kW per rack</b>, and many enterprise data centers support only <b>8–15 kW per rack</b>.</p>
+  <div class="def"><b>Definition: colocation</b>Renting space, power, cooling and connectivity in someone else's data center for servers you own or lease. Short form: "colo".</div>
+  <p>The <b>NVIDIA DGX-Ready Colocation Data Center program</b><span class="nu">Name update</span> certifies partner data centers that can host DGX systems. The course highlights:</p>
+  <ul>
+    <li>A <b>pairing function</b> that matches you with the best partner for your needs.</li>
+    <li>Availability in Asia, Australia, Europe, North America and South America.</li>
+    <li>Select partners offer <b>test drives</b> and <b>GPU-as-a-service</b>.</li>
+    <li>You avoid facility planning challenges and the high cost and latency of the public cloud, and you pay in an affordable <b>OpEx</b> (operating expense) model.</li>
+    <li>DGX reference architecture solutions with storage partners (the course names DDN, IBM Storage, NetApp, Pure Storage and Dell EMC) can be deployed there quickly.</li>
+  </ul>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Option</th><th>Who provides the facility</th><th>Best when</th><th>Trade-off</th></tr></thead>
+    <tbody>
+      <tr><td>Own data center</td><td>You</td><td>You already have high-density power and cooling</td><td>Upgrading 8–15 kW racks to 40 kW+ is slow and costly</td></tr>
+      <tr><td>DGX-Ready colocation</td><td>Certified partner; you deploy your DGX systems</td><td>You want dedicated DGX hardware without building a facility</td><td>Ongoing colocation fees; you still manage the systems</td></tr>
+      <tr><td>Public cloud</td><td>Cloud provider; you rent GPU instances</td><td>Short or bursty needs, fast start</td><td>The course cites high cost and latency at sustained scale</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Comparison built from the video's points; the own-data-center row applies the course's rack figures.</p>
+  <div class="extra"><b>Added context: the program today</b>NVIDIA's page is now titled "DGX-Ready Colocation Data Centers". It describes certified partners that offer modern facilities, interconnectivity and <b>liquid-cooling solutions</b>, and lists partners such as Digital Realty, Equinix, Flexential, Fujitsu and Verne Global, with "Liquid Cooled Ready" flags. Some NVIDIA pages still use the older "DGX-Ready Data Center program". <a href="#src-colo">NVIDIA DGX-Ready colocation page</a></div>
+</section>
+
+<!-- ================= GENERATIONS ================= -->
+<section id="generations" data-nav="Generation gains">
+  <h2>Each GPU generation finishes faster and uses less energy</h2>
+  <p class="why"><b>Why this matters:</b> it explains why replacing old GPUs can cut energy, and why the exam talks about precision formats such as TF32. <span class="src">From the video</span></p>
+  <p>NVIDIA's goal is a <b>net zero</b> data center (no net greenhouse-gas emissions), reached through better GPUs each generation and better networking gear. Faster GPUs also mean each job keeps the GPU busy for less time. The course slide "Continuous Energy Improvements Across NVIDIA's Portfolio" gives:</p>
+  <div class="hbt">Less time to solution vs previous generation</div><div class="hb" id="genT"></div>
+  <div class="hbt">More energy efficient vs previous generation</div><div class="hb" id="genE"></div>
+  <p class="small">From the course slide (NVIDIA performance measurements). Ampere is compared with Volta for AI training and inference; Hopper with Ampere for AI inference.</p>
+  <div class="def"><b>Definition: TF32 (TensorFloat-32)</b>A math mode introduced with the Ampere architecture's Tensor Cores. It keeps FP32's numeric range with less precision, gives the same accuracy as FP32 training, and runs tensor math about <b>10x faster</b> than single-precision (FP32) math on Volta GPUs, with no code changes.</div>
+  <p>The same slide notes that as AI adoption grows, the focus is <b>shifting from training to inference</b>. <b>TensorRT</b>, NVIDIA's inference optimiser and runtime, makes apps up to <b>36x</b> faster than CPU-only platforms during inference, and the low-power <b>Orin</b> system-on-chip (sold as NVIDIA Jetson AGX Orin<span class="nu">Name update</span>) set records in the MLPerf inference benchmarks, leading five of six tests. NVIDIA and its partners led all MLPerf inference categories at the time.</p>
+  <div class="gens">
+    <div class="gen"><div class="yr">Volta</div><h4>V100 era</h4><p>Baseline for the Ampere comparison</p></div>
+    <div class="gen"><div class="yr">Ampere</div><h4>A100</h4><p>TF32, MIG introduced; 7.5x more energy efficient than Volta</p></div>
+    <div class="gen"><div class="yr">Hopper</div><h4>H100</h4><p>2.6x more energy efficient than Ampere for AI inference</p></div>
+    <div class="gen add"><div class="yr">Blackwell</div><h4>B200, GB200, GB300 <span class="tag">Added</span></h4><p>Rack-scale, liquid-cooled NVL72 systems</p></div>
+    <div class="gen add"><div class="yr">Rubin</div><h4>Vera Rubin NVL72 <span class="tag">Added</span></h4><p>Designed for 45 °C liquid-cooling inlet</p></div>
+  </div>
+  <div class="extra"><b>Added context: NVIDIA's sustainability reporting</b>NVIDIA's FY2025 sustainability report states that it used 100% renewable electricity in FY25 and that accelerated computing is about 20x more energy efficient than traditional computing across a mix of AI workloads. <a href="#src-sus">NVIDIA FY2025 Sustainability Report</a></div>
+</section>
+
+<!-- ================= BEYOND: LIQUID ================= -->
+<section id="liquid" data-nav="Direct liquid cooling">
+  <h2>Beyond the video: direct-to-chip liquid cooling now carries the densest racks <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the video stops at rear-door heat exchangers, but current NVIDIA rack-scale systems are liquid-cooled at the chip. You'll meet them in later lessons and in reference architectures.</p>
+  <div class="extra"><b>Added context: what changed since the course</b>
+    <ul>
+      <li><b>Direct liquid cooling (DLC)</b> puts cold plates directly on GPUs and CPUs, with coolant flowing through them, so heat leaves the chip in liquid instead of air. NVIDIA uses it for the GB200 NVL72 to handle about 120 kW per rack.</li>
+      <li>NVIDIA's DGX GB200 design uses <b>hybrid cooling</b>: the most power-hungry parts (GPUs, CPUs) are liquid-cooled; the rest is air-cooled.</li>
+      <li>NVIDIA says the GB200 NVL72 delivers about 25x more energy efficiency and 300x more water efficiency than traditional air-cooled architectures.</li>
+      <li>Vera Rubin NVL72 racks are designed for <b>45 °C</b> liquid inlet temperature, so facilities can use "free cooling" (outside air or water) more often instead of chillers.</li>
+    </ul>
+    <a href="#src-liquid">NVIDIA GB200, GB300 and DSX documentation</a></div>
+  <div class="hbt">Rack power through the generations (approximate)</div>
+  <div class="hb" id="rackGen"></div>
+  <p class="small">Enterprise and SuperPOD figures from the course; GB200 and GB300 NVL72 from NVIDIA documentation (about 120 kW and up to 142 kW).</p>
+  <div class="tip"><b>Exam angle:</b> if a question pairs "highest density" or "100 kW+ per rack" with a cooling choice, think liquid (direct-to-chip). If it says "low cost" and "under ~30 kW", think cold air with hot/cold aisle containment.</div>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: names that changed since the video</h2>
+  <p class="small">All names verified on NVIDIA's websites on 3 Dec 2026. The exam may lag behind renames, so learn both names where listed.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed</th><th>Source</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>NVIDIA Modulus</td><td>NVIDIA PhysicsNeMo</td><td>Renamed. NVIDIA's developer pages now use PhysicsNeMo, even on old "modulus" URLs. The explicit "renamed" note is in NVIDIA's own code repository, outside nvidia.com. Rename date: could not verify on nvidia.com.</td><td><a href="#src-physicsnemo">developer.nvidia.com</a></td><td>Low exam yield. Recognise both names as NVIDIA's physics-AI framework.</td></tr>
+      <tr><td>NVIDIA DGX-Ready Data Center program</td><td>NVIDIA DGX-Ready Colocation Data Center program</td><td>Page now titled "DGX-Ready Colocation Data Centers", with emphasis on liquid-cooling-ready partners. Some NVIDIA pages still use the old wording.</td><td><a href="#src-colo">nvidia.com</a></td><td>Same program. Either name may appear.</td></tr>
+      <tr><td>DGX H100, HGX H100 (Hopper)</td><td>Superseded by newer generations: DGX H200, Blackwell (DGX B200, GB200 NVL72), Blackwell Ultra (GB300 NVL72), Rubin (Vera Rubin NVL72)</td><td>Hopper is no longer the newest generation. DGX H100 and H200 share one user guide.</td><td><a href="#src-dgx">docs.nvidia.com</a></td><td>The exam may still quote H100 figures (10.2 kW, air-cooled). Know that newer racks are liquid-cooled.</td></tr>
+      <tr><td>NVIDIA Spectrum-4 Ethernet switch</td><td>Still current; it is the switch inside the NVIDIA Spectrum-X Ethernet platform. Newer Spectrum-X Ethernet Photonics and Spectrum-6 switches target Rubin systems.</td><td>Superseded at the top end, not retired.</td><td><a href="#src-spectrum">nvidia.com</a></td><td>Know "Spectrum-X" as the AI Ethernet platform name.</td></tr>
+      <tr><td>Orin SoC</td><td>NVIDIA Jetson AGX Orin; successor Jetson Thor (Blackwell)</td><td>New generation released.</td><td><a href="#src-orin">nvidia.com</a></td><td>Low exam yield for this lesson.</td></tr>
+      <tr><td>NVIDIA GPU Cloud (NGC) portal</td><td>NVIDIA NGC; its software hub is the NGC Catalog</td><td>No rename. NVIDIA's docs still say "NVIDIA GPU Cloud"; product pages say "NGC".</td><td><a href="#src-ngc">nvidia.com</a></td><td>NGC = GPU-optimised containers, models and SDKs.</td></tr>
+      <tr><td>"HDX H100" (captions)</td><td>HGX H100</td><td>Transcription error, not a rename.</td><td><a href="#src-hgx">developer.nvidia.com</a></td><td>There is no "HDX" product.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>Data center planning balances <b>five process domains</b> (data center operations, IT operations, NOC support, application owner, network operations) and three finite resources: <b>power, cooling and space</b>. Changing one affects the other two.</div></div>
+    <div class="take"><div><b>Energy = power × time.</b> GPUs draw more power than CPUs but finish so much faster that they use far less energy per job.</div></div>
+    <div class="take"><div><b>MIG</b> runs up to seven isolated workloads on one GPU at the same time without raising its power draw, so utilisation goes up and fewer GPUs are needed.</div></div>
+    <div class="take"><div>Efficiency comes from the whole platform: <b>hardware</b> (1/47th the rack space), <b>software</b> (CUDA-X, NGC), <b>networking</b> (BlueField DPUs offload the CPU; Spectrum-4 uses 40% less power) and <b>cooling</b> (CFD and PINN-designed heat sinks).</div></div>
+    <div class="take"><div>In the course's HPC study, <b>50 HGX H100 servers</b> matched <b>1,150 CPU servers</b>: 2.6 vs 12.1 GWh a year and $8.2M vs $33.4M.</div></div>
+    <div class="take"><div>A <b>DGX H100</b> draws up to <b>10.2 kW</b>, is <b>air-cooled</b> and needs 5–30 °C inlet air. DGX SuperPOD racks exceed 40 kW; many enterprise racks support only 8–15 kW.</div></div>
+    <div class="take"><div><b>99.99%</b> of chip power becomes heat. GPU racks run 12–45 kW and are heading to 100 kW+. <b>Cold air</b> tops out near <b>30 kW per rack</b>; <b>water-cooled heat exchangers</b> handle about 20–60 kW.</div></div>
+    <div class="take"><div><b>Direct air cooling:</b> CRAH units pressurise cold air under a raised floor → grates in the contained cold aisle → server fans pull it in and exhaust hot air to the hot aisle → hot air returns to the CRAH. Use blanking panels.</div></div>
+    <div class="take"><div><b>Rear-door heat exchangers</b> put chilled-water coils about 6 inches from the servers and suit slab-floor sites. Power needs <b>redundant A+B feeds</b>, validated at every rack and verified by an electrician.</div></div>
+    <div class="take"><div><b>DGX-Ready colocation</b> lets companies run DGX systems in certified partner data centers, avoiding facility build-outs and public-cloud cost and latency, in an OpEx model.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <h3>a. Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective (domain · weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody id="objMap"></tbody>
+  </table></div>
+  <h3>b. What the exam is really testing</h3>
+  <ul>
+    <li>Given a job's power draw and runtime on CPU and GPU, can you identify which uses less <b>energy</b>, and why?</li>
+    <li>Given a rack density (kW per rack) and floor type, can you pick the right <b>cooling approach</b> (cold air with containment, rear-door/water heat exchanger, direct liquid)?</li>
+    <li>Given a facility limit (8–15 kW racks) and a DGX deployment, can you pick <b>colocation</b> over building or public cloud when cost, latency and speed matter?</li>
+    <li>Given a list of NVIDIA technologies, can you match each to the <b>efficiency lever</b> it pulls (MIG, NGC/CUDA-X, BlueField DPU, Spectrum switch, liquid cooling)?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> the nine HPC application names, exact dollar figures ($8.2M, $33.4M), PINNs and PhysicsNeMo, the 600x zero-trust figure, the Orin MLPerf details, the list of colocation regions and storage partners.</p>
+  <h3>c. Keyword → answer cues</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>"uses more power but…", "energy over time", "kWh"</td><td>GPU finishes faster → less energy (power × time)</td></tr>
+      <tr><td>"many small jobs", "underused GPU", "partition"</td><td>MIG: up to 7 isolated instances, no extra GPU power</td></tr>
+      <tr><td>"offload CPU", "infrastructure tasks", "zero-trust"</td><td>BlueField DPU</td></tr>
+      <tr><td>"under 30 kW per rack", "inexpensive cooling"</td><td>Cold air with hot aisle/cold aisle containment</td></tr>
+      <tr><td>"high density", "20–60 kW", "slab floor", "chilled water at the rack"</td><td>Water-cooled heat exchanger / rear-door heat exchanger</td></tr>
+      <tr><td>"CRAH", "raised floor", "floor grates"</td><td>Direct air cooling: cold aisle supply, hot aisle return</td></tr>
+      <tr><td>"redundant power", "A side / B side", "PDU"</td><td>Redundant feeds validated at each rack; label breakers</td></tr>
+      <tr><td>"facility can't support 40 kW racks", "avoid building", "OpEx"</td><td>NVIDIA DGX-Ready colocation</td></tr>
+      <tr><td>"PUE"</td><td>Total facility energy ÷ IT energy; lower is better; 1.0 ideal</td></tr>
+      <tr><td>"same accuracy as FP32, faster training on Ampere"</td><td>TF32</td></tr>
+    </tbody>
+  </table></div>
+  <h3>d. Likely question patterns</h3>
+  <ol>
+    <li><b>Scenario-choice:</b> "An enterprise's racks support 12 kW. It is buying DGX H100 systems and doesn't want to build a new facility. What is the BEST option?"</li>
+    <li><b>Which component:</b> "Which NVIDIA technology lets several users run separate inference jobs on one GPU at the same time?"</li>
+    <li><b>Compare/contrast:</b> "Which statement correctly compares cold-air cooling with water-cooled heat exchangers?"</li>
+    <li><b>Order the steps:</b> "Put the stages of direct air cooling in order, starting at the CRAH unit."</li>
+    <li><b>Best practice:</b> "What should be verified before connecting in-rack PDUs?"</li>
+  </ol>
+  <h3>e. Memorise vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorise</h4><ul><li>Power, cooling, space (three resources)</li><li>DGX H100: 10.2 kW max, air-cooled, 5–30 °C, 8U</li><li>Cold air ≈ 30 kW/rack limit; water HX ≈ 20–60 kW</li><li>CPU racks 4–12 kW; GPU racks 12–45 kW</li><li>Enterprise racks 8–15 kW; SuperPOD &gt;40 kW/rack</li><li>MIG: up to 7 instances</li><li>PUE = facility ÷ IT; target &lt;1.2</li></ul></div>
+    <div class="side c"><h4>Understand</h4><ul><li>Why higher power can mean lower energy</li><li>Why heat, not floor space, usually limits GPU density</li><li>When to choose air, water at the rack, or liquid at the chip</li><li>Why hot and cold air must not mix</li><li>When colocation beats building or public cloud</li><li>Why newer GPU generations save energy on the same work</li></ul></div>
+  </div>
+  <h3>f. Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> Lesson 4.1 (GPU vs CPU architecture), Lesson 7.4 (DPUs), Lesson 8.3 (Spectrum and networking portfolio), Lesson 6.1 (data center and cloud).</li>
+    <li><b>Comes back in:</b> Unit 11, AI reference architectures (DGX SuperPOD rack and power design); Unit 12, AI in the cloud (on-prem vs cloud trade-offs); AI Operations: monitoring GPU power and temperature.</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p>Each card shows a tempting wrong answer, why it tempts, and how to beat it. Open the quick check to test yourself.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions, single best answer. Pick one to see why each option is right or wrong.</p>
+  <div class="btns" style="margin-bottom:6px"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. PUE" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">Main source: the course video "Energy Efficient Computing" (Unit 10) and its transcript. Every Added context item links to one of these NVIDIA pages.</p>
+  <ul class="src-list">
+    <li id="src-dgx">DGX H100 specifications and power: <a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html">DGX SuperPOD data center design: planning</a> · <a href="https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/electrical.html">electrical specifications</a> · <a href="https://docs.nvidia.com/dgx-superpod/faq/latest/dgx-superpod.html">DGX SuperPOD FAQ</a> · <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100/H200 user guide</a></li>
+    <li id="src-glossary">Power, energy and PUE definitions: <a href="https://www.nvidia.com/en-us/glossary/energy-efficiency/">NVIDIA glossary: energy efficiency</a> · <a href="https://www.nvidia.com/en-us/glossary/power-efficiency/">power efficiency</a></li>
+    <li id="src-pue">PUE values: <a href="https://developer.nvidia.com/blog/energy-efficiency-in-high-performance-computing-balancing-speed-and-sustainability/">Energy efficiency in HPC (NVIDIA technical blog)</a> · <a href="https://blogs.nvidia.com/blog/liquid-cooled-gpus-computex/">NVIDIA adds liquid-cooled GPUs (NVIDIA blog)</a></li>
+    <li id="src-mig">MIG: <a href="https://www.nvidia.com/en-us/technologies/multi-instance-gpu/">NVIDIA Multi-Instance GPU</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/introduction.html">MIG user guide</a></li>
+    <li id="src-csr">Rack space and energy cost figures: <a href="https://images.nvidia.com/aem-dam/Solutions/documents/FY2021-NVIDIA-CSR-Social-Responsibility.pdf">NVIDIA FY2021 corporate social responsibility report</a></li>
+    <li id="src-dpu">DPUs and efficiency: <a href="https://blogs.nvidia.com/blog/bluefield-dpus-energy-efficiency/">BlueField DPUs drive data center efficiency</a> · <a href="https://developer.nvidia.com/blog/offloading-and-isolating-data-center-workloads-with-bluefield-dpu/">Offloading and isolating workloads with BlueField</a></li>
+    <li id="src-spectrum">Spectrum switches: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-spectrum-high-performance-data-center-networking-infrastructure-platform">Spectrum-4 announcement</a> · <a href="https://www.nvidia.com/en-us/networking/spectrumx/">Spectrum-X platform</a> · <a href="https://www.nvidia.com/en-us/networking/ethernet-switching/">Ethernet switching</a></li>
+    <li id="src-physicsnemo">PhysicsNeMo (formerly Modulus): <a href="https://developer.nvidia.com/physicsnemo">NVIDIA PhysicsNeMo</a> · <a href="https://developer.nvidia.com/blog/accelerating-product-development-with-physics-informed-neural-networks-and-modulus/">PINNs with PhysicsNeMo (technical blog)</a></li>
+    <li id="src-ngc">NGC: <a href="https://www.nvidia.com/en-us/gpu-cloud/">NVIDIA NGC</a> · <a href="https://docs.nvidia.com/ngc/latest/ngc-catalog-user-guide.html">NGC Catalog user guide</a></li>
+    <li id="src-hgx">HGX H100: <a href="https://developer.nvidia.com/blog/introducing-nvidia-hgx-h100-an-accelerated-server-platform-for-ai-and-high-performance-computing/">Introducing NVIDIA HGX H100</a></li>
+    <li id="src-colo">Colocation: <a href="https://www.nvidia.com/en-us/data-center/colocation-partners/">DGX-Ready Colocation Data Centers</a> · <a href="https://www.nvidia.com/en-us/data-center/get-dgx/">Get NVIDIA DGX</a></li>
+    <li id="src-tf32">TF32 and TensorRT: <a href="https://developer.nvidia.com/blog/accelerating-ai-training-with-tf32-tensor-cores/">Accelerating AI training with TF32 Tensor Cores</a> · <a href="https://developer.nvidia.com/tensorrt">TensorRT SDK</a></li>
+    <li id="src-orin">Orin and Jetson: <a href="https://blogs.nvidia.com/blog/mlperf-edge-ai-inference-orin/">NVIDIA Orin leaps ahead in MLPerf</a> · <a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/">Jetson modules (Orin, Thor)</a></li>
+    <li id="src-liquid">Liquid cooling and current racks: <a href="https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project/">GB200 NVL72 designs (120 kW)</a> · <a href="https://docs.nvidia.com/enterprise-reference-architectures/nvl72-ai-factory/latest/components.html">NVL72 AI factory components (GB300, up to 142 kW)</a> · <a href="https://blogs.nvidia.com/blog/blackwell-platform-water-efficiency-liquid-cooling-data-centers-ai-factories/">Blackwell water efficiency</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/_downloads/238ab33ee345a7241fc2f15eedc2ff6c/RA11338001-DSPGB200-ReferenceArch.pdf">DGX SuperPOD GB200 reference architecture</a> · <a href="https://developer.nvidia.com/blog/maximizing-ai-factory-performance-per-watt-with-nvidia-dsx-maxlps/">DSX MaxLPS (Vera Rubin, 45 °C)</a> · <a href="https://developer.nvidia.com/blog/connecting-energy-use-to-scientific-output-with-science-per-joule/">Science per joule (H100 700 W)</a></li>
+    <li id="src-sus">Sustainability: <a href="https://images.nvidia.com/aem-dam/Solutions/documents/NVIDIA-Sustainability-Report-Fiscal-Year-2025.pdf">NVIDIA Sustainability Report FY2025</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- concept map ---------- */
+const MAP=[
+  ["Plan the budget","Five process domains must stay coordinated, and power, cooling and space are finite and linked. AI demand is pushing all three.","#planning"],
+  ["Use less energy","GPUs draw more power but finish far sooner, so they use less energy. MIG, software, DPUs and efficient switches add more; 50 GPU servers replace 1,150 CPU servers.","#accel"],
+  ["Move the heat","99.99% of chip power becomes heat. Cold air handles about 30 kW per rack; water heat exchangers 20–60 kW. Hot/cold aisles, rear doors and redundant A+B power complete the design.","#heat"],
+  ["Find a home","If your racks support only 8–15 kW, DGX-Ready colocation partners host DGX systems for you. Each GPU generation also does more work per joule.","#colo"]
+];
+const showMap=k=>{document.querySelectorAll('#map .node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));
+  $('#mapOut').innerHTML=`<h4>${esc(MAP[k][0])}</h4><p style="margin:0 0 8px">${esc(MAP[k][1])}</p><a href="${MAP[k][2]}">Go to the section →</a>`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showMap(+n.dataset.k)});
+showMap(1);
+
+/* ---------- resource squeeze ---------- */
+const RES=[
+  [["chg","Power","Rack draw jumps by about 40 kW"],["hit","Cooling","Same 40 kW now has to be removed as heat"],["","Space","Uses only 32U of the rack"],"Adding power always adds heat. The rack may have room, but the cooling and the power circuit may not."],
+  [["hit","Power","Servers must be capped or shut down to cut heat"],["chg","Cooling","Capacity drops"],["hit","Space","Racks sit half empty to spread heat"],"With less cooling, you must use less power, and leave space unused."],
+  [["hit","Power","Each rack must draw more to fit the work"],["hit","Cooling","Heat concentrates in fewer racks"],["chg","Space","No more floor or rack space"],"Packing more into the same space raises density, which pushes both power and cooling per rack."]
+];
+const showRes=s=>{document.querySelectorAll('#resSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+  $('#resOut').innerHTML=RES[s].slice(0,3).map(r=>`<div class="card ${r[0]}"><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div>`).join('');
+  $('#resNote').textContent=RES[s][3]+' Green border = what you changed; red = what it forces.'};
+$('#resSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showRes(+b.dataset.s)});
+showRes(0);
+
+/* ---------- demand curve ---------- */
+const dEl=$('#demand');dEl.innerHTML='<svg role="img" aria-label="Steeply rising curve of compute needed to train transformer models from 2019 to 2022"></svg>';const dS=dEl.firstChild;
+const drawDemand=()=>{const W=dEl.clientWidth,H=dEl.clientHeight,narrow=W<520,m={l:narrow?14:24,r:narrow?14:24,t:24,b:34};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;let pts='';
+  for(let i=0;i<=60;i++){const x=i/60,y=Math.pow(x,4.2);pts+=`${m.l+x*iw},${m.t+ih-y*ih} `}
+  const yrs=['2019','2020','2021','2022'];
+  dS.innerHTML=`<line x1="${m.l}" y1="${m.t+ih}" x2="${m.l+iw}" y2="${m.t+ih}" stroke="var(--line)" stroke-width="2"/>`+
+  yrs.map((y,i)=>`<text x="${m.l+i/3*iw}" y="${H-10}" text-anchor="${i===0?'start':i===3?'end':'middle'}">${y}</text>`).join('')+
+  `<polyline points="${pts}" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round"/>`+
+  `<text x="${m.l+8}" y="${m.t+14}" style="fill:var(--mute)">${narrow?'Compute to train':'Compute needed to train transformer models'}</text>`+
+  `<text x="${m.l+iw-8}" y="${m.t+ih*0.55}" text-anchor="end">${narrow?'Steep rise':'Steep rise as models grow'}</text>`+
+  `<text x="${m.l+iw-8}" y="${m.t+ih*0.55+20}" text-anchor="end" style="fill:var(--mute)">${narrow?'DCs: >200 TWh/yr':'Data centers already use >200 TWh/yr'}</text>`};
+const demandRO=new ResizeObserver(drawDemand);demandRO.observe(dEl);
+
+/* ---------- energy area ---------- */
+const ea=()=>{const pr=+$('#pr').value,sp=+$('#sp').value;$('#prv').textContent=pr+'x';$('#spv').textContent=sp+'x';
+  const hC=100/pr,hG=100,wG=100/sp;
+  const c=$('#eaC'),g=$('#eaG');c.style.width='100%';c.style.height=Math.max(hC,16)+'%';c.textContent='energy = 1 unit';
+  g.style.width=Math.max(wG,2)+'%';g.style.height=hG+'%';g.textContent=wG>22?'energy':'';
+  const r=pr/sp;$('#eaBig').textContent=Math.round(r*100)+'%';$('#eaBig').className='big'+(r>1?' r':'');
+  $('#eaTxt').textContent=r<1?`The GPU draws ${pr}x the power but runs ${sp}x faster, so it uses ${pr}/${sp} ≈ ${r.toFixed(2)} of the CPU's energy: about ${Math.round((1-r)*100)}% less.`:r===1?'Speed-up equals the extra power: same energy. The GPU still finishes sooner.':`Here the speed-up is smaller than the extra power, so the GPU uses ${r.toFixed(1)}x the energy. This is why GPUs suit compute-intensive work, not everything.`};
+['pr','sp'].forEach(id=>$('#'+id).addEventListener('input',ea));ea();
+
+/* ---------- MIG ---------- */
+const showMig=m=>{document.querySelectorAll('#migSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+  $('#mig').innerHTML=Array.from({length:7},(_,i)=>`<div class="${m||i===0?'on':''}">${m?'Job '+(i+1):i===0?'Job 1':'idle'}</div>`).join('');
+  $('#migTxt').textContent=m?'Seven isolated instances, each with its own memory, cache and compute, run seven jobs at once. GPU power stays the same; useful work per watt rises.':'One small inference job uses a fraction of the GPU. The rest sits idle, yet the GPU still draws power and occupies a server slot.'};
+$('#migSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showMig(+b.dataset.m)});
+showMig(1);
+
+/* ---------- platform quadrants ---------- */
+const QD=[
+  ["Hardware: fewer racks, less energy",[["1/47th","of the rack space of the CPU systems replaced"],["93%","lower energy cost for AI models"]],"A hyperscale data center with NVIDIA GPUs replaces racks of CPU servers. GPUs handle large-scale compute-intensive functions with less equipment.","Example: an AI inference service that needed 47 racks of CPU servers fits in about one rack of GPU servers."],
+  ["Software: faster on the same GPU",[["2.5x","faster AI on Ampere over two years, from software alone"],["20%","estimated energy saved on NGC workloads"]],"NVIDIA keeps optimising its CUDA-X libraries (GPU-accelerated libraries built on CUDA) and applications, so users often see several-times gains on the same GPU. NGC (NVIDIA GPU Cloud) provides the latest optimised AI and HPC software for supercomputers, data centers and cloud. NVIDIA estimates 20% energy savings when users apply its NGC performance suggestions.","Example: re-pulling the latest NGC PyTorch container speeds up training on the same A100s, so jobs finish sooner and use less energy."],
+  ["Networking: offload and efficient switches",[["30%+","of CPU communication load taken by DPUs"],["50x","speed-up on some workloads; about 4 MW saved in a modest data center"],["600x","faster zero-trust security than servers without NVIDIA acceleration"],["40%","lower power for Spectrum-4 vs previous generation"]],"As supercomputers grow, CPUs spend more time on communication tasks. DPUs (data processing units), which move data around the data center, take over 30% or more of that work. Fewer servers are needed. NVIDIA DPUs also enable a zero-trust security platform (every user and device verified on every access). The Spectrum-4 Ethernet switch, built for AI, gives extreme performance and security with 40% lower power than the previous generation.","Example: moving encryption and firewall work to BlueField DPUs frees CPU cores, so the same work runs on fewer servers."],
+  ["Cooling: designed with simulation",[["CFD","models used for data center and rack cooling design"],["PINNs","used to design DGX heat sinks"]],"NVIDIA uses computational fluid dynamics (CFD, computer simulation of air and liquid flow) to design cooling for data centers and rack deployments. It designs DGX heat sinks with physics-informed neural networks (PINNs: neural networks trained to obey the laws of physics) from NVIDIA Modulus, now called NVIDIA PhysicsNeMo. Cooling is closely coupled with racks to localise heat transfer. NVIDIA shares best practices and publishes reference architectures for efficient DGX deployment with storage and networking partners.","Example: a PINN predicts how air flows through many heat-sink shapes in minutes, instead of running a slow simulation for each."]
+];
+const showQ=q=>{document.querySelectorAll('#quad .qbtn').forEach(b=>b.classList.toggle('on',+b.dataset.q===q));const d=QD[q];
+  $('#quadOut').innerHTML=`<h4>${esc(d[0])}${q===3?' <a class="nu" href="#naming">Name update</a>':''}</h4><div class="stats">${d[1].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div><p>${esc(d[2])}</p><p class="small" style="margin:0">${esc(d[3])}</p>`};
+$('#quad').addEventListener('click',e=>{const b=e.target.closest('.qbtn');if(b)showQ(+b.dataset.q)});
+showQ(0);
+
+/* ---------- bars ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  $(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#csSrv',[['HGX H100',50,'g','50 servers'],['CPU (Sapphire Rapids)',1150,'b','1,150 servers']]);
+bars('#csEn',[['HGX H100',2.6,'g','2.6 GWh'],['CPU (Sapphire Rapids)',12.1,'b','12.1 GWh']]);
+bars('#csCap',[['HGX H100',8.2,'g','$8.2M'],['CPU (Sapphire Rapids)',33.4,'b','$33.4M']]);
+bars('#csA100',[['64 HGX H100',64,'g','64 servers'],['320 HGX A100',320,'','320 servers']]);
+bars('#genT',[['Ampere vs Volta',20,'g','20x'],['Hopper vs Ampere (inference)',26,'g','26x'],['TensorRT apps vs CPU-only',36,'','36x']]);
+bars('#genE',[['Ampere vs Volta',7.5,'g','7.5x'],['Hopper vs Ampere (inference)',2.6,'g','2.6x']],'',10);
+bars('#rackGen',[['Enterprise rack',15,'b','8–15 kW'],['DGX SuperPOD H100 rack',41,'g','>40 kW'],['GB200 NVL72 rack',120,'a','≈120 kW'],['GB300 NVL72 rack',142,'a','up to 142 kW']],'',150);
+
+/* ---------- electricity cost ---------- */
+const kwh=()=>{const p=+$('#kwh').value;$('#kwhv').textContent='$'+p.toFixed(2);
+  const g=2.6e6*p,c=12.1e6*p;$('#kwhBig').textContent='$'+fmt((c-g)/1e6,2)+'M';
+  $('#kwhTxt').textContent=`GPU cluster: $${fmt(g/1e6,2)}M a year · CPU servers: $${fmt(c/1e6,2)}M a year. Cooling overhead (PUE) would add more on top.`};
+$('#kwh').addEventListener('input',kwh);kwh();
+
+/* ---------- rack calc ---------- */
+const rack=v=>{if(v!==undefined)$('#rk').value=v;const b=+$('#rk').value;$('#rkv').textContent=b+' kW';
+  const n=Math.floor(b/10.2),shown=Math.min(n,6);
+  $('#rackv').innerHTML=Array.from({length:6},(_,i)=>`<div class="${i<shown?'on':''}">${i<shown?'DGX H100 · 10.2 kW':'empty 8U'}</div>`).join('');
+  $('#rkTxt').textContent=n===0?`${b} kW can't power even one DGX H100 (10.2 kW max). The rack sits empty.`:`${b} kW powers ${n} DGX H100 system${n>1?'s':''} (${fmt(n*10.2,1)} kW)${n>6?', more than fit physically':''}. ${b-n*10.2>=0.1?fmt(b-n*10.2,1)+' kW is left for switches and other gear.':''}`};
+$('#rk').addEventListener('input',()=>rack());
+document.querySelectorAll('[data-rk]').forEach(btn=>btn.addEventListener('click',()=>rack(+btn.dataset.rk)));
+rack();
+
+/* ---------- heat ranges ---------- */
+const HR=[['CPU chip racks','4–12 kW',4,12,'b'],['GPU racks today','12–45 kW',12,45,'g'],['Next-generation racks','up to 60 kW',45,60,'g'],['Future racks (course)','100–120 kW',100,120,'g'],['GB200 NVL72','≈120 kW',118,122,'a'],['GB300 NVL72','up to 142 kW',130,142,'a']];
+$('#heatR').innerHTML=HR.map(h=>`<div><b>${esc(h[0])}</b><small>${esc(h[1])}</small></div><div class="t"><i class="${h[4]}" style="left:${h[2]/150*100}%;width:${Math.max((h[3]-h[2])/150*100,1.5)}%"></i></div>`).join('');
+
+/* ---------- PUE ---------- */
+const pue=()=>{const p=+$('#pue').value;$('#puev').textContent=p.toFixed(2);const o=(p-1)*1000;
+  $('#pueBig').textContent=fmt(o)+' kW';
+  $('#pueTxt').textContent=`Total facility draw ${fmt(p*1000)} kW for 1,000 kW of IT. Overhead ≈ ${fmt(o*8.76)} MWh a year. ${p<=1.2?'Meets the course target of below 1.2.':'Above the course target of 1.2.'}`};
+$('#pue').addEventListener('input',pue);pue();
+
+/* ---------- cooling chooser ---------- */
+const CO=[['Cold air','course: up to ~30 kW',0,30,'b'],['Water-cooled heat exchanger','course: ~20–60 kW',20,60,'g'],['Rear-door heat exchanger','course slide: up to 50 kW',0,50,'g'],['Direct liquid cooling','added: ~120–142 kW racks',60,145,'a']];
+const cool=()=>{const k=+$('#ck').value;$('#ckv').textContent=k+' kW';
+  $('#cool').innerHTML=CO.map(c=>{const ok=k>=c[2]&&k<=c[3];return `<div class="crow ${ok?'ok':'no'}"><div><b>${esc(c[0])}</b><small>${esc(c[1])}</small></div><div class="t"><i class="${c[4]}" style="left:${c[2]/145*100}%;width:${(c[3]-c[2])/145*100}%"></i><span class="mk" style="left:calc(${k/145*100}% - 1px)"></span></div></div>`}).join('');
+  $('#ckTxt').textContent=k<=20?'Low density: cold air with hot/cold aisle containment is the cheapest fit.':k<=30?'Cold air can still work near its limit; water-based heat rejection gives headroom.':k<=60?'Past the ~30 kW cold-air limit: use water-cooled or rear-door heat exchangers.':'Beyond the course\'s main options: today\'s NVIDIA rack-scale systems use direct-to-chip liquid cooling (some heat-exchanger makers claim 100 kW+).'};
+$('#ck').addEventListener('input',cool);cool();
+
+/* ---------- airflow stepper ---------- */
+const ST=[
+  [['a-crah'],"CRAH units circulate chilled water through coils and use large fans to blow air over them."],
+  [['a-crah','a-floor'],"The CRAH fans pressurise cold air under the raised floor, distributing it to every rack in the room."],
+  [['a-floor','a-cold'],"Floor grates inside the contained cold aisle let the cold air rise in front of the racks on both sides of the aisle."],
+  [['a-r1','a-r2','a-h1','a-h2'],"Server fans pull in cold air from the aisle. The chips heat it, and the fans exhaust hot air out of the back into the hot aisles."],
+  [['a-ceil','a-crah'],"The hot air rises and returns through the ceiling to the CRAH units, whose fans draw it in. Its heat passes into the chilled water in the coils, and the cycle repeats."]
+];
+$('#steps').innerHTML=ST.map((_,i)=>`<button class="step" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+const step=i=>{document.querySelectorAll('#steps .step').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  document.querySelectorAll('#aisle .cell').forEach(c=>c.classList.toggle('lit',ST[i][0].includes(c.id)));
+  $('#stepOut').innerHTML=`<b>Step ${i+1} of 5.</b> ${esc(ST[i][1])}`};
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)step(+b.dataset.i)});
+step(0);
+
+/* ---------- power feeds ---------- */
+const pw=p=>{document.querySelectorAll('#pwSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+  $('#fdA').classList.toggle('off',p===1);$('#fdB').classList.toggle('off',p===2);
+  $('#psA').classList.toggle('off',p===1);$('#psB').classList.toggle('off',p===2);
+  $('#rkSt').textContent=p===0?'Running on both feeds':'Still running on one feed';
+  $('#pwTxt').textContent=p===0?'Each system has power supplies on both the A and B feeds, so the load is shared.':`Feed ${p===1?'A':'B'} is down, but every component also has a supply on feed ${p===1?'B':'A'}, so nothing stops. This only works if each feed can carry the full load, which is why redundancy is validated at every rack.`};
+$('#pwSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pw(+b.dataset.p)});
+pw(0);
+
+/* ---------- objective map ---------- */
+const OM=[
+  ["Identify key concepts and high-level specifications related to power and cooling requirements within a data center.","AI Infrastructure · 40%",[["#heat","Heat and PUE"],["#cooling-options","Cooling options"],["#air-flow","Direct air cooling"],["#dgx","DGX H100 needs"]],"Choose-for-a-scenario","High"],
+  ["Identify facility requirements.","AI Infrastructure · 40%",[["#planning","Planning"],["#power","Power provisioning"],["#rear-door","Rear-door exchangers"],["#dgx","DGX H100 needs"]],"Explain","High"],
+  ["Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.","AI Infrastructure · 40%",[["#colo","DGX-Ready colocation"]],"Choose-for-a-scenario","Medium"],
+  ["Scale a GPU infrastructure for different use cases.","AI Infrastructure · 40%",[["#case-study","Case studies"],["#dgx","DGX H100 needs"]],"Explain","Medium"],
+  ["Identify key components and considerations of a cluster of an accelerated infrastructure.","AI Infrastructure · 40%",[["#dgx","DGX H100 needs"],["#platform","Efficient platform"]],"Recognize","Medium"],
+  ["Explain the purpose and benefits of a DPU in a data center.","AI Infrastructure · 40%",[["#platform","Efficient platform"]],"Recognize","Low"],
+  ["Compare and contrast GPU and CPU architectures.","Essential AI Knowledge · 38%",[["#accel","Power vs energy"],["#case-study","Case studies"]],"Explain","Medium"],
+  ["Explain the purpose and use case of various NVIDIA solutions.","Essential AI Knowledge · 38%",[["#platform","Efficient platform"],["#colo","DGX-Ready colocation"],["#generations","Generation gains"]],"Recognize","Medium"],
+  ["Explain the factors contributing to recent rapid improvements and adoption of AI.","Essential AI Knowledge · 38%",[["#planning","AI demand"],["#generations","Generation gains"]],"Recognize","Low"],
+  ["Identify the key considerations for virtualizing accelerated infrastructure.","AI Operations · 22%",[["#accel","MIG"]],"Recognize","Low"],
+  ["Describe AI data center management and monitoring essentials.","AI Operations · 22%",[["#power","Power checks"],["#heat","PUE"]],"Recognize","Low"]
+];
+$('#objMap').innerHTML=OM.map(o=>`<tr><td>${esc(o[0])}<br><span class="small">${esc(o[1])}</span></td><td>${o[2].map(l=>`<a href="${l[0]}">${esc(l[1])}</a>`).join(' · ')}</td><td>${esc(o[3])}</td><td><b style="color:${o[4]==='High'?'var(--gt)':o[4]==='Medium'?'var(--ink)':'var(--mute)'}">${esc(o[4])}</b></td></tr>`).join('');
+
+/* ---------- traps ---------- */
+const TRAPS=[
+  ["Power is not energy","\"GPU servers draw more power than CPU servers, so replacing CPUs with GPUs raises the data center's energy use.\"","It's true that a GPU's peak power is higher, and the course says so.","Energy = power × time. The GPU finishes many times faster and returns to idle, so total kWh falls. The course's HPC study: 2.6 GWh for GPUs vs 12.1 GWh for CPUs.","Watts (kW) = rate at a moment. kWh = total over time. Efficiency questions are about kWh per job.","A GPU draws 3x the power and is 20x faster. Does it use more or less energy?","Less: 3 ÷ 20 = 0.15, about 85% less energy."],
+  ["\"DGX H100 needs liquid cooling\"","\"Because DGX SuperPOD racks exceed 40 kW, the DGX H100 must be liquid-cooled.\"","High density and GPUs are linked with liquid cooling in most news, and newer Blackwell racks are liquid-cooled.","The course and NVIDIA's spec say the DGX H100 is air-cooled (5–30 °C inlet air). The challenge is the rack's total heat: four of them push past the ~30 kW cold-air limit, so the room design (containment, rear doors) must handle it.","System cooling method (DGX H100 = air) vs room/rack cooling capacity (cold air ≈ 30 kW/rack).","Is the DGX H100 air-cooled or liquid-cooled?","Air-cooled."],
+  ["Hot and cold aisles swapped","\"Floor grates should go in the hot aisle so cold air can cool the exhaust.\"","It sounds logical to send cold air where the heat is.","Cold air is delivered through grates in the contained cold aisle, in front of the racks. Servers pull it in through their fronts and exhaust hot air into the hot aisle, which returns to the CRAH. Mixing the two wastes cooling.","Cold aisle = rack fronts, supply, grates. Hot aisle = rack backs, exhaust, return to CRAH.","Where does the hot air go after leaving the servers?","Into the hot aisle and back to the CRAH units through the ceiling."],
+  ["MIG multiplies power","\"Running seven MIG instances makes the GPU draw about seven times more power.\"","Seven jobs sounds like seven times the hardware.","MIG splits one GPU's existing resources into up to seven isolated slices. The course states partitions run at once without increasing the GPU's power consumption. Utilisation rises, not power.","MIG = spatial slices of one GPU, running at once. Time-slicing = jobs take turns on the whole GPU.","Does MIG add GPUs?","No. It divides one physical GPU into up to seven isolated instances."],
+  ["PUE read backwards","\"A data center with PUE 1.8 is more efficient than one with PUE 1.2.\"","Bigger numbers often mean better in spec sheets.","PUE = total facility energy ÷ IT energy. 1.0 is ideal; 1.8 means 0.8 kWh of overhead for every kWh of IT. Lower is better. And PUE says nothing about how much AI work the IT equipment does.","PUE → facility overhead (lower is better). Throughput per kWh → useful work (higher is better).","What does PUE 1.0 mean?","All energy goes to IT equipment; zero overhead (an ideal, not reachable in practice)."],
+  ["Cold air for any density","\"A well-designed cold-air system with containment can cool a 50 kW GPU rack cheaply.\"","Cold air is the industry standard and inexpensive, and containment improves it.","The course says cold air reaches its limit around 30 kW per rack. Beyond that, water-cooled or rear-door heat exchangers (about 20–60 kW) are the accepted standard, and today's 120 kW+ racks use direct liquid cooling.","≤30 kW → cold air. ~20–60 kW → water heat exchanger/rear door. 100 kW+ → direct liquid cooling.","Which option does the course call the accepted standard for high-density cooling?","Water-cooled heat exchangers."],
+  ["Colocation = public cloud","\"DGX-Ready colocation means renting GPU instances from a public cloud provider.\"","Both avoid building your own facility and both are paid as OpEx.","With colocation you deploy DGX systems in a certified partner's facility, with its power, cooling and connectivity. The course positions it as a way to avoid public-cloud cost and latency. (Some partners also sell GPU-as-a-service, but that is an extra.)","Colocation = their building, your DGX. Public cloud = their building, their GPUs, rented by the hour.","Why might a company pick colocation over public cloud, according to the course?","To avoid the high cost and latency of the public cloud while not building its own facility."],
+  ["Liquid cooling cuts chip power","\"Liquid-cooled GPUs need less power because the liquid makes the chip itself more efficient.\" (The video's short phrasing invites this reading.)","The video says liquid-cooled GPUs require less power.","Most of the savings come from the facility: less fan and chiller energy, so a lower PUE (NVIDIA quotes about 1.15 liquid vs 1.4–1.6 air), plus denser racks needing less space. The chip still turns nearly all its power into heat.","Liquid cooling improves PUE and density; it doesn't change the 99.99% heat rule.","Which metric does liquid cooling mainly improve?","PUE (facility overhead), along with rack density."]
+];
+$('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>How to tell them apart</b><span>${esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, [opts], correct, [why per option], section, objective]
+const Q0=[
+  ["Which description matches a single NVIDIA DGX H100 system?",["Up to 10.2 kW, liquid-cooled, 4U","Up to 40 kW, air-cooled, 8U","Up to 10.2 kW, air-cooled, 8U, with 5–30 °C inlet air","Up to 700 W, air-cooled, 1U"],2,["The power is right, but the DGX H100 is air-cooled and 8U.","Over 40 kW is a DGX SuperPOD rack with about four systems, not one system.","Right: 10.2 kW max, air-cooled, 8 rack units, 5–30 °C (41–86 °F).","700 W is roughly one H100 GPU's limit, not a whole 8-GPU system."],"#dgx","AI Infrastructure · Power and cooling requirements"],
+  ["A job takes 10 hours on CPU servers drawing 20 kW. A GPU server finishes it in 30 minutes while drawing 60 kW. Which statement is correct?",["The GPU server uses 30 kWh vs 200 kWh: about 85% less energy","The GPU server uses three times the energy because it draws three times the power","Both use the same energy because the work is the same","The GPU server uses more energy but saves time"],0,["Right: 60 kW × 0.5 h = 30 kWh; 20 kW × 10 h = 200 kWh.","Trap: this confuses power (kW) with energy (kWh). Time matters.","Energy depends on power and time, not on the amount of work.","It saves both time and energy here."],"#accel","Essential AI Knowledge · GPU vs CPU"],
+  ["An enterprise's data center supports 12 kW per rack. It wants DGX SuperPOD-style racks of over 40 kW but doesn't want to build a new facility or move to public cloud. What is the BEST option?",["Install four DGX H100 systems in each 12 kW rack and rely on their fans","Turn on MIG to cut each DGX H100's power","Buy more CPU servers instead","Host the DGX systems at an NVIDIA DGX-Ready colocation partner"],3,["Four systems need about 41 kW; a 12 kW rack can't power even two.","MIG improves utilisation; it doesn't lower a system's power needs to fit a small rack.","CPU servers would need far more energy and space for the same work.","Right: certified colocation partners supply the power density and cooling, in an OpEx model, without public-cloud cost and latency."],"#colo","AI Infrastructure · On-prem vs cloud"],
+  ["What does a PUE of 1.2 mean?",["The data center wastes 20% of its IT energy on computing","For every 1 kWh delivered to IT equipment, the facility uses 1.2 kWh in total","The GPUs run at 120% of their rated power","The data center is 20% more efficient than one with PUE 1.0"],1,["Computing is the useful part; the 0.2 is overhead such as cooling and losses.","Right: PUE = total facility energy ÷ IT energy, so 0.2 kWh of overhead per kWh of IT.","PUE describes the facility, not chip power.","Trap: lower PUE is better; 1.0 is the ideal."],"#heat","AI Infrastructure · Power and cooling requirements"],
+  ["A team plans 35 kW GPU racks in a raised-floor room cooled only by CRAH units blowing cold air. Based on the course, what is the main concern?",["Raised floors can't carry GPU servers","CRAH units only work with liquid-cooled GPUs","Cold-air cooling tops out around 30 kW per rack, so they need water-based heat rejection such as heat exchangers","Hot aisle/cold aisle layouts only work with CPU racks"],2,["Floor loading must be checked, but the course's limit here is cooling.","CRAH units are the standard for air-cooled systems.","Right: cold air reaches its limit around 30 kW per rack; water-cooled heat exchangers serve about 20–60 kW.","Hot/cold aisle layouts are used for GPU racks too."],"#cooling-options","AI Infrastructure · Power and cooling requirements"],
+  ["Which sequence correctly describes direct air cooling?",["CRAH pressurises cold air under the floor → grates release it into the contained cold aisle → server fans pull it through and exhaust to the hot aisle → hot air returns to the CRAH coils","Server fans push cold air under the floor → CRAH heats it → hot aisle → ceiling","Cold air enters through the ceiling → hot aisle → rack rear → floor grates","Chilled water flows through the servers → CRAH fans → floor grates"],0,["Right: this is the five-step cycle from the course.","Servers draw air in; they don't push it under the floor, and CRAH units cool, not heat.","Reversed: cold air comes from the floor; hot air returns via the ceiling.","In direct air cooling the chilled water stays in the CRAH coils, not the servers."],"#air-flow","AI Infrastructure · Facility requirements"],
+  ["Seven small inference services share one GPU using Multi-Instance GPU (MIG). What happens?",["GPU power rises about sevenfold because seven instances run","MIG works only on CPUs","Each service takes turns using the whole GPU","Utilisation rises because seven isolated jobs run at once, without raising the GPU's power draw"],3,["Trap: MIG slices one GPU; the course says it doesn't increase power consumption.","MIG is a GPU feature, starting with the Ampere architecture.","That describes time-slicing, a different technique.","Right: up to seven hardware-isolated instances run simultaneously, so more work per watt."],"#accel","AI Operations · Virtualizing accelerated infrastructure"],
+  ["Which NVIDIA component offloads networking, storage and security tasks from the host CPU, so fewer servers and less power are needed?",["NVIDIA Spectrum-4 Ethernet switch","NVIDIA BlueField DPU","NVIDIA TensorRT","NVIDIA PhysicsNeMo"],1,["It cuts network power, but it's a switch, not a CPU offload engine inside the server.","Right: DPUs move data and run infrastructure tasks, taking 30%+ of the CPU's communication load.","TensorRT optimises inference on GPUs.","PhysicsNeMo (formerly Modulus) builds physics-AI models, used for heat-sink design."],"#platform","AI Infrastructure · DPU purpose and benefits"],
+  ["Why did TF32 on Ampere GPUs improve training efficiency?",["It replaced FP32 with 8-bit integers, losing some accuracy","It is a cooling mode that lowers chip temperature","It gave about 10x faster tensor math than FP32 on Volta, with the same accuracy as FP32 training and no code changes","It only speeds up inference"],2,["TF32 keeps FP32's range; it isn't an 8-bit integer format and keeps FP32-level training accuracy.","TF32 is a math mode, not cooling.","Right: as stated in the course and NVIDIA's TF32 documentation.","TF32 was introduced for single-precision deep learning training."],"#generations","Essential AI Knowledge · Purpose of NVIDIA solutions"],
+  ["A rack is fed by two power sources, A and B. Feed A fails. What should happen in a correctly provisioned deployment?",["All systems shut down until feed A is back","Systems keep running on feed B, because each component has redundant power sources","Half of the servers shut down","The PDU doubles feed B's voltage to compensate"],1,["That would mean there was no redundancy.","Right: NVIDIA recommends redundant sources for each component, validated at every rack.","Redundancy is per component, not per half-rack.","PDUs distribute power; voltage must stay within specification."],"#power","AI Infrastructure · Facility requirements"]
+];
+let Q=Q0.map(q=>q.slice());
+let answered=0,right=0;const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4><div class="qt">${esc(q[5])}</div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="ans"></div></div>`).join('')};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3][q[2]])}<ul>${q[1].map((opt,j)=>j===q[2]?'':`<li><b>${esc(opt)}:</b> ${esc(q[3][j])}</li>`).join('')}</ul><a href="${q[4]}">Review the section →</a>`;upd()});
+const reset=()=>{answered=0;right=0;renderQ();upd()};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',reset);
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q0.map(q=>{const idx=shuf([0,1,2,3]);return [q[0],idx.map(k=>q[1][k]),idx.indexOf(q[2]),idx.map(k=>q[3][k]),q[4],q[5]]}));reset()});
+reset();
+
+/* ---------- glossary ---------- */
+const G=[
+  ["A+B power (redundant feeds)","Two independent power sources feeding each rack and system, so losing one doesn't stop the equipment.","Industry concept","#power"],
+  ["Ampere architecture","NVIDIA's 2020 GPU generation (A100). Introduced TF32 and MIG.","NVIDIA product","#generations"],
+  ["Blackwell architecture","NVIDIA GPU generation after Hopper, used in B200, GB200 and GB300 systems; rack-scale versions are liquid-cooled.","NVIDIA product","#liquid"],
+  ["Blanking panel","A plate that fills an empty rack slot so hot exhaust air can't recirculate to the front of the rack.","Hardware","#air-flow"],
+  ["BlueField DPU","NVIDIA's data processing unit family, which offloads networking, storage and security tasks from the host CPU.","NVIDIA product","#platform"],
+  ["CAPEX (capital expense)","Up-front money spent buying equipment, such as servers.","Industry concept","#case-study"],
+  ["CFD (computational fluid dynamics)","Computer simulation of how air or liquid flows, used to design data center and rack cooling.","Industry concept","#platform"],
+  ["Cold aisle","The aisle in front of racks where cold supply air is delivered; often contained with doors and a roof.","Industry concept","#air-flow"],
+  ["Colocation","Renting space, power, cooling and connectivity in another company's data center for your own servers.","Industry concept","#colo"],
+  ["CRAH (computer room air handler)","A room cooling unit that blows air over coils filled with chilled water to absorb heat.","Hardware","#air-flow"],
+  ["CUDA-X","NVIDIA's collection of GPU-accelerated libraries built on CUDA, continuously optimised for speed.","NVIDIA product","#platform"],
+  ["Data center process domains","The five groups the course says must stay coordinated: data center operations, IT operations, NOC support, application owner and network operations.","Industry concept","#planning"],
+  ["DGX H100","NVIDIA's 8-GPU integrated AI system: up to 10.2 kW, air-cooled, 8U. Building block of DGX SuperPOD; superseded by newer DGX generations.","NVIDIA product","#dgx"],
+  ["DGX SuperPOD","NVIDIA's reference architecture for large AI clusters built from DGX systems, networking, storage and software.","NVIDIA product","#dgx"],
+  ["DGX-Ready Colocation Data Center program (formerly DGX-Ready Data Center program)","NVIDIA program that certifies partner data centers to host DGX systems.","NVIDIA product","#colo"],
+  ["Direct liquid cooling (DLC)","Cooling where liquid flows through cold plates on the chips themselves, used for today's densest racks.","Industry concept","#liquid"],
+  ["Energy (kWh)","Power multiplied by time; what you pay for and what efficiency is measured on.","Industry concept","#accel"],
+  ["FP32 (32-bit floating point)","Standard single-precision number format; TF32 speeds up FP32-style training.","Standard-protocol","#generations"],
+  ["GB200 NVL72","NVIDIA rack-scale system with 72 Blackwell GPUs and Grace CPUs, liquid-cooled, about 120 kW per rack.","NVIDIA product","#liquid"],
+  ["Geometric mean (geomean)","An average suited to ratios, used to summarise speed-ups across several applications.","Industry concept","#case-study"],
+  ["GPU-as-a-service","Renting GPU computing as a service; offered by some DGX-Ready partners.","Industry concept","#colo"],
+  ["Heat rejection","Moving heat out of the data center to the outside world, by air or water.","Industry concept","#cooling-options"],
+  ["HGX H100","NVIDIA GPU baseboard platform (4- or 8-GPU) that server makers build into their servers. Captions misspell it \"HDX\".","NVIDIA product","#case-study"],
+  ["Hopper architecture","NVIDIA's GPU generation after Ampere (H100); 2.6x more energy efficient for AI inference per the course.","NVIDIA product","#generations"],
+  ["Hot aisle","The aisle behind racks where servers exhaust hot air, which returns to the cooling units.","Industry concept","#air-flow"],
+  ["HPC (high-performance computing)","Large-scale scientific and engineering computing, such as simulations.","Industry concept","#case-study"],
+  ["Jetson AGX Orin (Orin SoC)","NVIDIA's low-power system-on-chip module for edge AI; succeeded by Jetson Thor.","NVIDIA product","#generations"],
+  ["MIG (Multi-Instance GPU)","Splits one GPU into up to seven isolated instances that run at once, raising utilisation without extra GPU power.","NVIDIA product","#accel"],
+  ["MLPerf","Industry benchmark suite for AI training and inference performance.","Standard-protocol","#generations"],
+  ["Net zero","Producing no net greenhouse-gas emissions; NVIDIA's stated goal for data centers.","Industry concept","#generations"],
+  ["NGC (NVIDIA GPU Cloud)","NVIDIA's hub of GPU-optimised software: containers, pretrained models, SDKs and Helm charts.","NVIDIA product","#platform"],
+  ["NOC (network operations center)","The team and room that monitor networks and services around the clock.","Industry concept","#planning"],
+  ["OPEX / OpEx (operating expense)","Ongoing costs such as power, colocation fees and staff, as opposed to up-front purchases.","Industry concept","#colo"],
+  ["PDU (power distribution unit)","A power strip or panel distributing electricity to equipment; in-rack PDUs feed servers, floor-mounted PDUs feed racks.","Hardware","#power"],
+  ["PhysicsNeMo (formerly Modulus)","NVIDIA's open-source framework for building physics-AI models, including PINNs.","NVIDIA product","#platform"],
+  ["PINN (physics-informed neural network)","A neural network trained to obey physical laws; NVIDIA uses PINNs to design DGX heat sinks.","Industry concept","#platform"],
+  ["Power (W, kW)","How fast energy is used at a moment.","Industry concept","#accel"],
+  ["PUE (power usage effectiveness)","Total facility energy ÷ IT equipment energy. 1.0 is ideal; lower is better.","Industry concept","#heat"],
+  ["Raised floor","A false floor with space underneath used to distribute cold air to racks through grates.","Hardware","#air-flow"],
+  ["Rear-door heat exchanger","A rack back door with chilled-water coils about 6 inches from the servers; the course slide states up to 50 kW per rack.","Hardware","#rear-door"],
+  ["Rubin architecture","NVIDIA GPU generation after Blackwell; Vera Rubin NVL72 racks are designed for 45 °C liquid inlet.","NVIDIA product","#liquid"],
+  ["Slab floor","A solid concrete floor with no underfloor air space; rear-door heat exchangers are common there.","Hardware","#rear-door"],
+  ["Spectrum-4 (Spectrum-X)","NVIDIA's AI Ethernet switch, 40% lower power than the previous generation; the switch in the Spectrum-X platform.","NVIDIA product","#platform"],
+  ["TCO (total cost of ownership)","All costs over a system's life: CAPEX plus OPEX.","Industry concept","#case-study"],
+  ["TDP (thermal design power)","The maximum sustained power and heat a chip or system is designed for.","Hardware","#accel"],
+  ["TensorRT","NVIDIA's SDK for optimising and running AI inference; up to 36x faster than CPU-only platforms.","NVIDIA product","#generations"],
+  ["TF32 (TensorFloat-32)","Ampere Tensor Core math mode giving FP32-level training accuracy with about 10x faster tensor math than FP32 on Volta.","NVIDIA product","#generations"],
+  ["TWh (terawatt-hour)","One trillion watt-hours of energy; data centers used over 200 TWh a year per the course slide.","Industry concept","#planning"],
+  ["Volta architecture","NVIDIA's GPU generation before Ampere (V100).","NVIDIA product","#generations"],
+  ["Water-cooled heat exchanger","Cooling that transfers rack heat into water; about 20–60 kW per rack; the accepted standard for high density.","Hardware","#cooling-options"],
+  ["Zero-trust security","A model where every user, device and request is verified on every access; NVIDIA DPUs accelerate it.","Industry concept","#platform"]
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const renderG=f=>{const t=f.trim().toLowerCase();const r=G.filter(g=>!t||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().includes(t));
+  gl.innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">See section</a></dd>`).join('');
+  $('#glEmpty').style.display=r.length?'none':'block'};
+$('#gq').addEventListener('input',e=>renderG(e.target.value));renderG('');
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={planning:'The course',liquid:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

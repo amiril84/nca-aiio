@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L09.1 · Storage for AI</title>
+<meta name="claude:search" content="An interactive study page for the NVIDIA NCA-AIIO exam on storage for AI: storage families (local, NFS, parallel, object), multi-tier storage with a kitchen analogy, a physical tier map, a storage pyramid and a step-through of data travelling to the GPU, with quizzes, exam traps and a glossary. Similar to a course study guide or cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: storage as a ladder of tiers feeding hungry GPUs: the closer the data, the faster training goes
+   PICTURE: clickable concept map in the hero; data-volume calculator, lifecycle questions, striping simulator, tier ladder, epoch/cache simulator, GDS path toggle
+   COLOUR and TYPE: design-system tokens; green = close-to-GPU / AI-optimised path (cache, parallel FS, certified storage, GDS), blue = traditional baseline (single NFS server, CPU bounce path); Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:20ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:14px}
+.use svg{width:38px;height:38px;stroke:var(--gt);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.use h4{margin:6px 0 4px;font-size:16px}
+.use p{font-size:14.5px;margin:0;color:var(--mute)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.node:focus-visible,.box:focus-visible,.hrow:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:10px}
+.calc .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+/* hero concept map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:12px;align-items:stretch;margin:20px 0 10px}
+.map .core{grid-area:c;background:#1d2a12;border:2px solid var(--g);border-radius:16px;padding:20px;color:#eaf5d6;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.map .core b{font:800 22px/1.15 "Inter Tight",sans-serif;display:block;margin-bottom:6px}
+.map .core span{font-size:14px;color:#c9d9b5}
+.node{font:inherit;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.node b{display:block;font:700 16px "Inter Tight",sans-serif}
+.node span{font-size:14px;color:var(--mute)}
+.node.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.node.on b{color:var(--gt)}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* metrics diagram */
+.io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center;margin:16px 0}
+.io .st,.io .sv{background:var(--panel);border-radius:12px;padding:14px;text-align:center;font-weight:700;font-family:"Inter Tight",sans-serif}
+.io .st small,.io .sv small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.io .pipe{display:grid;gap:6px}
+.io .pipe div{border-radius:8px;padding:6px 10px;font-size:14px;text-align:center}
+.io .pipe .p1{background:var(--gsoft);color:var(--gt);font-weight:600}
+.io .pipe .p2{background:var(--gsoft);color:var(--gt);font-weight:600}
+.io .pipe .p3{border:1.5px dashed var(--line);color:var(--mute)}
+/* lifecycle */
+.cyc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:64px;position:relative}
+.box b{display:block;font:700 15px/1.25 "Inter Tight",sans-serif;padding-right:22px}
+.box .n{position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--gt)}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hot b{color:var(--gt)}
+.loop{font-size:14px;color:var(--mute);border:1.5px dashed var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 12px 6px;text-align:center;margin:0 0 14px}
+/* families table */
+.fam td:first-child{font-weight:700;white-space:nowrap}
+.yes{color:var(--gt);font-weight:600}.no{color:var(--r);font-weight:600}
+/* nfs diagram */
+.nfs{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:center;margin:16px 0}
+.nfs .clients{display:grid;gap:6px}
+.nfs .clients div{background:var(--panel);border-radius:10px;padding:8px 10px;font-size:14px}
+.nfs .clients div small{display:block;color:var(--mute);font-size:13px}
+.nfs .wire{height:100%;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--b);font-weight:700}
+.nfs .wire span{writing-mode:vertical-rl;font-size:13px}
+.nfs .appl{background:var(--bsoft);border-radius:12px;padding:14px;color:var(--b)}
+.nfs .appl b{font:700 17px "Inter Tight",sans-serif;display:block}
+.nfs .appl ul{font-size:14px;color:var(--ink);margin:6px 0 0;padding-left:18px}
+.posix{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.posix code{font:600 14px ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+/* striping */
+.str{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.srvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.srv{border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);min-height:96px}
+.srv.idle{opacity:.45;border-style:dashed}
+.srv>b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.chunks{display:flex;flex-wrap:wrap;gap:4px}
+.ck{display:inline-flex;align-items:center;justify-content:center;width:34px;height:26px;border-radius:6px;font:700 13px Inter,sans-serif}
+.ck.A{background:var(--g);color:#0b1400}.ck.B{background:var(--b);color:#fff}.ck.C{background:var(--gsoft);color:var(--gt);border:1.5px solid var(--g)}.ck.D{background:var(--bsoft);color:var(--b);border:1.5px solid var(--b)}
+@media (prefers-reduced-motion:no-preference){.ck{animation:pop .35s ease both}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .3s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+/* object */
+.kv{display:grid;gap:6px;margin:8px 0}
+.kv div{display:grid;grid-template-columns:minmax(0,1.3fr) 24px minmax(0,1fr);gap:6px;align-items:center;font-size:14px}
+.kv code{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:6px;padding:4px 6px;overflow-wrap:anywhere}
+.kv span{background:var(--bg);border-radius:6px;padding:4px 8px}
+.tree{font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:8px 0;white-space:pre;overflow-x:auto}
+/* tiers */
+.hier{display:grid;gap:6px;margin:16px 0}
+.hrow{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:12px;align-items:center;font:inherit;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:10px;padding:6px 8px;color:var(--ink);cursor:pointer;min-height:44px}
+.hrow b{font-size:15px}
+.hrow small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.hrow .bar{height:24px;border-radius:6px;background:var(--line)}
+.hrow .bar i{display:block;height:100%;border-radius:6px}
+.hrow .bar i.g{background:var(--g)}.hrow .bar i.b{background:var(--b)}.hrow .bar i.n{background:var(--mute)}
+.hrow.on{border-color:var(--g);background:var(--gsoft)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 8px}
+/* gds */
+.path{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:4px;margin:16px 0 8px}
+.pn{border-radius:12px;padding:12px 10px;text-align:center;background:var(--panel);border:1.5px solid var(--line);font-weight:700;font-family:"Inter Tight",sans-serif;font-size:15px}
+.pn small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.pn.hotb{background:var(--bsoft);border-color:var(--b);color:var(--b)}
+.pn.hotg{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.pn.skip{opacity:.4;border-style:dashed}
+.arr{text-align:center;font-weight:800;color:var(--mute)}
+.arr.g{color:var(--gt)}.arr.b{color:var(--b)}
+/* cert ladder */
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.ladder div{border-radius:12px;padding:14px;background:var(--bg);border:1.5px solid var(--a)}
+.ladder div b{display:block;font:700 17px "Inter Tight",sans-serif}
+.ladder div small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-bottom:4px}
+.ladder div p{font-size:14.5px;margin:4px 0 0}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pchips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "a b" "d e"}
+  .cyc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ladder{grid-template-columns:minmax(0,1fr)}
+  .path{grid-template-columns:minmax(0,1fr)}
+  .arr{transform:rotate(90deg);height:22px}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap .row,.io,.nfs{grid-template-columns:minmax(0,1fr)}
+  .nfs .wire{min-height:30px}.nfs .wire span{writing-mode:horizontal-tb}
+  .srvs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hrow{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e"}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+/* tiers explained visually */
+.tvmap{display:grid;grid-template-columns:minmax(0,1.5fr) 46px minmax(0,1fr) 46px minmax(0,.9fr);gap:6px;align-items:stretch;margin:18px 0 6px}
+.tvz{border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tvz>h5{margin:0;font:700 14px/1.25 Inter,sans-serif}
+.tvz>h5 small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.tvz.srv{border:2px solid var(--g);background:color-mix(in srgb,var(--gsoft) 60%,var(--bg))}.tvz.srv>h5{color:var(--gt)}
+.tvz.net{border:2px solid var(--b);background:color-mix(in srgb,var(--bsoft) 60%,var(--bg))}.tvz.net>h5{color:var(--b)}
+.tvz.lake{border:2px dashed var(--mute);background:var(--panel)}
+.tvchip{background:#1d2a12;border-radius:12px;padding:8px;display:grid;gap:6px}
+.tvchip>i{font:600 12.5px Inter,sans-serif;font-style:normal;color:#c9d9b5;padding:0 4px}
+.tvt{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+.tvt b{display:block;font:700 15.5px/1.2 "Inter Tight",Inter,sans-serif}
+.tvt span{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.tvt.on{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 30%,transparent)}
+.tvz.net .tvt.on{border-color:var(--b);box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 30%,transparent)}
+.tvz.lake .tvt.on{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--mute) 35%,transparent)}
+.tvchip .tvt{background:#2a3a1a;border-color:#4d6b22;color:#eaf5d6}.tvchip .tvt span{color:#c9d9b5}
+.tvpipe{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mute)}
+.tvpipe b{font-size:22px;line-height:1;color:var(--b)}
+.tvpipe span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 12.5px/1.2 Inter,sans-serif;text-align:center}
+.tvflow{height:10px;border-radius:99px;background:linear-gradient(90deg,#1d2a12,var(--g) 30%,var(--b) 62%,var(--mute));margin:10px 0 4px}
+.tvd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.tvd h4{margin:0 0 4px;font-size:20px}
+.tvd .an{display:inline-block;font-size:14px;font-weight:600;background:var(--gsoft);color:var(--gt);border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.tvd dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:14.5px}
+.tvd dt{font-weight:600;color:var(--mute)}.tvd dd{margin:0}
+.prods{display:grid;gap:6px;margin:6px 0 0}
+.prod{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600}
+.prod small{font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:0 7px}
+.prod small.nv{color:var(--gt);border-color:var(--g)}.prod small.ce{color:var(--b);border-color:var(--b)}
+/* pyramid */
+.pyr{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:10px;align-items:stretch;margin:18px 0 6px}
+.pyr .ax{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:600 13px Inter,sans-serif;color:var(--mute);border-radius:99px;background:var(--panel)}
+.pyr .ax.up{transform:rotate(180deg)}
+.pyr .rows{display:grid;gap:5px;justify-items:center}
+.pr{width:var(--w);font:inherit;cursor:pointer;border:1.5px solid transparent;border-radius:8px;padding:8px 14px;min-height:44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:center;text-align:left}
+.pr b{font:700 15px/1.2 "Inter Tight",Inter,sans-serif}.pr span{font-size:13.5px;font-variant-numeric:tabular-nums}
+.pr.p0{background:#1d2a12;color:#eaf5d6}.pr.p1{background:var(--g);color:#0b1400}.pr.p2{background:var(--gsoft);color:var(--gt);border-color:var(--g)}
+.pr.p3{background:var(--b);color:#fff}.pr.p4{background:var(--bsoft);color:var(--b);border-color:var(--b)}.pr.p5{background:var(--panel);color:var(--ink);border:1.5px dashed var(--mute)}
+.pr.on{outline:3px solid var(--ink);outline-offset:2px}
+/* journey */
+.jseg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.jr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0 8px}
+.js{border-radius:12px;padding:10px 8px;text-align:center;border:1.5px solid var(--line);background:var(--bg);font:700 14px/1.2 "Inter Tight",Inter,sans-serif;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:opacity .25s}
+.js small{font:500 12.5px/1.25 Inter,sans-serif;color:var(--mute)}
+.js.off{opacity:.38}
+.js.path{border-color:var(--g);background:var(--gsoft)}
+.js.here{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 30%,transparent)}
+.js .tok{align-self:center;width:28px;height:20px;border-radius:5px;background:var(--a);visibility:hidden}
+.js.here .tok{visibility:visible}
+@media (prefers-reduced-motion:no-preference){.js.here .tok{animation:pop .35s ease both}}
+.jtxt{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:15.5px;min-height:96px}
+.jtxt b.st{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.qc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.qc details{margin:0}
+@media(max-width:760px){
+  .tvmap{grid-template-columns:minmax(0,1fr)}
+  .tvpipe{flex-direction:row;padding:2px 0}.tvpipe b{transform:rotate(90deg)}
+  .tvpipe span{writing-mode:horizontal-tb;transform:none}
+  .tvd{grid-template-columns:minmax(0,1fr)}
+  .jr{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){.pr{width:calc(58% + var(--w) * .42)}.pyr{grid-template-columns:22px minmax(0,1fr) 22px;gap:6px}}
+.btn:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l09-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L08-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L08.3</a><a href="L10-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L10.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 9.1 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 9 study guide · Lesson 9.1</div>
+  <h1>Storage for AI: keep the GPUs fed with data</h1>
+  <p class="lead">GPUs are only fast if data reaches them fast. This lesson answers three questions: what AI workloads demand from storage, which kind of storage system fits which job, and why NVIDIA works with validated storage partners.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 9 · Storage for AI</span>
+    <span class="chip">Video: "Storage for AI", 14 min 52 s</span>
+    <span class="chip">Reading time: about 25 min</span>
+    <span class="chip g">AI Infrastructure · 40%</span>
+    <span class="chip g">Essential AI Knowledge · 38%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Identify key components and considerations of a cluster of an accelerated infrastructure · Identify hardware requirements for specific AI training task use cases · Scale a GPU infrastructure for different use cases · Determine networking requirements for AI workloads · Compare and contrast training and inference architecture requirements and considerations · Explain the purpose and use case of various NVIDIA solutions. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>Deep learning got good because we now have fast computers <b>and</b> huge amounts of data, and bigger, more accurate models need even more data. That data has to live somewhere that is <b>fast, flexible, scalable and shared</b>, so many servers and users can read it again and again. The course sorts storage into families: <b>local file systems</b> (fast but not shared), <b>network file systems</b> such as NFS (simple and shared), <b>parallel and distributed file systems</b> (the fastest at scale), and <b>object storage</b> (massive capacity through an API). No single family wins: the best AI setups stack them into a <b>multi-tier hierarchy</b>, with fast tiers close to the GPU and cheap data lakes far away. For deep learning training, the metric that matters most is <b>read and re-read</b> speed, so caching data locally in RAM or on local disk pays off. NVIDIA tests partner storage with its DGX systems so customers can deploy with less risk.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>Given a workload (shared home folders, massive training reads, a petabyte archive), which storage family fits best?</li>
+      <li>Why does training read data over and over, and how does local caching speed it up?</li>
+      <li>What does a validated (now "NVIDIA-Certified") storage partner give a DGX SuperPOD or DGX BasePOD customer?</li>
+    </ul>
+  </div>
+
+  <h3>The whole lesson on one map</h3>
+  <p class="small">Click a box to see its one-line summary, then jump to the section.</p>
+  <div class="map" id="map" aria-label="Concept map of the lesson">
+    <div class="core"><b>Feed the GPUs</b><span>AI storage must be big, fast, shared and as close to the GPU as possible</span></div>
+    <button class="node" data-k="0" style="grid-area:a"><b>What AI asks of storage</b><span>Huge data · IOPS, bandwidth, metadata · 8 lifecycle questions</span></button>
+    <button class="node" data-k="1" style="grid-area:b"><b>Storage families</b><span>Local · NFS · parallel/distributed · object · databases</span></button>
+    <button class="node" data-k="2" style="grid-area:d"><b>Validated partners</b><span>Storage tested with DGX SuperPOD and DGX BasePOD</span></button>
+    <button class="node" data-k="3" style="grid-area:e"><b>Tiers and caching</b><span>Read and re-read is the key metric; cache close to the GPU</span></button>
+  </div>
+  <div class="panel" id="mapOut" aria-live="polite"></div>
+
+  <h3>The unit's four objectives</h3>
+  <div class="objs">
+    <div><b>Identify</b> the storage requirements necessary for AI workloads</div>
+    <div><b>Explain</b> the key concepts of storage file systems and apply them in relevant scenarios</div>
+    <div><b>Comprehend</b> the benefits of using validated storage partners in an AI data center</div>
+    <div><b>Summarise</b> storage considerations for AI workloads</div>
+  </div>
+  <p class="small">From the course's "Objectives" slide. The next unit in the course is Unit 10, "Energy-efficient computing".</p>
+
+  <div class="tip"><b>Exam angle:</b> this lesson mostly feeds <b>AI Infrastructure (40%)</b>: what a cluster needs besides GPUs, and what hardware a training use case requires. Expect "which storage type fits this scenario" and "why is the GPU idle / what is the bottleneck" questions, not storage product spec sheets.</div>
+  <p class="small"><b>How to read this page:</b> green = the close-to-GPU, AI-optimised path (local cache, parallel file systems, certified storage, GPUDirect Storage) · blue = the traditional baseline it is compared with (a single NFS server, the CPU copy path) · amber = <span class="tag" style="margin:0">Added context</span> from NVIDIA's websites, not from the video · <span class="nu" style="margin:0">Name update</span> = the video's name has changed · grey <span class="src" style="margin:0">From the video</span> = content from the course.</p>
+</section>
+
+<!-- ================= REQUIREMENTS ================= -->
+<section id="requirements" data-nav="What AI asks of storage">
+  <h2>Bigger models need more data, and that data must flow fast</h2>
+  <p class="why"><b>Why this matters:</b> if storage can't keep up, expensive GPUs sit idle waiting for data. Storage is part of the AI infrastructure, not an afterthought.</p>
+  <p><span class="src">From the video</span></p>
+  <p>Deep learning took off for two reasons: computing became fast, and data became plentiful. The course adds a simple chain of logic. <b>Model accuracy tends to rise with model complexity</b>, because a more complex model can describe the dataset in more detail. But <b>more complex models usually need more data</b> to learn from.</p>
+  <p>How much data? The course gives three examples. Image classification training sets can hold millions or even billions of pictures. In autonomous driving, one 1080p camera can record about <b>half a terabyte in 30 minutes</b>. For natural language processing, billions of new records (emails, texts, social posts) appear every day.</p>
+  <p>Think of a restaurant kitchen. The GPUs are the chefs, and storage is the pantry plus the runners who bring ingredients. Hire faster chefs without a faster pantry, and the chefs just stand around.</p>
+
+  <h3>Try it: how fast does driving data pile up?</h3>
+  <div class="calc" id="carCalc">
+    <div>
+      <div class="f"><label for="cCars">Test cars in the fleet <span id="cCarsV"></span></label><input id="cCars" type="range" min="1" max="100" value="10"></div>
+      <div class="f"><label for="cCams">1080p cameras per car <span id="cCamsV"></span></label><input id="cCams" type="range" min="1" max="12" value="6"></div>
+      <div class="f"><label for="cHrs">Driving hours per day <span id="cHrsV"></span></label><input id="cHrs" type="range" min="1" max="12" value="6"></div>
+      <div class="f"><label for="cDays">Days of recording <span id="cDaysV"></span></label><input id="cDays" type="range" min="1" max="365" value="30"></div>
+    </div>
+    <div aria-live="polite">
+      <div class="small">Raw camera data collected</div>
+      <div class="big" id="cOut">–</div>
+      <p class="small" id="cNote" style="margin-top:8px"></p>
+    </div>
+  </div>
+  <p class="small">Uses the course's figure of about 0.5 TB per camera per 30 minutes (so about 1 TB per camera-hour). Real rates depend on compression and sensor settings; the point is the scale.</p>
+
+  <h3>How storage performance is measured</h3>
+  <p>The course names three measures. <b>IOPS</b> and <b>bandwidth</b> both describe how quickly data moves between the storage system and the servers. <b>Metadata operations</b> are the "bookkeeping" work: finding, querying and changing files and the folder structure around them.</p>
+  <figure>
+    <div class="io" aria-hidden="true">
+      <div class="st">Storage system<small>disks, flash, controllers</small></div>
+      <div class="pipe"><div class="p1">IOPS · how many reads/writes per second</div><div class="p2">Bandwidth · how many bytes per second</div><div class="p3">Metadata ops · find, query, change files</div></div>
+      <div class="sv">Servers<small>GPU nodes reading data</small></div>
+    </div>
+    <figcaption>Redrawn from the course slide "Storage Systems Characteristics for AI".</figcaption>
+  </figure>
+  <div class="def"><b>Definition: IOPS (input/output operations per second)</b>How many separate read or write requests a storage system can complete each second. Many small files → you need high IOPS.</div>
+  <div class="def"><b>Definition: bandwidth (throughput)</b>How much data per second the storage can deliver, for example in gigabytes per second (GB/s). Big files streamed in bulk → you need high bandwidth.</div>
+  <div class="def"><b>Definition: metadata operations</b>Operations on the information <i>about</i> data (names, sizes, locations, permissions, folder trees) rather than the data itself. Opening millions of small files in random order stresses metadata.</div>
+
+  <h3>What good AI storage must also do</h3>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="14"/><path d="M5 19h28M19 5c5 5 5 23 0 28M19 5c-5 5-5 23 0 28"/></svg><h4>Visible everywhere</h4><p>Data can be seen across the IT infrastructure, which simplifies use and management.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 8h14l12 12-12 12L6 20z"/><circle cx="13" cy="15" r="2"/></svg><h4>Labelled</h4><p>Easy to tell what the data is and where it came from.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 5l12 5v8c0 8-5 13-12 15C12 31 7 26 7 18v-8z"/><path d="M13 19l4 4 8-8"/></svg><h4>Integrity checked</h4><p>You can verify data is unchanged since it was written.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M8 20a11 11 0 0 1 19-8M30 18a11 11 0 0 1-19 8"/><path d="M27 6v6h-6M11 32v-6h6"/></svg><h4>Resilient</h4><p>After a failure, data can still be read or rebuilt to its original state.</p></div>
+  </div>
+  <p>The course is honest that building storage that is resilient, robust, fault-tolerant, fast <b>and</b> shared is hard. Many products exist, each with strengths. The skill is to match the product to what the end users actually need.</p>
+  <div class="tip"><b>Remember:</b> the course lists three performance measures: <b>IOPS, bandwidth and metadata operations</b>. If an answer option lists "capacity" as a performance measure, be suspicious: capacity is how much it holds, not how fast it serves.</div>
+</section>
+
+<!-- ================= LIFECYCLE ================= -->
+<section id="lifecycle" data-nav="Choosing storage">
+  <h2>Choose storage by walking through the data's whole life</h2>
+  <p class="why"><b>Why this matters:</b> the right storage depends on how data is written, read, shared, protected and retired, not on a single speed number.</p>
+  <p><span class="src">From the video</span></p>
+  <p>When you pick storage, the course says to consider the <b>full lifecycle of the data</b>, from the moment it is written until it is retired. It is like planning a warehouse: you ask how goods arrive, how often they are picked, who may enter, what happens in a fire, and when old stock is cleared out. The course poses eight questions. Click each one to see what it decides.</p>
+  <div class="cyc" id="cyc" aria-label="Eight lifecycle questions"></div>
+  <div class="loop">and back to 1: new data keeps arriving</div>
+  <div class="panel" id="cycOut" aria-live="polite"></div>
+  <figcaption>The eight questions come from the course slide "Deciding on a Storage Solution"; the "what it decides" notes are this page's plain-language mapping.</figcaption>
+  <div class="tip"><b>Exam angle:</b> a question may describe a customer's needs in this language ("data is read many times", "several teams need access", "must survive a node failure"). Translate each phrase into a storage property: read speed and caching, sharing, resilience and replication.</div>
+</section>
+
+<!-- ================= FAMILIES ================= -->
+<section id="families" data-nav="Storage families">
+  <h2>Five families of storage, each good at something different</h2>
+  <p class="why"><b>Why this matters:</b> the exam's most likely storage question is "which type fits this scenario?". This table is the answer key.</p>
+  <p><span class="src">From the video</span></p>
+  <p>The course lists the families as a "data hierarchy". The big dividing line is <b>how a server sees the data</b>. Some systems give a <b>local-like view</b>: the data looks like an ordinary folder on the server, so existing programs work unchanged. Object storage instead hands you an <b>API</b>, a set of web-style commands, so programs must be written to use it.</p>
+  <div class="scroll"><table class="fam stack">
+    <thead><tr><th>Family</th><th>How servers see data</th><th>Shared?</th><th>Strength</th><th>Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Local file system</td><td>A disk inside the server</td><td class="no">No</td><td>Fast, strong performance, simple</td><td>Not shared: data must be copied to every server that needs it</td></tr>
+      <tr><td>Network file system (NFS)</td><td>Local-like view, via open standard protocols</td><td class="yes">Yes</td><td>Reliable, decent speed, simple, works across operating systems</td><td>Not built for the very highest speeds</td></tr>
+      <tr><td>Parallel / distributed file system</td><td>Local-like view, via a custom client</td><td class="yes">Yes</td><td>Scales out in capacity and speed; can be the fastest by far</td><td>Needs each file system's own client software</td></tr>
+      <tr><td>Object storage</td><td>Through an API (REST), no folders</td><td class="yes">Yes</td><td>Scales massively in capacity (petabytes to exabytes)</td><td>Apps must be rewritten to use the API</td></tr>
+      <tr><td>Databases (SQL, NoSQL)</td><td>Records via queries</td><td class="yes">Yes</td><td>Unique performance and access methods for records</td><td>Not general-purpose file storage</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Redrawn from the course slide "Storage Systems: Data Hierarchy" and the narration that walks through it.</p>
+  <div class="def cpudef"><b>Definition: local-like view</b>The shared data appears to each server as if it were a normal local folder, so applications can open and read files the usual way without knowing the data lives elsewhere.</div>
+  <div class="tip"><b>Don't mix these up:</b> "local storage" and "local-like view" are different things. Local storage really is inside the server and is <b>not shared</b>. A local-<i>like</i> view is shared storage that <b>looks</b> local.</div>
+</section>
+
+<!-- ================= NFS ================= -->
+<section id="nfs" data-nav="Network file systems">
+  <h2>NFS: the familiar, reliable way to share files</h2>
+  <p class="why"><b>Why this matters:</b> NFS is the most common shared file system, and the baseline every other option is compared against.</p>
+  <p><span class="src">From the video</span></p>
+  <p>The <b>Network File System (NFS)</b> protocol is a standard, created by Sun Microsystems in 1984 to share data across many servers. On each server, the NFS share simply appears as a local folder. It is like a shared office drive that shows up as a drive letter on everyone's laptop.</p>
+  <figure>
+    <div class="nfs" aria-hidden="true">
+      <div class="clients">
+        <div>Server 1 · Linux<small>sees /data like a local folder</small></div>
+        <div>Server 2 · Linux<small>sees /data like a local folder</small></div>
+        <div>Server 3 · another OS<small>open standard, so it works too</small></div>
+      </div>
+      <div class="wire"><span>NFS protocol</span></div>
+      <div class="appl"><b>NFS appliance</b>one shared storage system<ul><li>Files stored in blocks</li><li>Snapshots</li><li>Data replication</li><li>Performance profiling tools</li></ul></div>
+    </div>
+    <figcaption>Redrawn from the course slide "Network File Systems". Conceptual shape.</figcaption>
+  </figure>
+  <p>Programs reach NFS data through <b>POSIX</b>, the standard set of file operations that most operating systems understand:</p>
+  <div class="posix"><code>open</code><code>read</code><code>seek</code><code>close</code></div>
+  <div class="def"><b>Definition: POSIX (Portable Operating System Interface)</b>A standard that defines how file operations such as open, read, seek and close behave, so software written for one system can work on another.</div>
+  <p>The course rates NFS as reliable, with decent read and write performance and a simple interface. NFS appliances (dedicated storage boxes) bring mature features: <b>snapshots</b> (point-in-time copies), <b>data replication</b> (copies kept elsewhere) and <b>performance profiling</b> tools.</p>
+  <p><b>Example:</b> a team of 20 data scientists shares notebooks, small datasets and home folders across a few servers running different operating systems. NFS is the natural fit: simple, standard, with snapshots to undo mistakes.</p>
+  <h3>NVIDIA storage partners for NFS named in the course</h3>
+  <div class="pchips"><span>NetApp</span><span>Pure Storage <a class="nu" href="#naming">Name update</a></span><span>Dell EMC <a class="nu" href="#naming">Name update</a></span></div>
+  <details><summary>Go deeper: "files are stored in blocks"</summary><p style="margin:0">The course says NFS files are stored in blocks, like on a local disk. Strictly, the NFS <i>protocol</i> works at the file level (servers ask for files and byte ranges); blocks are how the appliance lays data out on its own disks underneath. For the exam, the useful point is simply: NFS behaves like a local file system to its users. Nice to know, low exam yield.</p></details>
+</section>
+
+<!-- ================= PARALLEL ================= -->
+<section id="parallel" data-nav="Parallel and distributed">
+  <h2>Parallel file systems spread each file across many servers</h2>
+  <p class="why"><b>Why this matters:</b> when hundreds of GPUs read at once, one storage box becomes the bottleneck. Spreading data across many boxes lets them all answer at once.</p>
+  <p><span class="src">From the video</span></p>
+  <p><b>Parallel and distributed file systems</b> are built to <b>scale out</b>: you add storage units, connected by a high-speed network, and both capacity and speed grow. Picture a supermarket. NFS is one very good checkout lane. A parallel file system opens many lanes and splits each customer's trolley across them.</p>
+  <ul>
+    <li><b>Parallel file systems</b> chop each file into small chunks (the course's example: about 1 MB) and spread the chunks across different storage devices. Reading a file pulls chunks from many devices at the same time.</li>
+    <li><b>Distributed file systems</b> may keep each whole file on one storage unit, but many servers can reach the data, so total performance and capacity still add up across servers.</li>
+  </ul>
+  <p>Both present data through POSIX, so it looks local, but each one uses its <b>own client software</b> instead of the standard NFS client. These custom clients squeeze out more speed and can use other networks such as <b>InfiniBand</b> <a class="nu" href="#naming">Name update</a>, a low-latency network common in AI clusters. Depending on type and scale, the course says this family can offer the highest read and write speeds of all, by far.</p>
+
+  <h3>Try it: where do the chunks land?</h3>
+  <div class="str">
+    <div class="seg" id="strSeg" role="group" aria-label="Storage layout">
+      <button data-m="nfs" class="on">One NFS server</button><button data-m="par">Parallel (striped)</button><button data-m="dist">Distributed (whole files)</button>
+    </div>
+    <div class="srvs" id="srvs" aria-label="Storage servers"></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>File A</span><span><i style="background:var(--b)"></i>File B</span><span><i style="background:var(--gsoft);border:1.5px solid var(--g)"></i>File C</span><span><i style="background:var(--bsoft);border:1.5px solid var(--b)"></i>File D</span></div>
+    <div class="hb" id="strBars"></div>
+    <p id="strNote" style="margin:0;font-size:15px" aria-live="polite"></p>
+  </div>
+  <p class="small">Conceptual model: four 2-chunk files, every storage server reads one chunk per time step. Real systems have far more chunks, servers and caching.</p>
+  <p><b>Example:</b> 64 GPU servers train one model on a 200 TB image set over InfiniBand. A single NFS box would be swamped; a parallel file system serves every node at once.</p>
+  <h3>NVIDIA storage partners for parallel and distributed file systems named in the course</h3>
+  <div class="pchips"><span>DDN <a class="nu" href="#naming">Name update</a></span><span>IBM Spectrum Scale <a class="nu" href="#naming">Name update</a></span><span>Weka.io <a class="nu" href="#naming">Name update</a></span></div>
+  <div class="extra"><b>Added context: what these products are</b><p>On NVIDIA's documentation, DDN's product is the <b>EXAScaler</b> parallel file system, which is based on the open-source Lustre file system; IBM's is now listed as <b>IBM Storage Scale</b> (older NVIDIA papers say Spectrum Scale, also known as GPFS); WEKA's file system is WekaFS. <a href="https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf">NVIDIA GDS guide</a> · <a href="https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-magnum-io-storage-partnerships/">NVIDIA developer blog</a></p></div>
+  <div class="tip"><b>Exam angle:</b> keywords <b>striping, scale-out, custom client, InfiniBand, highest throughput</b> all point to a parallel/distributed file system.</div>
+</section>
+
+<!-- ================= OBJECT ================= -->
+<section id="object" data-nav="Object storage">
+  <h2>Object storage trades folders for keys and scales almost without limit</h2>
+  <p class="why"><b>Why this matters:</b> object storage holds the biggest data lakes, including most public cloud storage, but it does not behave like a folder.</p>
+  <p><span class="src">From the video</span></p>
+  <p>Object storage gives shared access in a simpler way. It scales easily to <b>petabytes</b> (thousands of terabytes) and beyond; even <b>exabyte</b> pools are possible. There is <b>no directory structure</b>. Each file is stored as an <b>object</b> (a "blob") inside a <b>bucket</b> and found by its <b>key</b>, like a coat-check: you hand in a coat, get a ticket number, and later the ticket alone gets your coat back.</p>
+  <div class="vs">
+    <div class="side c"><h4>File system</h4><p class="small" style="margin:0">Folders inside folders; reached with POSIX</p>
+      <div class="tree">/data
+  └─ cars/
+      └─ 2026-11/
+          └─ cam3_0815.mp4</div>
+      <ul><li>App opens a path and reads it</li><li>Works with existing programs</li></ul>
+    </div>
+    <div class="side g2"><h4>Object storage</h4><p class="small" style="margin:0">Flat key → object pairs; reached with a REST API</p>
+      <div class="kv"><div><code>cars-2026-11-cam3-0815</code><b aria-hidden="true">→</b><span>video object</span></div><div><code>model-v7-weights</code><b aria-hidden="true">→</b><span>file object</span></div></div>
+      <ul><li>App sends a web request: "GET key"</li><li>App must be written for the API</li></ul>
+    </div>
+  </div>
+  <p class="small">Redrawn from the course slide "Object Storage". Example keys are illustrative.</p>
+  <div class="def"><b>Definition: REST API (Representational State Transfer application programming interface)</b>A web-style way for programs to ask for data with simple requests over the network, such as "get this key" or "put this object".</div>
+  <p>Data is protected by <b>replication</b>: keeping extra copies. The course adds two cautions. Each object store's REST API sits on its own data-access protocols, so pools can be accessed differently from one another. And object storage is not a standard like POSIX, so applications must be rewritten to use it directly. It is traditionally used for the largest public and private cloud repositories, and data is often pulled from it into a local, network or parallel file system for work.</p>
+  <h3>Examples named in the course</h3>
+  <div class="pchips"><span>Amazon Simple Storage Service (S3)</span><span>Google Cloud Storage</span><span>OpenStack (object storage)</span><span>Microsoft Azure Blob Storage</span></div>
+  <h3>And the fifth family: databases</h3>
+  <p>SQL, NoSQL and SQL-like databases can also hold large amounts of data, with their own performance and ways to store and fetch <b>records</b>. The course notes they are not as general-purpose as the file system types, so they are not the main answer for AI training data.</p>
+  <p><b>Example:</b> a car maker keeps every raw drive recording for five years in an object store (the data lake), then copies one month's clips into a parallel file system when a training run needs them.</p>
+  <div class="extra"><b>Added context: object storage is moving closer to the GPU</b><p>NVIDIA's certification program now lists <b>object-based</b> storage systems for AI (over TCP and RDMA networks), and NVIDIA's GPUDirect Storage documentation covers an object interface (cuObject) alongside its file interface. So treat "object = archive only" as the course's traditional picture, not a strict rule. <a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">NVIDIA-Certified Storage list</a> · <a href="https://docs.nvidia.com/gpudirect-storage/">NVIDIA GDS docs</a></p></div>
+</section>
+
+<!-- ================= PARTNERS ================= -->
+<section id="partners" data-nav="Validated partners">
+  <h2>Validated storage partners: tested with NVIDIA so you don't have to</h2>
+  <p class="why"><b>Why this matters:</b> a DGX cluster's speed is wasted on storage that hasn't been proven with it. Partner validation lowers that risk.</p>
+  <p><span class="src">From the video</span></p>
+  <div class="def"><b>Definition: validated storage partner</b>A company that works with NVIDIA to ensure its storage products are compatible with NVIDIA's data center solutions, including <b>DGX SuperPOD</b> and <b>DGX BasePOD</b>.</div>
+  <div class="def"><b>Definition: DGX SuperPOD and DGX BasePOD</b>NVIDIA reference designs for building AI clusters from DGX systems. <b>DGX BasePOD</b> is the reference architecture for building and scaling enterprise AI infrastructure; <b>DGX SuperPOD</b> is NVIDIA's full-stack, leadership-scale AI data center platform. Both rely on partner storage tested to work with them. <span class="tag">Added context</span> <a href="https://www.nvidia.com/en-us/data-center/dgx-basepod/">BasePOD</a> · <a href="https://www.nvidia.com/en-us/data-center/dgx-superpod/">SuperPOD</a></div>
+  <p>Think of it like buying a car with factory-fitted tyres rather than picking random tyres online: the maker has already tested them together at speed. The course lists five benefits.</p>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="5" y="7" width="28" height="20" rx="2"/><path d="M10 22l6-6 4 4 8-8M14 33h10"/></svg><h4>Increased performance</h4><p>Partner storage and NVIDIA hardware are fine-tuned together.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="18" r="11"/><path d="M19 11l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"/></svg><h4>Improved reliability</h4><p>Rigorous testing for demanding data center workloads.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M7 31h14V17H7z" stroke-dasharray="3 3"/><path d="M15 23L31 7M22 7h9v9"/></svg><h4>Greater scalability</h4><p>A wide range of products that grow with large deployments.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 5l12 5v8c0 8-5 13-12 15C12 31 7 26 7 18v-8z"/><rect x="14" y="17" width="10" height="8" rx="1"/><path d="M16 17v-3a3 3 0 0 1 6 0v3"/></svg><h4>Enhanced security</h4><p>Features that protect data from unauthorised access.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M19 5v20M12 18l7 7 7-7M10 32h18"/></svg><h4>Reduced costs</h4><p>Optimised solutions avoid expensive customisations or upgrades.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Benefits of Using Validated Storage Partners".</p>
+  <h3>Partners on the course slide</h3>
+  <div class="pchips"><span>DDN</span><span>Dell EMC <a class="nu" href="#naming">Name update</a></span><span>IBM</span><span>NetApp</span><span>Pure Storage <a class="nu" href="#naming">Name update</a></span><span>VAST</span><span>WEKA</span></div>
+  <p class="small">Logos replaced by names. The slide shows partners as of when the course was recorded.</p>
+  <p><b>Example:</b> a bank buying a DGX SuperPOD picks storage from the certified list instead of its usual vendor's untested box. Deployment is faster, and if something goes wrong, the combination is one NVIDIA has already tested.</p>
+
+  <div class="extra"><b>Added context: today it's called NVIDIA-Certified Storage</b>
+    <p>NVIDIA has since formalised partner storage validation as the <b>NVIDIA-Certified Storage</b> program, part of the NVIDIA-Certified family. It tests storage with real AI work (training with checkpointing, fine-tuning, inference, retrieval for RAG, agentic workflows) and looks at sustained throughput, latency under load and failure recovery. Certification has three progressive levels, and DGX SuperPOD has its own list of certified systems.</p>
+    <div class="ladder">
+      <div><small>Level 1</small><b>Foundation</b><p>Entry level. Proves baseline AI performance; covers up to 256 GPUs.</p></div>
+      <div><small>Level 2</small><b>Enterprise</b><p>Requires Foundation. NVIDIA runs it in production as "customer zero"; up to about 4,000 GPUs.</p></div>
+      <div><small>Level 3</small><b>NVIDIA Cloud Partner (NCP)</b><p>Requires Enterprise. Around 100,000-GPU scale, plus multi-tenant isolation.</p></div>
+    </div>
+    <p>Certification applies only to the exact product and configuration NVIDIA tested, not to a whole brand. <a href="https://docs.nvidia.com/certification-programs/certified-storage/latest/nvidia-certified-storage.html">NVIDIA-Certified Storage</a> · <a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">certified systems list</a> · <a href="https://blogs.nvidia.com/blog/nvidia-certified-enterprise-storage/">NVIDIA blog</a></p>
+  </div>
+  <details><summary>Go deeper: who is on the DGX SuperPOD certified list now?</summary><p style="margin:0">NVIDIA's current list of file-based systems certified for DGX SuperPOD names Dell (PowerScale F710), DDN (AI400X3), Everpure (FlashBlade//S500), IBM (Storage Scale 3500 and 6000), NetApp (AFF A90, AFX 1K), VAST (C-Node Gen 6 and BF-3 D-Box) and WEKA (WEKAPod Nitro). Lists change; don't memorise models for the exam. <span class="tag">Added context</span> <a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">source</a></p></details>
+</section>
+
+<!-- ================= HIERARCHY ================= -->
+<section id="hierarchy" data-nav="Multi-tier hierarchy">
+  <h2>Stack the families into tiers: fast and close, then big and far</h2>
+  <p class="why"><b>Why this matters:</b> no single technology is fastest, biggest and cheapest at once. Combining them gets you all three.</p>
+  <p><span class="src">From the video</span></p>
+  <p>AI applications need a very large amount of storage that is <b>mostly read</b>, but writes matter too. Each family plays a role: <b>local file systems as a data cache</b>, network file systems, parallel and distributed file systems, and object storage. The course recommends a <b>multi-tiered storage hierarchy</b>: the faster tiers sit closer to the user (and the GPU), and slower <b>data lakes</b> act as the archive. Click a tier.</p>
+  <div class="hier" id="hier" aria-label="Storage tiers from closest to farthest"></div>
+  <div class="axis" aria-hidden="true"><span>Closest to the GPU · fastest · smallest</span><span>Farthest · slowest · biggest</span></div>
+  <div class="legend"><span><i style="background:var(--g)"></i>Inside the GPU server</span><span><i style="background:var(--b)"></i>Shared over the network</span><span><i style="background:var(--mute)"></i>The destination</span></div>
+  <div class="panel" id="hierOut" aria-live="polite"></div>
+  <p class="small"><b>Still fuzzy?</b> The <a href="#tiers-visual">next section</a> redraws these tiers as a physical map, a size pyramid and a step-by-step data trip, with product names for every tier.</p>
+  <p class="small">Bar length = relative speed, conceptual shape only. Order and roles from the course; the GPU-memory row is added to show where data is heading.</p>
+  <h3>The lines between families are blurry</h3>
+  <p>The course warns against putting each technology in one neat box:</p>
+  <ul>
+    <li>Traditional network file systems often <b>scale out</b> too, much like distributed file systems.</li>
+    <li>Some file systems offer <b>object access</b> alongside the local-like view.</li>
+    <li>Parallel and distributed file systems often <b>support NFS</b> for extra compatibility.</li>
+  </ul>
+  <p>So when you evaluate storage, don't rule out a family because you <i>assume</i> it lacks a feature. Check.</p>
+  <p><b>Example:</b> a research lab uses RAM and local NVMe in each GPU server as cache, a parallel file system for the active training sets, NFS for home folders and code, and an object store as the long-term data lake.</p>
+</section>
+
+<!-- ================= TIERS EXPLAINED VISUALLY ================= -->
+<section id="tiers-visual" data-nav="Tiers, explained visually">
+  <h2>Multi-tier storage, explained: a kitchen that feeds one very fast chef</h2>
+  <p class="why"><b>Why this matters:</b> once you can picture where each tier physically sits, the course's rule "fast tiers close to the GPU, data lakes as the archive" stops being a slogan and becomes common sense.</p>
+  <p><span class="src">From the video</span> <span class="tag">Added context</span> <span class="small">The idea is the course's; the product names and DGX B200 figures come from NVIDIA's websites, checked on 8 Dec 2026.</span></p>
+
+  <p>Start with one fact: <b>a GPU can only work on data that is already in its own memory.</b> Everything else in this lesson is about how data gets there. Think of the GPU as a very fast chef. The chef can only chop what is on the cutting board. Behind the cutting board is a chain of storage spaces: each one further away is <b>bigger and cheaper</b>, but <b>slower to fetch from</b>. Nobody can afford a cutting board the size of a warehouse, and nobody wants to drive to the warehouse for every onion. So you use all of them, each for what it does best. That is a multi-tier storage hierarchy.</p>
+
+  <h3>Picture 1 · Where each tier physically lives</h3>
+  <p class="small">Read it from right to left: data travels from the far-away data lake toward the GPU on the left. Click any tier for its plain-English explanation and real product names.</p>
+  <figure style="margin-top:8px">
+    <div class="tvmap" id="tvmap" aria-label="Map of storage tiers by distance from the GPU">
+      <div class="tvz srv">
+        <h5>Inside the GPU server<small>same box as the GPU · not shared</small></h5>
+        <div class="tvchip"><i>On the GPU chip</i>
+          <button class="tvt" data-t="0"><b>GPU memory (HBM)</b><span>the cutting board: data being worked on now</span></button>
+        </div>
+        <button class="tvt" data-t="1"><b>System RAM</b><span>the counter by the stove: first cache</span></button>
+        <button class="tvt" data-t="2"><b>Local NVMe drives</b><span>the kitchen fridge: second cache</span></button>
+      </div>
+      <div class="tvpipe" aria-hidden="true"><b>&larr;</b><span>storage network</span></div>
+      <div class="tvz net">
+        <h5>Shared storage cluster<small>same data center · all GPU servers share it</small></h5>
+        <button class="tvt" data-t="3"><b>Parallel file system</b><span>the central prep kitchen with many runners</span></button>
+        <button class="tvt" data-t="4"><b>Network file system (NFS)</b><span>the shared storeroom down the hall</span></button>
+      </div>
+      <div class="tvpipe" aria-hidden="true"><b>&larr;</b><span>copied in when needed</span></div>
+      <div class="tvz lake">
+        <h5>Data lake (archive)<small>another room, site or the cloud</small></h5>
+        <button class="tvt" data-t="5"><b>Object storage</b><span>the warehouse outside town: everything, ever</span></button>
+      </div>
+    </div>
+    <div class="tvflow" aria-hidden="true"></div>
+    <div class="axis" aria-hidden="true"><span>Closest to the GPU · fastest · smallest</span><span>Farthest · slowest · biggest · cheapest per TB</span></div>
+    <figcaption>Physical layout, simplified. The green zone is one GPU server (in a real cluster there are many, all reading the same shared storage).</figcaption>
+  </figure>
+  <div class="panel" id="tvOut" aria-live="polite"></div>
+
+  <h3>Picture 2 · The pyramid: small and fast on top, huge and cheap at the bottom</h3>
+  <p>The same six tiers, stacked by size. The higher a tier sits, the closer it is to the GPU, the faster it answers and the more each terabyte costs. The lower it sits, the more it holds. The sizes use one NVIDIA DGX B200 system as the example (8 GPUs in one server).</p>
+  <div class="pyr" id="pyr">
+    <div class="ax up" aria-hidden="true">Faster · closer to the GPU</div>
+    <div class="rows">
+      <button class="pr p0" data-t="0" style="--w:46%"><b>GPU memory (HBM)</b><span>1,440 GB per DGX B200</span></button>
+      <button class="pr p1" data-t="1" style="--w:56%"><b>System RAM</b><span>2 TB (up to 4 TB)</span></button>
+      <button class="pr p2" data-t="2" style="--w:66%"><b>Local NVMe</b><span>8 × 3.84 TB ≈ 30 TB</span></button>
+      <button class="pr p3" data-t="3" style="--w:78%"><b>Parallel file system</b><span>grows by adding units</span></button>
+      <button class="pr p4" data-t="4" style="--w:88%"><b>NFS</b><span>terabytes to petabytes</span></button>
+      <button class="pr p5" data-t="5" style="--w:100%"><b>Object storage · data lake</b><span>petabytes to exabytes</span></button>
+    </div>
+    <div class="ax" aria-hidden="true">Bigger · cheaper per TB</div>
+  </div>
+  <p class="small">In-server sizes from NVIDIA's DGX B200 specifications; shared-tier sizes are typical ranges (the course gives petabytes to exabytes for object storage). Newer DGX generations change the numbers, not the shape. Clicking a row opens the same detail panel as Picture 1.</p>
+  <div class="def"><b>Why not just buy more of the top tier?</b>Look at the numbers. A whole DGX B200 holds about 1.4 TB in GPU memory, while a self-driving project can collect petabytes (thousands of terabytes). The top tiers are simply too small and too costly per terabyte to hold everything, and the bottom tiers are too slow to feed the GPU directly. Tiers give you the speed of the top and the capacity of the bottom.</div>
+
+  <h3>Picture 3 · Follow the data on its trip to the GPU</h3>
+  <p>Pick a scenario, then step through it. The orange block is the data. Watch how far it travels in epoch 1 compared with epoch 2.</p>
+  <div class="panel">
+    <div class="jseg">
+      <div class="seg" id="jMode" role="group" aria-label="Scenario"><button data-m="e1" class="on">Epoch 1: first read</button><button data-m="e2">Epoch 2+: re-read</button><button data-m="ck">Saving a checkpoint</button></div>
+      <div class="btns"><button class="btn ghost" id="jPrev">Back</button><button class="btn" id="jNext">Next step</button></div>
+    </div>
+    <div class="jr" id="jr" aria-hidden="true"></div>
+    <div class="jtxt" id="jTxt" aria-live="polite"></div>
+  </div>
+  <p class="small">Simplified flow. Steps follow the course's tiers and caching advice; the checkpoint path follows NVIDIA's DGX SuperPOD storage guidance (see <a href="#access">How training reads data</a>).</p>
+
+  <h3>Every tier at a glance, with product names</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tier</th><th>Lives where</th><th>Kitchen picture</th><th>What it holds</th><th>Example products (NVIDIA or partner)</th></tr></thead>
+    <tbody id="tvTable"></tbody>
+  </table></div>
+  <p class="small">"Certified" = on NVIDIA's NVIDIA-Certified Storage list (file-based or object-based). The file-vs-object split comes from that list; NFS vs parallel comes from NVIDIA's GPUDirect Storage documents (for example "NFS-based VAST" and "DDN EXAScaler, based on Lustre"). Dell and Pure Storage (now Everpure) sit under NFS because the course names them as NFS partners. Many products serve more than one tier, which is the course's "blurry lines" point.</p>
+
+  <h3>What carries data between the tiers</h3>
+  <div class="cols">
+    <div class="card"><h4>Storage network</h4><p>A dedicated network, separate from the GPU-to-GPU compute network, links GPU servers to shared storage. NVIDIA designs use InfiniBand, or Ethernet with RDMA (RoCE), so data moves without loading the CPUs.</p></div>
+    <div class="card"><h4>Network cards in the server</h4><p>A DGX B200 has NVIDIA ConnectX-7 cards and two NVIDIA BlueField-3 DPUs, each up to 400 Gb/s InfiniBand or Ethernet: the doors data comes in through.</p></div>
+    <div class="card"><h4>The last hop</h4><p>NVIDIA Magnum IO GPUDirect Storage can move data from local NVMe or shared storage straight into GPU memory, skipping the extra copy through CPU memory. See <a href="#gds">GPUDirect Storage</a>.</p></div>
+  </div>
+
+  <h3>Quick check</h3>
+  <div class="qc">
+    <details><summary>A company must keep 5 years of raw sensor data, read rarely. Which tier?</summary>Object storage, the data lake: cheapest per terabyte and scales to petabytes and beyond.</details>
+    <details><summary>200 GPU servers must read the same active training set at once. Which tier?</summary>The parallel file system (or a high-end scale-out NFS system): one shared copy, many readers at full speed.</details>
+    <details><summary>Epoch 2 is much faster than epoch 1. Which tiers made that happen?</summary>System RAM and local NVMe inside the GPU server, acting as cache for the re-reads.</details>
+    <details><summary>Where do home folders, code and notebooks usually go?</summary>NFS: simple, standard, shared, with snapshots to undo mistakes.</details>
+  </div>
+  <div class="tip"><b>Exam angle:</b> match the job to the tier. <b>Archive / huge / API</b> → object storage data lake. <b>Active dataset, many nodes, highest throughput</b> → parallel file system. <b>Simple shared folders</b> → NFS. <b>Re-reads in later epochs</b> → RAM and local NVMe cache. <b>Where the GPU actually computes</b> → GPU memory (HBM). If an option puts the archive closest to the GPU, or the cache far away, it is reversed.</div>
+</section>
+
+<!-- ================= ACCESS ================= -->
+<section id="access" data-nav="How training reads data">
+  <h2>Training reads the same data again and again, so caching wins</h2>
+  <p class="why"><b>Why this matters:</b> this is the single most testable idea in the lesson: for DL training, read and re-read performance is the key metric.</p>
+  <p><span class="src">From the video</span></p>
+  <p>Training runs in <b>epochs</b>: one full pass over the training data. Models learn over many epochs, and in each one the records are read in a <b>random order</b>. That has three consequences:</p>
+  <ol>
+    <li><b>Random access to many files</b> puts pressure on the file system's <b>metadata</b> performance.</li>
+    <li>The <b>first read</b> of the data may be slow, but the <b>re-reads</b> in later epochs decide overall training speed.</li>
+    <li>So it is best to <b>cache</b> data locally, in RAM or on local disk, after the first read.</li>
+  </ol>
+  <p>The course adds that the rate at which data can be read is linked to its <b>distance from the GPU: the closer, the better</b>. Caching locally speeds up training and also takes load off the shared storage, so you don't have to <b>over-provision</b> it (buy far more than you need).</p>
+
+  <h3>Try it: epochs, caching and busy neighbours</h3>
+  <div class="panel">
+    <div class="btns" style="justify-content:space-between">
+      <div class="seg" id="cacheSeg" role="group" aria-label="Local cache"><button data-c="0">No local cache</button><button data-c="1" class="on">Cache in RAM / local NVMe</button></div>
+    </div>
+    <div style="margin-top:12px;max-width:420px"><label for="jobs">Training jobs sharing the storage at once <span id="jobsV" style="float:right;font-variant-numeric:tabular-nums"></span></label><input id="jobs" type="range" min="1" max="8" value="1"></div>
+    <div class="hb" id="epBars" aria-label="Read time per epoch"></div>
+    <div class="btns" style="gap:22px;align-items:flex-end">
+      <div><div class="small">Total read time, 5 epochs</div><div class="big" id="epTot">–</div></div>
+      <div><div class="small">Epochs that hit shared storage</div><div class="big" id="epHit">–</div></div>
+    </div>
+    <p id="epNote" style="margin:10px 0 0;font-size:15px" aria-live="polite"></p>
+  </div>
+  <p class="small">Conceptual model in arbitrary time units. Shared storage bandwidth is split between jobs; a local cache hit is assumed about 10× faster, in line with NVIDIA's DGX SuperPOD guidance that reading from cache "can be an order of magnitude faster" than remote storage. <span class="tag">Added context</span></p>
+
+  <h3>Writes matter more as models grow</h3>
+  <p>Reads dominate, but for <b>very large models, write performance</b> must be part of the plan. And you rarely train just one model: <b>many models training at the same time amplify the storage demand</b>.</p>
+  <div class="extra"><b>Added context: why big models write a lot</b><p>NVIDIA's DGX SuperPOD reference architecture explains that training saves <b>checkpoints</b>: snapshots of the model so a failed job can resume. Checkpoint files can reach terabytes, are written synchronously, and <b>training stops while they are written</b>. For large language models it suggests planning write performance at about <b>half</b> of read performance. <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/storage-architecture.html">NVIDIA DGX SuperPOD storage architecture</a></p></div>
+
+  <h3>The course's summary in one sentence</h3>
+  <div class="def"><b>Key takeaway: the course's recommendation</b>Choosing storage with <b>fast read I/O plus data caching</b> usually gives the best overall performance for most AI workloads.</div>
+  <p>The course closes with the big picture: data is the most important asset in an AI environment, so its accessibility and manageability are critical. Many good NFS, parallel and object technologies exist; match their benefits to the users and data center. NVIDIA's partners offer storage that is integrated, tested and ready to deploy, which cuts deployment time and management risk.</p>
+  <div class="tip"><b>Exam angle:</b> "GPU utilisation is low in epoch 1 and fine afterwards" → expected first-read cost; later epochs hit the cache. "GPU utilisation is low in every epoch" → the shared storage (or its network) is the bottleneck; add caching, faster storage or GPUDirect Storage, not more GPUs.</div>
+</section>
+
+<!-- ================= BEYOND: SIZING ================= -->
+<section id="dgx-sizing" data-nav="How NVIDIA sizes storage">
+  <h2>How NVIDIA's reference designs size storage <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the video explains principles; NVIDIA's DGX SuperPOD documents turn them into concrete sizing tiers you can reason with.</p>
+  <p>NVIDIA's DGX SuperPOD reference architecture for DGX H200 says shared file systems use <b>RAM as the first layer of cache</b>, and each DGX system's <b>local NVMe</b> drives can cache or stage data. It then sorts workloads by how hard they push storage:</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Level</th><th>Typical work</th><th>Dataset vs cache</th></tr></thead>
+    <tbody>
+      <tr><td>Good</td><td>Natural language processing</td><td>Generally fits in local cache</td></tr>
+      <tr><td>Better</td><td>Compressed images, audio and text, such as LLM training</td><td>Many to most datasets fit in local cache</td></tr>
+      <tr><td>Best</td><td>Large video and image training (such as autonomous-vehicle replay), offline inference, ETL, genomics</td><td>Too big for cache, heavy first-epoch reads, or read-once workflows</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Guideline read speed for a single node</h3>
+  <div class="hb" id="sizeBars"></div>
+  <p class="small">Single-node read guidelines in GB/s from the same NVIDIA document (Good 4, Better 8, Best 40); write guidelines are half of each. Values change between DGX generations.</p>
+  <p>Notice how the course's ideas show up: when data fits in cache (Good), modest shared storage is enough; when it can't be cached and every epoch streams from storage (Best), you need a high-end parallel file system. The same document also asks for a <b>storage network that is separate from the GPU-to-GPU compute network</b>, using RDMA over InfiniBand (newer designs also allow RDMA over Converged Ethernet, RoCE) to keep CPU overhead low.</p>
+  <div class="def"><b>Definition: RDMA (remote direct memory access)</b>A network feature that lets one machine read or write another machine's memory directly, without involving either CPU in every transfer. It cuts latency and CPU load.</div>
+  <p><b>Example:</b> an NVIDIA enterprise reference design for HGX clusters allocates about <b>12.5 Gb/s of storage bandwidth per GPU</b>, so a 16-GPU cluster needs about 200 Gb/s in total. Watch the units: 200 gigabits per second is only about 25 gigabytes per second.</p>
+  <p class="small">Sources: <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/storage-architecture.html">DGX SuperPOD H200 storage architecture</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/dgx-superpod-components.html">DGX SuperPOD components</a> · <a href="https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory-h100-h200-b200/latest/nvidia-certified-storage.html">HGX AI Factory reference architecture</a></p>
+</section>
+
+<!-- ================= BEYOND: GDS ================= -->
+<section id="gds" data-nav="GPUDirect Storage">
+  <h2>GPUDirect Storage shortens the trip from disk to GPU <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the course says "the closer to the GPU, the better". GPUDirect Storage is NVIDIA's technology for making the path itself shorter.</p>
+  <p>Normally, data read from storage first lands in the CPU's memory, in a temporary <b>bounce buffer</b>, and is then copied again into GPU memory. <b>NVIDIA Magnum IO GPUDirect Storage (GDS)</b> creates a direct data path from local NVMe or remote storage into GPU memory using <b>DMA</b> (direct memory access), skipping that extra copy. NVIDIA says this raises bandwidth, lowers latency and reduces CPU load. GDS is now part of CUDA.</p>
+  <div class="seg" id="gdsSeg" role="group" aria-label="Data path"><button data-g="0" class="on">Without GDS</button><button data-g="1">With GDS</button></div>
+  <div class="path" id="gdsPath" aria-hidden="true"></div>
+  <p id="gdsNote" style="font-size:15px" aria-live="polite"></p>
+  <p><b>Example:</b> on the DGX SuperPOD storage fabric, NVIDIA says a GDS-enabled application should be able to read over 27 GB/s directly into the GPUs.</p>
+  <div class="tip"><b>Don't mix these up:</b> <b>GPUDirect Storage</b> = storage ↔ GPU memory. <b>GPUDirect RDMA</b> = network card ↔ GPU memory for GPU-to-GPU traffic between servers. Both skip the CPU copy.</div>
+  <p class="small">Sources: <a href="https://developer.nvidia.com/gpudirect-storage">Magnum IO GPUDirect Storage</a> · <a href="https://docs.nvidia.com/gpudirect-storage/">GDS documentation</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/storage-architecture.html">DGX SuperPOD storage architecture</a></p>
+</section>
+
+<!-- ================= NAMING WATCH ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: partner names have moved on since recording</h2>
+  <p class="why"><b>Why this matters:</b> the exam may use either the course's name or the current one. Know both.</p>
+  <p>Checked on NVIDIA's own websites on 3 Dec 2026. <b>DGX SuperPOD</b>, <b>DGX BasePOD</b> and <b>GPUDirect Storage</b> are current names with no change.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed and when</th><th>NVIDIA source</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>Validated storage partner</td><td>NVIDIA-Certified Storage (Foundation, Enterprise, NCP levels, plus a DGX SuperPOD list)</td><td>Partner validation was formalised as a certification program; NVIDIA announced the expansion of NVIDIA-Certified to storage in 2025</td><td><a href="https://blogs.nvidia.com/blog/nvidia-certified-enterprise-storage/">blog</a> · <a href="https://docs.nvidia.com/certification-programs/certified-storage/latest/nvidia-certified-storage.html">docs</a></td><td>Recognise both "validated" and "certified" storage partner; the idea is the same</td></tr>
+      <tr><td>Pure Storage</td><td>Everpure</td><td>NVIDIA now writes "Everpure (previously Pure Storage)"; FlashBlade products keep their names. Date: could not verify on NVIDIA's sites</td><td><a href="https://blogs.nvidia.com/blog/memory-full-stack-codesign/">blog</a></td><td>Partner names are low yield; recognise both</td></tr>
+      <tr><td>Dell EMC</td><td>Dell / Dell Technologies (e.g. Dell PowerScale)</td><td>NVIDIA's current certified list uses "Dell" only. Date: could not verify on NVIDIA's sites</td><td><a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">list</a></td><td>Recognise both</td></tr>
+      <tr><td>IBM Spectrum Scale (slide)</td><td>IBM Storage Scale</td><td>NVIDIA's current pages say IBM Storage Scale; older NVIDIA papers say Spectrum Scale (GPFS). Date: could not verify</td><td><a href="https://www.nvidia.com/en-us/data-center/dgx-basepod/">BasePOD page</a></td><td>Recognise both</td></tr>
+      <tr><td>Weka.io</td><td>WEKA</td><td>NVIDIA lists the company as WEKA (product: WEKAPod). Date: could not verify</td><td><a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">list</a></td><td>Recognise both</td></tr>
+      <tr><td>"DataDirect POSIX" (auto-captions)</td><td>DDN</td><td>Caption error: the narrator and slide mean DDN, whose parallel file system is EXAScaler. Not a rename</td><td><a href="https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf">GDS guide</a></td><td>Use "DDN"</td></tr>
+      <tr><td>InfiniBand</td><td>NVIDIA Quantum InfiniBand</td><td>NVIDIA's InfiniBand products carry the Quantum brand (older material says "NVIDIA Mellanox Quantum")</td><td><a href="https://www.nvidia.com/en-us/networking/quantum2/">Quantum-2</a></td><td>"InfiniBand" alone is still the protocol name</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>More complex, more accurate models <b>need more data</b>, so AI storage must be <b>fast, flexible, scalable and shared</b>.</div></div>
+    <div class="take"><div>Storage performance is described by <b>IOPS, bandwidth and metadata operations</b>.</div></div>
+    <div class="take"><div>Pick storage by the data's <b>full lifecycle</b>: how it's written, read, how often, how fast, who needs it, failures, privacy, retirement.</div></div>
+    <div class="take"><div><b>Local storage</b> is fast and simple but <b>not shared</b>; use it as a cache.</div></div>
+    <div class="take"><div><b>NFS</b> is the most common shared file system: a standard, POSIX-accessed, reliable and simple, with snapshots and replication.</div></div>
+    <div class="take"><div><b>Parallel/distributed file systems</b> scale out across many storage units (striping chunks), use custom clients and networks like InfiniBand, and can be the fastest by far.</div></div>
+    <div class="take"><div><b>Object storage</b> has no folders: objects in buckets, found by keys, accessed by a <b>REST API</b>, protected by replication, scaling to petabytes and beyond.</div></div>
+    <div class="take"><div>The best design is a <b>multi-tier hierarchy</b>: fast tiers near the GPU, data lakes as archive.</div></div>
+    <div class="take"><div>For DL training, <b>read and re-read performance is the key metric</b>; caching in RAM or local disk speeds training and avoids over-provisioning shared storage.</div></div>
+    <div class="take"><div><b>Validated (now NVIDIA-Certified) storage partners</b> test their storage with DGX SuperPOD/BasePOD for performance, reliability, scalability, security and lower cost.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: turning this lesson into points</h2>
+  <p class="why"><b>Why this matters:</b> storage is a supporting topic, but it's the classic hidden bottleneck in scenario questions.</p>
+  <h3>Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>AI Infrastructure (40%): Identify key components and considerations of a cluster of an accelerated infrastructure.</td><td><a href="#families">Families</a> · <a href="#hierarchy">Tiers</a> · <a href="#partners">Partners</a></td><td>Choose-for-a-scenario</td><td>High</td></tr>
+      <tr><td>AI Infrastructure (40%): Identify hardware requirements for specific AI training task use cases.</td><td><a href="#requirements">Requirements</a> · <a href="#access">Data access</a> · <a href="#dgx-sizing">Sizing</a></td><td>Choose-for-a-scenario</td><td>High</td></tr>
+      <tr><td>AI Infrastructure (40%): Scale a GPU infrastructure for different use cases.</td><td><a href="#parallel">Parallel FS</a> · <a href="#access">Many jobs</a></td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>AI Infrastructure (40%): Determine networking requirements for AI workloads.</td><td><a href="#parallel">InfiniBand</a> · <a href="#dgx-sizing">Storage fabric</a> · <a href="#gds">GDS</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Compare and contrast training and inference architecture requirements and considerations.</td><td><a href="#access">Read/re-read, checkpoints</a></td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Explain the purpose and use case of various NVIDIA solutions.</td><td><a href="#partners">DGX SuperPOD/BasePOD, certified storage</a> · <a href="#gds">GDS</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>AI Infrastructure (40%): Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.</td><td><a href="#object">Object storage in cloud repositories</a></td><td>Recognise</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given a workload description (shared, simple; massive parallel reads; petabyte archive via API), can you <b>pick the storage family</b>?</li>
+    <li>Given "GPUs are idle / training is slow", can you <b>identify storage as the bottleneck</b> and choose caching or faster shared storage over more GPUs?</li>
+    <li>Given a DL training job, can you name <b>read and re-read</b> as the key metric, and writes (checkpoints) as rising with model size?</li>
+    <li>Given a DGX SuperPOD buyer, can you explain <b>why validated/certified partner storage</b> is the right choice?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> NFS's 1984 Sun origin; the 1 MB chunk example; exact partner product models; the exact GB/s figures in NVIDIA's sizing tables.</p>
+
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>Shared, simple, standard protocol, mixed operating systems, snapshots</td><td>NFS</td></tr>
+      <tr><td>Striping, scale-out, custom client, InfiniBand, highest throughput</td><td>Parallel / distributed file system</td></tr>
+      <tr><td>REST API, buckets, keys, no directories, petabytes/exabytes, cloud repository</td><td>Object storage</td></tr>
+      <tr><td>Fast but not shared, data must be duplicated</td><td>Local storage (use it as cache)</td></tr>
+      <tr><td>Random order, many small files</td><td>Metadata performance, IOPS</td></tr>
+      <tr><td>First epoch slow, later epochs fast; re-read</td><td>Local caching in RAM / NVMe</td></tr>
+      <tr><td>Very large model, checkpoint</td><td>Write I/O matters</td></tr>
+      <tr><td>Many models trained at the same time</td><td>Storage needs are amplified</td></tr>
+      <tr><td>Tested and tuned with DGX SuperPOD / BasePOD</td><td>Validated (NVIDIA-Certified) storage partner</td></tr>
+      <tr><td>Skip the CPU bounce buffer, storage straight to GPU memory</td><td>GPUDirect Storage</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Likely question patterns</h3>
+  <ol>
+    <li><b>Scenario-choice:</b> "A team needs a POSIX-compatible shared file system that delivers the highest aggregate read throughput to 200 GPU nodes over InfiniBand. Which should they choose?"</li>
+    <li><b>Which component is responsible:</b> "Which storage characteristic is stressed most when training reads millions of small files in random order?"</li>
+    <li><b>Compare/contrast:</b> "Which statement correctly contrasts object storage with a network file system?"</li>
+    <li><b>Best practice:</b> "What is the most effective way to improve re-read performance during multi-epoch training while reducing load on shared storage?"</li>
+    <li><b>Benefit:</b> "What is a key benefit of choosing a storage solution from an NVIDIA validated storage partner for a DGX SuperPOD?"</li>
+  </ol>
+
+  <h3>Memorise vs understand</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Memorise</h4><ul>
+      <li>Three measures: IOPS, bandwidth, metadata</li>
+      <li>Families: local, NFS, parallel/distributed, object, databases</li>
+      <li>NFS = standard, POSIX, local-like</li>
+      <li>Object = keys, buckets, REST API, no directories</li>
+      <li>Key DL training metric: read and re-read</li>
+      <li>Five partner benefits: performance, reliability, scalability, security, cost</li>
+    </ul></div>
+    <div class="side c"><h4>Understand</h4><ul>
+      <li>Why random multi-epoch reads favour caching</li>
+      <li>Why "closer to the GPU" means faster</li>
+      <li>Why one tier can't do everything, and how tiers combine</li>
+      <li>Why writes grow with model size</li>
+      <li>Why concurrent jobs amplify storage demand</li>
+      <li>When object storage's API is a cost, not just a feature</li>
+    </ul></div>
+  </div>
+
+  <h3>Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> Lesson 7.1's data center platform (the DPU offloads storage work; Magnum IO is NVIDIA's I/O library layer) and the networking lessons (InfiniBand, RDMA).</li>
+    <li><b>Reappears under:</b> AI Infrastructure "cluster components" (storage is one of them), and AI Operations "monitoring": low GPU utilisation is often a storage or network symptom.</li>
+  </ul>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="why"><b>Why this matters:</b> storage distractors use real terms in the wrong place. Learn the discriminators.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions. Pick an answer to see why it's right and why the others are wrong.</p>
+  <div class="btns"><button class="btn ghost" id="qShuffle">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. POSIX" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course: NVIDIA, "Storage for AI" (Unit 9), Coursera video and transcript. Every <span class="tag" style="margin:0">Added context</span> item comes from these NVIDIA pages, checked on 3 Dec 2026 (tier product names and DGX B200 figures checked on 8 Dec 2026):</p>
+  <ul class="src-list">
+    <li><a href="https://docs.nvidia.com/certification-programs/certified-storage/latest/nvidia-certified-storage.html">NVIDIA-Certified Storage (program overview)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">List of NVIDIA-Certified Storage Systems</a> · docs.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/products/certified-storage/">NVIDIA-Certified Storage for Enterprise AI</a> · nvidia.com</li>
+    <li><a href="https://blogs.nvidia.com/blog/nvidia-certified-enterprise-storage/">NVIDIA-Certified Program Expands to Enterprise Storage</a> · blogs.nvidia.com</li>
+    <li><a href="https://blogs.nvidia.com/blog/memory-full-stack-codesign/">How Full-Stack Codesign Solves AI's Memory Challenge (Everpure, previously Pure Storage)</a> · blogs.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-superpod/">NVIDIA DGX SuperPOD</a> · nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-basepod/">NVIDIA DGX BasePOD</a> · nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/storage-architecture.html">DGX SuperPOD (DGX H200) reference architecture: storage architecture</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/dgx-superpod-components.html">DGX SuperPOD (DGX H200) reference architecture: key components</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory-h100-h200-b200/latest/nvidia-certified-storage.html">HGX AI Factory reference architecture: NVIDIA-Certified Storage (12.5 Gb/s per GPU)</a> · docs.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-b200/">NVIDIA DGX B200 (specifications)</a> · nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html">DGX B200 User Guide: component descriptions (data-cache NVMe)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/index.html">Blackwell Tuning Guide (B200 HBM capacity)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-b200/latest/dgx-superpod-components.html">DGX SuperPOD (DGX B200) key components: local system RAM as cache</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/gpudirect-storage/release-notes/support-matrix.html">GPUDirect Storage support matrix (Dell PowerScale, NetApp ONTAP, VAST, WekaFS, IBM)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/gpudirect-storage/nvidia_fs/key-features.html">GPUDirect Storage driver: supported storage (NFS over RDMA, distributed file systems, local NVMe)</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/gpudirect-storage-early-access-program-availability/">GPUDirect Storage early access ("NFS-based VAST filesystems")</a> · developer.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/gpudirect-storage">Magnum IO GPUDirect Storage</a> · developer.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/gpudirect-storage/">NVIDIA GPUDirect Storage documentation</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf">GPUDirect Storage Installation and Troubleshooting Guide (DDN EXAScaler, Lustre-based)</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-magnum-io-storage-partnerships/">Accelerating IO in the Modern Data Center: Magnum IO Storage Partnerships</a> · developer.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/networking/quantum2/">NVIDIA Quantum-2 InfiniBand Platform</a> · nvidia.com</li>
+  </ul>
+  <p class="small">Not covered on NVIDIA's sites, so taken from the course only: the history of NFS, the POSIX definition and the object-storage examples (Amazon S3, Google Cloud Storage, OpenStack, Azure Blob Storage).</p>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- concept map ---------- */
+const MAP=[
+  ['What AI asks of storage','Bigger models need more data. Storage must be fast (IOPS, bandwidth, metadata), shared, labelled, verifiable and resilient. Choose it by asking eight questions about the data\'s life.','#requirements','Requirements and lifecycle'],
+  ['Storage families','Local (fast, not shared) · NFS (standard, simple, shared) · parallel/distributed (scale-out, fastest) · object (API, massive capacity) · databases (records, not general).','#families','Storage families'],
+  ['Validated partners','Partners such as DDN, Dell, IBM, NetApp, Everpure (Pure Storage), VAST and WEKA tune and test storage with DGX SuperPOD and DGX BasePOD: better performance, reliability, scalability, security, lower cost. Now formalised as NVIDIA-Certified Storage.','#partners','Validated partners'],
+  ['Tiers and caching','Combine families into tiers, fast ones near the GPU. Training re-reads data in random order every epoch, so read/re-read speed is the key metric and local caching pays off. Writes grow with model size.','#access','How training reads data']
+];
+const mapOut=$('#mapOut');
+const showMap=k=>{document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',+n.dataset.k===k));const m=MAP[k];
+  mapOut.innerHTML=`<h4>${esc(m[0])}</h4><p style="margin:0 0 8px">${esc(m[1])}</p><a href="${m[2]}">Go to: ${esc(m[3])} →</a>`};
+$('#map').addEventListener('click',e=>{const n=e.target.closest('.node');if(n)showMap(+n.dataset.k)});
+showMap(3);
+
+/* ---------- car calculator ---------- */
+const cIds=['cCars','cCams','cHrs','cDays'];
+const calcCar=()=>{const v=cIds.map(id=>+$('#'+id).value);cIds.forEach((id,i)=>$('#'+id+'V').textContent=v[i]);
+  const tb=v[0]*v[1]*v[2]*v[3]*1; // 1 TB per camera-hour
+  $('#cOut').textContent=tb>=1000?(tb/1000).toLocaleString('en-US',{maximumFractionDigits:1})+' PB':tb.toLocaleString('en-US')+' TB';
+  $('#cNote').textContent=`${v[0]*v[1]} cameras × ${v[2]} h × ${v[3]} days × about 1 TB per camera-hour. Every byte must be stored, labelled and read back for training.`};
+cIds.forEach(id=>$('#'+id).addEventListener('input',calcCar));calcCar();
+
+/* ---------- lifecycle ---------- */
+const CYC=[
+  ['How will the data be written?','Write speed and pattern: streams from sensors, checkpoints from training. Points to write I/O needs.'],
+  ['How will it be read?','Random or sequential, small or large files, re-read or read once. Points to IOPS, metadata and caching needs.'],
+  ['How often will it be accessed?','Hot data belongs on fast tiers near the GPU; cold data can live in a cheaper data lake or archive.'],
+  ['Is the storage fast enough?','Can it deliver data as fast as the GPUs consume it? If not, GPUs sit idle. Points to bandwidth and IOPS.'],
+  ['Who needs to access it?','One server or many users and nodes? Shared access points away from local-only storage, and toward access control.'],
+  ['What happens on failures?','Resilience: replication, snapshots, rebuilding data to its original state, keeping it readable after a fault.'],
+  ['Any privacy concerns?','Security features and who is authorised. Sensitive data needs protection from unauthorised access.'],
+  ['When should it be retired?','Retention and archiving: move old data to cheap capacity (often object storage) or delete it.']
+];
+const cyc=$('#cyc');
+cyc.innerHTML=CYC.map((c,i)=>`<button class="box" data-i="${i}"><span class="n">${i+1}</span><b>${esc(c[0])}</b></button>`).join('');
+const showCyc=i=>{cyc.querySelectorAll('.box').forEach((b,j)=>b.classList.toggle('hot',j===i));
+  $('#cycOut').innerHTML=`<h4>${i+1}. ${esc(CYC[i][0])}</h4><p style="margin:0"><b>What it decides:</b> ${esc(CYC[i][1])}</p>`};
+cyc.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showCyc(+b.dataset.i)});
+showCyc(1);
+
+/* ---------- striping ---------- */
+const FILES=['A','B','C','D'];
+const layouts={
+  nfs:()=>[FILES.flatMap(f=>[f+'1',f+'2']),[],[],[]],
+  par:()=>{const s=[[],[],[],[]];let k=0;FILES.forEach(f=>{[1,2].forEach(n=>{s[k%4].push(f+n);k++})});return s},
+  dist:()=>FILES.map(f=>[f+'1',f+'2'])
+};
+const STR={
+  nfs:{one:2,all:8,note:'Every chunk sits on one server. It is simple and works well for modest loads, but every reader queues at the same box: reading all four files takes 8 steps.'},
+  par:{one:1,all:2,note:'Each file is striped across servers, so even one big file is read from two servers at once (1 step), and the whole dataset comes back in 2 steps. This is why parallel file systems can be the fastest by far.'},
+  dist:{one:2,all:2,note:'Each whole file lives on one server. A single file reads no faster than NFS (2 steps), but many files are served by many servers at once, so the whole dataset still comes back in 2 steps.'}
+};
+const srvs=$('#srvs');
+const drawStr=m=>{document.querySelectorAll('#strSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const L=layouts[m]();
+  srvs.innerHTML=L.map((c,i)=>`<div class="srv${c.length?'':' idle'}"><b>${m==='nfs'&&i===0?'NFS server':'Storage server '+(i+1)}${c.length?'':' · idle'}</b><div class="chunks">${c.map(x=>`<span class="ck ${x[0]}">${x}</span>`).join('')}</div></div>`).join('');
+  const s=STR[m],cls=m==='nfs'?'b':'g';
+  $('#strBars').innerHTML=[['Read file A',s.one],['Read all files',s.all]].map(r=>`<div>${r[0]}</div><div class="bar"><i class="${cls}" style="width:${r[1]/8*100}%"></i></div><div class="v">${r[1]} step${r[1]>1?'s':''}</div>`).join('');
+  $('#strNote').textContent=s.note};
+$('#strSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawStr(b.dataset.m)});
+drawStr('par');
+
+/* ---------- tier ladder ---------- */
+const HIER=[
+  ['GPU memory (HBM)','where training happens',100,'n','The destination. Every tier below exists to get data here quickly. Not a storage tier in the course, shown for orientation.'],
+  ['System RAM cache','in the GPU server',80,'g','The first and fastest cache. Shared file systems typically use RAM as the first cache layer, so re-reads in later epochs come from memory.'],
+  ['Local NVMe / local disk','in the GPU server',62,'g','Fast local flash. Not shared, so the course casts it as a data cache or staging area for datasets too big for RAM.'],
+  ['Parallel / distributed FS','shared, high-speed network',46,'b','The high-performance shared tier for active training data. Scales out across many storage units; often reached over InfiniBand.'],
+  ['Network file system (NFS)','shared, standard protocol',30,'b','Simple, reliable shared storage for home folders, code, smaller datasets and general use.'],
+  ['Object storage / data lake','shared, API access',16,'b','Massive, cheap capacity: the archive and data lake. Data is copied from here into faster tiers when a job needs it.']
+];
+const hier=$('#hier');
+hier.innerHTML=HIER.map((h,i)=>`<button class="hrow" data-i="${i}"><span><b>${esc(h[0])}</b><small>${esc(h[1])}</small></span><span class="bar"><i class="${h[3]}" style="width:${h[2]}%"></i></span></button>`).join('');
+const showHier=i=>{hier.querySelectorAll('.hrow').forEach((r,j)=>r.classList.toggle('on',j===i));
+  $('#hierOut').innerHTML=`<h4>${esc(HIER[i][0])}</h4><p style="margin:0">${esc(HIER[i][4])}</p>`};
+hier.addEventListener('click',e=>{const r=e.target.closest('.hrow');if(r)showHier(+r.dataset.i)});
+showHier(2);
+
+/* ---------- epoch simulator ---------- */
+let cacheOn=1;
+const SHARED=10,LOCAL=1,EPOCHS=5;
+const sim=()=>{const n=+$('#jobs').value;$('#jobsV').textContent=n;
+  document.querySelectorAll('#cacheSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.c===cacheOn));
+  const t=[];for(let e=0;e<EPOCHS;e++)t.push(e===0||!cacheOn?SHARED*n:LOCAL);
+  const max=SHARED*n;
+  $('#epBars').innerHTML=t.map((v,i)=>`<div>Epoch ${i+1}</div><div class="bar"><i class="${v===LOCAL?'g':'b'}" style="width:${Math.max(1.5,v/max*100)}%"></i></div><div class="v">${v} units${v===LOCAL?' · cache':' · shared'}</div>`).join('');
+  const tot=t.reduce((a,b)=>a+b,0),hits=t.filter(v=>v!==LOCAL).length;
+  $('#epTot').textContent=tot+' units';$('#epHit').textContent=hits+' of '+EPOCHS;
+  const alt=cacheOn?SHARED*n*EPOCHS:SHARED*n+LOCAL*(EPOCHS-1);
+  $('#epNote').textContent=cacheOn
+    ?`Only the first epoch reads from shared storage; epochs 2–5 re-read from the local cache. Without the cache this would take ${alt} units, and the shared storage would be busy the whole time.${n>1?` With ${n} jobs sharing it, that first epoch is ${n}× slower: concurrent jobs amplify storage demand.`:''}`
+    :`Every epoch re-reads from shared storage${n>1?`, now split between ${n} jobs`:''}. GPUs wait on storage the whole run. Turning on a local cache would cut this to ${alt} units.`};
+$('#cacheSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cacheOn=+b.dataset.c;sim()}});
+$('#jobs').addEventListener('input',sim);sim();
+
+/* ---------- sizing bars ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  $(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#sizeBars',[['Good',4,'a'],['Better',8,'a'],['Best',40,'a']],' GB/s');
+
+/* ---------- GDS path ---------- */
+const drawGds=g=>{document.querySelectorAll('#gdsSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
+  const nodes=g
+    ?[['Storage','NVMe or remote','hotg'],['NIC / PCIe','DMA engine','hotg'],['CPU memory','skipped','skip'],['GPU memory','data lands here','hotg']]
+    :[['Storage','NVMe or remote',''],['NIC / PCIe','',''],['CPU memory','bounce buffer copy','hotb'],['GPU memory','second copy','']];
+  const a=g?'g':'b';
+  $('#gdsPath').innerHTML=nodes.map((n,i)=>`<div class="pn ${n[2]}">${esc(n[0])}<small>${esc(n[1])}</small></div>`+(i<3?`<div class="arr ${a}">${g&&i>=1?'⇢':'→'}</div>`:'')).join('');
+  $('#gdsNote').textContent=g
+    ?'With GPUDirect Storage, DMA moves data from storage straight into GPU memory. The CPU only sets up the transfer, so bandwidth rises, latency falls and the CPU is freed.'
+    :'Without GDS, data is copied into a bounce buffer in CPU memory first, then copied again into GPU memory. The extra hop adds latency and uses CPU and memory bandwidth.'};
+$('#gdsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawGds(+b.dataset.g)});
+drawGds(0);
+
+/* ---------- traps ---------- */
+const TRAPS=[
+  ['Object storage looks like a folder','"Object storage gives servers a local-like POSIX view, so existing training scripts work unchanged."','It is shared, scales hugely and is everywhere in the cloud, so it feels like "just another shared drive".','Object storage has no directories: objects in buckets, found by keys, read through a REST API. Apps must be written for it. NFS and parallel file systems are the ones with a local-like POSIX view.','Path + open/read/seek → file system. Key + GET/PUT over REST → object storage.','An app calls GET on a key over HTTP. Which storage family is it using?','Object storage.'],
+  ['"Most common" is not "fastest"','"For hundreds of GPUs reading one huge dataset, NFS is the best choice because it is the standard."','NFS is the most common shared file system and is reliable, so it sounds like the safe answer.','NFS gives decent performance through one standard client. For the highest aggregate throughput at scale, parallel/distributed file systems stripe data across many storage units, use custom clients and networks like InfiniBand.','"Simple, shared, standard" → NFS. "Highest throughput, scale-out, striping" → parallel FS.','Which family can offer the highest read and write speeds by far at scale?','Parallel and distributed file systems.'],
+  ['Picking the wrong key metric','"The most important storage metric for deep learning training is write bandwidth" (or capacity).','Storage sales talk often leads with capacity or write speed, and big models do write large checkpoints.','For DL training the key metric is read and re-read performance, because every epoch re-reads the dataset in random order. Writes become more important as models grow, but they are second.','Training = read-dominant, re-read every epoch. Writes = checkpoints, rising with model size.','What does the course call the key performance metric for DL training?','Read and re-read performance.'],
+  ['Wrong bottleneck, wrong fix','"Training is slow and GPU utilisation is low in every epoch, so add more GPUs."','More GPUs sounds like more speed, and compute is the headline of AI infrastructure.','If GPUs are starved, the bottleneck is data delivery: storage or the storage network. Fix it with local caching (RAM/NVMe), faster shared storage or GPUDirect Storage. More GPUs would wait too.','Low utilisation every epoch → storage/network bottleneck. Low only in epoch 1 → normal first read, cache is working.','GPUs are busy in epochs 2+ but idle in epoch 1. Problem or expected?','Expected: the first read comes from shared storage; later epochs hit the cache.'],
+  ['Local storage as the shared store','"Use each server\'s local NVMe as the main dataset store, because local is fastest."','The course itself says local storage is fast, strong and simple.','Local storage is not shared. Every server needing the data would need its own copy. Its proper role is a cache or staging tier in front of shared storage.','Local = fast, private, duplicated. Shared tier = one copy, many readers. Use local as cache.','What is the drawback of local file systems for multi-server training?','They are not shared, so data must be duplicated to every server.'],
+  ['Absolute words about partners','"Choosing a validated storage partner guarantees that any of that vendor\'s products will perform optimally with every NVIDIA system."','The course uses strong words such as "guarantees seamless integration".','Validation is about tested combinations. NVIDIA states that certification applies only to the exact product and configuration it tested, not to a whole brand or product family. Distrust "any", "every", "always".','Certified = this product, this configuration, tested with NVIDIA systems. Not "everything from that brand".','Does NVIDIA-Certified Storage transfer to a vendor\'s whole product family?','No. Only the exact product and configuration that was tested.'],
+  ['Gigabits vs gigabytes','"A guideline of 12.5 Gb/s per GPU means a 16-GPU cluster needs 200 GB/s of storage."','The numbers multiply correctly, and "Gb" and "GB" look almost the same.','Lower-case b = bits, capital B = bytes; 8 bits = 1 byte. 16 × 12.5 Gb/s = 200 Gb/s ≈ 25 GB/s. Network links are quoted in Gb/s; storage throughput often in GB/s.','Divide Gb/s by 8 to get GB/s.','How many GB/s is 400 Gb/s?','About 50 GB/s.']
+];
+$('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
+<div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div>
+<div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div>
+<div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div>
+<div class="row"><b>How to tell them apart</b><span>${esc(t[4])}</span></div>
+<details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, [opts], correct, [why per option], section, objective]
+const Q0=[
+  ['Which three measures does the course use to describe storage performance?',['Capacity, cost per terabyte and uptime','IOPS, bandwidth and metadata operations','RAID level, cache size and disk count','Latency, capacity and replication factor'],1,['Capacity and cost describe size and price, not how fast data is served.','Right: IOPS and bandwidth describe how fast data moves between storage and servers; metadata operations cover finding and changing files.','These are design details of a storage box, not the course\'s performance measures.','Replication is a resilience feature and capacity is size; neither is a speed measure in the course.'],'#requirements','AI Infrastructure · Hardware requirements for training'],
+  ['A training job\'s GPUs run below 30% utilisation during epoch 1, then above 90% in every later epoch. What is the best explanation?',['The GPUs are overheating and throttling in epoch 1','The model is too small for the GPUs','The first read comes from shared storage; later epochs re-read data from a local cache','Object storage is rewriting the dataset between epochs'],2,['Throttling would not neatly disappear after one epoch.','Model size would affect every epoch the same way.','Right: the first access is slow, re-reads hit RAM or local NVMe cache. This is the pattern the course describes.','Training reads the dataset; nothing rewrites it between epochs.'],'#access','AI Infrastructure · Hardware requirements for training'],
+  ['A company wants 200 GPU servers to read one shared training dataset at the highest possible aggregate throughput over InfiniBand, with a POSIX view. Which storage fits best?',['A parallel/distributed file system from a partner such as DDN, IBM or WEKA','A single NFS appliance','Local NVMe in each server holding its own copy','An object store accessed through a REST API'],0,['Right: parallel file systems stripe data across many storage units, use custom clients over networks like InfiniBand, and present a POSIX view.','NFS is reliable and simple, but one appliance becomes the bottleneck for 200 nodes.','Local storage is not shared; 200 copies would be wasteful and hard to keep in sync.','Object storage scales capacity but uses an API, not a POSIX view.'],'#parallel','AI Infrastructure · Cluster components'],
+  ['A car maker must keep 30 PB of raw drive recordings for years. They are rarely read, and new tools can be written to fetch data by key. Which tier is the best home?',['RAM cache on the GPU servers','A parallel file system sized for the full 30 PB','Object storage acting as the data lake','Local NVMe drives'],2,['RAM is tiny and volatile; it is for hot data only.','Possible, but expensive for rarely read data. Parallel FS is the fast tier for active training sets.','Right: object storage scales massively in capacity, protects data by replication and is the classic data lake/archive tier.','Local drives are not shared and far too small.'],'#object','AI Infrastructure · Cluster components'],
+  ['Which statement about object storage is correct?',['It is accessed through POSIX calls such as open, read and seek','It was developed by Sun Microsystems in 1984','It stores files in a directory tree, split into 1 MB chunks','Objects sit in buckets, are found by keys and are accessed through a REST API'],3,['That describes NFS and parallel file systems, not object storage.','That is the origin of NFS.','Object storage has no directory structure; 1 MB chunks is the course\'s parallel-file-system example.','Right: no directories, key-value access, REST API.'],'#object','AI Infrastructure · Cluster components'],
+  ['A small team of 15 researchers needs shared home folders and modest datasets across a few servers running different operating systems, with snapshots to undo mistakes. What is the most appropriate choice?',['A parallel file system with custom clients on every server','An NFS-based network file system','An exabyte-scale object store','Each server\'s local disk'],1,['It would work but adds custom clients and complexity the team doesn\'t need.','Right: NFS is a standard, works across operating systems, gives a local-like view and its appliances offer snapshots and replication.','Far bigger than needed, and apps would need rewriting for the API.','Local disks aren\'t shared.'],'#nfs','AI Infrastructure · Cluster components'],
+  ['What is a key benefit of using storage from an NVIDIA validated storage partner in a DGX SuperPOD?',['Any product from that vendor is automatically certified with every NVIDIA system','It removes the need to plan storage capacity','The storage is tuned and tested with NVIDIA systems, cutting deployment time and risk','It replaces the need for local caching on DGX systems'],2,['Trap: certification covers the exact tested product and configuration, not a whole brand.','You still size capacity and performance for your workloads.','Right: partners fine-tune with NVIDIA hardware and test rigorously, giving performance, reliability, scalability, security and lower cost.','Local caching remains best practice; validation doesn\'t change how training reads data.'],'#partners','Essential AI Knowledge · Purpose of NVIDIA solutions'],
+  ['A team sized storage only for read speed. Training a very large language model now pauses for minutes at regular intervals. What did they most likely under-plan?',['Write performance for large checkpoint saves','Metadata performance for directory listings','Object storage replication','NFS snapshot schedules'],0,['Right: large models write big checkpoints; training stops while they are written. The course says write I/O matters more as models grow; NVIDIA suggests planning writes at about half of read speed for LLMs.','Metadata load comes from random small-file reads, not regular pauses.','Replication protects data; it doesn\'t pause training at intervals.','Snapshots are an NFS appliance feature, not the cause of training pauses.'],'#access','Essential AI Knowledge · Training vs inference requirements'],
+  ['An NVIDIA reference design allocates about 12.5 Gb/s of storage bandwidth per GPU. Roughly how much is that for a 16-GPU cluster?',['200 GB/s','200 Gb/s, about 25 GB/s','12.5 GB/s','1.6 Gb/s'],1,['Trap: the unit changed. 200 gigabits is not 200 gigabytes.','Right: 16 × 12.5 = 200 Gb/s; divide by 8 for bytes, about 25 GB/s.','That is the per-GPU figure with the wrong unit, not multiplied.','That divides instead of multiplying.'],'#dgx-sizing','AI Infrastructure · Networking requirements'],
+  ['Which design best follows the course\'s multi-tier storage advice?',['Object storage closest to the GPUs, with RAM as the long-term archive','One parallel file system for everything, with no cache','NFS for everything, because it is the most common standard','RAM and local NVMe as cache near the GPUs, a parallel or NFS tier for shared data, and object storage as the data lake'],3,['Reversed: object storage is the far, high-capacity tier; RAM is volatile.','Possible, but it ignores the speed benefit of local caching and the cost benefit of a data lake.','Simple, but misses both the speed of caching and the scale of object storage.','Right: faster tiers close to the user and GPU, slower data lakes as archive.'],'#hierarchy','AI Infrastructure · Cluster components']
+];
+let Q=Q0.map(q=>q.slice());
+let answered=0,right=0;const qb=$('#quizBox');
+const renderQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4><div class="qt">${esc(q[5])}</div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="ans"></div></div>`).join('')};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i),q=Q[i];
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3][q[2]])}<ul>${q[1].map((opt,j)=>j===q[2]?'':`<li><b>${esc(opt)}:</b> ${esc(q[3][j])}</li>`).join('')}</ul><a href="${q[4]}">Review the section →</a>`;upd()});
+const reset=()=>{answered=0;right=0;renderQ();upd()};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',reset);
+$('#qShuffle').addEventListener('click',()=>{Q=shuf(Q0.map(q=>{const idx=shuf([0,1,2,3]);return [q[0],idx.map(k=>q[1][k]),idx.indexOf(q[2]),idx.map(k=>q[3][k]),q[4],q[5]]}));reset()});
+reset();
+
+/* ---------- glossary ---------- */
+const G=[
+  ['HBM (High-Bandwidth Memory)','Fast memory stacked beside the GPU chip; the only place the GPU computes from. The smallest, fastest storage tier.','Hardware','#tiers-visual'],
+  ['Staging (data staging)','Copying the data a project needs from a slow, large tier (such as a data lake) into a faster tier before training starts.','Industry concept','#tiers-visual'],
+  ['NVIDIA DGX B200','NVIDIA AI system with eight Blackwell B200 GPUs (1,440 GB HBM3e), 2 TB system RAM and about 30 TB of local NVMe data cache.','NVIDIA product','#tiers-visual'],
+  ['Bandwidth (throughput)','How much data per second storage or a network can move, e.g. GB/s. Key for streaming large files.','Industry concept','#requirements'],
+  ['Bounce buffer','A temporary copy of data in CPU memory on its way between storage and GPU memory. GPUDirect Storage avoids it.','Industry concept','#gds'],
+  ['Bucket','A named container in object storage that holds objects.','Industry concept','#object'],
+  ['Cache (data cache)','A fast, nearby copy of data (in RAM or on local disk) so re-reads don\'t go back to slower shared storage.','Industry concept','#access'],
+  ['Checkpoint','A saved snapshot of a model during training so a failed job can resume. Large models write very large checkpoints.','Industry concept','#access'],
+  ['Data lake','A very large, low-cost store (often object storage) holding raw data as an archive and source for training.','Industry concept','#hierarchy'],
+  ['Data replication','Keeping extra copies of data in other places so it survives failures.','Industry concept','#object'],
+  ['DDN','A storage partner whose EXAScaler parallel file system is based on Lustre. Auto-captions misheard it as "DataDirect POSIX".','Hardware','#parallel'],
+  ['Dell (formerly Dell EMC)','Storage partner named for NFS; NVIDIA now lists Dell PowerScale.','Hardware','#nfs'],
+  ['DGX BasePOD','NVIDIA reference architecture for building and scaling enterprise AI infrastructure from DGX systems with partner storage.','NVIDIA product','#partners'],
+  ['DGX SuperPOD','NVIDIA\'s full-stack, large-scale AI data center platform built from DGX systems, networking, software and certified partner storage.','NVIDIA product','#partners'],
+  ['Distributed file system','Shared file system that may store whole files on single units but scales total speed and capacity across many servers.','Industry concept','#parallel'],
+  ['DMA (direct memory access)','Hardware that moves data between devices and memory without the CPU copying each byte.','Industry concept','#gds'],
+  ['Epoch','One full pass of a training job over the whole training dataset. Training repeats many epochs.','Industry concept','#access'],
+  ['Everpure (formerly Pure Storage)','Storage partner named for NFS in the course; NVIDIA now writes "Everpure (previously Pure Storage)".','Hardware','#naming'],
+  ['GPUDirect Storage (GDS)','NVIDIA Magnum IO technology giving a direct DMA path between storage and GPU memory, skipping the CPU bounce buffer. Part of CUDA.','NVIDIA product','#gds'],
+  ['IBM Storage Scale (formerly Spectrum Scale)','IBM\'s parallel file system, also known as GPFS; a storage partner product.','Hardware','#parallel'],
+  ['InfiniBand (NVIDIA Quantum InfiniBand)','A high-speed, low-latency network with RDMA, widely used for AI compute and storage fabrics.','Standard-protocol','#parallel'],
+  ['IOPS (input/output operations per second)','How many read or write requests storage completes each second. Key for many small files.','Industry concept','#requirements'],
+  ['Key (object key)','The unique name used to find an object in object storage, like a coat-check ticket.','Industry concept','#object'],
+  ['Local file system','Storage inside one server: fast and simple but not shared.','Industry concept','#families'],
+  ['Local-like view','Shared storage that appears to each server as a normal local folder.','Industry concept','#families'],
+  ['Metadata operations','Operations on information about data (names, locations, permissions, folders): finding, querying and changing files.','Industry concept','#requirements'],
+  ['Multi-tiered storage hierarchy','Combining storage types in layers: fast tiers near the GPU, slower high-capacity tiers as archive.','Industry concept','#hierarchy'],
+  ['NetApp','Storage partner named for network file systems.','Hardware','#nfs'],
+  ['NFS (Network File System)','Standard protocol, created by Sun Microsystems in 1984, that shares files across servers with a local-like view.','Standard-protocol','#nfs'],
+  ['NVIDIA-Certified Storage','NVIDIA\'s certification program for partner storage, with Foundation, Enterprise and NCP levels and a DGX SuperPOD list. Formerly described as validated storage partners.','NVIDIA product','#partners'],
+  ['NVMe (Non-Volatile Memory Express)','A fast interface for flash drives; DGX systems use local NVMe for caching and staging data.','Hardware','#dgx-sizing'],
+  ['Object storage','Storage with no directories: objects in buckets, found by keys, accessed via a REST API; scales to petabytes and beyond.','Industry concept','#object'],
+  ['Over-provisioning','Buying far more storage capacity or speed than needed. Local caching helps avoid it.','Industry concept','#access'],
+  ['Parallel file system','Shared file system that splits files into chunks and spreads them across many storage devices, read at once through a custom client.','Industry concept','#parallel'],
+  ['POSIX (Portable Operating System Interface)','Standard defining file operations such as open, read, seek and close.','Standard-protocol','#nfs'],
+  ['RDMA (remote direct memory access)','Network feature letting one machine read or write another\'s memory directly, cutting latency and CPU load.','Standard-protocol','#dgx-sizing'],
+  ['REST API','A web-style interface where programs request data with simple calls such as GET or PUT; the access method for object storage.','Standard-protocol','#object'],
+  ['RoCE (RDMA over Converged Ethernet)','RDMA running over Ethernet networks; used for storage in newer DGX SuperPOD designs.','Standard-protocol','#dgx-sizing'],
+  ['Scale out','Growing capacity and speed by adding more units, rather than making one unit bigger.','Industry concept','#parallel'],
+  ['Snapshot','A point-in-time copy of data that lets you roll back mistakes; a mature NFS appliance feature.','Industry concept','#nfs'],
+  ['SQL / NoSQL databases','Systems that store and retrieve records with their own access methods; not general-purpose file storage.','Industry concept','#object'],
+  ['Striping','Splitting a file into chunks spread across several storage devices so they can be read in parallel.','Industry concept','#parallel'],
+  ['Validated storage partner','A company that works with NVIDIA to make its storage compatible and tuned with DGX SuperPOD and DGX BasePOD. Now formalised as NVIDIA-Certified Storage.','Industry concept','#partners'],
+  ['VAST (VAST Data)','Storage partner on the course\'s validated partner slide.','Hardware','#partners'],
+  ['WEKA (formerly Weka.io)','Storage partner whose WekaFS is a parallel/distributed file system.','Hardware','#parallel']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const renderG=f=>{const t=f.trim().toLowerCase();const r=G.filter(g=>!t||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().includes(t));
+  gl.innerHTML=r.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="${g[3]}">See section</a></dd>`).join('');
+  $('#glEmpty').style.display=r.length?'none':'block'};
+$('#gq').addEventListener('input',e=>renderG(e.target.value));renderG('');
+
+
+/* ---------- tiers explained visually ---------- */
+// [name, lives where, kitchen picture, plain explanation, holds, size, speed, shared, [[product, kind, cls]]]
+const TV=[
+  ['GPU memory (HBM)','On the GPU chip','The cutting board','HBM (High-Bandwidth Memory) is memory stacked right beside the GPU chip. The GPU can only compute on data that is here. It is the fastest and smallest tier and costs the most per gigabyte, so it only holds the batch of data and the model being worked on right now.','The current batch, the model and its working values','NVIDIA B200 GPU: up to 180 GB each · DGX B200: 1,440 GB total','Fastest (DGX B200: 64 TB/s of HBM3e bandwidth)','No: private to each GPU',[['NVIDIA B200 (Blackwell) GPU with HBM3e','NVIDIA','nv'],['NVIDIA DGX B200: 8 GPUs, 1,440 GB HBM3e','NVIDIA','nv']]],
+  ['System RAM','Inside the GPU server','The counter beside the stove','The server\'s ordinary memory, used by its CPUs. NVIDIA\'s DGX SuperPOD design uses local system RAM as the first, automatic cache for data read from shared storage, so re-reads in later epochs come from here. Very fast, but small, and it empties when the power goes off.','Recently read training data, waiting to be re-read','DGX B200: 2 TB DDR5, configurable to 4 TB','Very fast','No: only this server',[['NVIDIA DGX B200 system memory (2 TB DDR5)','NVIDIA','nv']]],
+  ['Local NVMe drives','Inside the GPU server','The kitchen fridge','Flash drives (SSDs) inside the GPU server. Bigger than RAM and keeps data after a reboot, but not shared with other servers, so the course casts local disk as a data cache. On a DGX B200 these drives form a striped (RAID 0) "data cache" volume, separate from the operating-system drives.','Cached or staged datasets too big for RAM','DGX B200: 8 × 3.84 TB NVMe U.2 data-cache drives (about 30 TB)','Fast','No: only this server',[['NVIDIA DGX B200 internal data cache (8 × 3.84 TB NVMe)','NVIDIA','nv'],['GPUDirect Storage on local NVMe (ext4 or XFS)','NVIDIA','nv']]],
+  ['Parallel file system','Shared storage cluster, same data center','The central prep kitchen with many runners','Many storage servers acting as one. Each file is chopped into chunks spread across them, so hundreds of GPU servers can read at the same time. Each GPU server runs the file system\'s own client software and reaches it over the storage network (InfiniBand or Ethernet with RDMA).','Active training datasets and checkpoints for jobs running now','Grows by adding storage units (scale-out)','Highest total speed when many servers read at once','Yes: every GPU server, through a custom client',[['DDN AI400X3 (EXAScaler, based on Lustre)','Certified','ce'],['IBM Storage Scale 6000 (formerly Spectrum Scale / GPFS)','Certified','ce'],['WEKA WEKAPod Nitro (WekaFS)','Certified','ce'],['HPE ClusterStor E2000 (Lustre)','Certified','ce'],['BeeGFS (open source)','GDS-supported','']]],
+  ['Network file system (NFS)','Shared storage cluster, same data center','The shared storeroom down the hall','The familiar shared drive: any server mounts it with the standard NFS software every operating system has. Simple and reliable. The line is blurry: several high-end systems scale out and serve AI training directly over NFS with RDMA.','Home folders, code, notebooks, smaller datasets, shared results','Terabytes to petabytes; modern systems scale out','Good; high-end NFS with RDMA is much faster','Yes: through the standard NFS client',[['Dell PowerScale F710','Certified','ce'],['NetApp AFF A90 (ONTAP)','Certified','ce'],['VAST Data (NFS over RDMA)','Certified','ce'],['Everpure FlashBlade//S500 (formerly Pure Storage)','Certified','ce']]],
+  ['Object storage (data lake)','Another room, another site or the public cloud','The warehouse outside town','No folders: every item is an object with a key, fetched through a REST API ("GET this key"). Cheap per terabyte and almost endlessly scalable, so it is the archive. Data is copied from here into a faster tier when a project needs it.','Everything ever collected: raw data, old datasets, finished models, old checkpoints','Petabytes to exabytes','Slowest per request, but enormous capacity','Yes: through an API, not a folder view',[['Amazon S3','Cloud',''],['Google Cloud Storage','Cloud',''],['Microsoft Azure Blob Storage','Cloud',''],['Cloudian HyperStore Flash 1100','Certified object','ce'],['HPE Alletra Storage MP X10000','Certified object','ce'],['VAST (object over TCP)','Certified object','ce']]]
+];
+const prodHtml=p=>`<div class="prod">${esc(p[0])} <small class="${p[2]}">${esc(p[1])}</small></div>`;
+const tvOut=$('#tvOut');
+const showTv=i=>{document.querySelectorAll('#tvmap [data-t],#pyr [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));
+  const t=TV[i];
+  tvOut.innerHTML=`<div class="tvd"><div><h4>${esc(t[0])}</h4><span class="an">Kitchen picture: ${esc(t[2])}</span><p>${esc(t[3])}</p>
+  <dl><dt>Lives</dt><dd>${esc(t[1])}</dd><dt>Holds</dt><dd>${esc(t[4])}</dd><dt>Size</dt><dd>${esc(t[5])}</dd><dt>Speed</dt><dd>${esc(t[6])}</dd><dt>Shared?</dt><dd>${esc(t[7])}</dd></dl></div>
+  <div><b style="font-size:14px;color:var(--mute)">Product names</b><div class="prods">${t[8].map(prodHtml).join('')}</div></div></div>`};
+document.querySelectorAll('#tvmap [data-t],#pyr [data-t]').forEach(b=>b.addEventListener('click',()=>showTv(+b.dataset.t)));
+showTv(0);
+$('#tvTable').innerHTML=TV.map(t=>`<tr><td><b>${esc(t[0])}</b></td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[4])}</td><td>${t[8].map(p=>esc(p[0])+(p[2]==='ce'?' <span class="gt">'+esc(p[1])+'</span>':'')).join('<br>')}</td></tr>`).join('');
+
+/* journey */
+const JST=[['GPU memory','HBM'],['System RAM','cache 1'],['Local NVMe','cache 2'],['Parallel FS','shared, fast'],['NFS','shared, simple'],['Data lake','object storage']];
+const JOUR={
+  e1:[
+    {at:5,path:[5],t:'Start in the warehouse. The data lake (object storage) holds every raw recording ever collected, years of it. It is huge and cheap, but far away and reached through an API, so the GPUs never train straight from it.'},
+    {at:3,path:[5,3],t:'Stage the project. The team copies just this project\'s data into the parallel file system, the fast shared tier. Now every GPU server can read the same copy at once.'},
+    {at:2,path:[5,3,2,1],t:'First read (epoch 1). Each GPU server pulls its share over the storage network. As the data arrives it is kept in system RAM and on local NVMe: that is the cache. This first trip is the slow one.'},
+    {at:0,path:[5,3,2,1,0],t:'Arrive. A batch lands in GPU memory (HBM) and the GPU computes. GPUDirect Storage can shorten this last hop by moving data from storage straight into GPU memory.'}
+  ],
+  e2:[
+    {at:1,path:[2,1],t:'Re-read. Epoch 2 needs the same data again, in a new random order. It is already cached in RAM and local NVMe inside the server.'},
+    {at:0,path:[2,1,0],t:'Short trip. Data goes from cache to GPU memory. Shared storage is not touched, so it stays free for other jobs. This is why the course calls read and re-read speed the key metric for training.'}
+  ],
+  ck:[
+    {at:0,path:[0],t:'Save. Every so often training writes a checkpoint: a snapshot of the model, taken from GPU memory, so a failed job can resume instead of starting over.'},
+    {at:3,path:[0,3],t:'Write to the fast shared tier. Checkpoints land on the parallel file system. Training pauses while they are written, so for big models write speed matters too.'},
+    {at:5,path:[0,3,5],t:'Archive. Old checkpoints and the finished model are typically moved down to the data lake for long-term, low-cost keeping.'}
+  ]
+};
+let jm='e1',js=0;
+const jDraw=()=>{const S=JOUR[jm],s=S[js];
+  document.querySelectorAll('#jMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===jm));
+  $('#jr').innerHTML=JST.map((x,i)=>`<div class="js ${i===s.at?'here':s.path.includes(i)?'path':'off'}">${esc(x[0])}<span class="tok"></span><small>${esc(x[1])}</small></div>`).join('');
+  const nfsNote=(jm==='e1'&&js===S.length-1)?' Notice NFS was never on the path: it holds code, notebooks and home folders, not the big training stream.':'';
+  $('#jTxt').innerHTML=`<b class="st">Step ${js+1} of ${S.length}</b>${esc(s.t+nfsNote)}`;
+  $('#jPrev').disabled=js===0;$('#jNext').textContent=js===S.length-1?'Start again':'Next step'};
+$('#jMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){jm=b.dataset.m;js=0;jDraw()}});
+$('#jNext').addEventListener('click',()=>{js=js===JOUR[jm].length-1?0:js+1;jDraw()});
+$('#jPrev').addEventListener('click',()=>{if(js>0){js--;jDraw()}});
+jDraw();
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={requirements:'The course','dgx-sizing':'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>

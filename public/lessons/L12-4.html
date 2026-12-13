@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L12.4 · AI in the Cloud Considerations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard
+   IDEA: a cost-and-placement planner for AI workloads
+   PICTURE: the cloud vs on-prem total-cost crossover, live
+   COLOUR and TYPE: NCA-AIIO design system; green = on-prem, blue = cloud
+   LAYOUT: sticky contents rail, 900px sections, review block at the end */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em;text-wrap:balance;margin:6px 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);margin:0 0 8px;text-wrap:balance}
+h3{font-size:20px;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--gt)}
+.kicker{color:var(--gt);font-weight:600;font-size:15px;margin:0}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{font-size:15px;color:var(--mute);margin:0 0 16px}
+.why b{color:var(--ink)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin:0 0 10px}
+.metarow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.chip.d{background:var(--gsoft);color:var(--gt);border-color:transparent}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px}
+.warn{border:1.5px solid var(--r);border-radius:12px;padding:14px 18px;margin:18px 0}
+.warn b:first-child{color:var(--r)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:16px}
+.use svg{width:38px;height:38px;fill:none;stroke:var(--gt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.use.bl svg{stroke:var(--b)}
+.use small{display:block;color:var(--gt);font-weight:600;font-size:13px;margin-top:8px}
+.use.bl small{color:var(--b)}
+.use h4{margin:2px 0 4px}
+.use p{font-size:15px;color:var(--mute);margin:0}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0;padding-left:20px}
+.vs p{font-size:15px;margin:0}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums}
+/* signature: cost crossover */
+.cross{background:var(--panel);border-radius:16px;padding:18px;margin:18px 0}
+.cross .fig{min-height:300px;margin-top:8px}
+.crossout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.crossout div{background:var(--bg);border-radius:12px;padding:12px}
+.crossout b{display:block;font:800 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.crossout .k{font-size:13px;color:var(--mute)}
+/* concept map */
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0;counter-reset:m}
+.map a{position:relative;display:block;background:var(--panel);border-radius:12px;padding:14px 12px;text-decoration:none;color:var(--ink);font-size:14.5px;line-height:1.35}
+.map a:before{counter-increment:m;content:counter(m);display:block;font:800 22px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:4px}
+.map a b{display:block;font-size:15px;margin-bottom:4px}
+.map a:not(:last-child):after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:var(--mute);font-weight:700}
+.map a:hover{background:var(--gsoft)}
+/* maturity */
+.mat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:200px;margin:18px 0 6px}
+.mat button{border:0;border-radius:10px 10px 4px 4px;background:var(--line);color:var(--ink);cursor:pointer;font:700 15px "Inter Tight",sans-serif;padding:8px 4px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:44px}
+.mat button span{font:800 22px "Inter Tight",sans-serif}
+.mat button.on{background:var(--g);color:#0b1400}
+.matl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:13.5px;text-align:center;color:var(--mute);font-weight:600}
+.panelout{background:var(--panel);border-radius:14px;padding:16px 18px;margin:14px 0}
+.panelout h4{margin:0 0 6px;font-size:19px}
+.panelout p{font-size:15.5px;margin:0 0 8px}
+.panelout p:last-child{margin:0}
+.fit{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.fit.c{background:var(--bsoft);color:var(--b)}.fit.o{background:var(--gsoft);color:var(--gt)}.fit.h{background:var(--line);color:var(--ink)}
+/* usage strip */
+.strip{display:flex;align-items:flex-end;gap:3px;height:110px;margin:14px 0 4px;padding:0 2px;border-bottom:1px solid var(--line)}
+.strip i{flex:1;background:var(--b);border-radius:3px 3px 0 0;min-height:2px}
+.strip i.z{background:var(--line)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.stat{background:var(--panel);border-radius:12px;padding:16px}
+.stat b{display:block;font:800 clamp(28px,4vw,38px)/1 "Inter Tight",sans-serif;color:var(--gt);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.stat p{font-size:15px;margin:0}
+/* flow stepper */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:18px 0 10px}
+.box{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.35;background:var(--bg)}
+.box b{display:block;font:700 15.5px "Inter Tight",sans-serif;margin-bottom:4px}
+.box .where{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:6px}
+.box.op .where{background:var(--gsoft);color:var(--gt)}
+.box.cl .where{background:var(--bsoft);color:var(--b)}
+.box.hot{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.box.cl.hot{border-color:var(--b);box-shadow:0 0 0 4px var(--bsoft)}
+.box:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--mute);font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.step{font:600 15px Inter;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.step.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* spike planner */
+.spike{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:190px;margin:14px 0 4px;position:relative;border-bottom:1px solid var(--line)}
+.col{display:flex;flex-direction:column-reverse;height:100%}
+.col i{display:block;width:100%}
+.col .u{background:var(--g)}
+.col .idle{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);border:1px solid var(--line);border-bottom:0}
+.col .rent{background:var(--b);border-radius:3px 3px 0 0}
+.baseline{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);pointer-events:none}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* environments */
+.envs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.env{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-height:44px}
+.env svg{width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.env h4{margin:6px 0 2px;font-size:16px}
+.env small{font-size:13px;font-weight:600;color:var(--mute)}
+.env.on{border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.sorter{display:grid;gap:12px;margin:16px 0}
+.scn{background:var(--panel);border-radius:14px;padding:16px}
+.scn p{font-size:15.5px;margin:0 0 10px}
+.scn .seg button{font-size:14.5px}
+.scn .fb{font-size:15px;margin:10px 0 0;display:none}
+.scn.done .fb{display:block}
+.scn .seg button.ok{background:var(--gsoft);color:var(--gt)}
+.scn .seg button.no{background:light-dark(#fdecec,#2c1515);color:var(--r)}
+/* layers */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.layer.hw .chips span.cl{background:var(--bsoft);color:var(--b)}
+details.deep{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:16px 0}
+details.deep summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.deep[open]{padding-bottom:14px}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* exam */
+.prio{font-weight:700;white-space:nowrap}
+.prio.h{color:var(--gt)}.prio.m{color:var(--b)}.prio.l{color:var(--mute)}
+.mu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.mu ul{font-size:15px;margin:0;padding-left:20px}
+.stem{background:var(--panel);border-radius:12px;padding:14px 16px;margin:10px 0;font-size:15.5px}
+.stem small{display:block;color:var(--gt);font-weight:600;font-size:13px;margin-bottom:4px}
+/* traps */
+.traps{display:grid;gap:14px;margin:16px 0}
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.trap h4{margin:0 0 10px;font-size:18px}
+.trap dl{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:0;margin:0;font-size:15px}
+.trap dt,.trap dd{padding:7px 0;border-bottom:1px solid var(--line);margin:0}
+.trap dt{font-weight:700;color:var(--mute);padding-right:12px}
+.trap dt.bad{color:var(--r)}
+.trap details{margin-top:10px;font-size:15px}
+.trap summary{cursor:pointer;font-weight:600;color:var(--gt);min-height:44px;display:flex;align-items:center}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter}
+.q .qt{font-size:13px;color:var(--mute);margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ex{display:none;font-size:15px;margin-top:10px}
+.q.done .ex{display:block}
+.q .ex ul{margin:6px 0;padding-left:20px}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+/* glossary */
+#gq{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dt small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+dl.gl dd{font-size:15px}
+.srcs{font-size:15px;padding-left:20px}
+.srcs li{margin:0 0 8px}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+  .map{grid-template-columns:minmax(0,1fr)}
+  .map a:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-10px;transform:translate(50%,50%)}
+  .flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .box:nth-child(2):after{content:"↓";right:auto;left:-11px;top:auto;bottom:-12px;transform:translate(-50%,50%)}
+  .envs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.mu,.stats,.crossout{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr);gap:20px}
+  .box:not(:last-child):after,.box:nth-child(2):after{content:"↓";right:50%;left:auto;top:auto;bottom:-11px;transform:translate(50%,50%)}
+  table{font-size:13px}
+  dl.gl,.trap dl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .trap dt{border-bottom:0;padding-bottom:0}
+  .layer{grid-template-columns:minmax(0,1fr);gap:4px}
+  .mat button{font-size:13px}.matl{font-size:13px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l12-4" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L12-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L12.3</a><a href="L12-5.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L12.5 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 12.4 contents</b></nav>
+<main>
+
+<section class="hero" id="overview" data-nav="Overview">
+  <p class="kicker">NVIDIA NCA-AIIO prep · Unit 12.4 study guide</p>
+  <h1>AI in the cloud considerations</h1>
+  <div class="metarow">
+    <span class="chip">L12.4 · Unit 12, subunit 4</span>
+    <span class="chip">About 18 min read</span>
+    <span class="chip d">AI Infrastructure · 40%</span>
+    <span class="chip d">Essential AI Knowledge · 38%</span>
+    <span class="chip">Names verified on 3 Dec 2026</span>
+  </div>
+  <p class="lead">Should your AI run in the cloud, in your own data centre, or both? This lesson answers it the way NVIDIA does: start from how mature your AI work is, watch cost and data gravity as you grow, and expect to end up hybrid.</p>
+
+  <div class="cross" id="crossBox">
+    <h3 style="margin:0 0 4px">Try it: where does the cheaper option flip?</h3>
+    <p class="small" style="margin:0 0 10px">Move the slider to change how busy your GPUs are each month. Cloud is pay-per-hour, so its cost rises steeply. On-prem has a big fixed cost but a gentle slope.</p>
+    <label for="useR">GPU consumption: <span id="useV" class="num">25</span>% of the month busy</label>
+    <input type="range" id="useR" min="0" max="100" step="1" value="25">
+    <div class="fig" id="crossFig" aria-hidden="true"></div>
+    <div class="crossout">
+      <div><span class="k">Cloud cost (illustrative units)</span><b id="cC" style="color:var(--b)">40</b></div>
+      <div><span class="k">On-prem cost (illustrative units)</span><b id="cO" style="color:var(--gt)">75</b></div>
+      <div><span class="k">Cheaper at this usage</span><b id="cW">Cloud</b></div>
+    </div>
+    <p class="small" style="margin:10px 0 0">Conceptual shape redrawn from the course slide "Cloud vs On-Prem: Which Should you Choose?". The units are made up so you can see the crossover; they are not real prices.</p>
+  </div>
+
+  <h3>What you'll be able to do</h3>
+  <div class="cols">
+    <div class="card"><h4>Place your organisation</h4><p>Name the five stages of the AI maturity model and say which stage fits a given organisation.</p></div>
+    <div class="card"><h4>Argue both sides</h4><p>List the advantages of starting on-prem and of starting in the cloud, including CapEx vs OpEx and TCO.</p></div>
+    <div class="card"><h4>Spot the inflection point</h4><p>Explain why cloud costs and data gravity push maturing teams toward on-prem or hybrid.</p></div>
+    <div class="card"><h4>Place a workload</h4><p>Choose on-prem, cloud, hybrid or edge from data locality, sovereignty, IT strategy and real-time needs.</p></div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> This lesson maps mainly to <b>AI Infrastructure (40%)</b>: "Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures." The hybrid train-on-prem, infer-in-cloud pattern also touches <b>Essential AI Knowledge (38%)</b>: training vs inference considerations.</div>
+  <p class="small">How to read this page: green panels are definitions and the on-prem side, blue is the cloud side, dashed panels are exam tips, amber panels are <b>Added context</b> from NVIDIA's websites, not from the video. Grey pill tags say where each block came from.</p>
+</section>
+
+<section id="glance" data-nav="Lesson at a glance">
+  <span class="src">From the video</span>
+  <h2>The lesson in one picture: start where you are, then go hybrid</h2>
+  <p>The speaker first asks you to locate your organisation on a five-stage <b>AI maturity model</b>, because the right infrastructure depends on how far along you are. Starting <b>on-prem</b> (in your own data centre) buys control, data sovereignty and predictable cost. Starting in the <b>cloud</b> gives a low barrier to entry and elastic capacity, which suits early experiments. As models and datasets grow, cloud costs and <b>data gravity</b> pass an inflection point, so most organisations end up <b>hybrid</b>: a common pattern is training on-prem and serving inference in the cloud. Finally, four forces decide where each workload lives: data locality, data sovereignty, hybrid IT strategy and real-time performance.</p>
+  <h3>After this page you can answer…</h3>
+  <ul>
+    <li>A company runs short, small experiments with no hardware budget. Where should it start, and why?</li>
+    <li>Why does the cheaper option flip from cloud to on-prem as GPU use grows?</li>
+    <li>Which deployment location best fits a data-sovereignty rule, a huge on-site dataset, or a millisecond-latency robot?</li>
+  </ul>
+  <nav class="map" aria-label="Concept map of the lesson">
+    <a href="#maturity"><b>Know your stage</b>AI maturity model: awareness to transformational</a>
+    <a href="#onprem"><b>Pick a start</b>On-prem (control, TCO) or cloud (low barrier)</a>
+    <a href="#choose"><b>Watch the flip</b>Cost and data gravity hit an inflection point</a>
+    <a href="#hybrid"><b>Go hybrid</b>Train on-prem, infer in the cloud</a>
+    <a href="#everywhere"><b>Place each workload</b>Locality, sovereignty, strategy, real time</a>
+  </nav>
+  <p class="small">Concept map of the lesson. Each box links to its section.</p>
+</section>
+
+<section id="maturity" data-nav="AI maturity model">
+  <span class="src">From the video · 0:00–2:38</span>
+  <h2>Know your AI maturity stage before you choose infrastructure</h2>
+  <p class="why"><b>Why this matters:</b> the best place to run AI depends on how much AI you run. An early-stage team and an AI-native company need very different infrastructure.</p>
+  <div class="def"><b>Definition: AI maturity model</b>A framework for assessing how mature an organisation's AI capabilities are. It has five stages, each a step up in maturity and capability: awareness, active, operational, systemic and transformational.</div>
+  <p>Think of it like learning to drive. At first you read about cars (awareness), then you practise in a car park (experimentation), then you commute daily (production), then the car is how you plan every trip (systemic), and finally your business is built around driving (transformational). Each stage needs different "vehicle" decisions.</p>
+  <p>Click a stage to see what it looks like and how it tends to affect the cloud vs on-prem choice.</p>
+  <div class="mat" id="mat" role="group" aria-label="Maturity stages"></div>
+  <div class="matl" aria-hidden="true"><span>Awareness</span><span>Active</span><span>Operational</span><span>Systemic</span><span>Transformational</span></div>
+  <div class="panelout" id="matOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "AI Maturity Model". Bar height shows rising maturity; it is a conceptual shape.</p>
+  <h3>Example</h3>
+  <p>A regional bank has a few data scientists testing a fraud model in notebooks. AI isn't used across the bank yet and there is no AI roadmap. That's <b>stage 2, active AI experimentation</b>. A year later the fraud model runs in production with deployment best practices: <b>stage 3, operational</b>.</p>
+  <div class="tip"><b>Exam angle:</b> Expect "which stage" questions built from the stage descriptions. Key cues: <i>no formal strategy</i> → awareness; <i>data science context, small team</i> → active; <i>in production, best practices</i> → operational; <i>core of all new digital projects, roadmap</i> → systemic; <i>in the organisation's DNA, every part of the business</i> → transformational.</div>
+</section>
+
+<section id="onprem" data-nav="Starting on-prem">
+  <span class="src">From the video · 2:38–4:14</span>
+  <h2>Starting on-prem buys control and a predictable path to scale</h2>
+  <p class="why"><b>Why this matters:</b> on-prem is the right call when you will use the GPUs a lot, or when data must not leave your building.</p>
+  <p>Some organisations begin AI on their own hardware, in their own data centre. The speaker stresses one point: <b>owning gear doesn't mean you're mature</b>. You can be on-prem and still at stage 1. It only means that, on the numbers, owning won. You compared the ongoing cost of reserved cloud instances with the fixed cost of a system, and the <b>total cost of ownership</b> favoured buying.</p>
+  <div class="def"><b>Definition: TCO (total cost of ownership)</b>The full cost of a choice over its life: purchase, power, cooling, space, staff and support for on-prem; usage fees, storage and data transfer for cloud.</div>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 6h6zM19 7l-3 6h6zM8 21h8"/></svg><small>Cost</small><h4>Low solution TCO</h4><p>For heavy, steady use, a one-time purchase beats paying by the hour.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><small>Control</small><h4>Data sovereignty</h4><p>Data stays within your four walls, which helps with regulation, security and compliance.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/><path d="M12 8v4l3 2"/></svg><small>Speed</small><h4>Faster AI development cycles</h4><p>Your own capacity is always there, so teams iterate fast without watching a meter.</p></div>
+    <div class="use"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 16l5-3 4 2 7-5"/></svg><small>Budget</small><h4>Predictable costs</h4><p>Costs are known in advance, which makes AI budgets easier to plan.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Starting AI On-Prem".</p>
+  <h3>CapEx vs OpEx: the money question behind the choice</h3>
+  <div class="vs">
+    <div class="side c"><h4>Cloud = OpEx</h4><p><b>Operating expense:</b> you pay as you go, per hour or per month, like renting a car.</p><h5>Good when</h5><ul><li>Use is short or spiky</li><li>You can't or won't spend upfront</li></ul><h5>Watch out</h5><ul><li>The meter keeps running as use grows</li></ul></div>
+    <div class="side g2"><h4>On-prem = CapEx</h4><p><b>Capital expense:</b> you buy the system upfront and use it for years, like buying a car.</p><h5>Good when</h5><ul><li>Use is heavy and steady</li><li>Data must stay in-house</li></ul><h5>Watch out</h5><ul><li>Idle hardware is still paid for</li></ul></div>
+  </div>
+  <div class="warn"><b>Read this slide carefully:</b> the narration says on-prem lets you "quickly spin up and down resources" and gives costs that "scale linearly with your usage". Taken literally, both describe the cloud better. The real on-prem advantage is that dedicated capacity is <i>always available</i> (no queue, no hourly bill), so developers can run as many iterations as the hardware allows. On-prem cost is mostly fixed and grows in steps when you add systems. On the exam, link <b>elastic scaling</b> to the cloud and <b>predictable, fixed cost</b> to on-prem.</div>
+  <div class="extra"><b>Added context: why on-prem speeds iteration</b><p>NVIDIA's blog describes an on-prem GPU system as giving developers unlimited iteration and testing time for a one-time, fixed cost. It can run as many projects as the hardware handles, without weighing the cost of each run. For sensitive data such as financial or healthcare records, keeping everything behind the firewall may be essential. <a href="https://blogs.nvidia.com/blog/whats-difference-between-ai-on-premises-in-the-cloud/">NVIDIA blog: AI on premises vs in the cloud</a></p></div>
+  <h3>Example</h3>
+  <p>A hospital group has years of medical images in its own data centre, and regulators expect patient data to stay inside. Its imaging team trains models every day. High, steady use plus strict data rules make on-prem the natural start.</p>
+</section>
+
+<section id="cloud" data-nav="Starting in the cloud">
+  <span class="src">From the video · 4:14–5:43</span>
+  <h2>Starting in the cloud gives a low barrier to entry</h2>
+  <p class="why"><b>Why this matters:</b> most organisations begin here. Knowing when the cloud stops being the cheap option is a core exam idea.</p>
+  <p>Many organisations follow a <b>cloud-first</b> or <b>cloud-only</b> principle, and that shapes how they deploy AI. The speaker's image: NVIDIA GPU instances in the cloud can be turned on and off <b>like a tap</b>. A <b>GPU instance</b> is a virtual machine or server rented from a cloud provider with one or more GPUs attached.</p>
+  <div class="uses">
+    <div class="use bl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4"/></svg><small>Elastic</small><h4>Supports temporary needs</h4><p>Scale up or down to match demand, not limited by fixed hardware.</p></div>
+    <div class="use bl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 7a8 8 0 1 0 11.4 0"/></svg><small>On demand</small><h4>Turn GPU instances on and off</h4><p>Minimal barriers to entry: no purchase, no installation.</p></div>
+    <div class="use bl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg><small>Early stage</small><h4>Experimenting</h4><p>Ideal while still testing which AI applications are productive.</p></div>
+    <div class="use bl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l6 6M10 6v4H6M20 20l-6-6M14 18v-4h4"/></svg><small>Small scale</small><h4>Small models, limited data</h4><p>Training runs are short, so paying by the hour is cheap.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Starting AI in the Cloud".</p>
+  <h3>What "temporal needs" look like</h3>
+  <p>An early team's GPU use is bursty: a few busy days, then nothing. Paying only for the busy days is exactly what the cloud is good at.</p>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <p class="small">Conceptual: daily GPU hours over one month for an early-stage team. Grey days cost nothing in the cloud; on-prem hardware would sit idle on them.</p>
+  <h3>Then the inflection arrives</h3>
+  <p>As the organisation matures, AI becomes essential. Models and datasets grow, runs get longer, and teams need more specialised resources. The cloud bill (operating expense) climbs. The speaker notes that many customers are already at this inflection point.</p>
+  <div class="extra"><b>Added context: cloud GPU access today</b><p>NVIDIA says its data centre GPUs are available through all <i>major</i> cloud providers (the video says "all cloud providers"). NVIDIA also offers DGX Cloud on CSPs, a full-stack AI platform co-engineered with cloud service providers such as AWS and Microsoft Azure for building and fine-tuning models. Subunit 12.5 covers providers and consumption models. <a href="https://www.nvidia.com/en-us/data-center/dgx-cloud/">NVIDIA DGX Cloud</a> · <a href="https://www.nvidia.com/en-in/data-center/dgx-cloud-on-csps/">DGX Cloud on CSPs</a></p></div>
+  <h3>Example</h3>
+  <p>A five-person startup wants to test whether a small language model can sort support tickets. The dataset is a few thousand tickets and each training run takes under an hour. It rents a GPU instance for two weeks and shuts it down after. No purchase, no data centre.</p>
+</section>
+
+<section id="choose" data-nav="Cloud vs on-prem">
+  <span class="src">From the video · 5:43–7:32</span>
+  <h2>Usage and data gravity decide the winner, and the answer is usually both</h2>
+  <p class="why"><b>Why this matters:</b> exam scenarios often describe a team whose costs or delays are growing. You need to spot that they've passed the inflection point.</p>
+  <p>The slide pictures a common workflow: <b>data stored locally, compute in the cloud</b>. Three numbers show what that split costs:</p>
+  <div class="stats">
+    <div class="stat"><b>2–6×</b><p>More performance with purpose-built AI infrastructure compared with the cloud, as quoted in the course.</p></div>
+    <div class="stat"><b>1 ms</b><p>Extra latency for every 60 miles (about 97 km) between data and compute. Distance raises the cost of data gravity.</p></div>
+    <div class="stat"><b>62%</b><p>Share of IT decision makers at large enterprises who said their on-prem security is stronger than cloud security.</p></div>
+  </div>
+  <p class="small">From the course slide. The slide credits outside studies for the 1 ms and 62% figures; NVIDIA's websites don't publish them, so they couldn't be checked there. Treat them as illustrations, not facts to memorise.</p>
+  <div class="def"><b>Definition: data gravity</b>Large datasets are hard and costly to move, so they "pull" applications and compute toward where they are stored. The bigger the data, the stronger the pull, and the more it costs in time and money to process it somewhere else.</div>
+  <div class="def cpudef"><b>Definition: latency</b>The delay before data starts arriving, measured in milliseconds (ms). It is different from bandwidth, which is how much data can move per second. Distance adds latency even when bandwidth is high.</div>
+  <h3>Feel the distance penalty</h3>
+  <div class="calc">
+    <div>
+      <label for="distR">Distance from data to compute: <span id="distV" class="num">600</span> miles (<span id="distK" class="num">966</span> km)</label>
+      <input type="range" id="distR" min="0" max="3000" step="10" value="600">
+      <p class="small" style="margin:8px 0 0">Rule of thumb from the course: +1 ms for every 60 miles.</p>
+    </div>
+    <div>
+      <div class="big" id="latV">10 ms</div>
+      <p class="small" style="margin:8px 0 0" id="latX">added per request. A data loader that makes 5,000 requests one after another would wait about 50 s on distance alone.</p>
+    </div>
+  </div>
+  <p class="small">The 5,000-request job is an illustration of how small delays add up; it isn't from the course.</p>
+  <details class="deep"><summary>Go deeper: why 60 miles ≈ 1 ms</summary><p>Light in optical fibre travels at roughly 200 km per millisecond. A request has to go there and back, so about 100 km (≈ 60 miles) of distance costs about 1 ms of round-trip time before any switching or queuing delay. <span class="tag">Added context</span> This is general physics; no NVIDIA page explains this rule, so it is offered as background only.</p></details>
+  <h3>Hybrid is not either/or</h3>
+  <p>The speaker's verdict: don't treat it as a single choice. You start modestly in the cloud, where it's cheap to build skills. As datasets grow you hit an inflection point. Data gravity bites, each training run gets more expensive, and developers spend more time "grooming" every run so it doesn't fail and waste money. That slows iteration and stifles innovation. The fix is a hybrid approach that uses the strengths of both.</p>
+  <div class="vs">
+    <div class="side c"><h4>Early phase: cloud wins</h4><ul><li>Dominated by experimentation</li><li>Sporadic GPU usage</li><li>Small data, short runs</li></ul></div>
+    <div class="side g2"><h4>Later phase: hybrid or on-prem wins</h4><ul><li>More iterations, so hourly GPU charges pile up</li><li>Storage costs rise from frequent access, data transfer and replication</li><li>Data gravity slows every run</li></ul></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Cloud vs On-Prem: Which Should you Choose?". The cost chart in the overview shows the same crossover.</p>
+  <div class="extra"><b>Added context: NVIDIA on data gravity</b><p>An NVIDIA blog on hybrid infrastructure makes the same argument. As models get more complex and datasets grow, more time and money go into pushing data from where it is created to where the compute is. Keeping large volumes close to compute, on-prem or in the cloud, limits that cost. The reverse also holds: if your data is created and lives in the cloud, cloud compute may be the natural fit. <a href="https://blogs.nvidia.com/blog/2020/11/30/dgx-hybrid-cloud-infrastructure-google-anthos">NVIDIA blog: hybrid cloud infrastructure</a></p></div>
+  <h3>Example</h3>
+  <p>An insurer started computer-vision work in the cloud with 10,000 claim photos. Three years later it holds 40 million photos in its own data centre and retrains weekly. Uploading the data for every run is slow and costly, and engineers check jobs by hand to avoid failed runs. It has passed the inflection point: time to bring training on-prem and keep the cloud for what it does best.</p>
+</section>
+
+<section id="hybrid" data-nav="Hybrid approach">
+  <span class="src">From the video · 7:32–8:48</span>
+  <h2>A common hybrid pattern: train on-prem, run inference in the cloud</h2>
+  <p class="why"><b>Why this matters:</b> it ties together two exam threads, on-prem vs cloud and training vs inference.</p>
+  <p><b>Training</b> teaches a model from data and needs big, sustained GPU capacity close to the data. <b>Inference</b> uses the finished model to answer requests, and its demand rises and falls with users. The lesson's pattern puts each where it fits best. Step through it:</p>
+  <div class="flow" id="flow">
+    <div class="box op" data-s="0"><b>Data</b>Sensitive training data stays inside your network.<br><span class="where">On-prem</span></div>
+    <div class="box op" data-s="1"><b>Train · customise · optimise</b>Build, fine-tune and tune the model on local GPUs.<br><span class="where">On-prem</span></div>
+    <div class="box op" data-s="2"><b>Trained model</b>Only the finished model moves, not the dataset.<br><span class="where">Handover</span></div>
+    <div class="box cl" data-s="3"><b>Production inference at scale</b>Serve users and absorb changing traffic.<br><span class="where">Cloud</span></div>
+  </div>
+  <div class="steps" id="flowSteps" role="group" aria-label="Hybrid steps"></div>
+  <div class="panelout" id="flowOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "Leveraging a Hybrid Approach".</p>
+  <div class="cols">
+    <div class="card"><h4>Full control of training</h4><p>You own the hardware, software and data used to train.</p></div>
+    <div class="card"><h4>Data sensitivity and compliance</h4><p>Data stays in your own network, secure and compliant with regulations.</p></div>
+    <div class="card"><h4>Data gravity alignment</h4><p>Compute sits where the data is, which cuts latency and improves performance.</p></div>
+  </div>
+  <p>The result: you use the strengths of both environments and minimise the weaknesses and risks of each.</p>
+  <div class="tip"><b>Don't mix these up:</b> this is <i>a common</i> hybrid pattern, not the only correct one. If a question says the data is created and lives in the cloud, or inference must run next to a sensor, the best answer changes. Read the scenario's constraint first.</div>
+  <h3>"Own the base, rent the spike"</h3>
+  <p>The recap names this as one strategy enterprises use. Buy (own) enough on-prem capacity for your steady, everyday load, and rent cloud capacity only for peaks. Drag the slider to choose how much to own and watch the trade-off.</p>
+  <div class="panelout">
+    <label for="baseR">Owned on-prem capacity: <span id="baseV" class="num">55</span> GPU units</label>
+    <input type="range" id="baseR" min="0" max="120" step="5" value="55">
+    <div class="spike" id="spike" aria-hidden="true"></div>
+    <div class="months" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Owned and used</span><span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px);border:1px solid var(--mute)"></i>Owned but idle</span><span><i style="background:var(--b)"></i>Rented from cloud</span><span>- - Owned base</span></div>
+    <p style="margin:12px 0 0" id="spikeOut"></p>
+    <p class="small" style="margin:6px 0 0">Illustrative model: owned capacity costs 1 unit per month whether used or not; rented capacity costs 2 units per month only when used. Demand figures are made up.</p>
+  </div>
+  <div class="extra"><b>Added context: where the phrase comes from</b><p>NVIDIA's hybrid-cloud blog uses the saying "own the base, rent the spike". Enterprise IT provisions on-prem DGX infrastructure (DGX is NVIDIA's line of integrated AI systems) for the steady-state volume of AI work and keeps the option to burst to the cloud when extra capacity is needed. <a href="https://blogs.nvidia.com/blog/2020/11/30/dgx-hybrid-cloud-infrastructure-google-anthos">NVIDIA blog: hybrid cloud infrastructure</a></p></div>
+  <h3>Example</h3>
+  <p>An online retailer trains its recommendation model on-prem, next to years of customer purchase data it must protect. It deploys the trained model to cloud regions near its shoppers, where inference capacity scales up for the holiday rush and back down in January.</p>
+</section>
+
+<section id="everywhere" data-nav="AI everywhere">
+  <span class="src">From the video · 8:48–10:18</span>
+  <h2>Four forces decide where each AI workload runs</h2>
+  <p class="why"><b>Why this matters:</b> scenario questions hide one of these four forces in the wording. Spot it and the answer follows.</p>
+  <p>Customer needs are changing, shaped by where the data is, what the application needs, and the company's IT strategy. Some enterprises go <b>cloud-first</b>; others "own the base, rent the spike" or run a <b>multi-cloud hybrid</b> model (several public clouds plus their own data centres). Real-time performance, data residency or sovereignty rules may keep a workload on-prem or in a specific cloud region. So AI platforms need to let you build and deploy across all these environments. Click each environment:</p>
+  <div class="envs" id="envs" role="group" aria-label="Deployment environments"></div>
+  <div class="panelout" id="envOut" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "AI Everywhere: The Need for Flexibility". The slide pairs one force with each environment; in practice a force can apply to more than one.</p>
+  <div class="cols">
+    <div class="def" style="margin:0"><b>Definition: data locality</b>Moving compute close to where the data lives, to reduce network congestion and improve application performance.</div>
+    <div class="def" style="margin:0"><b>Definition: data sovereignty</b>Following country-specific rules on where data that originates in a location must be stored and processed.</div>
+    <div class="def" style="margin:0"><b>Definition: hybrid IT strategy</b>Combining on-prem, hybrid cloud and multi-cloud to use the best solution for each stage: proofs of concept (POCs), training and deployment at scale.</div>
+    <div class="def" style="margin:0"><b>Definition: real-time performance</b>Supporting applications that must respond instantly or give real-time analytics on sensor-generated data, usually by running at the edge.</div>
+  </div>
+  <h3>Practise: where should it run?</h3>
+  <p>Pick the best fit for each scenario. Each one hides one of the four forces.</p>
+  <div class="sorter" id="sorter"></div>
+  <div class="btns"><button class="btn ghost" id="sortReset">Reset scenarios</button></div>
+</section>
+
+<section id="software" data-nav="Software for hybrid">
+  <span class="src">Added context · not in the video</span>
+  <h2>A consistent software stack is what makes hybrid workable <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> the video says enterprises need "AI platforms that offer flexibility" across environments but doesn't name one. The exam does expect you to know NVIDIA's answer.</p>
+  <p>Hybrid only pays off if a model built in one place runs in another without being rebuilt. NVIDIA's approach is to run the same software stack in every environment.</p>
+  <div class="layers" aria-label="Same software across environments">
+    <div class="layer"><b>Your AI apps</b><div class="chips"><span>Models and agents</span><span>NVIDIA NIM microservices</span></div></div>
+    <div class="layer"><b>Software platform</b><div class="chips"><span>NVIDIA AI Enterprise: frameworks, SDKs, NIM</span><span>GPU drivers, Kubernetes operators, cluster management</span></div></div>
+    <div class="layer hw"><b>Where it runs</b><div class="chips"><span>On-prem data centre</span><span class="cl">Public cloud (CSPs, NVIDIA Cloud Partners)</span><span>Edge</span></div></div>
+  </div>
+  <p class="small">Simplified layer diagram, redrawn after NVIDIA AI Enterprise documentation. Conceptual shape.</p>
+  <div class="extra"><b>Added context: NVIDIA AI Enterprise runs anywhere</b><p><b>NVIDIA AI Enterprise</b> is NVIDIA's software platform for developing, deploying and managing AI across cloud, data centre and edge. It has an application layer (AI frameworks, NIM microservices, SDKs) and an infrastructure layer (GPU drivers, Kubernetes operators, cluster management tools). NVIDIA's product page promotes development compatibility between clouds and on-premises infrastructure: develop once, run anywhere. <a href="https://docs.nvidia.com/ai-enterprise/index.html">NVIDIA AI Enterprise docs</a> · <a href="https://www.nvidia.com/en-us/data-center/products/ai-enterprise/">Product page</a></p></div>
+  <div class="extra"><b>Added context: NIM for portable inference</b><p><b>NVIDIA NIM</b> (NVIDIA Inference Microservices) packages an optimised model and its runtime in a container with standard APIs, so the same inference service can run in the cloud, the data centre or on workstations. That's what makes "train on-prem, infer in the cloud" practical. <a href="https://perspectives.nvidia.com/nim/">NVIDIA NIM</a></p></div>
+  <div class="extra"><b>Added context: sovereign AI</b><p>At national scale, data sovereignty becomes <b>sovereign AI</b>: a nation's capability to produce AI using its own infrastructure, data, workforce and business networks. Telecom providers in many countries are building NVIDIA-based sovereign AI factories partly to keep data processing inside national borders. <a href="https://www.nvidia.com/en-us/industries/global-public-sector/">NVIDIA: sovereign AI</a> · <a href="https://developer.nvidia.com/blog/telcos-across-five-continents-are-building-nvidia-powered-sovereign-ai-infrastructure/">NVIDIA developer blog</a></p></div>
+  <div class="extra"><b>Added context: build vs rent an AI factory</b><p>NVIDIA's current purchasing guide frames the same decision as build or rent. Building your own AI factory gives greater control and data security; renting from cloud providers or NVIDIA Cloud Partners gives rapid access, flexibility and managed services. The right choice depends on capital, customisation needs and time to market. <a href="https://www.nvidia.com/en-us/solutions/ai-factories/purchasing-guide/">NVIDIA AI Factory purchasing guide</a></p></div>
+  <h3>Example</h3>
+  <p>A manufacturer fine-tunes a vision model on-prem using NVIDIA AI Enterprise, then packages it as a NIM container. The same container serves dashboards from a cloud region and runs on edge servers at each plant. One build, three environments.</p>
+</section>
+
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch</h2>
+  <p>No naming changes found in this lesson. The video's only NVIDIA-specific term is the generic "NVIDIA GPU instances". The NVIDIA names added on this page (NVIDIA AI Enterprise, NVIDIA NIM, NVIDIA DGX Cloud, NVIDIA Cloud Partners, DGX) were checked against NVIDIA's websites on 3 Dec 2026 and are current.</p>
+</section>
+
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>The <b>AI maturity model</b> has five stages: awareness, active experimentation, operational (in production), systemic (core of all new digital projects) and transformational (part of the business DNA).</div></div>
+    <div class="take"><div>Being <b>on-prem does not mean being mature</b>. It only means TCO favoured owning, or that data had to stay in-house.</div></div>
+    <div class="take"><div>On-prem strengths: <b>lower TCO at high use, data sovereignty, fast iteration on always-available capacity, predictable cost</b>. It is a <b>CapEx</b> purchase.</div></div>
+    <div class="take"><div>Cloud strengths: <b>low barrier to entry and elastic scaling</b> for temporary needs, ideal for early experiments with small models and data. It is <b>OpEx</b>, pay as you go.</div></div>
+    <div class="take"><div>As GPU use grows, cloud cost passes an <b>inflection point</b> where hybrid or on-prem becomes cheaper. Hourly GPU charges and storage, transfer and replication costs drive it.</div></div>
+    <div class="take"><div><b>Data gravity</b>: large datasets pull compute toward them. Distance adds latency (≈ 1 ms per 60 miles) and cost, and slows iteration.</div></div>
+    <div class="take"><div>A common <b>hybrid pattern</b>: train, customise and optimise on-prem next to the data, then run <b>production inference in the cloud</b> for scalability.</div></div>
+    <div class="take"><div><b>"Own the base, rent the spike"</b>: buy capacity for the steady load, rent cloud capacity for peaks.</div></div>
+    <div class="take"><div>Four forces place workloads: <b>data locality</b> (compute to the data), <b>data sovereignty</b> (country rules), <b>hybrid IT strategy</b> (best of breed per stage) and <b>real-time performance</b> (edge).</div></div>
+  </div>
+</section>
+
+<section id="exam" data-nav="Exam angle">
+  <h2>Exam angle: how this lesson turns into points</h2>
+  <h3>Objective map</h3>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where covered</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures. <br><span class="small">AI Infrastructure · 40%</span></td><td><a href="#onprem">On-prem</a>, <a href="#cloud">Cloud</a>, <a href="#choose">Cloud vs on-prem</a>, <a href="#everywhere">AI everywhere</a></td><td>Choose-for-a-scenario</td><td><span class="prio h">High</span></td></tr>
+      <tr><td>Compare and contrast training and inference architecture requirements and considerations. <br><span class="small">Essential AI Knowledge · 38%</span></td><td><a href="#hybrid">Hybrid approach</a></td><td>Explain</td><td><span class="prio m">Medium</span></td></tr>
+      <tr><td>Scale a GPU infrastructure for different use cases. <br><span class="small">AI Infrastructure · 40%</span></td><td><a href="#cloud">Cloud elasticity</a>, <a href="#hybrid">Own the base, rent the spike</a></td><td>Explain</td><td><span class="prio m">Medium</span></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. <br><span class="small">Essential AI Knowledge · 38%</span></td><td><a href="#software">Software for hybrid</a> (added context)</td><td>Recognize</td><td><span class="prio l">Low</span></td></tr>
+      <tr><td>Explain the factors contributing to recent rapid improvements and adoption of AI. <br><span class="small">Essential AI Knowledge · 38%</span></td><td><a href="#maturity">AI maturity model</a></td><td>Recognize</td><td><span class="prio l">Low</span></td></tr>
+      <tr><td>Determine networking requirements for AI workloads. <br><span class="small">AI Infrastructure · 40%</span></td><td><a href="#choose">Latency and data gravity</a></td><td>Recognize</td><td><span class="prio l">Low</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given a team's stage, budget and usage pattern, can you pick <b>cloud, on-prem or hybrid</b> as the best starting point?</li>
+    <li>Given rising cloud bills, slow data transfers or long-running training, can you identify the <b>inflection point / data gravity</b> problem and the hybrid fix?</li>
+    <li>Given a constraint (country data rules, huge on-site data, millisecond response, multi-cloud policy), can you name the <b>force</b> and the right location?</li>
+    <li>Can you match <b>training</b> and <b>inference</b> to their typical homes in a hybrid design?</li>
+  </ul>
+  <p class="small">Nice to know, low exam yield: the exact figures 2–6×, 62% and 1 ms per 60 miles; the timestamps; the maze and tap images. Know the direction of each effect, not the number.</p>
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>Short experiments, small models, no upfront budget</td><td>Cloud GPU instances (OpEx, elastic)</td></tr>
+      <tr><td>Steady, high GPU utilisation; rising monthly cloud bill</td><td>Past the inflection point → on-prem or hybrid</td></tr>
+      <tr><td>Data must stay in the country / within our walls</td><td>Data sovereignty → on-prem or in-region cloud</td></tr>
+      <tr><td>Huge dataset already in our data centre</td><td>Data locality / data gravity → move compute to the data</td></tr>
+      <tr><td>Respond in milliseconds to sensor or camera data</td><td>Real-time performance → edge</td></tr>
+      <tr><td>Steady base load plus occasional peaks</td><td>Own the base, rent the spike</td></tr>
+      <tr><td>Train with sensitive data, serve many users</td><td>Train on-prem, inference in the cloud</td></tr>
+      <tr><td>Upfront purchase vs pay-as-you-go</td><td>CapEx = on-prem; OpEx = cloud</td></tr>
+      <tr><td>Develop once, run on any cloud, data centre or edge</td><td>NVIDIA AI Enterprise (and NIM for inference)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Likely question patterns</h3>
+  <div class="stem"><small>Scenario choice</small>A research group with sporadic GPU needs and no capital budget wants to start training small models. Which approach is MOST appropriate?</div>
+  <div class="stem"><small>Which is responsible / which describes</small>Which consideration describes following country-specific rules on where data must be stored and processed?</div>
+  <div class="stem"><small>Compare / contrast</small>Which is an advantage of on-premises AI infrastructure rather than public cloud?</div>
+  <div class="stem"><small>Best practice</small>A company trains on sensitive data but must serve unpredictable global inference traffic. Which deployment pattern best uses both environments?</div>
+  <div class="stem"><small>Order the stages</small>Put the AI maturity stages in order from least to most mature.</div>
+  <h3>Memorise vs understand</h3>
+  <div class="mu">
+    <div class="card"><h4>Memorise</h4><ul><li>The five maturity stages, in order</li><li>On-prem = CapEx; cloud = OpEx</li><li>The four on-prem advantages and the cloud's low barrier/elasticity</li><li>The four forces and their usual environment</li><li>"Own the base, rent the spike"</li></ul></div>
+    <div class="card"><h4>Understand</h4><ul><li>Why the cheaper option flips as use grows</li><li>How data gravity and distance slow iteration</li><li>Why training suits on-prem and inference suits the cloud in the lesson's pattern, and when that flips</li><li>Why hybrid is the usual end state</li></ul></div>
+  </div>
+  <h3>Connections</h3>
+  <ul>
+    <li><b>Builds on:</b> earlier units on on-prem data centre infrastructure, GPUs and training vs inference.</li>
+    <li><b>Next:</b> subunit 12.5 covers supported cloud service providers and their consumption models.</li>
+    <li><b>Reappears:</b> AI Infrastructure (networking requirements, scaling GPU infrastructure) and AI Operations (virtualising accelerated infrastructure, orchestration across environments).</li>
+  </ul>
+</section>
+
+<section id="traps" data-nav="Exam traps">
+  <h2>Exam traps: wrong answers that look right</h2>
+  <p>Each card shows a tempting wrong answer and how to beat it. Open the quick check to test yourself.</p>
+  <div class="traps" id="trapBox"></div>
+</section>
+
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions, single best answer. Pick an option to see why it's right or wrong.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button><button class="btn" id="qShuf">Shuffle</button></div>
+</section>
+
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. data gravity" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p>Course: NVIDIA NCA-AIIO course on Coursera, subunit 12.4 "AI in the Cloud Considerations" (video and transcript). Added context comes only from NVIDIA websites:</p>
+  <ul class="srcs">
+    <li><a href="https://blogs.nvidia.com/blog/whats-difference-between-ai-on-premises-in-the-cloud/">What's the Difference Between Developing AI on Premises and in the Cloud?</a> (NVIDIA blog): on-prem iteration, GPUs on all major clouds</li>
+    <li><a href="https://blogs.nvidia.com/blog/2020/11/30/dgx-hybrid-cloud-infrastructure-google-anthos">How to Avoid Speed Bumps and Stay in the AI Fast Lane with Hybrid Cloud Infrastructure</a> (NVIDIA blog): data gravity, "own the base, rent the spike"</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/dgx-cloud/">NVIDIA DGX Cloud</a> and <a href="https://www.nvidia.com/en-in/data-center/dgx-cloud-on-csps/">NVIDIA DGX Cloud on CSPs</a></li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/index.html">NVIDIA AI Enterprise documentation</a> and <a href="https://www.nvidia.com/en-us/data-center/products/ai-enterprise/">NVIDIA AI Enterprise product page</a></li>
+    <li><a href="https://perspectives.nvidia.com/nim/">NVIDIA NIM</a></li>
+    <li><a href="https://www.nvidia.com/en-us/industries/global-public-sector/">National Transformation With Sovereign AI</a> (NVIDIA)</li>
+    <li><a href="https://developer.nvidia.com/blog/telcos-across-five-continents-are-building-nvidia-powered-sovereign-ai-infrastructure/">Telcos Across Five Continents Are Building NVIDIA-Powered Sovereign AI Infrastructure</a> (NVIDIA developer blog)</li>
+    <li><a href="https://www.nvidia.com/en-us/solutions/ai-factories/purchasing-guide/">AI Factory Purchasing Guide</a> (NVIDIA): build vs rent</li>
+    <li><a href="https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/">NCA-AIIO certification page</a> (NVIDIA): objectives checked against the project's Exam Topics file; no differences found</li>
+  </ul>
+  <p class="small">Not verified on NVIDIA sites: the course slide's 1 ms per 60 miles and 62% figures (the slide cites outside studies), and the fibre-speed explanation in the "Go deeper" panel (general physics).</p>
+</section>
+
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- signature: cost crossover ---------- */
+const cloudC=x=>1.6*x, premC=x=>70+0.2*x;
+const cf=$('#crossFig');cf.innerHTML='<svg></svg>';const cs=cf.firstChild;
+const useR=$('#useR');
+const drawCross=()=>{
+  const W=cf.clientWidth,H=cf.clientHeight,narrow=W<520;
+  const m={l:narrow?34:46,r:narrow?12:20,t:16,b:40};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,ymax=170;
+  const X=v=>m.l+v/100*iw,Y=v=>m.t+ih-v/ymax*ih;
+  const u=+useR.value;
+  let g='';
+  for(const t of [0,40,80,120,160]){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>`;}
+  for(const t of (narrow?[0,50,100]:[0,25,50,75,100])){g+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="${t===100?'end':t===0?'start':'middle'}">${t}%</text>`;}
+  g+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle" style="fill:var(--mute)">GPU consumption</text>`;
+  g+=`<text x="12" y="${m.t+ih/2}" text-anchor="middle" transform="rotate(-90 12 ${m.t+ih/2})" style="fill:var(--mute)">Total cost</text>`;
+  g+=`<line x1="${X(0)}" y1="${Y(premC(0))}" x2="${X(100)}" y2="${Y(premC(100))}" stroke="var(--g)" stroke-width="3"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(cloudC(0))}" x2="${X(100)}" y2="${Y(cloudC(100))}" stroke="var(--b)" stroke-width="3"/>`;
+  g+=`<circle cx="${X(50)}" cy="${Y(80)}" r="6" fill="var(--ink)"/>`;
+  g+=`<text x="${X(50)+10}" y="${Y(80)+20}" style="font-weight:600">Inflection point</text>`;
+  g+=`<text x="${X(narrow?60:72)}" y="${Y(cloudC(narrow?60:72))-12}" text-anchor="end" style="fill:var(--b);font-weight:600">Cloud</text>`;
+  g+=`<text x="${X(4)}" y="${Y(premC(4))-10}" style="fill:var(--gt);font-weight:600">On-prem</text>`;
+  g+=`<line x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  g+=`<circle cx="${X(u)}" cy="${Y(cloudC(u))}" r="5" fill="var(--b)"/><circle cx="${X(u)}" cy="${Y(premC(u))}" r="5" fill="var(--g)"/>`;
+  cs.innerHTML=g;
+};
+const updCross=()=>{
+  const u=+useR.value;$('#useV').textContent=u;
+  const c=Math.round(cloudC(u)),o=Math.round(premC(u));
+  $('#cC').textContent=c;$('#cO').textContent=o;
+  const w=$('#cW');
+  if(Math.abs(c-o)<=2){w.textContent='About equal';w.style.color='var(--ink)'}
+  else if(c<o){w.textContent='Cloud';w.style.color='var(--b)'}
+  else{w.textContent='On-prem';w.style.color='var(--gt)'}
+  drawCross();
+};
+useR.addEventListener('input',updCross);
+const crossRO=new ResizeObserver(drawCross);crossRO.observe(cf);
+updCross();
+
+/* ---------- maturity stepper ---------- */
+const MAT=[
+ ['Awareness','Organisations are just starting to explore AI and its benefits and challenges. There are early conversations and maybe a few experiments, but no formal AI strategy or investment.','c','Usually cloud, if anything: no steady GPU demand yet.'],
+ ['Active AI experimentation','Teams actively experiment with AI in a data-science context, for example using machine learning to find patterns in data. A small team of data scientists and engineers works on AI projects, but AI is not yet pervasive across the enterprise.','c','Cloud fits well: short training runs, small models, limited data.'],
+ ['Operational AI in production','AI is running in production to automate processes and improve decisions. Best practices for AI development and deployment exist, and the organisation has access to a wide range of AI technologies and experts.','h','Inflection territory: cloud costs and data gravity grow, so hybrid becomes attractive.'],
+ ['Systemic AI','AI is fully part of the digital strategy and drives innovation and growth. AI is a core component of every new digital project, with a well-defined AI roadmap and strategy.','h','Usually hybrid: own the base, rent the spike, place each workload by its constraints.'],
+ ['Transformational AI','AI is in the organisation’s DNA and a key driver of business strategy and operations. There is a strong AI culture and AI is integrated everywhere, from product development to customer service.','h','Hybrid and multi-environment: on-prem, cloud and edge, each where it fits.']
+];
+const fitTxt={c:'Typical fit: cloud',o:'Typical fit: on-prem',h:'Typical fit: hybrid'};
+$('#mat').innerHTML=MAT.map((s,i)=>`<button data-i="${i}" style="height:${30+i*17}%" aria-label="Stage ${i+1}: ${esc(s[0])}"><span>${i+1}</span></button>`).join('');
+const setMat=i=>{
+  document.querySelectorAll('#mat button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const s=MAT[i];
+  $('#matOut').innerHTML=`<h4>Stage ${i+1}: ${esc(s[0])}</h4><p>${esc(s[1])}</p><p><span class="fit ${s[2]}">${fitTxt[s[2]]}</span> ${esc(s[3])}</p>`;
+};
+$('#mat').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMat(+b.dataset.i)});
+setMat(2);
+
+/* ---------- cloud usage strip ---------- */
+const STRIP=[0,0,6,8,7,0,0,0,0,2,8,8,8,5,0,0,0,0,0,0,7,8,8,8,3,0,0,0,1,0];
+$('#strip').innerHTML=STRIP.map(v=>`<i class="${v?'':'z'}" style="height:${Math.max(2,v/8*100)}%"></i>`).join('');
+
+/* ---------- latency calculator ---------- */
+const distR=$('#distR');
+const updLat=()=>{
+  const mi=+distR.value,ms=mi/60;
+  $('#distV').textContent=mi.toLocaleString('en-US');
+  $('#distK').textContent=Math.round(mi*1.609).toLocaleString('en-US');
+  $('#latV').textContent=(ms<10?ms.toFixed(1):Math.round(ms))+' ms';
+  const sec=ms*5000/1000;
+  $('#latX').textContent=`added per request. A data loader that makes 5,000 requests one after another would wait about ${sec<10?sec.toFixed(1):Math.round(sec)} s on distance alone.`;
+};
+distR.addEventListener('input',updLat);updLat();
+
+/* ---------- hybrid flow stepper ---------- */
+const FLOW=[
+ ['Data stays home','Training data, often sensitive, stays inside your own network. Nothing large crosses the internet, so data gravity works for you.'],
+ ['Train, customise, optimise on-prem','Training builds the model, customisation fine-tunes it for your domain, and optimisation makes it faster and smaller to serve. All of it runs on local GPUs, with full control over hardware, software and data.'],
+ ['Hand over only the model','The finished model is far smaller than the dataset. Moving it to the cloud is quick and exposes no raw training data.'],
+ ['Inference at scale in the cloud','Production inference runs in the cloud, using its scalability and flexibility to absorb traffic that rises and falls with users.']
+];
+$('#flowSteps').innerHTML=FLOW.map((f,i)=>`<button class="step" data-i="${i}">${i+1}. ${esc(f[0])}</button>`).join('');
+const setFlow=i=>{
+  document.querySelectorAll('#flowSteps .step').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  document.querySelectorAll('#flow .box').forEach((b,j)=>b.classList.toggle('hot',j===i));
+  $('#flowOut').innerHTML=`<h4>Step ${i+1}: ${esc(FLOW[i][0])}</h4><p>${esc(FLOW[i][1])}</p>`;
+};
+$('#flowSteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)setFlow(+b.dataset.i)});
+setFlow(0);
+
+/* ---------- own the base, rent the spike ---------- */
+const DEM=[40,45,42,50,48,95,52,55,50,58,60,120],DMAX=125;
+const costAt=b=>DEM.reduce((t,d)=>t+b+2*Math.max(0,d-b),0);
+let best=0;for(let b=0;b<=120;b+=5){if(costAt(b)<costAt(best))best=b}
+const baseR=$('#baseR');
+const updSpike=()=>{
+  const b=+baseR.value;$('#baseV').textContent=b;
+  const h=v=>v/DMAX*100;
+  $('#spike').innerHTML=DEM.map(d=>{const used=Math.min(d,b),idle=Math.max(0,b-d),rent=Math.max(0,d-b);
+    return `<div class="col"><i class="u" style="height:${h(used)}%"></i><i class="idle" style="height:${h(idle)}%"></i><i class="rent" style="height:${h(rent)}%"></i></div>`}).join('')+`<div class="baseline" style="bottom:${h(b)}%"></div>`;
+  const idleT=DEM.reduce((t,d)=>t+Math.max(0,b-d),0),rentT=DEM.reduce((t,d)=>t+Math.max(0,d-b),0);
+  $('#spikeOut').innerHTML=`Total cost: <b class="num">${costAt(b)}</b> units · idle owned capacity: <b class="num">${idleT}</b> · rented: <b class="num">${rentT}</b>. Cheapest base in this example: <b class="num">${best}</b> units, close to the steady load, not the peak.`;
+};
+baseR.addEventListener('input',updSpike);updSpike();
+
+/* ---------- environments ---------- */
+const ICON={
+ prem:'<rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+ cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+ hyb:'<rect x="2" y="5" width="8" height="14" rx="1.5"/><path d="M5 9h2M5 13h2M13 17h6.5a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.4 1.2A2.4 2.4 0 0 0 13 17z"/>',
+ edge:'<path d="M4 21h9M8 21v-4M8 17l5-6M13 11l4-3M17 8l2 3"/><circle cx="13" cy="11" r="1.6"/><circle cx="8" cy="17" r="1.6"/>'
+};
+const ENV=[
+ ['prem','On-premises','Data locality','Move compute close to where the data lives, to reduce network congestion and improve application performance. Pick this when a large dataset already sits in your own data centre.'],
+ ['cloud','Cloud','Data sovereignty','Follow country-specific rules on where data that originates in a location must be stored and processed. Public clouds can meet this with in-country regions; on-prem in that country also works.'],
+ ['hyb','Hybrid cloud','Hybrid IT strategies','Growth in hybrid and multi-cloud approaches to use best-of-breed solutions for AI proofs of concept, training and deployment at scale.'],
+ ['edge','Edge','Real-time performance','Support applications that must respond in real time or give real-time analytics and insights from sensor-generated data, close to where the data is produced.']
+];
+$('#envs').innerHTML=ENV.map((e,i)=>`<button class="env" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[e[0]]}</svg><h4>${esc(e[1])}</h4><small>${esc(e[2])}</small></button>`).join('');
+const setEnv=i=>{
+  document.querySelectorAll('#envs .env').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#envOut').innerHTML=`<h4>${esc(ENV[i][1])} → ${esc(ENV[i][2])}</h4><p>${esc(ENV[i][3])}</p>`;
+};
+$('#envs').addEventListener('click',e=>{const b=e.target.closest('.env');if(b)setEnv(+b.dataset.i)});
+setEnv(0);
+
+/* ---------- scenario sorter ---------- */
+const OPTS=['On-prem','Cloud','Hybrid','Edge'];
+const SCN=[
+ ['A car-parts factory uses cameras on the line to reject faulty parts within a few milliseconds.',3,'Real-time performance on sensor data: run inference at the edge, next to the camera. A round trip to a distant cloud region adds latency the line can’t afford.'],
+ ['A hospital holds 2 PB of scans in its own data centre and wants to train models on them every week.',0,'Data locality and data gravity: moving petabytes for every run is slow and costly, so bring compute to the data on-prem.'],
+ ['A five-person startup wants to test a small model for two weeks. It has no hardware and little budget.',1,'Low barrier to entry and elastic, pay-as-you-go capacity: the cloud is ideal for short early-stage experiments.'],
+ ['An enterprise runs POCs in one public cloud, trains at scale in its own data centre and serves users from two clouds.',2,'Hybrid IT strategy: best-of-breed choices for POCs, training and deployment across on-prem and multiple clouds.'],
+ ['A European insurer must keep customer data processed inside the EU but has no EU data centre of its own.',1,'Data sovereignty: an in-region public cloud meets the country rules without building a new data centre. (On-prem in the EU would also comply, but the company has none.)']
+];
+const renderSort=()=>{$('#sorter').innerHTML=SCN.map((s,i)=>`<div class="scn" id="scn${i}"><p><b>${i+1}.</b> ${esc(s[0])}</p><div class="seg" role="group" aria-label="Choose a location">${OPTS.map((o,j)=>`<button data-s="${i}" data-o="${j}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('')};
+renderSort();
+$('#sorter').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const i=+b.dataset.s,o=+b.dataset.o,box=$('#scn'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');const ok=o===SCN[i][1];
+  box.querySelectorAll('button').forEach((x,j)=>{if(j===SCN[i][1])x.classList.add('ok');else if(j===o)x.classList.add('no')});
+  box.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite: best fit is '+OPTS[SCN[i][1]]+'.'}</b> ${esc(SCN[i][2])}`});
+$('#sortReset').addEventListener('click',renderSort);
+
+/* ---------- traps ---------- */
+const TRAPS=[
+ ['"The cloud is always cheaper" (or "on-prem is always cheaper")','It feels true at one moment: cloud really is cheaper for small, sporadic use, and on-prem really is cheaper at steady high use.','Neither is always cheaper. Cost depends on GPU consumption; past the inflection point the answer flips. Watch for absolute words: always, never, only.','Low or spiky use → cloud. Steady high use → on-prem or hybrid.','Your GPUs are busy 90% of every month and the cloud bill keeps rising. Which side of the inflection point are you on?','Past it. On-prem or hybrid is now likely cheaper for the steady load.'],
+ ['"On-prem gives elastic scaling"','The narration says on-prem lets you "quickly spin up and down resources".','That\u2019s a loose phrase in the video. Elastic scaling, turning capacity on and off with demand, is the cloud\u2019s hallmark. On-prem\u2019s speed advantage is dedicated capacity that is always available, so iteration is never metered.','Elastic, on-demand, temporary needs → cloud. Fixed, always-available, predictable → on-prem.','Which environment best "elastically supports temporal needs"?','The cloud.'],
+ ['Data locality vs data sovereignty vs data gravity','All three are "data" + location words and appear in the same slides.','Locality is a performance choice (put compute near the data). Sovereignty is a legal rule (data from a country stays there). Gravity is the effect that makes big data hard to move.','Law or regulation → sovereignty. Performance or congestion → locality. Cost and slowness of moving big data → gravity.','"EU data must be processed in the EU." Which term?','Data sovereignty.'],
+ ['"Train in the cloud, infer on-prem" as the lesson’s hybrid pattern','Both halves sound reasonable, and the cloud is often linked with training at scale.','The lesson’s pattern is the reverse: train, customise and optimise on-prem next to the data, then run production inference in the cloud for scalability. It is a common pattern, not a universal rule.','Training: steady, data-heavy → on-prem. Inference: variable user traffic → cloud.','In the lesson’s hybrid example, where does production inference run?','In the cloud.'],
+ ['Swapping CapEx and OpEx','Both are finance acronyms that look alike.','CapEx (capital expense) is an upfront purchase, as with on-prem systems. OpEx (operating expense) is ongoing pay-as-you-go spend, as with cloud instances.','Buy it → CapEx. Rent it → OpEx.','Renting GPU instances by the hour is which type of spend?','OpEx.'],
+ ['"More bandwidth fixes data-gravity latency"','Faster links feel like the cure for any network slowness.','The ≈1 ms per 60 miles penalty is latency from distance; it remains however wide the pipe. Bandwidth helps move bulk data, but distance still delays every request. The lasting fix is putting compute next to the data.','Latency = delay (ms), set by distance. Bandwidth = volume per second (Gb/s).','Upgrading the link from 10 to 100 Gb/s removes the 10 ms delay from 600 miles of distance. True or false?','False. Distance latency stays; bandwidth only raises the volume.'],
+ ['Reading the slide’s environment-force pairs as exclusive','The slide pairs sovereignty with the cloud box and locality with on-prem.','Those are typical pairings, not rules. Sovereignty can be met on-prem in the right country or in an in-region cloud; locality can mean cloud compute if the data lives in the cloud.','Name the force first, then choose the environment that meets it in that scenario.','Can an on-prem data centre inside the country satisfy data sovereignty?','Yes. Sovereignty is about where data is stored and processed, not which type of environment.']
+];
+$('#trapBox').innerHTML=TRAPS.map(t=>`<div class="trap"><h4>${esc(t[0])}</h4><dl><dt class="bad">The trap</dt><dd>${esc(t[0])}</dd><dt>Why it\u2019s tempting</dt><dd>${esc(t[1])}</dd><dt>Correct thinking</dt><dd>${esc(t[2])}</dd><dt>Tell them apart</dt><dd>${esc(t[3])}</dd></dl><details><summary>Quick check: ${esc(t[4])}</summary><p style="margin:0 0 6px">${esc(t[5])}</p></details></div>`).join('');
+
+/* ---------- quiz ---------- */
+// [question, options, correct, why-per-option, section, objective, type]
+const OBJ_ONP='AI Infrastructure · on-prem vs cloud',OBJ_TI='Essential AI Knowledge · training vs inference',OBJ_SC='AI Infrastructure · scale GPU infrastructure',OBJ_AD='Essential AI Knowledge · AI adoption';
+const Q0=[
+ ['In the AI maturity model, at which stage is AI a core part of every new digital project, backed by a defined AI roadmap?',['Operational AI in production','Systemic AI','Transformational AI','Active AI experimentation'],1,['Operational means AI runs in production with best practices, but it isn’t yet the default for all new projects.','Correct. Systemic AI makes AI a core component of all new digital projects, with a clear roadmap and strategy.','Transformational goes further: AI is part of the business DNA in every function.','Active experimentation is a small data-science team testing AI, with no enterprise-wide use.'],'maturity',OBJ_AD,'Recall'],
+ ['A five-person team wants to try a small model on a limited dataset for a few weeks. It has no capital budget. What is the MOST appropriate starting point?',['Buy an on-prem GPU server to avoid hourly fees','Deploy inference on edge devices','Rent NVIDIA GPU instances in the cloud and turn them off when idle','Sign a multi-year colocation contract'],2,['Buying hardware is CapEx the team can’t afford, and it would sit idle between short runs.','Edge is for real-time inference near sensors, not early model training.','Correct. Low barrier to entry and pay-as-you-go elasticity suit short, small, early-stage work.','A multi-year commitment contradicts a short experiment with no budget.'],'cloud',OBJ_ONP,'Scenario'],
+ ['Over a year, a company’s models and datasets grew. Its GPUs are now busy most of the month, and its cloud bill rises every quarter. What does the lesson suggest?',['Stay fully in the cloud, because cloud costs always scale best','It has likely passed the cost inflection point; evaluate moving steady training on-prem in a hybrid model','Move training to the edge to cut costs','Go back to awareness-stage experiments'],1,['"Always" is the trap: past the inflection point, cloud is no longer the cheaper option for steady load.','Correct. High, steady GPU use plus rising hourly and storage charges signals the inflection point, where hybrid or on-prem becomes more cost-effective.','Edge serves real-time inference near data sources; it isn’t a cheaper home for large-scale training.','Maturity doesn’t go backwards to save money; the issue is infrastructure, not ambition.'],'choose',OBJ_ONP,'Scenario'],
+ ['Which consideration means following country-specific rules about where data that originates in a location must be stored and processed?',['Data locality','Data gravity','Data sovereignty','Real-time performance'],2,['Locality is a performance choice: move compute close to the data.','Gravity describes how big datasets are costly to move and pull compute toward them.','Correct. Data sovereignty is the legal or regulatory requirement about where data is stored and processed.','Real-time performance is about instant responses, usually at the edge.'],'everywhere',OBJ_ONP,'Trap'],
+ ['A company trains on sensitive customer data and must serve unpredictable global inference traffic. Which pattern from the lesson fits best?',['Train in the cloud, run inference on-prem','Train in the cloud to satisfy compliance rules','Run both training and inference only at the edge','Train, customise and optimise on-prem, then run production inference in the cloud'],3,['That’s the reverse of the lesson’s pattern and puts sensitive data in the cloud while making inference less elastic.','Moving sensitive data to the cloud makes compliance harder, not easier, in this scenario.','The edge suits real-time local inference, not large-scale training or global serving.','Correct. Training stays near the sensitive data with full control; the cloud’s scalability handles variable inference demand.'],'hybrid',OBJ_TI,'Scenario'],
+ ['How are on-prem GPU servers and cloud GPU instances usually classified financially?',['On-prem is CapEx; cloud is OpEx','On-prem is OpEx; cloud is CapEx','Both are OpEx','Both are CapEx'],0,['Correct. Buying systems upfront is a capital expense; paying by the hour is an operating expense.','Reversed: renting by the hour is the operating expense.','On-prem hardware is bought upfront, which is capital spend.','Cloud has no upfront purchase; you pay as you go.'],'onprem',OBJ_ONP,'Recall'],
+ ['Data sits in an on-prem data centre; GPUs are in a cloud region about 600 miles away. Using the course’s rule of thumb, how much latency does distance alone add per request?',['About 1 ms','About 10 ms','About 100 ms','None, if the link has enough bandwidth'],1,['1 ms is the penalty for 60 miles, not 600.','Correct. 600 miles ÷ 60 miles per ms ≈ 10 ms.','That would be about 6,000 miles.','Bandwidth sets how much data moves per second; it doesn’t remove the delay from distance.'],'choose',OBJ_ONP,'Trap'],
+ ['A factory needs to reject faulty parts within milliseconds using camera data on the line. Where should inference run?',['A central public cloud region','A multi-cloud deployment for best-of-breed tools','An on-prem training cluster at headquarters','At the edge, close to the cameras'],3,['Distance to a cloud region adds latency the line can’t afford.','Multi-cloud serves strategy and choice, not millisecond responses on the factory floor.','A training cluster at headquarters is still far from the line and built for training, not real-time inference.','Correct. Real-time performance on sensor-generated data is the edge’s role.'],'everywhere',OBJ_ONP,'Scenario'],
+ ['Which advantage belongs to the public cloud rather than to on-prem infrastructure?',['Full control over the training environment','Keeping data within the four walls of the data centre','Elastically scaling resources up and down for temporary needs','Predictable, mostly fixed costs'],2,['Full control is an on-prem (hybrid training) advantage.','Keeping data inside your walls is on-prem data sovereignty.','Correct. Elastic, on-demand capacity is the cloud’s signature advantage, even though the video loosely says on-prem can "spin up and down".','Predictable, fixed cost is an on-prem advantage.'],'cloud',OBJ_ONP,'Trap'],
+ ['A company has a steady daily training load, plus quarter-end peaks about twice as high. Which strategy fits best?',['Own the base, rent the spike','Buy enough on-prem hardware for the peak','Rent reserved cloud capacity sized for the peak all year','Run everything at the edge'],0,['Correct. Own capacity for the steady base load and rent cloud capacity only for the peaks.','Sizing for the peak leaves much of the hardware idle most of the year.','Reserving peak capacity all year pays for unused capacity, just in the cloud.','Edge is for real-time local inference, not bursty training load.'],'hybrid',OBJ_SC,'Scenario']
+];
+let Q=Q0.map(q=>q.slice());
+let answered=0,right=0;const qb=$('#quizBox');
+const sec=id=>document.querySelector('#'+id+' h2').textContent;
+const renderQ=()=>{qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4><p class="qt">${esc(q[6])} · ${esc(q[5])}</p>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}<div class="ex"></div></div>`).join('')};
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const q=Q[i],ok=o===q[2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===q[2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ex').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b><ul>${q[1].map((opt,j)=>`<li><b>${String.fromCharCode(65+j)}${j===q[2]?' ✓':' ✗'}</b> ${esc(q[3][j])}</li>`).join('')}</ul><a href="#${q[4]}">Review: ${esc(sec(q[4]))}</a>`;upd()});
+const reset=()=>{answered=0;right=0;renderQ();upd()};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',reset);
+$('#qShuf').addEventListener('click',()=>{
+  Q=shuffle(Q0.map(q=>{const idx=shuffle([0,1,2,3]);return [q[0],idx.map(k=>q[1][k]),idx.indexOf(q[2]),idx.map(k=>q[3][k]),q[4],q[5],q[6]]}));
+  reset();
+});
+reset();
+
+/* ---------- glossary ---------- */
+const G=[
+ ['Active AI experimentation','Stage 2 of the AI maturity model: a small team experiments with AI in a data-science context, but AI isn’t pervasive yet.','Industry concept','maturity'],
+ ['AI maturity model','A five-stage framework for assessing how mature an organisation’s AI capabilities are, from awareness to transformational.','Industry concept','maturity'],
+ ['Awareness','Stage 1 of the AI maturity model: early interest and conversations about AI, with no formal strategy or investment.','Industry concept','maturity'],
+ ['Bandwidth','How much data a link can move per second, for example in Gb/s (gigabits per second). Different from latency.','Industry concept','choose'],
+ ['CapEx (capital expense)','Upfront spending on assets you own and use for years, such as on-prem GPU servers.','Industry concept','onprem'],
+ ['Cloud-first','An IT principle where new workloads go to the public cloud by default unless there is a reason not to.','Industry concept','cloud'],
+ ['CSP (cloud service provider)','A company that rents computing resources over the internet, such as AWS, Microsoft Azure, Google Cloud or Oracle Cloud Infrastructure.','Industry concept','cloud'],
+ ['Customisation','Adapting a trained model to a specific domain or task, for example by fine-tuning it on your own data.','Industry concept','hybrid'],
+ ['Data gravity','The tendency of large datasets to pull applications and compute toward them, because moving big data is slow and costly.','Industry concept','choose'],
+ ['Data locality','Moving compute close to where the data resides, to reduce network congestion and improve performance.','Industry concept','everywhere'],
+ ['Data residency','Where data is physically stored; often set by regulation. Closely related to data sovereignty.','Industry concept','everywhere'],
+ ['Data sovereignty','Following country-specific rules on where data originating in a location must be stored and processed.','Industry concept','everywhere'],
+ ['DGX','NVIDIA’s line of integrated AI systems combining GPUs, networking and software.','NVIDIA product','hybrid'],
+ ['DGX Cloud (NVIDIA DGX Cloud)','NVIDIA’s AI platform in the cloud, offered on cloud service providers as a co-engineered, fully managed environment for building and fine-tuning models.','NVIDIA product','cloud'],
+ ['Edge','Computing that runs near where data is produced, such as on a factory floor or in a store, for real-time responses.','Industry concept','everywhere'],
+ ['Elasticity','The ability to scale resources up or down quickly to match demand, a key cloud strength.','Industry concept','cloud'],
+ ['GPU instance','A virtual machine or server rented from a cloud provider with one or more GPUs attached.','Hardware','cloud'],
+ ['Hybrid cloud','A setup that combines on-prem infrastructure with one or more public clouds and moves work between them.','Industry concept','hybrid'],
+ ['Hybrid IT strategy','Using hybrid cloud and multi-cloud to pick the best solution for POCs, training and deployment at scale.','Industry concept','everywhere'],
+ ['Inference','Using a trained model to make predictions or generate output for real requests.','Industry concept','hybrid'],
+ ['Inflection point','The usage level where the cheaper option flips, from cloud to on-prem or hybrid, as GPU consumption grows.','Industry concept','choose'],
+ ['Latency','The delay before data starts arriving, in milliseconds; distance adds roughly 1 ms per 60 miles in the course’s rule of thumb.','Industry concept','choose'],
+ ['Multi-cloud','Using more than one public cloud provider at the same time.','Industry concept','everywhere'],
+ ['NCP (NVIDIA Cloud Partner)','A cloud provider in NVIDIA’s partner programme that offers NVIDIA-accelerated infrastructure, an alternative to the big CSPs.','NVIDIA product','software'],
+ ['NIM (NVIDIA Inference Microservices)','Prebuilt containers that package an optimised model and runtime with standard APIs, so inference runs the same in cloud, data centre or workstation.','NVIDIA product','software'],
+ ['NVIDIA AI Enterprise','NVIDIA’s software platform for developing, deploying and managing AI across cloud, data centre and edge.','NVIDIA product','software'],
+ ['On-premises (on-prem)','Infrastructure the organisation owns and runs in its own data centre or facility.','Industry concept','onprem'],
+ ['Operational AI in production','Stage 3 of the AI maturity model: AI runs in production, with best practices and broad access to AI technology and experts.','Industry concept','maturity'],
+ ['OpEx (operating expense)','Ongoing pay-as-you-go spending, such as hourly cloud GPU instance fees.','Industry concept','onprem'],
+ ['Optimisation','Making a trained model faster or smaller to serve, for example by tuning or compressing it.','Industry concept','hybrid'],
+ ['Own the base, rent the spike','Buy on-prem capacity for steady everyday load and rent cloud capacity only for peaks.','Industry concept','hybrid'],
+ ['POC (proof of concept)','A small trial to show an idea can work before investing at scale.','Industry concept','everywhere'],
+ ['Real-time performance','Responding instantly or giving real-time analytics on sensor-generated data, usually by running at the edge.','Industry concept','everywhere'],
+ ['Reserved instance','Cloud capacity booked for a fixed term at a discount, compared with on-demand hourly pricing.','Industry concept','onprem'],
+ ['Sovereign AI','A nation’s capability to produce AI using its own infrastructure, data, workforce and business networks.','Industry concept','software'],
+ ['Systemic AI','Stage 4 of the AI maturity model: AI is core to all new digital projects, with a defined roadmap.','Industry concept','maturity'],
+ ['TCO (total cost of ownership)','The full lifetime cost of an option, including purchase, power, cooling, space, staff, usage fees and data transfer.','Industry concept','onprem'],
+ ['Training','Teaching a model from data by adjusting its parameters; needs large, sustained GPU capacity.','Industry concept','hybrid'],
+ ['Transformational AI','Stage 5 of the AI maturity model: AI is part of the organisation’s DNA and drives strategy and operations.','Industry concept','maturity']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const renderG=f=>{const t=f.trim().toLowerCase();const rows=G.filter(g=>!t||g[0].toLowerCase().includes(t)||g[1].toLowerCase().includes(t));
+  gl.innerHTML=rows.map(g=>`<dt>${esc(g[0])}<small>${esc(g[2])}</small></dt><dd>${esc(g[1])} <a href="#${g[3]}">See section</a></dd>`).join('');
+  $('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>renderG(e.target.value));renderG('');
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={maturity:'The course',software:'Beyond the video',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+<script>{const lab=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};lab();const stackMO=new MutationObserver(lab);stackMO.observe(document.body,{childList:true,subtree:true})}</script>
+</body>
+</html>

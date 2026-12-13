@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L02.1 · Introduction to Artificial Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* NCA-AIIO Study Page Design System v1.0 · Unit 2: Introduction to Artificial Intelligence
+   Colour code for this page: green = deep learning / the accelerated NVIDIA path; blue = traditional ML, the baseline; amber = added context only */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);--line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);--g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);--b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);--a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);--r:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 14px}
+h2{font-size:clamp(27px,3.4vw,36px);margin:0 0 10px}
+h3{font-size:20px;margin:28px 0 8px}
+h4{font-family:"Inter Tight",Inter,sans-serif}
+p{margin:0 0 14px}
+a{color:var(--gt)}
+img{max-width:100%;height:auto;display:block}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+.hero>*{max-width:900px}
+.unit{display:inline-block;font-weight:600;color:var(--gt);margin-bottom:8px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.small{font-size:14px;color:var(--mute)}
+.key{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* panels */
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra ul{margin-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;line-height:1.4}
+/* cards */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:16px 0}
+.use{background:var(--panel);border-radius:12px;padding:16px}
+.use svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.use .k{font-size:13px;font-weight:600;color:var(--gt)}
+.use h4{margin:2px 0 6px;font:700 17px "Inter Tight",Inter,sans-serif}
+.use p{font-size:15px;color:var(--mute);margin:0}
+/* compare */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font:700 19px "Inter Tight",Inter,sans-serif}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:0}
+/* figures and tables */
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--g))}
+.ev{position:relative;margin:0 0 14px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.ev.add:before{border-color:var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .4s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.a{background:var(--a)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media (prefers-reduced-motion:reduce){.hb .bar i{transition:none}}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+select{font:16px Inter;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.seg button:focus-visible,.step:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.lat{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+/* hero: AI waves explorer */
+.eras{background:var(--panel);border-radius:16px;padding:18px;margin:22px 0 8px}
+.erasgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
+.nest .lv{border:1.5px solid var(--line);border-radius:12px;padding:30px 10px 10px;position:relative;transition:opacity .35s,border-color .35s,box-shadow .35s}
+.nest .lv>span{position:absolute;top:7px;left:12px;font:700 14px "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.nest .l0{background:var(--bg)}
+.nest .l1{background:var(--bsoft)}
+.nest .l1>span{color:var(--b)}
+.nest .l2{background:var(--gsoft)}
+.nest .l2>span,.nest .l3>span,.nest .l4>span,.nest .l5>span{color:var(--gt)}
+.nest .l3{background:var(--bg)}
+.nest .l4,.nest .l5{background:var(--gsoft);min-height:74px}
+.nest .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.nest .lv.off{opacity:.28;border-style:dashed;box-shadow:none}
+.nest .lv.cur{border-color:var(--g);box-shadow:0 0 0 4px light-dark(#76b90033,#76b90044)}
+.nest .lv i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:-2px;margin-bottom:4px}
+.erainfo h3{margin:0 0 2px;font-size:22px}
+.erainfo .when{font-weight:600;color:var(--gt);font-size:15px;margin-bottom:8px}
+.erainfo p{font-size:15.5px}
+.erainfo .ex{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.erainfo .ex b{display:block;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.nest .lv{transition:none}}
+/* objectives */
+.obj{counter-reset:o;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:16px 0}
+.obj div{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:15px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px}
+.obj div:before{counter-increment:o;content:counter(o);font:800 20px "Inter Tight",sans-serif;color:var(--gt)}
+/* three pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.pillars div{background:var(--gsoft);border-radius:12px 12px 4px 4px;padding:14px;text-align:center}
+.pillars b{display:block;font:700 17px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.pillars span{font-size:14px}
+.roof{background:var(--g);color:#0b1400;border-radius:12px;padding:10px;text-align:center;font:700 17px "Inter Tight",Inter,sans-serif;margin-bottom:10px}
+.base{background:var(--panel);border-radius:4px 4px 12px 12px;padding:8px;text-align:center;font-size:14px;color:var(--mute);margin-top:6px}
+/* spam demo */
+.mail{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15.5px}
+.mail mark{background:var(--bsoft);color:var(--b);font-weight:700;border-radius:4px;padding:0 3px}
+.bow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bow span{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:14px;font-variant-numeric:tabular-nums;background:var(--bg)}
+.bow span.hit{background:var(--b);border-color:var(--b);color:#fff;font-weight:600}
+.verdict{font:700 18px "Inter Tight",Inter,sans-serif;margin-top:6px}
+.verdict.bad{color:var(--r)}.verdict.ok{color:var(--gt)}
+/* agent and physical loops */
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0}
+.loop span{background:var(--bg);border:1.5px solid var(--g);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.loop em{font-style:normal;color:var(--mute);font-weight:700}
+/* workflow stepper */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:16px 0 10px;position:relative}
+.flow .box{border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;background:var(--bg);position:relative;cursor:pointer;font:inherit;color:inherit;transition:border-color .3s,background .3s}
+.flow .box:not(:last-child):after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
+.flow .box svg{width:40px;height:40px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linejoin:round;margin:0 auto 6px;display:block}
+.flow .box b{display:block;font:700 15px "Inter Tight",Inter,sans-serif;line-height:1.2}
+.flow .box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px light-dark(#76b90033,#76b90044)}
+.flow .box.hot svg{stroke:var(--gt)}
+.flow .box:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.detail{background:var(--panel);border-radius:14px;padding:18px;margin:6px 0 18px}
+.detail h4{margin:0 0 6px;font:700 19px "Inter Tight",Inter,sans-serif}
+.detail ul{font-size:15px}
+.detail .tool{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.detail .tool b{color:var(--gt)}
+.meter{display:flex;gap:4px;margin:4px 0 12px}
+.meter i{width:34px;height:12px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--g)}
+/* case study track */
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0;position:relative}
+.track:before{content:"";position:absolute;left:4%;right:4%;top:22px;height:3px;background:linear-gradient(90deg,var(--line),var(--g))}
+.track .st{position:relative;padding-top:44px}
+.track .st:before{content:attr(data-n);position:absolute;top:8px;left:0;width:32px;height:32px;border-radius:50%;background:var(--g);color:#0b1400;font:800 15px/32px "Inter Tight",sans-serif;text-align:center}
+.track h4{margin:0 0 6px;font:700 16px "Inter Tight",Inter,sans-serif}
+.track .chip{display:block;background:var(--gsoft);color:var(--gt);border-radius:8px;padding:6px 9px;font-size:14px;font-weight:600;margin:0 0 6px}
+.track .chip.old{background:var(--panel);color:var(--ink);font-weight:500}
+.track p{font-size:14px;color:var(--mute);margin:0}
+.persona{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:14px 16px;margin:16px 0}
+.persona .av{width:52px;height:52px;border-radius:50%;background:var(--gsoft);display:grid;place-items:center}
+.persona .av svg{width:30px;height:30px;stroke:var(--gt);fill:none;stroke-width:2}
+.persona p{margin:0;font-size:15px}
+/* spark offload */
+.off2{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:10px;align-items:center;margin:16px 0}
+.off2 .src,.off2 .dst{border-radius:12px;padding:12px}
+.off2 .src{background:var(--panel)}
+.off2 .src div{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 10px;font-size:14px;margin:5px 0;display:flex;justify-content:space-between;gap:8px}
+.off2 .src div.gpu{border-color:var(--g);background:var(--gsoft)}
+.off2 .src div.cpu{border-color:var(--b);background:var(--bsoft)}
+.off2 .src div em{font-style:normal;font-size:13px;color:var(--mute)}
+.off2 .mid{text-align:center;font-size:24px;color:var(--mute)}
+.off2 .dst{display:grid;gap:10px;padding:0}
+.off2 .dst div{border-radius:12px;padding:12px;font-size:14px}
+.off2 .dst .gg{background:var(--gsoft)}.off2 .dst .gg b{color:var(--gt)}
+.off2 .dst .cc{background:var(--bsoft)}.off2 .dst .cc b{color:var(--b)}
+.off2 h4{margin:0 0 4px;font:700 15px "Inter Tight",Inter,sans-serif}
+/* neuron calc */
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.feat button{font:600 14.5px Inter;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.feat button[aria-pressed=true]{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.wrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.wrow output{text-align:right;font-variant-numeric:tabular-nums}
+.formula{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ybar{height:14px;border-radius:7px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.ybar i{display:block;height:100%;background:var(--g);border-radius:7px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px 8px;align-items:center;margin:16px 0;font-size:15px}
+.map .bl{background:var(--panel);border-radius:8px;padding:7px 10px}
+.map .ar{text-align:center;color:var(--mute);font-weight:700}
+.map .al{background:var(--gsoft);border-radius:8px;padding:7px 10px}
+.map .hd{font-size:14px;font-weight:700;color:var(--mute);background:none;padding:0 2px}
+/* training sim */
+.sim{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.simtop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.simstat{display:grid;gap:8px}
+.simstat .lbl{font-size:14px;font-weight:600;color:var(--mute)}
+.cv{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.2em;gap:6px 8px;align-items:center;font-size:14px}
+.cv .bar{height:16px;border-radius:4px;background:var(--line)}
+.cv .bar i{display:block;height:100%;border-radius:4px;background:var(--g);transition:width .4s}
+.cv .bar i.lo{background:var(--mute)}
+.cv .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.simmsg{font-size:15px;margin-top:12px;background:var(--bg);border-radius:10px;padding:10px 12px;min-height:3.2em}
+#net{min-height:270px}
+@media (prefers-reduced-motion:reduce){.cv .bar i{transition:none}}
+/* DL pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:18px 0}
+.pipe>div{border-radius:12px;padding:12px;position:relative;background:var(--panel)}
+.pipe>div:not(:last-child):after{content:"»";position:absolute;right:-19px;top:40%;font:800 22px "Inter Tight",sans-serif;color:var(--mute)}
+.pipe h4{margin:0 0 4px;font:700 16px "Inter Tight",Inter,sans-serif}
+.pipe p{font-size:14px;margin:0;color:var(--mute)}
+.pipe .phase{font-size:13px;font-weight:700;color:var(--gt);display:block;margin-bottom:2px}
+.pipe .hl{background:var(--gsoft)}
+/* optimisation mini diagrams */
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.opts .card{display:grid;gap:8px;align-content:start}
+.fuse{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fuse span{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;font-weight:600;background:var(--bg)}
+.fuse span.one{border-color:var(--g);background:var(--gsoft);color:var(--gt)}
+.fuse em{font-style:normal;color:var(--mute)}
+.prune{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:260px}
+.prune i{aspect-ratio:1;border-radius:50%;border:2px solid var(--g);background:var(--gsoft)}
+.prune i.x{border:2px dashed var(--mute);background:transparent;opacity:.5}
+/* realms */
+.realm{display:grid;gap:8px;margin:16px 0}
+.realm>div{display:grid;grid-template-columns:minmax(8em,10em) minmax(0,1.2fr) minmax(0,1.4fr);gap:12px;align-items:center;border-radius:12px;padding:12px 14px;background:var(--panel)}
+.realm b{font:700 16px "Inter Tight",Inter,sans-serif}
+.realm .r1 b{color:var(--b)}.realm .r2 b,.realm .r3 b{color:var(--gt)}
+.realm .r1{background:var(--bsoft)}.realm .r2{background:var(--gsoft)}
+.realm p{margin:0;font-size:15px}
+.realm .fl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13.5px}
+.realm .fl span{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-weight:600}
+.realm .fl em{font-style:normal;color:var(--mute)}
+.indent{padding-left:0}
+/* stakeholders */
+.sh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:16px 0}
+.sh .card{position:relative}
+.sh .card:not(:last-child):after{content:"»";position:absolute;right:-19px;top:40%;font:800 22px "Inter Tight",sans-serif;color:var(--mute)}
+.sh .who{font-size:13px;color:var(--mute);font-weight:600;margin:-4px 0 8px}
+.sh q{display:block;font-size:15px;margin:0 0 8px;quotes:none}
+/* multi-model chain */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 4px}
+.chain span{background:var(--gsoft);color:var(--gt);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:600}
+.chain span.io{background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:500}
+.chain em{font-style:normal;color:var(--mute);font-weight:700}
+/* platform */
+.plat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:10px;margin:18px 0}
+.plat .top,.plat .bot{grid-column:1/-1;border:1.5px solid var(--g);border-radius:10px;text-align:center;padding:9px;font:700 16px "Inter Tight",Inter,sans-serif}
+.plat .top{background:var(--g);color:#0b1400;border-color:var(--g)}
+.plat .bot{font-weight:600;color:var(--gt)}
+.plat .mgmt,.plat .uc,.plat .dev{border:1.5px solid var(--g);border-radius:10px;padding:12px}
+.plat h4{margin:0 0 8px;font:700 15px "Inter Tight",Inter,sans-serif;text-align:center}
+.plat .mgmt div{border:1px solid var(--line);border-radius:8px;padding:9px 8px;font-size:14px;font-weight:600;text-align:center;margin-bottom:8px;background:var(--bg)}
+.plat .rcol{display:grid;gap:10px}
+.plat .uc{background:var(--gsoft)}
+.icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;text-align:center;font-size:13.5px}
+.icons svg{width:30px;height:30px;stroke:var(--gt);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}
+.devloop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.devloop div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px;text-align:center;background:var(--bg)}
+.devloop b{display:block;font-size:14px}
+.devloop small{font-size:13px;color:var(--mute);display:block}
+.devloop .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--g);color:#0b1400;font:800 12.5px/20px Inter;margin-right:4px}
+/* traps */
+.traps{display:grid;gap:10px;margin:16px 0}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.trap div{padding:12px 14px;font-size:15px}
+.trap .t{background:light-dark(#fdecec,#2c1515)}
+.trap .t b{color:var(--r);display:block;font-size:13px}
+.trap .f{background:var(--gsoft)}
+.trap .f b{color:var(--gt);display:block;font-size:13px}
+/* review */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 10px;font:600 17px/1.4 Inter}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.why{display:none;font-size:15px;margin-top:8px}
+.q.done .why{display:block}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+#gq{font:16px Inter;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;padding-right:14px}
+.src li{font-size:15px}
+/* responsive */
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:760px){
+  .erasgrid,.simtop{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow .box:nth-child(2):after{content:none}
+  .track,.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .track:before{display:none}
+  .pipe>div:nth-child(2):after{content:none}
+  .plat{grid-template-columns:minmax(0,1fr)}
+  .sh{grid-template-columns:minmax(0,1fr);gap:22px}
+  .sh .card:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;font-size:18px}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.opts,.trap,.off2{grid-template-columns:minmax(0,1fr)}
+  .off2 .mid{transform:rotate(90deg)}
+  .pillars{grid-template-columns:minmax(0,1fr)}
+  .realm>div{grid-template-columns:minmax(0,1fr);gap:6px}
+  table{font-size:13px}
+  dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}
+  .icons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .track,.pipe{grid-template-columns:minmax(0,1fr)}
+  .pipe>div:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px;font-size:18px}
+  .pipe>div:nth-child(2):after{content:"↓"}
+  .nest .duo{grid-template-columns:minmax(0,1fr)}
+  .nest .lv{padding:28px 6px 6px}
+  .map{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);font-size:14px}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l02-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L01-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L01.1</a><a href="L03-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L03.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Unit 2 contents</b></nav>
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="hero" id="overview" data-nav="Overview">
+  <span class="unit">NVIDIA NCA-AIIO prep · Unit 2 study guide</span>
+  <h1>Introduction to Artificial Intelligence</h1>
+  <p class="lead">What is AI, how did it grow from tic-tac-toe programs into agents and robots, and how does a real AI project move from raw data to a working product? This unit answers those questions, opens up a neural network, and ends with the software NVIDIA offers to take AI into production.</p>
+
+  <div class="eras" id="eras">
+    <div class="btns" style="justify-content:space-between">
+      <div>
+        <h3 style="margin:0 0 2px;font-size:19px">AI grew in waves, each one inside the last</h3>
+        <div class="small">Pick a wave to see what it added. Faded boxes haven't happened yet.</div>
+      </div>
+      <button class="btn ghost" id="eraPlay">Play the timeline</button>
+    </div>
+    <div class="seg" id="eraSeg" role="group" aria-label="Choose an era" style="margin-top:12px"></div>
+    <div class="erasgrid">
+      <div class="nest" aria-hidden="true">
+        <div class="lv l0" data-lv="0"><span>Artificial intelligence</span><i>1950s</i>
+          <div class="lv l1" data-lv="1"><span>Machine learning</span><i>1980s</i>
+            <div class="lv l2" data-lv="2"><span>Deep learning</span><i>~2010</i>
+              <div class="lv l3" data-lv="3"><span>Generative AI</span><i>2020s</i>
+                <div class="duo">
+                  <div class="lv l4" data-lv="4"><span>Agentic AI</span><i>now</i></div>
+                  <div class="lv l5" data-lv="5"><span>Physical AI</span><i>now</i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="erainfo" id="eraInfo" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="small">Redrawn from the course's animated slide that grows each wave inside the previous one along a 1950s-to-today timeline. The slide nests physical AI inside agentic AI; here they sit side by side as the two newest waves.</p>
+
+  <h3>What you'll be able to do</h3>
+  <div class="obj">
+    <div>Describe key milestones in the evolution of AI</div>
+    <div>Picture a typical AI workflow and the main steps in each phase</div>
+    <div>Describe, at a high level, how neural networks work</div>
+    <div>Identify common challenges enterprises face when adopting AI</div>
+    <div>Explain the value of NVIDIA's end-to-end software stack for taking AI into production</div>
+  </div>
+
+  <div class="tip"><b>Exam angle:</b> This unit sits almost entirely in <b>Essential AI Knowledge (38% of the exam)</b>. It feeds four blueprint topics directly: <i>differentiate AI, ML and DL</i>; <i>explain the factors behind AI's rapid improvement</i>; <i>describe the software components in the AI development life cycle</i>; and <i>describe the NVIDIA software stack</i>. The tool names you meet here (RAPIDS, TensorRT, Triton) come back in almost every later unit.</div>
+
+  <div class="key"><span><i style="background:var(--g)"></i>Green: deep learning and the accelerated NVIDIA path</span><span><i style="background:var(--b)"></i>Blue: traditional machine learning, the baseline</span><span><i style="background:var(--a)"></i>Amber: added context from outside the course</span></div>
+</section>
+
+<!-- ============ COURSE: EVOLUTION ============ -->
+<section id="evolution" data-nav="How AI evolved">
+  <h2>AI is old; deep learning is what made it useful</h2>
+  <p>The course tells AI's history as a set of nested circles. Each new approach is a <i>subset</i> of the one before it: a more specific way of doing the older, broader thing.</p>
+
+  <div class="def"><b>Definition: Artificial intelligence (AI)</b>A broad field of study focused on using computers to do things that normally require human-level intelligence.</div>
+
+  <div class="timeline">
+    <div class="ev"><b>1950s</b>AI is born. Programs play tic-tac-toe and checkers, and AI inspires scary sci-fi films, but practical uses are limited.</div>
+    <div class="ev"><b>1980s</b><span style="color:var(--b);font-weight:600">Machine learning</span> arrives: statistics builds a model from observed data. Spam filters become the classic example once spam becomes a problem in the late 1980s.</div>
+    <div class="ev"><b>2000s</b>Smartphones, webcams, social media and sensors create mountains of <b>big data</b>. The new challenge is extracting insight from it.</div>
+    <div class="ev add"><b>2012</b>AlexNet, a deep convolutional network trained on two NVIDIA GTX 580 GPUs, wins the ImageNet image-recognition contest by a wide margin. <span class="tag">Added context</span></div>
+    <div class="ev"><b>~2010s</b><span style="color:var(--gt);font-weight:600">Deep learning</span> breaks through: deep neural networks (DNNs) learn their own feature extractors from huge datasets.</div>
+    <div class="ev"><b>2020s</b>Within a decade, <b>generative AI</b> and <b>large language models</b> arrive: chatbots, virtual assistants, content generation, translation.</div>
+    <div class="ev"><b>Now</b><b style="font-size:inherit">Agentic AI</b> and <b style="font-size:inherit">physical AI</b>: systems that act on their own, in software and in the real world.</div>
+  </div>
+
+  <h3>Machine learning: statistics plus human-designed features</h3>
+  <div class="def cpudef"><b>Definition: Machine learning (ML)</b>An approach to AI that uses statistical techniques to construct a model from observed data. It generally relies on <b>human-defined classifiers or feature extractors</b>, which can be as simple as a linear regression or a bag-of-words analysis.</div>
+  <p>A <b>feature extractor</b> is the rule that turns raw data into something the maths can use. In a bag-of-words spam filter, a person decides which words count as "spammy"; the model then counts them. Try it below, and notice the third email.</p>
+
+  <div class="lat" id="spam">
+    <div class="btns" style="justify-content:space-between">
+      <div class="seg" id="mailSeg" role="group" aria-label="Choose an email"></div>
+      <span class="small">Human-chosen spam words: free, winner, prize, click, cash, urgent, offer</span>
+    </div>
+    <div class="mail" id="mailText"></div>
+    <div class="small" style="font-weight:600">Bag of words: how often each chosen word appears</div>
+    <div class="bow" id="bow"></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="small" id="verdictNote"></div>
+  </div>
+  <p>The third email is spam, but it uses none of the words a person thought to list, so it slips through. That brittleness is exactly what deep learning fixes: instead of people designing the features, the network learns them from many examples.</p>
+
+  <h3>Why deep learning took off around 2010</h3>
+  <p>The course names three reasons that arrived together. Remember them as three pillars holding up the deep learning roof.</p>
+  <div aria-hidden="true">
+    <div class="roof">Deep learning breakthroughs</div>
+    <div class="pillars">
+      <div><b>Hardware</b><span>Advances in compute, above all GPUs, that can train big networks in days, not years</span></div>
+      <div><b>Big data</b><span>Large labelled datasets from phones, cameras, social media and sensors</span></div>
+      <div><b>Algorithms</b><span>Better training methods that make deep networks learn reliably</span></div>
+    </div>
+    <div class="base">Result: feature extractors are created automatically from data, by training complex deep neural networks</div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> "Explain the factors contributing to recent rapid improvements and adoption of AI" is a named blueprint topic. The safe three-part answer is <b>hardware (GPU) advances, availability of large datasets, and improved training algorithms</b>.</div>
+
+  <h3>Generative AI, then agents and robots</h3>
+  <div class="def"><b>Definition: Generative AI</b>A type of AI that uses machine learning algorithms and neural networks to learn patterns and trends from training data, and then creates new content that mimics human-generated content.</div>
+  <div class="vs">
+    <div class="side g2">
+      <h4>Agentic AI</h4>
+      <p style="font-size:15px;margin:0">Autonomous systems called <b>AI agents</b> that can <b>reason, plan and act</b> to achieve complex tasks with minimal or no human help. Agents can work together as <b>multi-agent systems</b> to tackle problems that span several domains.</p>
+      <div class="loop" aria-label="Agent loop"><span>Perceive the goal</span><em>→</em><span>Reason</span><em>→</em><span>Plan</span><em>→</em><span>Act with tools</span><em>↺</em></div>
+    </div>
+    <div class="side g2">
+      <h4>Physical AI</h4>
+      <p style="font-size:15px;margin:0">Lets machines such as robots <b>perceive, understand and interact with the real physical world</b>. It joins AI algorithms with <b>sensors</b> (to gather real-time data) and <b>actuators</b> (to move and act).</p>
+      <div class="loop" aria-label="Physical AI loop"><span>Sensors</span><em>→</em><span>AI decides</span><em>→</em><span>Actuators act</span><em>↺</em></div>
+    </div>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> an <b>agent</b> acts mainly in the digital world (calling software tools and APIs); <b>physical AI</b> acts in the real world through motors, grippers and wheels. A robot can be both. The course covers both in more depth in later units.</div>
+</section>
+
+<!-- ============ COURSE: WORKFLOW ============ -->
+<section id="workflow" data-nav="The AI workflow">
+  <h2>Every AI project runs the same four steps</h2>
+  <p>An <b>AI workflow</b> (also called a machine learning or data science workflow) is the sequence of tasks that data scientists, ML engineers and AI practitioners follow to develop, train, deploy and maintain AI models. Following one keeps projects <b>systematic, well documented and effective</b>.</p>
+  <div class="flow" id="flow" role="group" aria-label="AI workflow steps">
+    <button class="box" data-s="0"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l12 6-12 6-12-6z"/><path d="M8 18l12 6 12-6"/><path d="M8 24l12 6 12-6"/></svg><b>Data preparation</b></button>
+    <button class="box" data-s="1"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l6 10H14z"/><circle cx="20" cy="22" r="5"/><rect x="15" y="29" width="10" height="8"/></svg><b>Model training</b></button>
+    <button class="box" data-s="2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 34h28"/><rect x="9" y="20" width="6" height="14"/><rect x="17" y="10" width="6" height="24"/><rect x="25" y="16" width="6" height="18"/></svg><b>Optimisation</b></button>
+    <button class="box" data-s="3"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="9"/><path d="M24 14l10 4-10 4"/><path d="M14 28l6 8 6-8z"/></svg><b>Inference / deployment</b></button>
+  </div>
+  <div class="detail" id="flowDetail" aria-live="polite"></div>
+  <p class="small">Redrawn from the course slide "AI Workflow". Click a step to see what happens in it. The hardware-appetite meter is a conceptual reading of the narration, not a measurement.</p>
+
+  <div class="def"><b>Definition: Mixed precision</b>Training with lower-precision number formats such as <b>FP8 or FP16</b> for most of the maths, to make training faster and lighter while keeping model accuracy. See <a href="#precision">Beyond the video</a> for how much memory this saves.</div>
+  <div class="tip"><b>Remember:</b> the course stresses that training is the <b>most compute-intensive</b> phase and benefits the most from extra hardware. It also stresses that data <b>quality, diversity and relevance</b> matter as much as dataset size.</div>
+</section>
+
+<!-- ============ COURSE: CASE STUDY ============ -->
+<section id="imageme" data-nav="Case study: ImageMe">
+  <h2>A radiology clinic maps one NVIDIA tool to each step</h2>
+  <div class="persona">
+    <div class="av" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="10" r="6"/><path d="M4 28c1-7 6-10 11-10s10 3 11 10"/></svg></div>
+    <p><b>ImageMe</b> is a radiology clinic providing MRI, X-ray and CT scans to doctors' offices. It wants to add image recognition for <b>fractures and tumours</b> to help doctors diagnose. <b>Sarah</b>, its ML engineer, gathers historical X-rays, CT scans and MRIs from hospitals, research institutes and the clinic's own archive.</p>
+  </div>
+  <div class="track">
+    <div class="st" data-n="1"><h4>Data preparation</h4><span class="chip">RAPIDS</span><span class="chip">RAPIDS Accelerator for Apache Spark</span><p>GPU-accelerated Python libraries for analytics and data prep; the Spark plug-in speeds up existing Spark jobs.</p></div>
+    <div class="st" data-n="2"><h4>Model training</h4><span class="chip">PyTorch</span><span class="chip old">TensorFlow</span><span class="chip old">TAO Toolkit (now NVIDIA TAO)</span><p>GPU-accelerated frameworks train the model at scale; the course says they now integrate with RAPIDS.</p></div>
+    <div class="st" data-n="3"><h4>Optimisation</h4><span class="chip">TensorRT</span><p>A deep learning inference optimiser that tunes the trained model so it is ready to deploy, run and scale.</p></div>
+    <div class="st" data-n="4"><h4>Inference</h4><span class="chip old">Triton Inference Server (course name)</span><span class="chip">Now: NVIDIA Dynamo-Triton</span><p>Open-source server that standardises model deployment and handles IT/DevOps concerns such as load balancing.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "AI Workflow: from conception to production at scale". Grey chips flag names that have changed or lost support since the course was recorded; see <a href="#naming">the naming table</a>.</p>
+
+  <h3>How the RAPIDS Accelerator for Apache Spark splits the work</h3>
+  <p>The plug-in sits inside Spark and <b>automatically intercepts</b> each operation. Operations RAPIDS can speed up run on the GPU; anything else keeps running on the CPU, so the job still works with no rewrite.</p>
+  <div class="off2" aria-hidden="true">
+    <div class="src">
+      <h4>One Spark job</h4>
+      <div class="gpu">Read and filter scan records <em>supported</em></div>
+      <div class="gpu">Join with patient table <em>supported</em></div>
+      <div class="gpu">Group and aggregate <em>supported</em></div>
+      <div class="cpu">Operation not yet accelerated <em>fallback</em></div>
+    </div>
+    <div class="mid">→</div>
+    <div class="dst">
+      <div class="gg"><b>GPU (RAPIDS)</b><br>Speeds up the operations it supports</div>
+      <div class="cc"><b>CPU</b><br>Runs everything else, unchanged</div>
+    </div>
+  </div>
+  <p class="small">Conceptual diagram of the behaviour described in the course; the example operations are illustrative.</p>
+
+  <div class="tip"><b>Don't mix these up:</b> the narration describes inference as "applying logical rules to a knowledge base". That is the wording used for classic rule-based <i>expert systems</i>. For deep learning, read <b>inference</b> as: running the trained model on <b>new, unseen data</b> to get a prediction, decision or generated output. That is the meaning exam questions use.</div>
+</section>
+
+<!-- ============ COURSE: NEURONS ============ -->
+<section id="neurons" data-nav="Neurons, real and artificial">
+  <h2>Neural networks borrow the brain's relay idea</h2>
+  <p>Geoffrey Hinton, often called a godfather of deep learning, has said he was always convinced AI would only work if computers did their computation in a way similar to the human brain, while admitting we still have a lot to learn about how the brain actually works. Deep learning is the result of that bet.</p>
+  <figure><div class="shot"><img src="img/L02-1/neurons.jpg" alt="Course slide: on the left, a sketch of a biological neuron with dendrites, cell nucleus, axon, synapse and terminal buttons labelled; on the right, an artificial neuron with inputs X1, X2, X3 joined by weights W1, W2, W3 to an output y, with the formula y equals F of w1 x1 plus w2 x2 plus w3 x3, and the note weights equal parameters" loading="lazy" width="1300" height="676"></div>
+  <figcaption>From the course slide "Artificial Neurons Inspired by Human Brain". The hand-drawn neuron is clearer than a redraw, so the original is kept.</figcaption></figure>
+
+  <h3>The relay race inside your head</h3>
+  <ol>
+    <li><b>Dendrites</b>, the neuron's receiving antennas, pick up signals from neighbouring neurons' terminal buttons.</li>
+    <li>The signals travel to the <b>cell nucleus</b> for processing.</li>
+    <li>An electrical impulse runs along a long branch, the <b>axon</b>, to the <b>synapse</b>.</li>
+    <li>The synapse bridges the gap and passes the impulse to the dendrites of the next neuron.</li>
+  </ol>
+  <div class="map" aria-label="Mapping biological parts to artificial parts">
+    <div class="bl hd">Biological neuron</div><div></div><div class="al hd">Artificial neuron</div>
+    <div class="bl">Dendrites receive signals</div><div class="ar">→</div><div class="al">Inputs x₁, x₂, x₃</div>
+    <div class="bl">Synapse strength</div><div class="ar">→</div><div class="al">Weights w₁, w₂, w₃ (the parameters)</div>
+    <div class="bl">Cell nucleus processes</div><div class="ar">→</div><div class="al">Weighted sum passed through a function F</div>
+    <div class="bl">Axon sends the impulse on</div><div class="ar">→</div><div class="al">Output y, fed to the next layer</div>
+  </div>
+
+  <h3>Try it: one artificial neuron deciding "is this a dog?"</h3>
+  <p>Toggle which features the picture has, then drag the weights. A big positive weight means "this feature is strong evidence for dog"; a negative weight means "evidence against".</p>
+  <div class="calc" id="neuron">
+    <div>
+      <label>Inputs (1 = feature present)</label>
+      <div class="feat" id="feat"></div>
+      <div class="wrow"><span>w₁ ears</span><input type="range" id="w0" min="-3" max="3" step="0.1" value="1.2" aria-label="Weight for floppy ears"><output id="w0o"></output></div>
+      <div class="wrow"><span>w₂ barks</span><input type="range" id="w1" min="-3" max="3" step="0.1" value="2" aria-label="Weight for barks"><output id="w1o"></output></div>
+      <div class="wrow"><span>w₃ claws</span><input type="range" id="w2" min="-3" max="3" step="0.1" value="-2" aria-label="Weight for retractable claws"><output id="w2o"></output></div>
+    </div>
+    <div>
+      <div class="small" style="font-weight:600">Output y: confidence it's a dog</div>
+      <div class="big" id="yOut">0%</div>
+      <div class="ybar"><i id="yBar"></i></div>
+      <div class="formula" id="yForm"></div>
+      <p class="small" style="margin:8px 0 0">F here is the sigmoid, which squashes any sum into 0–1. <span class="tag">Added context</span></p>
+    </div>
+  </div>
+  <div class="tip"><b>Key takeaway:</b> <b>weights = parameters</b>. When people say a model has "70 billion parameters", they mean 70 billion of these adjustable numbers. Training is nothing more than finding good values for them.</div>
+</section>
+
+<!-- ============ COURSE: DL TRAINING ============ -->
+<section id="dl-training" data-nav="How a network learns">
+  <h2>Training: show examples, check the guess, adjust the weights</h2>
+  <p>The course walks through a <b>classification</b> task: an app that recognises animals, starting with just cats versus dogs. Deep learning needs three ingredients.</p>
+  <div class="cols">
+    <div class="card"><h4>1 · A training dataset</h4><p>Several thousand images, each with a <b>label</b> ("cat" or "dog"). To represent every cat and dog in the world, it must cover many species, poses and environments. This is the experience the network learns from.</p></div>
+    <div class="card"><h4>2 · An untrained DNN model</h4><p>A network designed for a general task (<b>detection, classification or segmentation</b>) on one kind of input (images, text, audio or video). For cats vs dogs, a <b>convolutional neural network</b> such as <b>AlexNet</b> would likely be used.</p></div>
+    <div class="card"><h4>3 · A deep learning framework</h4><p>Software such as PyTorch that feeds the dataset through the network, compares each guess with the label, and adjusts the weights.</p></div>
+  </div>
+
+  <h3>Anatomy of the network</h3>
+  <p>The slide's simple model has an <b>input layer</b> of five nodes, a few <b>hidden layers</b>, and an <b>output layer</b> of two nodes (one for dog, one for cat). Lines show which nodes pass results to which. Nodes are also called <b>artificial neurons</b> or <b>perceptrons</b>. Real networks have <i>many</i> hidden layers, which is why it's called <b>deep</b> learning.</p>
+  <p>The network's <b>design</b> (number of layers, nodes per layer, the algorithm in each node, and the connections) is what suits it to a task: an image classifier looks very different from a speech recogniser. Ready-made models exist for classification, object recognition and segmentation, but they usually need adapting to reach high accuracy on your own dataset.</p>
+
+  <div class="sim" id="sim">
+    <div class="btns" style="justify-content:space-between;margin-bottom:10px">
+      <div class="btns">
+        <button class="btn" id="tr1">Train 1 epoch</button>
+        <button class="btn ghost" id="tr5">Train 5 epochs</button>
+        <button class="btn ghost" id="trR">Reset</button>
+      </div>
+      <button class="btn ghost" id="addR">Add a raccoon output node</button>
+    </div>
+    <div class="simtop">
+      <div><div class="fig" id="net" role="img" aria-label="Neural network diagram: an input layer of five nodes, two hidden layers of four nodes, and an output layer with one node per class. After each epoch, connections that helped a correct answer turn green and connections that caused a wrong answer turn red."></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>Weight strengthened (helped a correct guess)</span><span><i style="background:var(--r)"></i>Weight reduced (led to a wrong guess)</span></div>
+      </div>
+      <div class="simstat">
+        <div><div class="lbl">Epochs (full passes through the dataset)</div><div class="big" id="ep">0</div></div>
+        <div><div class="lbl">Accuracy on the training set</div><div class="big" id="acc">50%</div></div>
+        <div><div class="lbl">Test picture</div><div class="seg" id="testSeg" role="group" aria-label="Choose a test picture"></div></div>
+        <div><div class="lbl">Confidence vector (most to least confident)</div><div class="cv" id="cv"></div></div>
+      </div>
+    </div>
+    <div class="simmsg" id="simMsg" aria-live="polite"></div>
+  </div>
+  <p class="small">Illustrative simulation of the process the course narrates; the accuracy curve is a smooth stand-in, not data from a real run.</p>
+
+  <h3>The training loop, step by step</h3>
+  <ol>
+    <li>The framework feeds an image through the network. Each output node reports a number for how confident it is.</li>
+    <li>Sorted from most to least confident, these outputs form the <b>confidence vector</b>.</li>
+    <li>The framework checks the image's label. If the network inferred correctly, it <b>strengthens the weights</b> of the connections that contributed; if wrong, it <b>reduces</b> them.</li>
+    <li>After one pass through the whole dataset, the network is right only a little more than half the time, barely better than a coin toss. <b>Many more rounds</b> are needed for high accuracy.</li>
+  </ol>
+  <div class="tip"><b>Remember:</b> AlexNet's nodes run <b>simple, generalised algorithms</b>. Earlier machine learning needed specialists to write many custom, data-specific feature extraction algorithms for each dataset and task. Deep learning learns the features instead.</div>
+  <div class="tip"><b>Exam angle:</b> the raccoon example tests a classic idea. A model can only answer with the classes it has output nodes for. Showing it something new gives similar, low confidence for every class. The fix is to <b>change the topology</b> (add an output node), <b>expand the dataset</b> with labelled raccoon images, and <b>retrain</b>.</div>
+</section>
+
+<!-- ============ COURSE: AFTER TRAINING ============ -->
+<section id="dl-deploy" data-nav="Optimise, then infer">
+  <h2>After training: slim the model down, then put it to work</h2>
+  <div class="pipe" aria-hidden="true">
+    <div><span class="phase">Start</span><h4>Untrained neural network</h4><p>Generic design, random weights</p></div>
+    <div class="hl"><span class="phase">Training</span><h4>Learn from existing data</h4><p>Framework + labelled dataset; "dog" ✗ "cat" ✓ feedback adjusts weights</p></div>
+    <div><span class="phase">Result</span><h4>Trained model</h4><p>A new capability, then optimised for performance</p></div>
+    <div class="hl"><span class="phase">Inference</span><h4>Apply it to new data</h4><p>Inside an app or service: an unseen photo in, "cat" out</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Deep Learning Workflow: Inference, applying the capability to new data".</p>
+  <p>Training needs a lot of generalised flexibility. Once the model is trained, much of that flexibility is no longer needed, so the model can be optimised for <b>much faster runtime performance</b>. The course names two common techniques.</p>
+  <div class="opts">
+    <div class="card"><h4>Layer fusion</h4><div class="fuse" aria-hidden="true"><span>Conv</span><em>+</em><span>Bias</span><em>+</em><span>Activation</span><em>→</em><span class="one">One fused layer</span></div><p>Merging consecutive layers into one step cuts memory traffic and communication overhead.</p></div>
+    <div class="card"><h4>Pruning</h4><div class="prune" aria-hidden="true"><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i></i></div><p>Removing nodes that barely affect the result leaves a smaller, faster network.</p></div>
+  </div>
+  <div class="extra"><b>Added context: what NVIDIA's optimiser does today</b>TensorRT optimises inference using <b>quantisation</b> (running in lower precision such as FP8 or INT8), <b>layer and tensor fusion</b>, and <b>kernel tuning</b>. TensorRT is now a family: the TensorRT compiler, TensorRT-LLM for large language models, and <b>TensorRT Model Optimizer</b>, a library for quantisation, pruning, distillation, sparsity and speculative decoding.</div>
+  <p>The fully trained, optimised model is then integrated into an application that feeds it <b>new images it has never seen</b>, and it infers the right answer quickly and accurately.</p>
+</section>
+
+<!-- ============ COURSE: REALMS ============ -->
+<section id="realms" data-nav="AI vs ML vs DL vs GenAI">
+  <h2>Four terms, one family: how AI, ML, DL and generative AI differ</h2>
+  <div class="realm">
+    <div class="r0"><b>Artificial intelligence</b><p>Solves a task by making computers mimic human behaviour: learn, analyse, predict.</p><div class="fl"><span>Learn</span><em>→</em><span>Analyse</span><em>→</em><span>Predict</span></div></div>
+    <div class="r1"><b>Machine learning</b><p>Trains a machine to solve a specific AI problem, using large datasets and statistical methods.</p><div class="fl"><span>Data</span><em>→</em><span>Stats and maths algorithms</span><em>→</em><span>Prediction</span></div></div>
+    <div class="r2"><b>Deep learning</b><p>Uses artificial neural networks to learn from vast data. Shines at vision and speech.</p><div class="fl"><span>Data</span><em>→</em><span>Neural networks</span><em>→</em><span>Prediction</span></div></div>
+    <div class="r3"><b>Generative AI</b><p>Learns patterns from training data using the Transformer architecture, then creates new human-like content.</p><div class="fl"><span>Large training dataset</span><em>→</em><span>Transformer models</span><em>→</em><span>New content</span></div></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Key Differences in the Realm of AI". Each row is a subset of the row above it.</p>
+
+  <div class="vs">
+    <div class="side c"><h4>Traditional machine learning</h4>
+      <h5>Features</h5><ul><li>Designed by human specialists for each dataset and task</li></ul>
+      <h5>Example</h5><ul><li>Bag-of-words spam filter, linear regression</li></ul>
+      <h5>Data and compute</h5><ul><li>Works with smaller, structured data; often fine on CPUs <span class="tag">Added context</span></li></ul>
+    </div>
+    <div class="side g2"><h4>Deep learning</h4>
+      <h5>Features</h5><ul><li>Learned automatically from data by simple, generalised node algorithms</li></ul>
+      <h5>Example</h5><ul><li>Cat-vs-dog image classification with a CNN such as AlexNet</li></ul>
+      <h5>Data and compute</h5><ul><li>Needs large labelled datasets and accelerated hardware (GPUs) to train</li></ul>
+    </div>
+  </div>
+  <div class="tip"><b>Exam angle:</b> "Differentiate AI, machine learning and deep learning" is a named blueprint topic. The one-line answers: <b>AI</b> is the goal (machines that mimic human intelligence); <b>ML</b> is a way to reach it (learn from data with statistics); <b>DL</b> is a kind of ML (learn with deep neural networks, no hand-built features); <b>generative AI</b> is DL that creates new content.</div>
+</section>
+
+<!-- ============ COURSE: STAKEHOLDERS ============ -->
+<section id="stakeholders" data-nav="Who uses AI">
+  <h2>Three groups run enterprise AI, and each wants something different</h2>
+  <p>In an AI data center, several stakeholders plan, build and operate the infrastructure and applications. A solution has to satisfy all three.</p>
+  <div class="sh">
+    <div class="card"><h4>Enterprise IT</h4><div class="who">IT admins, MLOps</div><q>"Help me manage the infrastructure for production AI and maintain the AI application lifecycle."</q><ul><li>High availability and stability</li><li>Security</li><li>Ease of management</li></ul><p class="small" style="margin-top:8px">Often juggling older infrastructure and technical debt while AI tools change fast.</p></div>
+    <div class="card"><h4>AI practitioners</h4><div class="who">Developers, data scientists, AI engineers</div><q>"We need access to AI resources to develop and train models quickly, for fast time-to-deployment."</q><ul><li>Agile development</li><li>Cloud native, Kubernetes</li><li>High-performance infrastructure</li></ul></div>
+    <div class="card"><h4>Lines of business (LOBs)</h4><div class="who">Executives and business leaders</div><q>"We need realisable, faster time-to-value results to gain business advantage."</q><ul><li>Time to business value</li><li>Reliability of results</li><li>Responsiveness to a changing business</li></ul><p class="small" style="margin-top:8px">They want more models in production sooner, and good utilisation of the infrastructure investment.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "AI Users and Stakeholders: Priorities and requirements".</p>
+</section>
+
+<!-- ============ COURSE: CHALLENGES ============ -->
+<section id="challenges" data-nav="Adoption challenges">
+  <h2>Four challenges stand between an AI pilot and production</h2>
+  <div class="uses">
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="8" cy="28" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="19" r="3"/><circle cx="19" cy="32" r="3"/><circle cx="30" cy="12" r="3"/><circle cx="30" cy="26" r="3"/><path d="M11 10l5-3M11 10l5 8M11 28l5-8M11 28l5 3M22 6l5 5M22 19l5-6M22 19l5 6M22 32l5-5"/></svg><div class="k">Challenge 1</div><h4>Exploding model size and complexity</h4><p>Ever-larger models need more compute and energy, which hurts affordability and sustainability and shuts out smaller organisations.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><rect x="4" y="6" width="12" height="12" rx="2"/><circle cx="27" cy="12" r="6"/><path d="M4 32l6-10 6 10z"/><rect x="21" y="22" width="12" height="10" rx="5"/></svg><div class="k">Challenge 2</div><h4>Versatility: many models in one app</h4><p>Product recommendations, voice assistants and contact-center automation may each need several different powerful models working together.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M5 33h28"/><rect x="7" y="24" width="5" height="9"/><rect x="15" y="19" width="5" height="14"/><rect x="23" y="13" width="5" height="20"/><path d="M6 17L28 5M22 5h6v6"/></svg><div class="k">Challenge 3</div><h4>Performance and scalability</h4><p>Training and customising models is intense and iterative. Speed matters for each step <i>and</i> for each full loop round.</p></div>
+    <div class="use"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M4 26h30"/><circle cx="9" cy="30" r="3"/><circle cx="29" cy="30" r="3"/><rect x="7" y="12" width="7" height="8"/><rect x="16" y="12" width="7" height="8"/><rect x="25" y="12" width="7" height="8"/></svg><div class="k">Challenge 4</div><h4>Taking AI to production</h4><p>Needs tools for the whole AI lifecycle, compute infrastructure, and a support model that serves data scientists, engineers, developers and operators.</p></div>
+  </div>
+  <p class="small">Redrawn from the course slide "Challenges in Developing AI Models".</p>
+  <h3>What "versatility" looks like in a contact center <span class="tag">Added context</span></h3>
+  <p>A single voice call can pass through several models, each of which must be deployed, scaled and kept in sync:</p>
+  <div class="chain" aria-label="Illustrative chain of models in a voice assistant"><span class="io">Caller speaks</span><em>→</em><span>Speech recognition</span><em>→</em><span>Language model understands and answers</span><em>→</em><span>Recommender suggests an offer</span><em>→</em><span>Text-to-speech</span><em>→</em><span class="io">Caller hears reply</span></div>
+  <p class="small">Illustrative pipeline, not from the course.</p>
+</section>
+
+<!-- ============ COURSE: PLATFORM ============ -->
+<section id="platform" data-nav="NVIDIA AI platform">
+  <h2>NVIDIA AI Enterprise is one stack from data prep to scale-out</h2>
+  <p>NVIDIA's answer to those challenges is an end-to-end software platform: development tools, frameworks and pre-trained models for practitioners, plus management and orchestration for IT that delivers performance, high availability and security.</p>
+  <div class="plat">
+    <div class="top">NVIDIA AI Enterprise</div>
+    <div class="mgmt"><h4>Workload and infra management</h4><div>Model deployment</div><div>Cloud-native management and orchestration</div><div>Cluster management</div><div>Infrastructure acceleration libraries</div></div>
+    <div class="rcol">
+      <div class="uc"><h4>AI use cases and workflows</h4>
+        <div class="icons">
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="7" width="24" height="16" rx="3"/><path d="M8 13h14M8 17h9"/></svg>LLM</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 15v0M10 11v8M14 7v16M18 10v10M22 13v4"/></svg>Speech AI</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 25l-9-9a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg>Recommenders</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l10 4v7c0 7-5 11-10 13C10 25 5 21 5 14V7z"/><rect x="11" y="13" width="8" height="6" rx="1"/><path d="M12.5 13v-2a2.5 2.5 0 0 1 5 0v2"/></svg>Cybersecurity</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="3" width="20" height="24" rx="2"/><path d="M15 7v16M10 11c3 1 7 1 10 0M10 15c3 1 7 1 10 0M10 19c3 1 7 1 10 0"/></svg>Medical imaging</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 9V4h5M21 4h5v5M26 21v5h-5M9 26H4v-5"/><circle cx="15" cy="10" r="2"/><path d="M15 12v6l-3 5M15 18l3 5M11 15h8"/></svg>Video analytics</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="7" cy="23" r="3"/><circle cx="23" cy="7" r="3"/><path d="M9 21c4-4 2-8 7-9s5-2 5-3"/></svg>Route optimisation</div>
+          <div><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="8" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/><circle cx="22" cy="15" r="1.5"/></svg>More</div>
+        </div>
+      </div>
+      <div class="dev"><h4>AI development loop</h4>
+        <div class="devloop">
+          <div><span class="n">1</span><b>Data prep</b><small>RAPIDS</small></div>
+          <div><span class="n">2</span><b>Model training</b><small>TAO, PyTorch / TensorFlow</small></div>
+          <div><span class="n">4</span><b>Deploy at scale</b><small>Triton Inference Server (now Dynamo-Triton)</small></div>
+          <div><span class="n">3</span><b>Simulate and test</b><small>TensorRT</small></div>
+        </div>
+        <p class="small" style="margin:8px 0 0;text-align:center">1 → 2 → 3 → 4, then back to 1 as new data arrives</p>
+      </div>
+    </div>
+    <div class="bot">Cloud · Data center · Workstations · Edge</div>
+  </div>
+  <p class="small">Redrawn from the course slide "NVIDIA AI Platform: The End-to-End Software Platform for Production AI".</p>
+  <h3>Why it matters: three promises</h3>
+  <div class="cols">
+    <div class="card"><h4>The full pipeline</h4><p>One stack covers data prep, training, inference and scaling, so teams don't stitch together unsupported pieces.</p></div>
+    <div class="card"><h4>Faster time to production</h4><p>Ready-made AI workflows and pre-trained models for outcomes such as intelligent virtual assistants, digital fingerprinting for real-time threat detection, and retail recommender systems.</p></div>
+    <div class="card"><h4>Deploy anywhere, same software</h4><p>Optimised and certified to run from public cloud to data center to edge, which cuts the risk of moving from pilot to production when environments differ.</p></div>
+  </div>
+  <div class="extra"><b>Added context: what NVIDIA AI Enterprise contains today</b>NVIDIA now describes NVIDIA AI Enterprise in two layers:
+    <ul>
+      <li><b>Application layer:</b> NVIDIA NIM microservices for optimised inference, NVIDIA NeMo for building and customising generative AI and agents, NVIDIA Blueprints (reference workflows), plus libraries such as Dynamo-Triton, TensorRT, PyTorch and RAPIDS.</li>
+      <li><b>Infrastructure layer:</b> GPU drivers, Kubernetes operators (GPU Operator, Network Operator, NIM Operator), NVIDIA Run:ai for scheduling, and Base Command Manager for cluster provisioning and monitoring.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ BEYOND: NAMING ============ -->
+<section id="naming" data-nav="Product names today">
+  <h2>Several product names have changed since this unit was recorded</h2>
+  <p>The course slides use the names that were current when it was made. The exam may use either. This table maps each name to its status as of December 2026. <span class="tag">Added context</span></p>
+  <div class="scroll"><table>
+    <thead><tr><th>Name in the course</th><th>Name or status today</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>Triton Inference Server</td><td><b>NVIDIA Dynamo-Triton</b></td><td><b>Renamed</b> on 18 March 2025 when it joined the NVIDIA Dynamo platform. Still open source; still deploys models from TensorRT, PyTorch, ONNX and more.</td></tr>
+      <tr><td>(new)</td><td><b>NVIDIA Dynamo</b></td><td><b>Successor</b> to Triton for distributed, multi-node LLM and reasoning inference (disaggregated serving, KV-cache features). Complements Dynamo-Triton rather than replacing it outright.</td></tr>
+      <tr><td>TAO Toolkit</td><td><b>NVIDIA TAO</b></td><td><b>Renamed and refocused</b> on post-training (fine-tuning) vision and vision-language foundation models, then exporting them for TensorRT inference.</td></tr>
+      <tr><td>TensorFlow (NVIDIA-optimised containers)</td><td><b>End of support</b> in NVIDIA AI Enterprise</td><td><b>Retired</b>: the final feature update was February 2025 and support ended July 2025. TensorFlow itself still exists; PyTorch is NVIDIA's main supported framework path.</td></tr>
+      <tr><td>TensorRT</td><td><b>NVIDIA TensorRT</b> (now a family)</td><td><b>Expanded</b>: TensorRT compiler, TensorRT-LLM, TensorRT Model Optimizer, TensorRT for RTX and TensorRT Cloud.</td></tr>
+      <tr><td>RAPIDS, RAPIDS Accelerator for Apache Spark</td><td>Unchanged</td><td><b>Same names</b>. RAPIDS cuDF now also accelerates pandas with zero code changes (<code>cudf.pandas</code>), falling back to the CPU when needed.</td></tr>
+      <tr><td>"AI workflows" (e.g. digital fingerprinting)</td><td><b>NVIDIA Blueprints</b></td><td><b>Replaced</b> by reference workflows called Blueprints (briefly "NIM Agent Blueprints", renamed October 2024).</td></tr>
+      <tr><td>Digital fingerprinting with Morpheus</td><td>Morpheus: <b>end of support</b> in NVIDIA AI Enterprise</td><td><b>Retired</b> from NVIDIA AI Enterprise: last included in May 2025, support ended January 2026. Morpheus code remains open source.</td></tr>
+      <tr><td>Speech AI (Riva)</td><td><b>NVIDIA Speech NIM microservices</b></td><td><b>Consolidated</b>: the separate Riva ASR, TTS and translation NIMs became one collection in 2026. Riva remains the underlying speech SDK.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Exam angle:</b> if an answer option says "Triton Inference Server", treat it as the same product as Dynamo-Triton. Match by <b>job</b>, not by brand: <b>RAPIDS</b> = data prep, <b>PyTorch/NeMo/TAO</b> = training and customising, <b>TensorRT</b> = optimise for inference, <b>Triton/Dynamo-Triton/NIM</b> = serve in production.</div>
+</section>
+
+<!-- ============ BEYOND: TRAINING VS INFERENCE ============ -->
+<section id="train-infer" data-nav="Training vs inference">
+  <h2>Training and inference need very different things</h2>
+  <p>The course introduces training and inference as workflow steps. The exam also asks you to <i>compare their infrastructure needs</i>, so here is the side-by-side. <span class="tag">Added context</span></p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Training</th><th>Inference</th></tr></thead>
+    <tbody>
+      <tr><td><b>Goal</b></td><td>Learn a new capability from existing, labelled data</td><td>Apply that capability to new, unseen data</td></tr>
+      <tr><td><b>Computation</b></td><td>Forward pass, compare with label, backward pass to adjust every weight; repeated for many epochs</td><td>Forward pass only, once per request</td></tr>
+      <tr><td><b>Compute demand</b></td><td>The heaviest phase: big GPU clusters, days to weeks</td><td>Small per request, but multiplied by every user, around the clock</td></tr>
+      <tr><td><b>Typical precision</b></td><td>Mixed precision: BF16/FP16 or FP8, with FP32 master weights</td><td>Lower still after quantisation: FP8, INT8 or FP4</td></tr>
+      <tr><td><b>What matters most</b></td><td>Time to train, scaling across many GPUs</td><td>Latency, throughput, cost per query</td></tr>
+      <tr><td><b>NVIDIA software</b></td><td>RAPIDS (data), PyTorch, NeMo, TAO</td><td>TensorRT, Dynamo-Triton, Dynamo, NIM</td></tr>
+      <tr><td><b>Where it runs</b></td><td>Data center or cloud</td><td>Anywhere: cloud, data center, workstation, edge</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ BEYOND: PRECISION ============ -->
+<section id="precision" data-nav="Precision and memory">
+  <h2>Fewer bits per number means faster training and less memory</h2>
+  <p>The course says training usually uses <b>mixed precision</b> such as FP8 or FP16. Each weight is stored as a number; fewer bits per number means less memory and faster maths, as long as accuracy holds. <span class="tag">Added context</span></p>
+  <div class="hb" id="bits"></div>
+  <p class="small">Bits per number. FP32 = 1 sign + 8 exponent + 23 mantissa bits; BF16 keeps FP32's 8 exponent bits with 7 mantissa bits; FP16 uses 5 exponent and 10 mantissa bits. Source: NVIDIA Transformer Engine documentation.</p>
+  <h3>Calculator: memory just to hold a model's weights</h3>
+  <div class="calc" id="memcalc">
+    <div>
+      <label for="msize">Model size (parameters)</label>
+      <select id="msize"><option value="1">1 billion</option><option value="7">7 billion</option><option value="13">13 billion</option><option value="70" selected>70 billion</option><option value="405">405 billion</option></select>
+      <label style="margin-top:12px">Number format</label>
+      <div class="seg" id="mprec" role="group" aria-label="Number format"><button data-b="4">FP32</button><button data-b="2" class="on">FP16 / BF16</button><button data-b="1">FP8</button></div>
+    </div>
+    <div>
+      <div class="small" style="font-weight:600">Weights alone need</div>
+      <div class="big" id="memOut">140 GB</div>
+      <p class="small" id="memNote" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+  <p>The formula is simply <b>parameters × bytes per parameter</b>. Training needs several times more memory than this, because it also stores gradients, optimiser state and full-precision (FP32) "master" copies of the weights. That is why mixed precision keeps FP32 master weights while doing most of the maths in 16 or 8 bits.</p>
+  <div class="tip"><b>Exam angle:</b> this connects Unit 2 to the AI Infrastructure domain (40%). When a question asks why a big model needs several GPUs, the first answer is <b>memory</b>: the weights must fit in GPU memory before speed even matters.</div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div><b>AI ⊃ ML ⊃ DL ⊃ generative AI.</b> AI is the goal; ML learns from data with statistics; DL learns with deep neural networks; generative AI creates new content.</div></div>
+    <div class="take"><div><b>ML relies on human-defined feature extractors</b> (e.g. a bag-of-words spam filter). <b>DL learns its features automatically</b> using simple, generalised algorithms.</div></div>
+    <div class="take"><div>Deep learning broke through around 2010 thanks to <b>hardware (GPU) advances, large datasets and better training algorithms</b>.</div></div>
+    <div class="take"><div><b>Agentic AI</b> reasons, plans and acts autonomously, often as multi-agent systems; <b>physical AI</b> perceives and acts in the real world through sensors and actuators.</div></div>
+    <div class="take"><div>The AI workflow has four steps: <b>data preparation → model training → optimisation → inference/deployment</b>. Training is the <b>most compute-intensive</b>, usually done in <b>mixed precision</b> (FP8/FP16).</div></div>
+    <div class="take"><div>Tool per step: <b>RAPIDS</b> (and the RAPIDS Accelerator for Apache Spark) for data prep; <b>PyTorch</b> for training; <b>TensorRT</b> to optimise; <b>Triton Inference Server, now Dynamo-Triton</b>, to serve.</div></div>
+    <div class="take"><div>An artificial neuron computes <b>y = F(w₁x₁ + w₂x₂ + w₃x₃)</b>. The <b>weights are the parameters</b>; training strengthens weights behind right answers and weakens those behind wrong ones, over many epochs.</div></div>
+    <div class="take"><div>After training, models are <b>optimised</b> (layer fusion, pruning, quantisation) for faster <b>inference</b> on new, unseen data. A model can only predict classes it has output nodes for.</div></div>
+    <div class="take"><div>Three stakeholders: <b>Enterprise IT</b> (stability, security, manageability), <b>AI practitioners</b> (agile, cloud native, Kubernetes, performance), <b>LOBs</b> (time to value, reliable results).</div></div>
+    <div class="take"><div>Four adoption challenges: <b>model size and complexity, many diverse models per app, performance and scalability, and taking AI to production</b>. <b>NVIDIA AI Enterprise</b> answers them with one certified stack from cloud to edge.</div></div>
+  </div>
+</section>
+
+<section id="exam-angle" data-nav="Exam angle">
+  <h2>Exam angle: where this unit scores you points</h2>
+  <p>The NCA-AIIO exam has 50 questions in 60 minutes. This unit maps to these blueprint topics:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Blueprint topic</th><th>Domain</th><th>What to be able to say</th></tr></thead>
+    <tbody>
+      <tr><td>Differentiate AI, ML and DL</td><td>Essential AI Knowledge</td><td>The nesting, and the feature-engineering difference between ML and DL</td></tr>
+      <tr><td>Explain the factors behind AI's rapid improvement and adoption</td><td>Essential AI Knowledge</td><td>GPU hardware, big data, better algorithms</td></tr>
+      <tr><td>Describe software components in the AI development and deployment life cycle</td><td>Essential AI Knowledge</td><td>RAPIDS → PyTorch/TAO → TensorRT → Triton/Dynamo-Triton, in that order</td></tr>
+      <tr><td>Describe the NVIDIA software stack</td><td>Essential AI Knowledge</td><td>NVIDIA AI Enterprise: use cases and workflows, AI development, workload and infra management; runs cloud to edge</td></tr>
+      <tr><td>Explain key AI use cases and industries</td><td>Essential AI Knowledge</td><td>LLMs, speech AI, recommenders, cybersecurity, medical imaging, video analytics, route optimisation</td></tr>
+      <tr><td>Compare training and inference requirements</td><td>Essential AI Knowledge</td><td>Training is heaviest; inference needs low latency at scale (see the table above)</td></tr>
+      <tr><td>Hardware for training; scaling GPU infrastructure</td><td>AI Infrastructure</td><td>Model size drives memory, which drives GPU count</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Question styles to expect</h3>
+  <div class="cols">
+    <div class="card"><h4>Tool matching</h4><p>"A data engineer wants to speed up existing Spark ETL on GPUs without rewriting code. Which product?" → RAPIDS Accelerator for Apache Spark.</p></div>
+    <div class="card"><h4>Step ordering</h4><p>"Put these in order: optimisation, data preparation, inference, training." Know the four-step sequence cold.</p></div>
+    <div class="card"><h4>Definitions</h4><p>"Which statement describes deep learning?" Look for <i>neural networks</i> and <i>learned features</i>; reject answers about hand-written rules.</p></div>
+    <div class="card"><h4>Stakeholder needs</h4><p>"Which priority belongs to enterprise IT?" → high availability, security, ease of management (not time to business value).</p></div>
+  </div>
+</section>
+
+<section id="exam-traps" data-nav="Exam traps">
+  <h2>Exam traps: tempting answers that are wrong</h2>
+  <div class="traps" id="traps"></div>
+</section>
+
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <div id="quizBox"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+</section>
+
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. TensorRT" autocomplete="off">
+  <dl id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources">
+  <h2>Sources for added context</h2>
+  <p>Everything without an amber label comes from the NVIDIA course video "Introduction to Artificial Intelligence" (Unit 2). These sources back the added material.</p>
+  <ul class="src">
+    <li><a href="https://developer.nvidia.com/dynamo-triton">NVIDIA Dynamo-Triton (formerly Triton Inference Server)</a>, NVIDIA Developer</li>
+    <li><a href="https://developer.nvidia.com/blog/optimize-ai-inference-performance-with-nvidia-full-stack-solutions">Rename notice: Triton became Dynamo-Triton on 18 March 2025</a>, NVIDIA Technical Blog</li>
+    <li><a href="https://forums.developer.nvidia.com/t/nvidia-dynamo-faq/327483">NVIDIA Dynamo FAQ: Dynamo as Triton's successor</a>, NVIDIA Developer Forums</li>
+    <li><a href="https://developer.nvidia.com/tao-toolkit">NVIDIA TAO</a>, NVIDIA Developer</li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html">NVIDIA AI Enterprise end-of-life notices (TensorFlow 2 containers, Morpheus)</a>, NVIDIA Docs</li>
+    <li><a href="https://blogs.nvidia.com/blog/agentic-ai-blueprints/">NVIDIA Blueprints launch</a> and <a href="https://blogs.nvidia.com/blog/what-is-agentic-ai">What Is Agentic AI? (Blueprints rename note)</a>, NVIDIA Blog</li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/latest/user-guide/index.html">NVIDIA AI Enterprise user guide (application and infrastructure layers)</a>, NVIDIA Docs</li>
+    <li><a href="https://docs.nvidia.com/ai-enterprise/planning-resource/ai-software-regulated-environments-white-paper/latest/foundation.html">NVIDIA AI Enterprise: a foundation for secure and compliant AI</a>, NVIDIA Docs</li>
+    <li><a href="https://developer.nvidia.com/tensorrt">NVIDIA TensorRT</a> and <a href="https://github.com/NVIDIA/TensorRT-Model-Optimizer">TensorRT Model Optimizer</a>, NVIDIA</li>
+    <li><a href="https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/features/low_precision_training/introduction/introduction.html">Transformer Engine: low-precision training introduction</a>, NVIDIA Docs</li>
+    <li><a href="https://developer.nvidia.com/cudf">NVIDIA cuDF (zero-code-change pandas acceleration)</a>, NVIDIA Developer</li>
+    <li><a href="https://docs.nvidia.com/nim/speech/latest/">NVIDIA Speech NIM microservices</a>, NVIDIA Docs</li>
+    <li><a href="https://www.nvidia.com/en-gb/glossary/physical-ai/">What Is Physical AI?</a>, NVIDIA Glossary</li>
+    <li><a href="https://cacm.acm.org/research/imagenet-classification-with-deep-convolutional-neural-networks">Krizhevsky, Sutskever and Hinton, ImageNet Classification with Deep Convolutional Neural Networks</a>, Communications of the ACM</li>
+    <li><a href="https://blogs.nvidia.com/blog/2016/07/29/whats-difference-artificial-intelligence-machine-learning-deep">What's the Difference Between AI, Machine Learning and Deep Learning?</a>, NVIDIA Blog</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Hero: AI waves ---------- */
+const ERAS=[
+ {s:'AI · 1950s',n:'Artificial intelligence',w:'1950s onward',d:'Computers doing things that need human-level intelligence. Early programs followed rules people wrote by hand.',e:'Tic-tac-toe and checkers programs. Impressive, but limited practical use.'},
+ {s:'ML · 1980s',n:'Machine learning',w:'1980s onward',d:'Statistics builds a model from observed data. People still decide which features matter.',e:'Bag-of-words spam filters, which arrived just as email spam became a problem in the late 1980s.'},
+ {s:'DL · ~2010',n:'Deep learning',w:'Around 2010 onward',d:'Deep neural networks learn their own features from huge datasets. Made possible by hardware (GPU) advances, big data and better training algorithms.',e:'Telling cats from dogs in photos, speech recognition.'},
+ {s:'GenAI · 2020s',n:'Generative AI and LLMs',w:'2020s',d:'Models that create new content mimicking human-made content, often built on the Transformer architecture.',e:'Chatbots, virtual assistants, content generation, translation services.'},
+ {s:'Agentic',n:'Agentic AI',w:'Now',d:'Autonomous AI agents that reason, plan and act to complete complex tasks with minimal human help, often teaming up as multi-agent systems.',e:'A group of agents that researches a problem, drafts a plan and carries it out across several software tools.'},
+ {s:'Physical',n:'Physical AI',w:'Now',d:'Machines that perceive, understand and interact with the real world, combining AI with sensors and actuators.',e:'Robots and autonomous vehicles that gather real-time data, decide and act on their own.'}
+];
+const eraSeg=$('#eraSeg');
+eraSeg.innerHTML=ERAS.map((e,i)=>`<button data-i="${i}">${esc(e.s)}</button>`).join('');
+const setEra=i=>{
+  eraSeg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  document.querySelectorAll('.nest [data-lv]').forEach(el=>{const lv=+el.dataset.lv;
+    const on=i===5?true:(i===4?lv<=4:lv<=i);
+    el.classList.toggle('off',!on);el.classList.toggle('cur',lv===i)});
+  const e=ERAS[i];
+  $('#eraInfo').innerHTML=`<h3>${esc(e.n)}</h3><div class="when">${esc(e.w)}</div><p>${esc(e.d)}</p><div class="ex"><b>Example</b>${esc(e.e)}</div>`;
+};
+eraSeg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;stopPlay();setEra(+b.dataset.i)});
+let playT=null;
+const stopPlay=()=>{if(playT){clearInterval(playT);playT=null;$('#eraPlay').textContent='Play the timeline'}};
+$('#eraPlay').addEventListener('click',()=>{
+  if(playT){stopPlay();return}
+  if(reduce){setEra(0);return}
+  let i=0;setEra(0);$('#eraPlay').textContent='Stop';
+  playT=setInterval(()=>{i++;if(i>5){stopPlay();return}setEra(i)},1400);
+});
+setEra(5);
+
+/* ---------- Spam filter ---------- */
+const SPAM=['free','winner','prize','click','cash','urgent','offer'];
+const MAILS=[
+ {t:'Prize email',s:'URGENT: you are a winner! Click now to claim your free cash prize.',spam:true},
+ {t:'Team note',s:'Hi all, the design review moved to Thursday. Please bring your notes and questions.',spam:false},
+ {t:'Sneaky spam',s:'Congratulations, you have been selected for a reward. Reply today with your bank details to receive it.',spam:true}
+];
+const mailSeg=$('#mailSeg');
+mailSeg.innerHTML=MAILS.map((m,i)=>`<button data-i="${i}">${esc(m.t)}</button>`).join('');
+const showMail=i=>{
+  mailSeg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const m=MAILS[i];const counts={};SPAM.forEach(w=>counts[w]=0);
+  const html=m.s.split(/(\s+)/).map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,'');if(SPAM.includes(w)){counts[w]++;return `<mark>${esc(tok)}</mark>`}return esc(tok)}).join('');
+  $('#mailText').innerHTML=html;
+  $('#bow').innerHTML=SPAM.map(w=>`<span class="${counts[w]?'hit':''}">${esc(w)}: ${counts[w]}</span>`).join('');
+  const total=SPAM.reduce((a,w)=>a+counts[w],0);const flagged=total>=2;
+  const v=$('#verdict');v.className='verdict '+(flagged?'bad':'ok');
+  v.textContent=flagged?`Filtered as spam (${total} spam words)`:`Delivered to inbox (${total} spam words)`;
+  $('#verdictNote').textContent=flagged?'Rule: two or more listed words means spam. The model only "sees" the features a person chose.':(m.spam?'Missed! It is spam, but none of the human-chosen features fired. A hand-built feature extractor can only catch what its designer imagined.':'Correct: an ordinary email with no listed words.');
+};
+mailSeg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)showMail(+b.dataset.i)});
+showMail(0);
+
+/* ---------- Workflow stepper ---------- */
+const STEPS=[
+ {n:'Data preparation',m:2,d:'Collect, clean and pre-process raw data so it is suitable for training and evaluating models.',l:['Cleansing, feature augmentation, standardisation and de-duplication','Datasets range from small to very large','Quality, diversity and relevance matter as much as size'],t:'RAPIDS and the RAPIDS Accelerator for Apache Spark'},
+ {n:'Model training',m:4,d:'Use an ML or DL model and a mathematical algorithm to learn patterns and relationships in a labelled dataset.',l:['Teaches the model to recognise patterns and make predictions','Data scientists may iterate many times before a model is ready','The most compute-intensive phase; benefits most from more hardware','Usually done in mixed precision such as FP8 or FP16 to save time while keeping accuracy'],t:'PyTorch (TensorFlow and TAO Toolkit also appear on the slide)'},
+ {n:'Optimisation',m:2,d:'Fine-tune and enhance the model so it is more accurate, efficient and suited to its use case.',l:['Iterative: adjust based on evaluation results until it meets the deployment criteria','Adjust hyperparameters such as learning rate and batch size'],t:'TensorRT, the deep learning inference optimiser'},
+ {n:'Inference / deployment',m:1,d:'Deploy the trained, validated model to make predictions, decisions or generate outputs from new, unseen data.',l:['Happens in a real-world or production environment','Often the core of the AI application: its outputs solve the real problem','Also called inference or prediction'],t:'Triton Inference Server, now called NVIDIA Dynamo-Triton'}
+];
+const flow=$('#flow');
+const setStep=i=>{
+  flow.querySelectorAll('.box').forEach((b,j)=>{b.classList.toggle('hot',j===i);b.setAttribute('aria-pressed',j===i)});
+  const s=STEPS[i];
+  $('#flowDetail').innerHTML=`<h4>Step ${i+1} · ${esc(s.n)}</h4><p style="font-size:15.5px">${esc(s.d)}</p><ul>${s.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="small" style="font-weight:600">Hardware appetite (conceptual)</div><div class="meter" aria-label="${s.m} of 4">${[1,2,3,4].map(k=>`<i class="${k<=s.m?'on':''}"></i>`).join('')}</div><div class="tool"><b>NVIDIA tool in the case study:</b> ${esc(s.t)}</div>`;
+};
+flow.addEventListener('click',ev=>{const b=ev.target.closest('.box');if(b)setStep(+b.dataset.s)});
+setStep(1);
+
+/* ---------- Neuron calculator ---------- */
+const FEAT=[['Floppy ears',1],['Barks',1],['Retractable claws',0]];
+const x=FEAT.map(f=>f[1]);
+const featEl=$('#feat');
+featEl.innerHTML=FEAT.map((f,i)=>`<button data-i="${i}" aria-pressed="${!!f[1]}">x${'₁₂₃'[i]} ${esc(f[0])}: <span>${f[1]}</span></button>`).join('');
+const sig=z=>1/(1+Math.exp(-z));
+const fmt=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
+const neuron=()=>{
+  const w=[0,1,2].map(i=>+$('#w'+i).value);
+  w.forEach((v,i)=>$('#w'+i+'o').textContent=fmt(v));
+  const z=w[0]*x[0]+w[1]*x[1]+w[2]*x[2];const y=sig(z);
+  $('#yOut').textContent=Math.round(y*100)+'%';
+  $('#yBar').style.width=(y*100)+'%';
+  $('#yForm').innerHTML=`y = F(${fmt(w[0])}×${x[0]} + ${fmt(w[1])}×${x[1]} + ${fmt(w[2])}×${x[2]})<br>= F(${fmt(z)}) = <b>${y.toFixed(2)}</b>`;
+};
+featEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i;x[i]=x[i]?0:1;b.setAttribute('aria-pressed',!!x[i]);b.querySelector('span').textContent=x[i];neuron()});
+[0,1,2].forEach(i=>$('#w'+i).addEventListener('input',neuron));
+neuron();
+
+/* ---------- Training simulator ---------- */
+const net=$('#net');net.innerHTML='<svg></svg>';const svg=net.firstChild;
+let classes=2,epoch=0,test='dog',edges={};
+const CLS=['Dog','Cat','Raccoon'];
+const accOf=()=>{const base=1/classes;return base+(0.96-base)*(1-Math.exp(-epoch/6))};
+const confs=()=>{
+  const a=accOf();const names=CLS.slice(0,classes);
+  if(test==='raccoon'&&classes===2)return [['Dog',0.51],['Cat',0.49]];
+  const tgt=test==='dog'?'Dog':test==='cat'?'Cat':'Raccoon';
+  const rest=(1-a)/(classes-1);
+  return names.map(n=>[n,n===tgt?a:rest]).sort((p,q)=>q[1]-p[1]);
+};
+const layers=()=>[5,4,4,classes];
+const shuffleEdges=()=>{edges={};if(epoch===0)return;const L=layers();
+  for(let l=0;l<L.length-1;l++)for(let a=0;a<L[l];a++)for(let b=0;b<L[l+1];b++){const r=Math.random();edges[`${l}-${a}-${b}`]=r<.22?'s':r<.34?'w':''}};
+const drawNet=()=>{
+  const W=net.clientWidth,H=net.clientHeight,narrow=W<420;const L=layers();
+  const ml=narrow?16:24,mr=narrow?92:118,mt=30,mb=14;
+  const xs=L.map((_,i)=>ml+(W-ml-mr)*i/(L.length-1));
+  const pos=L.map((n,i)=>Array.from({length:n},(_,k)=>[xs[i],mt+(H-mt-mb)*(k+.5)/n]));
+  const r=narrow?7:9;const cv=Object.fromEntries(confs());
+  let s='';
+  for(let l=0;l<L.length-1;l++)for(let a=0;a<L[l];a++)for(let b=0;b<L[l+1];b++){
+    const st=edges[`${l}-${a}-${b}`];const p=pos[l][a],q=pos[l+1][b];
+    const col=st==='s'?'var(--g)':st==='w'?'var(--r)':'var(--line)';
+    s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="${st==='s'?2.6:st==='w'?1.8:1.2}" ${st==='w'?'stroke-dasharray="4 3"':''}/>`;
+  }
+  pos.forEach((ly,i)=>ly.forEach((p,k)=>{
+    let fill='var(--bg)',op=1;
+    if(i===L.length-1){const c=cv[CLS[k]]||0;fill='var(--g)';op=Math.max(.08,c)}
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="var(--bg)" stroke="var(--g)" stroke-width="2"/>`;
+    if(i===L.length-1)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r-2}" fill="${fill}" fill-opacity="${op.toFixed(2)}"/>`;
+    if(i===L.length-1)s+=`<text x="${p[0]+r+6}" y="${p[1]+4}">${CLS[k]} ${Math.round((cv[CLS[k]]||0)*100)}%</text>`;
+  }));
+  const lab=narrow?['In','Hidden','Hidden','Out']:['Input','Hidden','Hidden','Output'];
+  xs.forEach((xx,i)=>s+=`<text x="${xx}" y="14" text-anchor="middle" style="fill:var(--mute)">${lab[i]}</text>`);
+  svg.innerHTML=s;
+};
+const netRO=new ResizeObserver(drawNet);netRO.observe(net);
+const testSeg=$('#testSeg');
+testSeg.innerHTML=['dog','cat','raccoon'].map(t=>`<button data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+const updSim=msg=>{
+  $('#ep').textContent=epoch;
+  $('#acc').textContent=Math.round(accOf()*100)+'%';
+  testSeg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t===test);b.setAttribute('aria-pressed',b.dataset.t===test)});
+  const c=confs();
+  $('#cv').innerHTML=c.map((p,i)=>`<div>${esc(p[0])}</div><div class="bar"><i class="${i?'lo':''}" style="width:${(p[1]*100).toFixed(1)}%"></i></div><div class="v">${Math.round(p[1]*100)}%</div>`).join('');
+  $('#addR').disabled=classes===3;
+  $('#tr1').disabled=$('#tr5').disabled=epoch>=40;
+  let m=msg;
+  if(!m){
+    if(test==='raccoon'&&classes===2)m='The model has never seen a raccoon and has no output node for one, so it gives dog and cat almost equal, low-certainty scores. Add a raccoon output node to fix this.';
+    else if(epoch===0)m=classes===3?'New topology: a third output node, and the dataset now includes thousands of labelled raccoon images. The weights start over, so every class is a one-in-three guess. Train it.':'Untrained: the weights are random, so every answer is a coin toss. Press "Train 1 epoch".';
+    else if(epoch===1)m='After one full pass the network is right a little more than half the time, slightly better than a coin toss. Keep training.';
+    else if(accOf()<.9)m='Each epoch, connections that led to the right label get stronger (green) and those that led to the wrong one get weaker (red). Accuracy climbs.';
+    else m='Well trained: high confidence on the correct class. The model is ready to be optimised and deployed for inference.';
+  }
+  $('#simMsg').textContent=m;
+  drawNet();
+};
+const train=n=>{epoch=Math.min(40,epoch+n);shuffleEdges();updSim()};
+$('#tr1').addEventListener('click',()=>train(1));
+$('#tr5').addEventListener('click',()=>train(5));
+$('#trR').addEventListener('click',()=>{classes=2;epoch=0;test='dog';edges={};updSim()});
+$('#addR').addEventListener('click',()=>{classes=3;epoch=0;edges={};test='raccoon';updSim()});
+testSeg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;test=b.dataset.t;updSim()});
+updSim();
+
+/* ---------- Precision bars and memory calculator ---------- */
+const bars=(id,rows,unit,max)=>{const m=max||Math.max(...rows.map(r=>r[1]));
+  $(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+unit)}</div>`).join('')};
+bars('#bits',[['FP32',32,'b','32 bits · 4 bytes'],['BF16',16,'','16 bits · 2 bytes'],['FP16',16,'','16 bits · 2 bytes'],['FP8',8,'g','8 bits · 1 byte']],' bits');
+const mprec=$('#mprec');let bpp=2;
+const mem=()=>{const p=+$('#msize').value;const gb=p*bpp;
+  $('#memOut').textContent=(gb>=1000?(gb/1000).toFixed(2)+' TB':gb+' GB');
+  const g=Math.ceil(gb/80);
+  $('#memNote').textContent=`${p} billion parameters × ${bpp} byte${bpp>1?'s':''} each. That is at least ${g} GPU${g>1?'s':''} with 80 GB of memory each, before any room for activations, and far more for training.`;
+};
+mprec.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;bpp=+b.dataset.b;mprec.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});mem()});
+$('#msize').addEventListener('input',mem);
+mem();
+
+/* ---------- Exam traps ---------- */
+const TRAPS=[
+ ['"Bigger datasets are always better."','Size helps, but the course stresses that data quality, diversity and relevance matter just as much.'],
+ ['"Inference is the most compute-intensive step."','The course is explicit: training is the most compute-intensive phase and benefits most from extra hardware. (Inference cost adds up at scale, but per job, training is heaviest.)'],
+ ['"A dataset with billions of parameters."','The narration slips here. Parameters (weights) belong to the model. Datasets are measured in samples, images or tokens.'],
+ ['"Deep means the model was trained on a deep (huge) dataset."','Deep refers to the many hidden layers between the input and output layers.'],
+ ['"ML and DL are the same; DL is just a newer name."','ML generally relies on human-defined feature extractors. DL learns its features automatically from data. DL is a subset of ML.'],
+ ['"TensorRT is used to train models."','TensorRT is an inference optimiser and runtime. Training uses frameworks such as PyTorch.'],
+ ['"Triton Inference Server was discontinued."','It was renamed NVIDIA Dynamo-Triton in March 2025. NVIDIA Dynamo is a separate, newer server for distributed LLM inference.'],
+ ['"The RAPIDS Accelerator for Spark moves the whole job to the GPU."','It intercepts and accelerates only the operations RAPIDS supports; everything else keeps running on the CPU.'],
+ ['"Lower precision means lower accuracy, so avoid it in training."','Mixed precision (FP16/BF16/FP8 maths with FP32 master weights) is used precisely because it speeds training while maintaining accuracy.'],
+ ['"A trained cat/dog model will say raccoon when it sees one."','It can only output classes it has nodes for. It gives similar scores to cat and dog. You must add an output node, add raccoon data and retrain.'],
+ ['"Agentic AI and physical AI are the same thing."','Agents reason, plan and act, mainly through software tools. Physical AI perceives and acts in the real world through sensors and actuators.'],
+ ['"Line-of-business leaders care most about Kubernetes and cloud-native tools."','That is the AI practitioners\' list. LOBs want time to business value, reliable results and responsiveness. Enterprise IT wants availability, security and manageability.']
+];
+$('#traps').innerHTML=TRAPS.map(t=>`<div class="trap"><div class="t"><b>Trap</b>${esc(t[0])}</div><div class="f"><b>Reality</b>${esc(t[1])}</div></div>`).join('');
+
+/* ---------- Quiz ---------- */
+const Q=[
+ ['Which statement correctly describes how AI, machine learning and deep learning relate?',['Deep learning is a subset of machine learning, which is a subset of AI','Machine learning is a subset of deep learning, which is a subset of AI','AI is a subset of machine learning, which uses deep learning for statistics','They are three independent fields that share no techniques'],0,'The course draws them as nested circles: AI is the broad field, ML is one approach to it, and DL is a kind of ML that uses deep neural networks. Generative AI sits inside DL.'],
+ ['A late-1980s spam filter counts how often words like "free" and "prize" appear in an email. Why is this machine learning rather than deep learning?',['It runs on a GPU','It uses a human-defined feature extractor (bag of words) to build a statistical model','It generates new emails','It uses many hidden layers to learn features automatically'],1,'Classic ML relies on features a person designs, here a bag-of-words count. Deep learning would learn useful features from the data itself with a multi-layer neural network.'],
+ ['Which three factors does the course credit for the deep learning breakthroughs around 2010?',['Cheaper storage, faster internet and open-source licences','Cloud computing, mobile apps and 5G networks','Advances in hardware, availability of large datasets, and improved training algorithms','Quantum computing, expert systems and rule engines'],2,'Hardware (notably GPUs), big data and better algorithms together let networks learn their own feature extractors. This matches the blueprint topic on factors behind AI\'s rapid improvement.'],
+ ['What is the correct order of the four steps in a typical AI workflow?',['Model training → data preparation → inference → optimisation','Data preparation → optimisation → model training → inference','Inference → data preparation → model training → optimisation','Data preparation → model training → optimisation → inference/deployment'],3,'Data is prepared first, the model is trained on it, the trained model is optimised, and then it is deployed for inference on new data.'],
+ ['A data engineer wants existing Apache Spark data-preparation jobs to run faster on GPUs without rewriting them. Which NVIDIA software fits?',['RAPIDS Accelerator for Apache Spark','TensorRT','Triton Inference Server','TAO'],0,'The Spark plug-in automatically intercepts operations RAPIDS can accelerate and runs them on the GPU, leaving the rest on the CPU. TensorRT and Triton are for the inference end of the workflow.'],
+ ['After training, Sarah wants to make her model run much faster in production by fusing layers and using lower precision. Which tool does she use?',['RAPIDS','NVIDIA TensorRT','PyTorch','Apache Spark'],1,'TensorRT is NVIDIA\'s deep learning inference optimiser. It applies layer and tensor fusion, quantisation and kernel tuning. PyTorch is the training framework.'],
+ ['Which tool standardises model deployment and handles concerns such as load balancing, and what is it called today?',['TensorRT, now called TensorRT-LLM','RAPIDS, now called cuDF','Triton Inference Server, now called NVIDIA Dynamo-Triton','TAO Toolkit, now called NVIDIA NIM'],2,'Triton Inference Server was renamed NVIDIA Dynamo-Triton in March 2025 when it joined the Dynamo platform. It serves models in production and handles IT/DevOps concerns.'],
+ ['A model trained only on cat and dog images is shown a raccoon. What happens, and what is the fix?',['It confidently labels it "raccoon" because it generalises','It crashes; you must reduce the learning rate','It labels it "dog" with 100% confidence; prune the model','It gives similar, uncertain scores to cat and dog; add a third output node, add raccoon images and retrain'],3,'A classifier can only answer with the classes it has output nodes for. Changing the topology and retraining on an expanded dataset is the course\'s fix.'],
+ ['A warehouse robot uses cameras to spot boxes and a gripper to pick them up, deciding on its own. Which type of AI is this?',['Physical AI','Agentic AI only','Traditional machine learning','Generative AI only'],0,'Physical AI combines AI algorithms with sensors (cameras) and actuators (grippers) to perceive and act in the real world. Agentic AI is about autonomous reasoning and acting, mainly through software tools.'],
+ ['Which priorities does the course assign to line-of-business (LOB) leaders?',['High availability, security and ease of management','Time to business value, reliability of results, responsiveness to evolving business','Agile development, cloud native tools and Kubernetes','Lower precision, layer fusion and pruning'],1,'LOB executives want faster, realisable returns. High availability, security and manageability belong to enterprise IT; agile, cloud-native, Kubernetes belong to AI practitioners.']
+];
+let answered=0,right=0;const qb=$('#quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
+const upd=()=>{$('#scoreTxt').textContent=answered<Q.length?`${answered} of ${Q.length} answered · ${right} correct`:`Done: ${right} of ${Q.length} correct`};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const ok=o===Q[i][2];if(ok)right++;
+  box.querySelectorAll('.opt').forEach((x,j)=>{if(j===Q[i][2])x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.why').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${esc(Q[i][3])}`;upd()});
+$('#qReset').addEventListener('click',()=>{answered=0;right=0;document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('.why').innerHTML='';q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'))});upd()});
+upd();
+
+/* ---------- Glossary ---------- */
+const G=[
+ ['Actuator','A part that lets a machine act on the physical world, such as a motor, wheel or gripper.'],
+ ['Agentic AI','AI built from autonomous agents that reason, plan and act to complete complex tasks with little or no human help.'],
+ ['AI agent','A single autonomous AI program that pursues a goal by reasoning, planning and using tools.'],
+ ['AI workflow','The sequence of steps (data prep, training, optimisation, inference) used to build and run an AI model; also called an ML or data science workflow.'],
+ ['AlexNet','A well-known convolutional neural network for image classification that won the 2012 ImageNet contest after being trained on NVIDIA GPUs.'],
+ ['Apache Spark','A popular open-source engine for processing large datasets across many machines.'],
+ ['Artificial intelligence (AI)','The broad field of using computers to do things that require human-level intelligence.'],
+ ['Artificial neuron','A node in a neural network that multiplies its inputs by weights, adds them and passes the sum through a function; also called a perceptron.'],
+ ['Axon','The long branch of a biological neuron that carries the electrical impulse toward the synapse.'],
+ ['Backward pass','The part of training that works out how much each weight contributed to the error and adjusts it.'],
+ ['Bag of words','A simple ML technique that represents text by counting how often chosen words appear; it made early spam filters possible.'],
+ ['Base Command Manager','NVIDIA software for provisioning and monitoring GPU clusters, included in NVIDIA AI Enterprise.'],
+ ['Batch size','How many training examples the model processes before updating its weights; a hyperparameter.'],
+ ['BF16 (bfloat16)','A 16-bit number format with the same range as FP32 but less precision, widely used in training.'],
+ ['Big data','Very large, fast-growing datasets from sources like smartphones, cameras, social media and sensors.'],
+ ['Classification','A task where the model assigns an input to one of a set of categories, such as cat or dog.'],
+ ['Confidence vector','The output scores of a classifier, sorted from most to least confident.'],
+ ['Convolutional neural network (CNN)','A type of deep neural network designed for images, such as AlexNet.'],
+ ['cuDF','The RAPIDS library for GPU-accelerated data frames; it can speed up pandas code with zero changes.'],
+ ['Data preparation','The first workflow step: collecting, cleaning and pre-processing raw data for training.'],
+ ['De-duplication','Removing repeated records from a dataset during data preparation.'],
+ ['Deep learning (DL)','A kind of machine learning that uses deep neural networks to learn features automatically from large amounts of data.'],
+ ['Deep learning framework','Software, such as PyTorch, that feeds data through a neural network and adjusts its weights during training.'],
+ ['Deep neural network (DNN)','A neural network with many hidden layers between its input and output layers.'],
+ ['Dendrites','The branches of a biological neuron that receive signals from other neurons.'],
+ ['Detection','A task where the model finds and locates objects in an image or video.'],
+ ['Digital fingerprinting','A cybersecurity technique that models each user\'s and machine\'s normal behaviour and flags changes.'],
+ ['Dynamo (NVIDIA Dynamo)','NVIDIA\'s newer open-source server for distributed, multi-node LLM and reasoning inference; the successor to Triton.'],
+ ['Dynamo-Triton','The current name (since March 2025) of NVIDIA Triton Inference Server.'],
+ ['Enterprise IT','The team, including IT admins and MLOps, that manages a company\'s infrastructure, data and application lifecycle.'],
+ ['Epoch','One complete pass of the whole training dataset through the network.'],
+ ['Feature augmentation','Adding or deriving extra useful features from existing data during preparation.'],
+ ['Feature extractor','A method that turns raw data into measurable characteristics a model can use; hand-built in classic ML, learned in DL.'],
+ ['FP8, FP16, FP32','Floating-point number formats using 8, 16 or 32 bits; fewer bits are faster and use less memory.'],
+ ['Generative AI','AI that learns patterns from training data and creates new content that mimics human-generated content.'],
+ ['Hidden layer','Any layer of nodes between a network\'s input layer and output layer.'],
+ ['Hyperparameter','A setting chosen before or during training, such as learning rate or batch size, rather than learned from data.'],
+ ['Inference','Using a trained model to make predictions, decisions or generate output from new, unseen data.'],
+ ['Input layer','The first layer of a neural network, which receives the raw data.'],
+ ['Label','The correct answer attached to a training example, such as "cat".'],
+ ['Large language model (LLM)','A very large generative model trained on text that can understand and produce language.'],
+ ['Layer fusion','An optimisation that merges consecutive layers into one step to reduce memory and communication overhead.'],
+ ['Learning rate','How big a step the training process takes when adjusting weights; a hyperparameter.'],
+ ['Line of business (LOB)','Executives and business leaders who fund AI and want faster, reliable business results.'],
+ ['Machine learning (ML)','An approach to AI that uses statistics to build a model from observed data, usually with human-defined features.'],
+ ['Mixed precision','Training with lower-precision formats such as FP16 or FP8 for most maths, keeping accuracy while speeding up training.'],
+ ['MLOps','Practices and tools for deploying, monitoring and maintaining ML models in production.'],
+ ['Morpheus','NVIDIA\'s GPU-accelerated cybersecurity AI framework; no longer supported in NVIDIA AI Enterprise since January 2026.'],
+ ['Multi-agent system','Several AI agents that collaborate to solve problems spanning more than one domain.'],
+ ['NeMo','NVIDIA software for building, customising and guarding generative AI models and agents.'],
+ ['NIM (NVIDIA NIM)','Containerised microservices that deploy optimised AI models for inference with standard APIs.'],
+ ['NVIDIA AI Enterprise','NVIDIA\'s supported, cloud-native software suite covering the AI pipeline from data prep to deployment and infrastructure management.'],
+ ['NVIDIA Blueprints','Reference workflows with sample code and deployment charts for common AI use cases; they replaced "AI workflows".'],
+ ['Optimisation','The workflow step that fine-tunes a model for accuracy and efficiency; also, post-training work to make inference faster.'],
+ ['Output layer','The last layer of a neural network; in a classifier, one node per class.'],
+ ['Parameters','The learned numbers inside a model, chiefly its weights.'],
+ ['Perceptron','Another name for an artificial neuron.'],
+ ['Physical AI','AI that lets machines such as robots perceive, understand and act in the real world using sensors and actuators.'],
+ ['Pruning','Removing nodes or connections that contribute little, to make a model smaller and faster.'],
+ ['PyTorch','A widely used open-source, GPU-accelerated deep learning framework.'],
+ ['Quantisation','Converting a model\'s numbers to a lower-precision format (such as INT8 or FP8) to speed up inference.'],
+ ['RAPIDS','NVIDIA\'s open-source suite of GPU-accelerated Python libraries for data science and data preparation.'],
+ ['RAPIDS Accelerator for Apache Spark','A Spark plug-in that automatically runs supported operations on GPUs and leaves the rest on CPUs.'],
+ ['Riva','NVIDIA\'s speech and translation AI SDK; now delivered as NVIDIA Speech NIM microservices.'],
+ ['Run:ai (NVIDIA Run:ai)','NVIDIA software for scheduling and sharing GPU resources across AI workloads.'],
+ ['Segmentation','A task where the model labels each pixel of an image by what it belongs to.'],
+ ['Sensor','A device that gathers real-world data, such as a camera, microphone or lidar.'],
+ ['Standardisation','Rescaling or formatting data consistently during preparation so features are comparable.'],
+ ['Synapse','The junction that passes a signal from one biological neuron to the next.'],
+ ['TAO (NVIDIA TAO)','NVIDIA tools for fine-tuning pretrained vision and vision-language models; formerly TAO Toolkit.'],
+ ['TensorFlow','An open-source deep learning framework; NVIDIA ended support for its optimised TensorFlow containers in 2025.'],
+ ['TensorRT','NVIDIA\'s deep learning inference optimiser and runtime, using fusion, quantisation and kernel tuning.'],
+ ['Training','Teaching a model to recognise patterns by repeatedly adjusting its weights on labelled data.'],
+ ['Transformer','The neural network architecture behind most generative AI and LLMs, good at understanding context.'],
+ ['Triton Inference Server','Open-source NVIDIA software that standardises model deployment and serving; renamed Dynamo-Triton in 2025.'],
+ ['Weights','The adjustable numbers on a network\'s connections that determine how strongly each input counts; the model\'s parameters.']
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+const renderG=f=>{const q=f.trim().toLowerCase();const rows=G.filter(g=>!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q));
+  gl.innerHTML=rows.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');$('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',e=>renderG(e.target.value));
+renderG('');
+
+/* ---------- Navigation ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={evolution:'The course',naming:'Beyond the video',takeaways:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+}
+</script>
+</body>
+</html>
