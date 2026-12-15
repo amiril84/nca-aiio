@@ -650,6 +650,32 @@ details.deep>summary{color:var(--gt)}
   .pr>span{grid-column:2}
   .pbar .row2>span{display:none}
 }
+
+/* L16 decision flowcharts (4.1, 4.2) */
+.flowline a{background:var(--panel);border-radius:8px;padding:6px 10px;font-weight:600;text-decoration:none;color:var(--ink);min-height:32px;display:inline-flex;align-items:center}
+.flowline a:hover{background:var(--gsoft);color:var(--gt)}
+.dflow{margin:14px 0 8px;display:flex;flex-direction:column;gap:0}
+.dflow .dn{display:grid;grid-template-columns:minmax(0,1.15fr) 58px minmax(0,1fr);align-items:center;gap:0}
+.dflow .dq2{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.4}
+.dflow .yes{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gt);white-space:nowrap}
+.dflow .to{border:2px solid var(--g);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.4;background:var(--bg)}
+.dflow .to>b:first-child{display:block;font-size:15px;margin-bottom:2px;color:var(--ink)}
+.dflow .to.hv{border-color:var(--b)}
+.dflow .to.xn{border-style:dashed;border-color:var(--mute)}
+.dflow .dno{font-size:13px;font-weight:700;color:var(--mute);padding:4px 0 4px 18px;margin-left:22px;border-left:2px solid var(--line)}
+.lanes td{font-size:14px;vertical-align:top}
+.lanes td:first-child{min-width:170px}
+.lw2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.shpath{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.shpath span{font-size:13px;border-radius:8px;padding:3px 8px;background:var(--panel)}
+.shpath span.y{border:1.5px solid var(--g)}
+.shpath b.pick{font-size:13px;border-radius:8px;padding:3px 9px;background:var(--g);color:#111}
+.shrej{margin:8px 0 0;padding-left:20px}
+.shrej li{margin:3px 0}
+@media (max-width:640px){
+ .dflow .dn{grid-template-columns:1fr}
+ .dflow .yes{justify-content:flex-start;padding:4px 0 4px 18px;margin-left:22px;border-left:2px solid var(--g)}
+}
 </style>
 </head>
 <body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l16-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L15-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L15.1</a></nav>
@@ -680,7 +706,7 @@ details.deep>summary{color:var(--gt)}
   <div class="meta">
     <span class="chip">Module: Unit 16 · Master case study</span>
     <span class="chip">Source: case brief + NVIDIA documentation (no course video)</span>
-    <span class="chip">Reading time: about 45 min + quiz</span>
+    <span class="chip">Reading time: about 55 min + quiz</span>
     <span class="chip g">AI Infrastructure · 40%</span>
     <span class="chip g">Essential AI Knowledge · 38%</span>
     <span class="chip g">AI Operations · 22%</span>
@@ -1217,6 +1243,41 @@ details.deep>summary{color:var(--gt)}
     </tbody>
   </table></div>
   <p class="small"><span class="dd">Design decision (illustrative)</span> Sources for the mechanisms: <a class="tag" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html">Added context · time-slicing</a> <a class="tag" href="https://run-ai-docs.nvidia.com/self-hosted/2.23/platform-management/runai-scheduler/resource-optimization/dynamic-fractions">Added context · Run:ai dynamic fractions</a> <a class="tag" href="https://docs.nvidia.com/vgpu/faq/latest/deployment.html">Added context · MIG and vGPU</a> <a class="tag" href="https://developer.nvidia.com/blog/nvidia-vgpu-19-0-enables-graphics-and-ai-virtualization-on-nvidia-blackwell-gpus/">Added context · vPC 3B profile</a></p>
+
+  <h3>Why: four questions decide the method</h3>
+  <p>Sharing a GPU is a trade between <b>utilisation</b> (fewer idle GPUs) and <b>guarantees</b> (a neighbour can't slow you down, read your memory or crash you). Four questions settle it. <b>Who consumes the GPU</b>: a container or a virtual machine? <b>Does the model fill the GPU</b> on its own? <b>Does it need a guarantee</b>: a latency SLA, regulated data, or a critical path? <b>Is the load bursty or idle most of the time?</b> Licensing and how often the layout changes break any ties.</p>
+  <div class="dflow" aria-label="Flowchart for choosing a GPU-sharing method">
+    <div class="dn"><div class="dq2">1. Is the consumer a virtual machine or a desktop?</div><div class="yes">Yes →</div><div class="to hv"><b>NVIDIA vGPU</b>Heavy graphics or AI work that needs its own slice → <b>MIG-backed vGPU</b> (vWS). Light office desktops → <b>time-sliced vGPU</b> (vPC).</div></div>
+    <div class="dno">No, it's a container ↓</div>
+    <div class="dn"><div class="dq2">2. Does one copy of the model fill a GPU (weights + working memory), or span several?</div><div class="yes">Yes →</div><div class="to"><b>Whole GPU(s)</b>Scale by adding replicas. Training jobs take whole 8-GPU nodes.</div></div>
+    <div class="dno">No, it's small ↓</div>
+    <div class="dn"><div class="dq2">3. Does it need a guarantee: a latency SLA, regulated data, or every request passes through it?</div><div class="yes">Yes →</div><div class="to"><b>MIG</b>Hardware-isolated memory and compute per instance.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn"><div class="dq2">4. Is it bursty or idle most of the day (notebooks, non-critical services)?</div><div class="yes">Yes →</div><div class="to"><b>Run:ai dynamic GPU fractions</b>Guaranteed memory request, burstable limit.</div></div>
+    <div class="dno">No, it's a dev or test box ↓</div>
+    <div class="dn"><div class="dq2">Otherwise</div><div class="yes">→</div><div class="to"><b>Kubernetes time-slicing</b>Cheap sharing with no isolation: dev and test only.</div></div>
+  </div>
+  <p class="small"><span class="dd">Design decision (illustrative)</span> A rule of thumb for this case, not an NVIDIA rule.</p>
+
+  <h3>The six options side by side</h3>
+  <div class="scroll"><table class="stack" id="shareCmp">
+    <thead><tr><th>Method</th><th>Consumer</th><th>What is divided</th><th>Isolation</th><th>Density (RTX PRO 6000 Blackwell SE)</th><th>Change at runtime?</th><th>Extra licence</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>Whole GPU</b></td><td>Container, or VM by passthrough</td><td>Nothing</td><td>Complete</td><td>1 workload</td><td>n/a</td><td>None beyond AI Enterprise</td></tr>
+      <tr data-w="fraud ekyc credit chat"><td><b>MIG</b></td><td>Containers (VMs only through vGPU)</td><td>Memory and compute, in hardware</td><td>Memory, faults and performance</td><td>Up to 4 instances</td><td>No: plan the layout; it is not kept across reboots by default</td><td>None</td></tr>
+      <tr data-w="recsys"><td><b>Run:ai dynamic fractions</b></td><td>Containers</td><td>Memory (request + limit), compute shared</td><td>Software only; a burst can be OOM-killed</td><td>Many</td><td>Yes, per workload</td><td>Run:ai (in AI Enterprise)</td></tr>
+      <tr><td><b>Kubernetes time-slicing</b></td><td>Containers</td><td>Turns on the whole GPU</td><td>None: no memory or fault isolation</td><td>Many</td><td>Config change</td><td>None</td></tr>
+      <tr data-w="vdi"><td><b>Time-sliced vGPU</b></td><td>VMs</td><td>Fixed memory per VM; compute used one vGPU at a time</td><td>VM boundary; compute shared</td><td>Up to 32 at a 3 GB profile</td><td>Per VM profile</td><td>vPC or vWS per concurrent user</td></tr>
+      <tr data-w="vdi"><td><b>MIG-backed vGPU</b></td><td>VMs</td><td>A MIG slice, then optionally turns within it</td><td>Hardware slice + VM</td><td>Up to 48 VMs (4 slices × up to 12)</td><td>MIG layout is static</td><td>vWS or vPC per concurrent user</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Time-sliced vGPUs use the SMs and engines one vGPU at a time; on the RTX PRO 6000 Blackwell Server Edition up to 4 MIG slices can each hold 1 to 12 vGPUs. Dynamic GPU fractions make a workload burstable, so it can be OOM-killed if the memory's owner needs it back. <a class="tag" href="https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html">Added context · vGPU modes</a> <a class="tag" href="https://docs.nvidia.com/vgpu/knowledge-base/latest/vgpu-features.html">Added context · MIG-backed vGPU</a> <a class="tag" href="https://run-ai-docs.nvidia.com/self-hosted/2.23/platform-management/runai-scheduler/resource-optimization/dynamic-fractions">Added context · dynamic fractions</a> <span class="rc">↺ <b>Recall</b> <a data-lesson="L07-2#hopper">MIG instance counts on data-center GPUs (L07.2)</a></span></p>
+
+  <h3>Why this choice, and why not the others, workload by workload</h3>
+  <p class="small">Pick a workload. The path shows the answers to the four questions; the panel explains the choice and why each alternative loses.</p>
+  <div class="tabs" id="shTabs" role="tablist" aria-label="Choose a workload"></div>
+  <div class="tabp" id="shPanel" role="tabpanel" aria-live="polite"></div>
+
   <div class="vs">
     <div class="side c"><h4>Kubernetes time-slicing (not chosen)</h4><ul>
       <li>Shares one GPU between pods by taking turns</li>
@@ -1233,9 +1294,26 @@ details.deep>summary{color:var(--gt)}
 </section>
 
 <!-- ================= LIFECYCLE ================= -->
-<section id="lifecycle" data-nav="4.2 Lifecycle matrix">
-  <h2>4.2 Lifecycle matrix: the right tool at each stage, per workload</h2>
-  <p class="why"><b>Why this matters:</b> the exam asks "which NVIDIA tool for this stage?" Generative AI uses NeMo and NIM; tabular and graph models use RAPIDS and Dynamo-Triton; vision uses TAO and TensorRT. Mixing them up is a wrong-layer trap.</p>
+<section id="lifecycle" data-nav="4.2 Lifecycle tools">
+  <h2>4.2 Lifecycle: the right tool at each stage, per workload</h2>
+  <p class="why"><b>Why this matters:</b> this is the exam's bread and butter. "Which NVIDIA tool for this stage?" comes up in many forms, and every wrong option is a real NVIDIA product from the wrong lane or the wrong stage.</p>
+  <div class="flowline" aria-label="Jump to a stage"><a href="#lc-prep">1 · Data prep</a><em>→</em><a href="#lc-train">2 · Train / fine-tune</a><em>→</em><a href="#lc-eval">3 · Guardrails and evaluation</a><em>→</em><a href="#lc-opt">4 · Optimise</a><em>→</em><a href="#lc-serve">5 · Serve</a></div>
+
+  <h3>The rule of thumb: the data type picks the lane, the lane picks the tools</h3>
+  <p>Before naming any tool, ask what the data <i>is</i>. Text and documents go down the generative AI lane (NeMo, NIM). Rows, columns and graphs go down the data-science lane (RAPIDS, XGBoost, Dynamo-Triton). Recommender data has its own lane (Merlin). Images go down the vision lane (TAO, TensorRT). Most wrong exam answers are a correct tool from a different lane.</p>
+  <div class="scroll"><table class="stack lanes" id="laneMap">
+    <thead><tr><th>Lane (data type)</th><th>1 · Data prep</th><th>2 · Train / fine-tune</th><th>3 · Guardrails and evaluation</th><th>4 · Optimise</th><th>5 · Serve</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>Generative AI: text and documents</b><span class="lw2"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span></span></td><td>NeMo Curator (training text) · NeMo Retriever extraction (RAG documents)</td><td>NeMo Customizer (LoRA, SFT) · NeMo Framework (pretraining)</td><td>NeMo Guardrails (live) · NeMo Evaluator (before release)</td><td>Model Optimizer → TensorRT-LLM (mostly built into NIM)</td><td>NIM · Dynamo for multi-node scale</td></tr>
+      <tr data-w="fraud credit"><td><b>Data science: tables and graphs</b><span class="lw2"><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span></span></td><td>RAPIDS cuDF · cuGraph</td><td>XGBoost on GPU · cuML · GNN</td><td>Shapley values (SHAP) · backtests</td><td>Forest Inference Library (trees) · TensorRT (GNN)</td><td>Dynamo-Triton</td></tr>
+      <tr data-w="recsys"><td><b>Recommenders</b><span class="lw2"><span class="wkx" data-k="recsys" data-s="1"></span></span></td><td>Merlin NVTabular</td><td>Merlin HugeCTR · Transformers4Rec</td><td>Offline recall@k · A/B test</td><td>TensorRT · cuVS</td><td>Dynamo-Triton</td></tr>
+      <tr data-w="ekyc"><td><b>Vision: images and video</b><span class="lw2"><span class="wkx" data-k="ekyc" data-s="1"></span></span></td><td>TAO Data Services</td><td>TAO</td><td>Error-rate and bias tests</td><td>TAO prune and quantise → TensorRT</td><td>NIM (e.g. OCR) · Dynamo-Triton</td></tr>
+      <tr data-w="vdi"><td><b>Desktops (no model)</b><span class="lw2"><span class="wkx" data-k="vdi" data-s="1"></span></span></td><td>Golden image</td><td>vGPU profile</td><td>Pilot group</td><td>Profile tuning</td><td>VDI broker + NVIDIA vGPU</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Across every lane, data too sensitive to use as it is goes through <b>NeMo Safe Synthesizer</b> or <b>NeMo Anonymizer</b> first (see <a href="#p1">Phase 1</a>). <span class="dd">Design decision (illustrative)</span></p>
+
+  <h3>Bank Kenari's lifecycle matrix</h3>
   <div class="scroll"><table class="stack mx" id="mxTbl">
     <thead><tr><th>Workload</th><th>Data prep</th><th>Train / fine-tune</th><th>Guardrails and evaluation</th><th>Optimise</th><th>Serve</th></tr></thead>
     <tbody></tbody>
@@ -1246,7 +1324,94 @@ details.deep>summary{color:var(--gt)}
     <div class="tabp" id="lcPanel" role="tabpanel" aria-live="polite"></div>
   </details>
 
-  <h3>Guardrail flow for the customer chatbot</h3>
+  <!-- ---------- STAGE 1 ---------- -->
+  <h3 id="lc-prep">Stage 1 · Data prep: decide by data type and by where the data is going</h3>
+  <div class="tip"><b>Rule:</b> text you will <b>train</b> on → NeMo Curator. Documents you will <b>search</b> at answer time → NeMo Retriever extraction. Rows, columns, graphs → RAPIDS cuDF. Recommender features → Merlin NVTabular. Images → TAO Data Services.</div>
+  <div class="dflow" aria-label="Flowchart for choosing a data-prep tool">
+    <div class="dn" data-w="chat copilot"><div class="dq2">Is it text (or multimodal data) that an LLM will be trained or fine-tuned on?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Curator</b>Download, clean, de-duplicate and filter at scale on GPUs.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="chat copilot"><div class="dq2">Is it documents (PDFs, web pages, slides) that will be <i>searched</i> at answer time, for RAG?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Retriever extraction</b>Parse text, tables and charts, OCR, chunk and embed into the vector DB.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit"><div class="dq2">Is it tables (transactions, loans) or a graph of relationships?</div><div class="yes">Yes →</div><div class="to"><b>RAPIDS cuDF</b> (+ cuGraph for graphs)A pandas-style DataFrame on the GPU.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="recsys"><div class="dq2">Is it recommender data with millions of user and product IDs for a deep-learning recommender?</div><div class="yes">Yes →</div><div class="to"><b>Merlin NVTabular</b>Feature engineering and preprocessing for very large tabular datasets.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="ekyc"><div class="dq2">Is it images or video for a vision model?</div><div class="yes">Yes →</div><div class="to"><b>TAO Data Services</b>Annotation, augmentation, auto-labelling, analytics.</div></div>
+    <div class="dno">And in every lane ↓</div>
+    <div class="dn"><div class="dq2">Is the real data too sensitive to use as it is, or too scarce?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Safe Synthesizer · NeMo Anonymizer</b>Private synthetic data; PII anonymisation.</div></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Choose it when</th><th>Bank Kenari example</th><th>Not for</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>NeMo Curator</b></td><td>Preparing large text or multimodal corpora to train or fine-tune a model: cleaning, de-duplication, quality filtering, multilingual decontamination</td><td>Two years of anonymised chat transcripts and agent answers, de-duplicated and filtered before a LoRA fine-tune of the chatbot</td><td>Building the RAG index; tabular features</td></tr>
+      <tr data-w="chat copilot"><td><b>NeMo Retriever extraction</b></td><td>Turning PDFs, tables, charts and images of pages into chunks and embeddings that the LLM will look up at answer time</td><td>Product terms and conditions, fee schedules and HR policies for the chatbot and copilot</td><td>Training data for the model itself</td></tr>
+      <tr data-w="fraud credit"><td><b>RAPIDS cuDF</b> (+ cuGraph)</td><td>Joins, aggregations and feature engineering on rows and columns too slow for CPU pandas or Spark; graph building with cuGraph</td><td>Fraud: 30 days of card transactions turned into per-customer features and a customer–merchant graph. Credit: payment-history features</td><td>Free text or images</td></tr>
+      <tr data-w="recsys"><td><b>Merlin NVTabular</b></td><td>Recommender pipelines with huge categorical features (IDs) feeding deep-learning recommenders</td><td>App clickstream and product holdings encoded for the recommendation model</td><td>General BI tables (use cuDF)</td></tr>
+      <tr data-w="ekyc"><td><b>TAO Data Services</b></td><td>Labelling and enriching image datasets: annotation, augmentation, auto-labelling boxes and masks, dataset analytics</td><td>KTP photos auto-labelled with field boxes, then augmented for glare, blur and angle</td><td>Text or tables</td></tr>
+      <tr data-w="fraud credit chat"><td><b>NeMo Safe Synthesizer / Anonymizer</b></td><td>The data is private but you need a shareable version, or more examples</td><td>Synthetic loan files for the hosted-endpoint trial in Phase 1</td><td>Replacing real data in production models without validation</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">NeMo Curator uses GPU-optimised pipelines for download, cleaning, de-duplication and multilingual decontamination. NeMo Retriever extracts text, tables, charts and images from documents and embeds them for RAG. NVTabular accelerates feature engineering and preprocessing for terabyte-scale tabular data. TAO Data Services covers annotation, augmentation, auto-labelling and data analytics. <a class="tag" href="https://developer.nvidia.com/blog/simplify-custom-generative-ai-development-with-nvidia-nemo-microservices/">Added context · NeMo Curator</a> <a class="tag" href="https://developer.nvidia.com/nemo-retriever">Added context · NeMo Retriever</a> <a class="tag" href="https://www.nvidia.com/en-eu/solutions/data-processing/">Added context · cuDF and cuVS</a> <a class="tag" href="https://developer.nvidia.com/blog/announcing-nvidia-merlin-application-framework-for-deep-recommender-systems/">Added context · Merlin NVTabular</a> <a class="tag" href="https://docs.nvidia.com/tao/tao-toolkit/latest/text/data_services/index.html">Added context · TAO Data Services</a></p>
+  <div class="tip"><b>Exam cue:</b> "deduplicate and filter text before training an LLM" → <b>NeMo Curator</b>. "pandas is too slow on our transaction data" → <b>RAPIDS cuDF</b>. "feature engineering for a recommender" → <b>NVTabular</b>. "label images faster" → <b>TAO</b>. Curator vs Retriever: <b>train on it</b> vs <b>look it up</b>.</div>
+
+  <!-- ---------- STAGE 2 ---------- -->
+  <h3 id="lc-train">Stage 2 · Train / fine-tune: first ask whether you need to train at all</h3>
+  <div class="tip"><b>Rule:</b> for LLMs, try RAG and prompting first; fine-tune a supported model with <b>NeMo Customizer</b>; reach for the <b>NeMo Framework</b> only to pretrain or deeply adapt a large model. For tables, graphs, recommenders and vision, the lane's own trainer wins.</div>
+  <div class="dflow" aria-label="Flowchart for choosing a training tool">
+    <div class="dn" data-w="copilot"><div class="dq2">Can retrieval (RAG) or a better prompt fix the problem without changing the model?</div><div class="yes">Yes →</div><div class="to"><b>Don't train</b>Improve retrieval and prompts; keep the base NIM.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="chat"><div class="dq2">LLM: adapt tone, format or domain terms of a supported model, through an API?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Customizer</b>LoRA or full supervised fine-tuning as a microservice.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="chat copilot"><div class="dq2">LLM: pretrain, continue pretraining on a new language, or train a very large model with custom parallelism?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Framework</b> (Megatron Core)Full control on the HGX training pool.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit"><div class="dq2">Tables or graphs (fraud, credit)?</div><div class="yes">Yes →</div><div class="to"><b>XGBoost on GPU · cuML · GNN</b>The fraud blueprint's training container combines a GNN with XGBoost.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="recsys"><div class="dq2">Recommender with large embedding tables?</div><div class="yes">Yes →</div><div class="to"><b>Merlin HugeCTR · Transformers4Rec</b></div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="ekyc"><div class="dq2">Vision model?</div><div class="yes">Yes →</div><div class="to"><b>TAO</b>Fine-tune pretrained vision models with little code.</div></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Choose it when</th><th>Bank Kenari example</th><th>Not for</th></tr></thead>
+    <tbody>
+      <tr data-w="copilot"><td><b>No training (RAG)</b></td><td>Knowledge changes often and answers must cite current documents</td><td>Copilot: policies change monthly; re-index, don't retrain</td><td>Changing tone, format or reasoning style</td></tr>
+      <tr data-w="chat"><td><b>NeMo Customizer</b></td><td>Fine-tuning a supported LLM or embedding model with LoRA or full SFT, as a managed microservice on Kubernetes</td><td>Monthly LoRA adapter so the chatbot answers in the bank's tone and in Bahasa Indonesia banking terms</td><td>Pretraining from scratch</td></tr>
+      <tr data-w="chat copilot"><td><b>NeMo Framework</b></td><td>Pretraining or continued pretraining, SFT and PEFT with full control, Megatron Core parallelism for very large models</td><td>Not needed day one. Indonesia's Sahabat-AI models were built with NeMo; that is the kind of job it is for</td><td>A quick adapter on a supported model (use Customizer)</td></tr>
+      <tr data-w="fraud credit"><td><b>XGBoost on GPU · cuML</b></td><td>Tabular models where explainability and fast retraining matter</td><td>Credit scorecard challengers, retrained and backtested weekly</td><td>Language or vision</td></tr>
+      <tr data-w="fraud"><td><b>GNN (fraud blueprint container)</b></td><td>Fraud hidden in relationships between accounts, merchants and devices</td><td>Weekly retrain: GNN embeddings feed the XGBoost fraud model</td><td>Simple single-table problems</td></tr>
+      <tr data-w="recsys"><td><b>Merlin HugeCTR · Transformers4Rec</b></td><td>Deep-learning recommenders, including session-based ones</td><td>Nightly retrain of next-best-product</td><td>Small catalogues (a tree model may do)</td></tr>
+      <tr data-w="ekyc"><td><b>TAO</b></td><td>Adapting pretrained vision models to your images</td><td>Quarterly fine-tune for new KTP printing styles</td><td>LLMs</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">NeMo Customizer applies LoRA, which keeps quality comparable to full fine-tuning while cutting memory and training time. The NeMo Framework covers pretraining, SFT and PEFT, using Megatron Core parallelism for very large models. Indosat built Sahabat-AI with NVIDIA NeMo. <a class="tag" href="https://docs.nvidia.com/nemo-platform/documentation/customizer-reference/customization-concepts">Added context · Customizer LoRA</a> <a class="tag" href="https://docs.nvidia.com/nemo-framework/user-guide/25.11/overview.html">Added context · NeMo Framework</a> <a class="tag" href="https://blogs.nvidia.com/blog/indonesia-tech-leaders-sovereign-ai/">Added context · Sahabat-AI</a> <a class="tag" href="https://developer.nvidia.com/nvidia-merlin/hugectr">Added context · HugeCTR</a></p>
+  <div class="tip"><b>Exam cue:</b> "fine-tune with LoRA through a microservice/API" → <b>NeMo Customizer</b>. "pretrain a foundation model on a large cluster" → <b>NeMo Framework</b>. "knowledge changes weekly" → <b>RAG, not fine-tuning</b>.</div>
+
+  <!-- ---------- STAGE 3 ---------- -->
+  <h3 id="lc-eval">Stage 3 · Guardrails and evaluation: one runs on every request, the other before every release</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Guardrails (online)</h4><ul><li>Run in production, on <b>every request</b></li><li>Block or steer: jailbreaks, off-topic, PII leaks, ungrounded answers</li><li>Tool: <b>NeMo Guardrails</b></li><li>Cost: adds latency to every answer, so its small models get MIG slices</li></ul></div>
+    <div class="side c"><h4>Evaluation (offline)</h4><ul><li>Runs <b>before a release</b> and on a schedule</li><li>Scores a model version against a test set: accuracy, LLM-as-a-judge, retrieval quality</li><li>Tool: <b>NeMo Evaluator</b> for LLMs; backtests and SHAP for tabular models</li><li>Decides promote or roll back</li></ul></div>
+  </div>
+  <div class="dflow" aria-label="Flowchart for choosing a guardrail or evaluation tool">
+    <div class="dn" data-w="chat copilot"><div class="dq2">Must something check <i>each live</i> LLM conversation?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Guardrails</b>Input, retrieval and output rails.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="chat copilot"><div class="dq2">Must you score a new LLM or RAG version against a test set before promoting it?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Evaluator</b>Benchmarks, custom sets, LLM-as-a-judge.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit"><div class="dq2">Tabular or graph model: must each decision be explained?</div><div class="yes">Yes →</div><div class="to"><b>Shapley values (SHAP)</b>Built into NVIDIA’s fraud detection blueprint; GPU-accelerated in RAPIDS cuML.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit recsys"><div class="dq2">Compare a challenger with the champion on history, or on live traffic?</div><div class="yes">Yes →</div><div class="to xn"><b>Backtests, shadow mode, A/B tests</b>Model-registry and experiment tools <span class="nn">Non-NVIDIA</span>, sped up by RAPIDS.</div></div>
+    <div class="dno">And always ↓</div>
+    <div class="dn" data-w="credit ekyc"><div class="dq2">Fairness, bias and model-risk sign-off?</div><div class="yes">→</div><div class="to xn"><b>Bank's model-risk process</b> <span class="nn">Non-NVIDIA</span></div></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Choose it when</th><th>Bank Kenari example</th><th>Not for</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>NeMo Guardrails</b></td><td>An LLM app must stay on topic, resist jailbreaks and not leak PII, in real time</td><td>Chatbot answers banking questions only; copilot never reveals salary data</td><td>Measuring a model's accuracy</td></tr>
+      <tr data-w="chat copilot"><td><b>NeMo Evaluator</b></td><td>Comparing model or RAG versions on benchmarks or your own test set, including LLM-as-a-judge</td><td>500 real anonymised questions scored before each monthly release</td><td>Blocking a live request</td></tr>
+      <tr data-w="fraud credit"><td><b>Shapley values (SHAP)</b></td><td>Regulators or analysts need the reasons behind each score</td><td>Adverse-action reasons for declined loans; reasons on each fraud alert</td><td>LLM answers</td></tr>
+      <tr data-w="ekyc"><td><b>Error-rate and bias tests</b></td><td>Biometric and vision models</td><td>False-match rate checked by age group, lighting and phone model</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>How the rails sit around the chatbot:</b></p>
   <div class="gr" data-w="chat">
     <div class="usr"><b>Customer question</b>"Kenapa kartu saya diblokir?" ("Why was my card blocked?")</div>
     <div class="rail"><b>Input rail</b>Jailbreak detection, topic control (banking only), PII masking</div>
@@ -1255,16 +1420,65 @@ details.deep>summary{color:var(--gt)}
     <div class="rail"><b>Output rail</b>Grounding check against the passages, PII and compliance check</div>
     <div class="usr"><b>Answer or hand-off</b>With sources; a human agent when the rails say no</div>
   </div>
-  <p class="small">NVIDIA's NeMo Guardrails guide for the customer-service blueprint applies input and output rails for content safety and topic control, and adds jailbreak detection at the input. <a class="tag" href="https://developer.nvidia.com/blog/how-to-safeguard-ai-agents-for-customer-service-with-nvidia-nemo-guardrails/">Added context · NeMo Guardrails</a></p>
+  <p class="small">NVIDIA's NeMo Guardrails guide for the customer-service blueprint applies input and output rails for content safety and topic control, and adds jailbreak detection at the input. NeMo Evaluator covers academic benchmarks, custom datasets and LLM-as-a-judge. <a class="tag" href="https://developer.nvidia.com/blog/how-to-safeguard-ai-agents-for-customer-service-with-nvidia-nemo-guardrails/">Added context · NeMo Guardrails</a> <a class="tag" href="https://developer.nvidia.com/blog/simplify-custom-generative-ai-development-with-nvidia-nemo-microservices/">Added context · NeMo Evaluator</a> <a class="tag" href="https://build.nvidia.com/nvidia/financial-fraud-detection">Added context · fraud blueprint (Shapley values)</a></p>
+  <div class="tip"><b>Exam cue:</b> "keep the chatbot on topic", "prevent jailbreaks", "stop PII in answers" → <b>NeMo Guardrails</b>. "benchmark", "LLM-as-a-judge", "compare model versions" → <b>NeMo Evaluator</b>. Guardrails don't measure; Evaluator doesn't block.</div>
 
-  <h3>Quantisation: accuracy vs speed</h3>
+  <!-- ---------- STAGE 4 ---------- -->
+  <h3 id="lc-opt">Stage 4 · Optimise: match the optimiser to the model type, and check what NIM already did</h3>
+  <div class="tip"><b>Rule:</b> LLM in a NIM → NIM already picks an optimised engine; your job is precision and testing. Make an LLM smaller → <b>Model Optimizer</b> (quantise, prune, distil) → <b>TensorRT-LLM</b>. Other deep-learning models → <b>TensorRT</b>. Tree models → <b>Forest Inference Library</b>. Vision models from TAO → prune and quantise in TAO, then TensorRT.</div>
+  <div class="dflow" aria-label="Flowchart for choosing an optimisation tool">
+    <div class="dn" data-w="chat copilot ekyc"><div class="dq2">Is the model served as a NIM with an optimised profile for your GPU?</div><div class="yes">Yes →</div><div class="to"><b>Mostly done for you</b>NIM picks a pre-compiled TensorRT-LLM engine and prefers lower precision. Choose the profile and test.</div></div>
+    <div class="dno">No, or you want it smaller ↓</div>
+    <div class="dn" data-w="chat copilot"><div class="dq2">An LLM you want smaller or faster (FP8, NVFP4, pruning, distillation)?</div><div class="yes">Yes →</div><div class="to"><b>Model Optimizer → TensorRT-LLM</b>Then serve it through NIM or Dynamo.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud recsys"><div class="dq2">Another deep-learning model (GNN, recommender network, CNN)?</div><div class="yes">Yes →</div><div class="to"><b>TensorRT</b>Layer fusion, kernel tuning, quantisation.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit"><div class="dq2">Tree model (XGBoost, random forest)?</div><div class="yes">Yes →</div><div class="to"><b>Forest Inference Library (FIL)</b>Through cuML or Dynamo-Triton's FIL backend.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="ekyc"><div class="dq2">Vision model trained in TAO?</div><div class="yes">Yes →</div><div class="to"><b>TAO prune and quantise → TensorRT</b></div></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Choose it when</th><th>Bank Kenari example</th><th>Not for</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>NIM optimised profiles</b></td><td>The model already ships as a NIM; NIM detects the GPUs and selects a TensorRT-LLM profile, and builds one locally for fine-tuned weights</td><td>Sahabat-AI and Nemotron NIMs on RTX PRO 6000; FP8 profile selected</td><td>Custom non-LLM models</td></tr>
+      <tr data-w="chat copilot"><td><b>Model Optimizer</b></td><td>Quantising (FP8, NVFP4, INT8, INT4), pruning or distilling an LLM</td><td>NVFP4 candidate of the chatbot model, kept only if Evaluator shows no drop</td><td>Tree models</td></tr>
+      <tr data-w="chat copilot"><td><b>TensorRT-LLM</b></td><td>Building a fast LLM inference engine</td><td>Engine behind the chatbot NIM</td><td>Non-LLM models</td></tr>
+      <tr data-w="fraud recsys ekyc"><td><b>TensorRT</b></td><td>Speeding up any other neural network for inference</td><td>Fraud GNN embedding model; recommender ranking network</td><td>Gradient-boosted trees</td></tr>
+      <tr data-w="fraud credit"><td><b>Forest Inference Library</b></td><td>Fast GPU inference for XGBoost, LightGBM, random forests</td><td>Fraud and credit tree models, scored in milliseconds</td><td>Neural networks</td></tr>
+    </tbody>
+  </table></div>
+  <h4 style="margin:18px 0 6px">Quantisation: accuracy vs speed</h4>
   <div class="qz" data-w="chat copilot">
     <div><b class="h">FP16 / BF16</b><small>Weights for a ~30B model</small><div class="bar"><i style="width:100%"></i></div><small>≈ 60 GB · baseline accuracy · slowest</small></div>
     <div class="pick"><b class="h">FP8 · chosen</b><small>Weights for a ~30B model</small><div class="bar"><i class="g" style="width:50%"></i></div><small>≈ 30 GB · near-baseline accuracy · faster</small></div>
     <div><b class="h">NVFP4 · candidate</b><small>Weights for a ~30B model</small><div class="bar"><i style="width:29%"></i></div><small>≈ 17 GB · about 1% or less below FP8 on some models · fastest on Blackwell</small></div>
   </div>
-  <p class="small">NVIDIA reports NVFP4 cuts model memory about 3.5× versus FP16 and 1.8× versus FP8, with under 1% accuracy loss on key language tasks <i>for some models</i>. Its Model Optimizer supports post-training quantisation and quantisation-aware training. <a class="tag" href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">Added context · NVFP4</a> <a class="tag" href="https://developer.nvidia.com/blog/optimizing-llms-for-performance-and-accuracy-with-post-training-quantization/">Added context · post-training quantisation</a></p>
-  <div class="tip"><b>Remember:</b> "some models" is not "your model". Bank Kenari ships FP8 and promotes NVFP4 only if NeMo Evaluator shows no drop on its Bahasa Indonesia banking test set. Halving memory per replica roughly halves the chatbot's GPU count in <a href="#sizing">2.1</a>, so it is worth testing.</div>
+  <p class="small">NIM prefers TensorRT-LLM profiles, then vLLM, then SGLang, and prefers lower precision when available; for fine-tuned Hugging Face weights it builds an optimised TensorRT-LLM engine locally. NVFP4 cuts model memory about 3.5× versus FP16 and 1.8× versus FP8, with under 1% accuracy loss on key language tasks <i>for some models</i>. Forest Inference Library is the Dynamo-Triton backend for tree models. <a class="tag" href="https://docs.nvidia.com/nim/large-language-models/1.14.0/profiles.html">Added context · NIM profiles</a> <a class="tag" href="https://docs.nvidia.com/nim/large-language-models/latest/ft-support.html">Added context · NIM fine-tuned models</a> <a class="tag" href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">Added context · NVFP4</a> <a class="tag" href="https://developer.nvidia.com/tensorrt">Added context · TensorRT and Model Optimizer</a> <a class="tag" href="https://developer.nvidia.com/dynamo-triton">Added context · Dynamo-Triton (RAPIDS FIL)</a> <a class="tag" href="https://docs.nvidia.com/tao/tao-toolkit/latest/text/overview.html">Added context · TAO prune and quantise</a></p>
+  <div class="tip"><b>Remember:</b> "some models" is not "your model". Bank Kenari ships FP8 and promotes NVFP4 only if NeMo Evaluator shows no drop on its Bahasa Indonesia banking test set. Halving memory per replica roughly halves the chatbot's GPU count in <a href="#sizing">2.1</a>. <b>Exam cue:</b> "LLM inference engine" → TensorRT-LLM; "quantise to FP8 or FP4" → Model Optimizer; "XGBoost on GPU at inference" → FIL.</div>
+
+  <!-- ---------- STAGE 5 ---------- -->
+  <h3 id="lc-serve">Stage 5 · Serve: is there a NIM for it?</h3>
+  <div class="tip"><b>Rule:</b> a supported model → <b>NIM</b>. Your own model from any framework, or a pipeline of models → <b>Dynamo-Triton</b>. A large LLM spread over many GPUs and nodes at high traffic → <b>Dynamo</b>. Desktops are not "served": they run on vGPU behind a VDI broker.</div>
+  <div class="dflow" aria-label="Flowchart for choosing a serving tool">
+    <div class="dn" data-w="chat copilot ekyc"><div class="dq2">Is the model available as a NIM (LLM, embedding, rerank, OCR…)?</div><div class="yes">Yes →</div><div class="to"><b>NIM</b>Prebuilt, optimised microservice with industry-standard APIs; the NIM Operator deploys it on Kubernetes.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="fraud credit recsys ekyc"><div class="dq2">Your own model (XGBoost, PyTorch GNN, ONNX vendor model) or an ensemble of steps?</div><div class="yes">Yes →</div><div class="to"><b>Dynamo-Triton</b>Many frameworks, dynamic batching, ensembles, FIL for trees.</div></div>
+    <div class="dno">No ↓</div>
+    <div class="dn" data-w="chat"><div class="dq2">A large LLM across many GPUs or nodes, needing disaggregated prefill/decode, KV-aware routing or SLA autoscaling?</div><div class="yes">Yes →</div><div class="to"><b>NVIDIA Dynamo</b>Distributed inference framework (with Dynamo Planner).</div></div>
+    <div class="dno">No, it's a desktop ↓</div>
+    <div class="dn" data-w="vdi"><div class="dq2">A person's Windows or Linux desktop?</div><div class="yes">→</div><div class="to hv"><b>VDI broker + NVIDIA vGPU</b></div></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Choose it when</th><th>Bank Kenari example</th><th>Not for</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot ekyc"><td><b>NIM</b></td><td>A supported model should run fast with little engineering, on-prem or anywhere</td><td>Chatbot and copilot LLMs, embedding and reranking models, Nemotron OCR for eKYC</td><td>A custom XGBoost model</td></tr>
+      <tr data-w="fraud credit recsys ekyc"><td><b>Dynamo-Triton</b></td><td>Serving your own models from TensorRT, PyTorch, ONNX, Python or RAPIDS FIL, with batching and ensembles</td><td>Fraud (GNN + XGBoost ensemble), credit trees, recommender, vendor face and liveness models</td><td>Packaging an LLM you could get as a NIM</td></tr>
+      <tr data-w="chat"><td><b>NVIDIA Dynamo</b></td><td>LLM serving at multi-GPU, multi-node scale with disaggregated serving and smart routing</td><td>Later, if the chatbot moves to a much larger model</td><td>Small models on one GPU</td></tr>
+      <tr data-w="vdi"><td><b>VDI broker + vGPU</b></td><td>Delivering desktops and workstations</td><td>1,500 vPC desktops, 200 vWS workstations</td><td>Model serving</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Dynamo-Triton (formerly Triton Inference Server) deploys models from TensorRT, PyTorch, ONNX, OpenVINO, Python and RAPIDS FIL with dynamic batching, concurrent execution and model ensembles. NVIDIA Dynamo is a modular framework for serving generative AI in distributed environments, with disaggregated serving and request routing. <a class="tag" href="https://developer.nvidia.com/dynamo-triton">Added context · Dynamo-Triton</a> <a class="tag" href="https://developer.nvidia.com/dynamo">Added context · NVIDIA Dynamo</a> <a class="tag" href="https://docs.nvidia.com/nim-operator/3.1.1/release-notes.html">Added context · NIM Operator</a></p>
+  <div class="tip"><b>Exam cue:</b> "deploy a supported model quickly as a microservice" → <b>NIM</b>. "serve models from several frameworks, ensembles, dynamic batching" → <b>Dynamo-Triton</b> (Triton). "disaggregated prefill and decode across nodes" → <b>Dynamo</b>.</div>
 </section>
 
 <!-- ================= ALLOCATION ================= -->
@@ -1513,6 +1727,15 @@ details.deep>summary{color:var(--gt)}
       <tr><td>"largest training cluster", "every GPU acts as one"</td><td>Quantum InfiniBand</td></tr>
       <tr><td>"provision bare-metal nodes", "OS images", "firmware"</td><td>Base Command Manager</td></tr>
       <tr><td>"input and output rails", "keep the chatbot on topic"</td><td>NeMo Guardrails</td></tr>
+      <tr><td>"de-duplicate / filter text before training an LLM"</td><td>NeMo Curator (not NeMo Retriever, which prepares documents for look-up)</td></tr>
+      <tr><td>"pandas is too slow", "GPU DataFrame", "feature engineering on transactions"</td><td>RAPIDS cuDF</td></tr>
+      <tr><td>"recommender features", "huge embedding tables"</td><td>Merlin NVTabular (prep) · HugeCTR (training)</td></tr>
+      <tr><td>"label / augment images", "fine-tune a vision model with little code"</td><td>TAO (Data Services for the data)</td></tr>
+      <tr><td>"LoRA through an API", "fine-tuning microservice"</td><td>NeMo Customizer; pretraining at scale → NeMo Framework</td></tr>
+      <tr><td>"benchmark", "LLM-as-a-judge", "compare model versions"</td><td>NeMo Evaluator</td></tr>
+      <tr><td>"quantise to FP8 / FP4", "prune", "distil"</td><td>Model Optimizer → TensorRT-LLM (LLM) or TensorRT</td></tr>
+      <tr><td>"custom model, many frameworks, ensembles", "XGBoost at inference"</td><td>Dynamo-Triton (FIL backend for trees)</td></tr>
+      <tr><td>"disaggregated prefill and decode", "multi-node LLM serving"</td><td>NVIDIA Dynamo</td></tr>
       <tr><td>"fraud model accuracy dropped, inputs look the same"</td><td>Concept drift → retrain with fresh labels</td></tr>
     </tbody>
   </table></div>
@@ -1559,11 +1782,11 @@ details.deep>summary{color:var(--gt)}
 <!-- ================= QUIZ ================= -->
 <section id="quiz" data-nav="Quiz">
   <h2>Check your understanding</h2>
-  <p>Fourteen exam-style questions, mostly Bank Kenari scenarios, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
+  <p>Seventeen exam-style questions, mostly Bank Kenari scenarios, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
   <div class="btns"><button class="btn ghost" id="qShuf">Shuffle questions and options</button></div>
   <div id="quizBox"></div>
   <div class="panel final" id="final" aria-live="polite"></div>
-  <div class="score"><span id="scoreTxt">0 of 14 answered</span><button class="btn" id="qReset">Retry</button></div>
+  <div class="score"><span id="scoreTxt">0 of 17 answered</span><button class="btn" id="qReset">Retry</button></div>
 </section>
 
 <!-- ================= GLOSSARY ================= -->
@@ -1844,6 +2067,49 @@ const showLc=k=>{$$('#lcTabs button').forEach(b=>{const on=b.dataset.k===k;b.cla
   $('#lcPanel').innerHTML=`<h4>${esc(WK[k].n)}</h4><p style="margin:0 0 8px">${esc(LCD[k])}</p><div class="flowline">${r.slice(1).map((c,i)=>`${i?'<em>→</em>':''}<span>${esc(c[0])}</span>`).join('')}</div>`};
 $('#lcTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showLc(b.dataset.k)});
 showLc('chat');
+// ---- 4.1 why tabs ----
+const SH=[
+ {id:'fraud',w:'fraud',n:'Fraud scoring',pick:'MIG',path:['Container','Small model','Guarantee: 10 ms p99 on every payment'],
+  why:'The GNN and XGBoost models are a few GB, so a whole GPU would sit mostly idle. Every card payment waits for this score, so latency must not depend on a neighbour. MIG gives each replica its own memory and compute, and 12 small isolated replicas can be spread across servers and both sites for resilience.',
+  rej:[['Whole GPU','Wastes most of a 96 GB GPU per replica, and fewer, larger replicas mean less resilience.'],['Time-slicing or Run:ai fractions','A busy neighbour can add latency, and with time-slicing one crash can affect all pods: unacceptable on the payment path.']]},
+ {id:'chatllm',w:'chat',n:'Chatbot LLM',pick:'Whole GPU',path:['Container','Fills a GPU: ~30 GB weights + KV cache'],
+  why:'A ~30B model at FP8 needs about 30 GB for weights plus a large KV cache (the memory that holds each conversation’s context) to serve many users at once. That uses most of a 96 GB GPU, so you scale by adding whole-GPU replicas.',
+  rej:[['MIG','The largest useful slice on this GPU (about 24 GB with 4 instances) cannot hold the weights and cache.'],['Fractions or time-slicing','Sharing a full GPU only adds contention; there is nothing left to share.']]},
+ {id:'chathelp',w:'chat',n:'Chatbot helpers (embed, rerank, guardrails)',pick:'MIG',path:['Container','Small models','Guarantee: on every request'],
+  why:'Embedding, reranking and guardrail models are small, but every chat message passes through all of them. A slow helper slows every answer, so they get fixed, isolated slices.',
+  rej:[['Whole GPU each','Three or four nearly idle GPUs.'],['Fractions','Bursts from other tenants could add latency to every answer.']]},
+ {id:'copilot',w:'copilot',n:'Employee copilot',pick:'Whole GPU (shared LLM) + MIG helpers',path:['Container','LLM fills a GPU'],
+  why:'The copilot reuses the chatbot’s LLM replicas, with its own access-filtered retrieval. Its traffic follows office hours, so the same whole-GPU pool absorbs it.',
+  rej:[['A separate small GPU slice','The model would not fit, and a second copy of the LLM wastes memory.']]},
+ {id:'ekyc',w:'ekyc',n:'eKYC (OCR, face match, liveness)',pick:'MIG',path:['Container','Small models','Guarantee: regulated biometric data, onboarding SLA'],
+  why:'Several small vision models, each with biometric data. Hardware isolation keeps each model’s memory separate and its latency steady during onboarding peaks.',
+  rej:[['Time-slicing','No memory isolation between pods handling biometric data.'],['Whole GPU','Low utilisation for small models.']]},
+ {id:'credit',w:'credit',n:'Credit scoring',pick:'MIG',path:['Container','Small model','Guarantee: regulated decision'],
+  why:'Tree models are tiny but feed regulated lending decisions. A small fixed slice gives predictable performance and a clear audit story.',
+  rej:[['Fractions','Possible, but an OOM-kill during a burst would fail a loan decision.'],['CPU only','Works for scoring; the GPU pays off in retraining and SHAP explanations, which share the slice.']]},
+ {id:'recsys',w:'recsys',n:'Recommendations',pick:'Run:ai dynamic fractions',path:['Container','Small model','No hard guarantee','Bursty (app traffic peaks)'],
+  why:'If a recommendation is late, the app simply shows a default list. Fractions guarantee a memory request and let the service burst into spare memory at peak times, packing more onto each GPU than fixed MIG slices.',
+  rej:[['MIG','Fixed slices would sit idle off-peak.'],['Time-slicing','No guaranteed memory at all.']],note:'Trade-off accepted: a burst above the request can be OOM-killed when the owner reclaims memory; the app falls back to defaults.'},
+ {id:'nb',w:'',n:'Data-science notebooks',pick:'Run:ai dynamic fractions',path:['Container','Small most of the time','No guarantee','Idle most of the day'],
+  why:'Notebooks sit idle while people think and then burst briefly. Fractions let 6 to 10 data scientists share one GPU, and Run:ai can preempt them when production needs capacity.',
+  rej:[['Whole GPU each','Mostly idle, very expensive.'],['MIG','Fixed slices cannot follow bursty use and change only by draining the GPU.']]},
+ {id:'train',w:'',n:'Training and fine-tuning',pick:'Whole 8-GPU node',path:['Container','Spans several GPUs'],
+  why:'Training splits one model across GPUs that exchange data constantly, so it needs whole GPUs joined by NVLink inside a node and RDMA networking between nodes.',
+  rej:[['Any sharing','Slices cannot talk over NVLink as one model, and sharing would slow every step.']]},
+ {id:'vdik',w:'vdi',n:'VDI: knowledge workers',pick:'Time-sliced vGPU (vPC)',path:['VM / desktop','Light graphics'],
+  why:'Office apps and video calls need a little GPU now and then. Time-sliced vPC packs up to 32 Windows desktops per GPU; light, staggered use means users rarely notice the sharing.',
+  rej:[['MIG-backed vGPU','Lower density than time-slicing for this light load.'],['Kubernetes methods','Desktops are VMs, not containers.']]},
+ {id:'vdid',w:'vdi',n:'VDI: developers and analysts',pick:'MIG-backed vGPU (vWS)',path:['VM / desktop','Heavy: CUDA tools, 3D, local models'],
+  why:'Developers run heavy, sustained GPU work. A MIG-backed profile gives each VM dedicated memory and compute so one heavy user cannot slow the others.',
+  rej:[['Time-sliced vPC','A heavy neighbour would stall others, and vPC is meant for office use.'],['Passthrough','A whole GPU per developer is too costly.']]}
+];
+$('#shTabs').innerHTML=SH.map((s,i)=>`<button role="tab" data-k="${s.id}"${s.w?` data-wk="${s.w}"`:''} class="${i?'':'on'}" aria-selected="${i?'false':'true'}">${s.w?`<span class="wico">${ico(s.w)}</span>`:''}${esc(s.n)}</button>`).join('');
+const showSh=k=>{$$('#shTabs button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  const s=SH.find(x=>x.id===k);
+  $('#shPanel').innerHTML=`<h4>${esc(s.n)}</h4><div class="shpath">${s.path.map(p=>`<span class="y">${esc(p)}</span>`).join('<em style="font-style:normal">→</em>')}<em style="font-style:normal">→</em><b class="pick">${esc(s.pick)}</b></div><p style="margin:0 0 6px"><b>Why:</b> ${esc(s.why)}</p><p style="margin:8px 0 0"><b>Why not the others:</b></p><ul class="shrej">${s.rej.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${s.note?`<p class="small" style="margin:8px 0 0">${esc(s.note)}</p>`:''}<p class="small" style="margin:8px 0 0"><span class="dd">Design decision (illustrative)</span></p>`};
+$('#shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSh(b.dataset.k)});
+showSh('fraud');
+
 
 /* ---------- monitoring table ---------- */
 const MON=[
@@ -2001,7 +2267,10 @@ const Q=[
  {q:"Which component provisions OS images and firmware on Bank Kenari's bare-metal AI nodes?",o:["NVIDIA Base Command Manager","NVIDIA Run:ai","NIM Operator","DCGM"],a:0,w:["Right: BCM handles cluster bring-up, OS provisioning and firmware.","Run:ai schedules workloads onto GPUs.","The NIM Operator deploys NIM microservices on Kubernetes.","DCGM monitors and diagnoses GPUs."],s:'stack',t:'Essential AI Knowledge · NVIDIA software stack',k:'Which component'},
  {q:"Where should model checkpoints from the fine-tuning jobs be written?",o:["The tape archive at the DR site","The VDI user-profile NAS","Local NVMe on one inference server","Fast shared storage: an all-flash file system with GPUDirect Storage"],a:3,w:["Archive is for long-term copies; far too slow for live checkpoints.","Profile storage is tuned for small files at login, not large bursty writes.","Local disk on another server is neither shared nor protected.","Right: large, bursty writes that every GPU in the job waits for."],s:'storage',t:'AI Infrastructure · cluster components',k:'Scenario'},
  {q:"Day-one IT load is 172 kW; the data center has 150 kW spare; growth to 261 kW is possible. Which option closes the gap AND keeps data residency?",o:["Move fraud scoring to an offshore cloud","Buy fewer GPUs and drop N+1 for fraud","Upgrade UPS and cooling now, and add in-country colocation for growth","Halve every GPU's power limit"],a:2,w:["Breaks residency.","Cuts the resilience the bank needs for its most critical service.","Right: closes day one locally and puts growth (and DR) in Indonesia.","Saves power by making every workload slower; not a design."],s:'facility',t:'AI Infrastructure · power and cooling',k:'Scenario'},
- {q:"In what order does a request flow through Bank Kenari's guardrailed RAG chatbot?",o:["LLM → retrieval → input rail → output rail","Input rail → retrieval → LLM → output rail","Retrieval → LLM → input rail → output rail","Output rail → LLM → retrieval → input rail"],a:1,w:["The LLM would answer before it has the policy passages.","Right: check the question, fetch passages, generate, then check the answer.","An input rail after the LLM can't stop a jailbreak.","Reversed: rails wrap the pipeline on both ends."],s:'lifecycle',t:'Essential AI Knowledge · AI life-cycle software',k:'Order'}
+ {q:"In what order does a request flow through Bank Kenari's guardrailed RAG chatbot?",o:["LLM → retrieval → input rail → output rail","Input rail → retrieval → LLM → output rail","Retrieval → LLM → input rail → output rail","Output rail → LLM → retrieval → input rail"],a:1,w:["The LLM would answer before it has the policy passages.","Right: check the question, fetch passages, generate, then check the answer.","An input rail after the LLM can't stop a jailbreak.","Reversed: rails wrap the pipeline on both ends."],s:'lifecycle',t:'Essential AI Knowledge · AI life-cycle software',k:'Order'},
+ {q:"Bank Kenari's credit team has a GPU-trained XGBoost scorecard and needs it served with low latency, dynamic batching and Prometheus metrics. There is no NIM for this custom model. Which option fits best?",o:["NVIDIA NIM from the API Catalog","Dynamo-Triton with the Forest Inference Library (FIL) backend","NeMo Guardrails in front of the model","NVIDIA Dynamo with disaggregated prefill and decode"],a:1,w:["NIM packages supported models; a bank's own scorecard is not one of them.","Right: Dynamo-Triton serves custom models from many frameworks, and FIL runs tree models fast on GPUs.","Guardrails control LLM conversations; they don't serve a tabular model.","Prefill and decode are LLM concepts; a tree model has neither."],s:'lc-serve',t:'Essential AI Knowledge · AI life-cycle software',k:'Scenario'},
+ {q:"Before a LoRA fine-tune, the chatbot team must clean and de-duplicate two years of anonymised chat transcripts. Separately, product PDFs must be made searchable for RAG. Which pairing is right?",o:["NeMo Curator for the transcripts; NeMo Retriever extraction for the PDFs","RAPIDS cuDF for both","NeMo Retriever extraction for the transcripts; NeMo Curator for the PDFs","TAO Data Services for the PDFs; Merlin NVTabular for the transcripts"],a:0,w:["Right: Curator prepares text you train on; Retriever extraction prepares documents you look up at answer time.","cuDF is for rows and columns, not free text de-duplication or PDF parsing.","Swapped: train-on data goes to Curator, look-up data goes to Retriever.","TAO is for images and NVTabular for recommender features: wrong lanes."],s:'lc-prep',t:'Essential AI Knowledge · AI life-cycle software',k:'Trap'},
+ {q:"An architect proposes putting the chatbot's ~30B-parameter LLM (FP8) on MIG slices to raise GPU utilisation. Why does the design keep whole GPUs for it?",o:["MIG is not supported on Blackwell GPUs","MIG slices can't run containers","The weights plus KV cache need most of a GPU's memory, so no MIG slice can hold them","Whole GPUs avoid the need for an NVIDIA AI Enterprise licence"],a:2,w:["RTX PRO 6000 Blackwell Server Edition supports MIG.","MIG instances are used by containers through the GPU Operator.","Right: roughly 30 GB of weights plus the KV cache fills most of the GPU; MIG suits small models.","Licensing doesn't change with the sharing method here."],s:'sharing',t:'AI Operations · virtualizing accelerated infrastructure',k:'Scenario'}
 ];
 const N=Q.length;
 let order=Q.map((_,i)=>i),optOrd=Q.map(q=>q.o.map((_,j)=>j)),answered=0,right=0;
@@ -2020,6 +2289,28 @@ render();
 
 /* ---------- glossary ---------- */
 const G=[
+ ["cuDF (RAPIDS)","A GPU DataFrame library with a pandas-style API for joins, aggregations and feature engineering on tables.","NVIDIA product","lc-prep"],
+ ["cuGraph (RAPIDS)","GPU graph analytics, used to build and analyse graphs such as customer–merchant links for fraud.","NVIDIA product","lc-prep"],
+ ["cuVS","NVIDIA's GPU library for vector search, used to find the nearest embeddings in RAG and recommenders.","NVIDIA product","lc-eval"],
+ ["KV cache","Memory that holds the attention keys and values of each conversation so an LLM doesn't recompute them; it grows with users and context length.","Industry concept","sharing"],
+ ["Kubernetes time-slicing","GPU Operator setting that lets several pods take turns on one GPU, with no memory or fault isolation between them.","Industry concept","sharing"],
+ ["LLM-as-a-judge","Using a strong LLM to score another model's answers against criteria, as one of NeMo Evaluator's methods.","Industry concept","lc-eval"],
+ ["Megatron Core","NVIDIA's library of GPU-optimised building blocks and parallelism for training very large transformer models; used by the NeMo Framework.","NVIDIA product","lc-train"],
+ ["Merlin HugeCTR","Merlin's training framework for deep-learning recommenders with very large embedding tables.","NVIDIA product","lc-train"],
+ ["Merlin NVTabular","Merlin's library for feature engineering and preprocessing of very large tabular datasets for recommenders.","NVIDIA product","lc-prep"],
+ ["Model Optimizer","NVIDIA library (also called TensorRT Model Optimizer) that quantises, prunes and distils models before TensorRT or TensorRT-LLM builds the engine.","NVIDIA product","lc-opt"],
+ ["NeMo Curator","NeMo tool that prepares large text and multimodal datasets for training: download, cleaning, de-duplication and filtering on GPUs.","NVIDIA product","lc-prep"],
+ ["NeMo Framework","NVIDIA's framework for pretraining, continued pretraining, supervised fine-tuning and PEFT of large models, built on Megatron Core.","NVIDIA product","lc-train"],
+ ["NeMo Retriever extraction","NeMo Retriever's document pipeline that pulls text, tables, charts and images out of files so they can be chunked and embedded for RAG.","NVIDIA product","lc-prep"],
+ ["NIM Operator","Kubernetes operator that deploys and manages NIM microservices and their model caches.","NVIDIA product","lc-serve"],
+ ["NIM optimised profile","A pre-built engine configuration (backend, precision, GPU count) that a NIM selects automatically for the detected GPUs.","NVIDIA product","lc-opt"],
+ ["NVIDIA Dynamo","Open-source framework for serving generative AI across many GPUs and nodes, with disaggregated prefill and decode and KV-aware routing.","NVIDIA product","lc-serve"],
+ ["RAPIDS","NVIDIA's suite of GPU-accelerated data-science libraries, including cuDF, cuML and cuGraph.","NVIDIA product","lc-prep"],
+ ["TAO Data Services","TAO's tools for annotation, augmentation, auto-labelling and analytics of image datasets.","NVIDIA product","lc-prep"],
+ ["TensorRT","NVIDIA's SDK that compiles a trained neural network into a fast inference engine (layer fusion, kernel tuning, lower precision).","NVIDIA product","lc-opt"],
+ ["TensorRT-LLM","TensorRT's library for building and running fast LLM inference engines; used inside LLM NIMs.","NVIDIA product","lc-opt"],
+ ["Time-sliced vGPU","vGPU mode where each VM gets fixed GPU memory but VMs take turns on the GPU's compute.","NVIDIA product","sharing"],
+ ["Transformers4Rec","Merlin library for session-based and sequential recommendation using transformer models.","NVIDIA product","lc-train"],
  ["Active-active","Two sites both serving live traffic, each able to carry the full load if the other fails.","Industry concept","security"],
  ["API Catalog (build.nvidia.com)","NVIDIA's site of hosted model endpoints and downloadable NIM microservices; the hosted endpoints are a trial for prototyping.","NVIDIA product","p1"],
  ["C-G-N-B notation","NVIDIA's naming for Enterprise RA node designs: CPU sockets, GPUs, network adapters, average east-west Gb/s per GPU (e.g. 2-8-5-200).","NVIDIA product","layout"],
@@ -2087,6 +2378,17 @@ $('#oldTerms').innerHTML=OLD.map(o=>`<a data-lesson="${o[1]}">${esc(o[0])}</a>`)
 
 /* ---------- sources ---------- */
 const S=[
+ ["TAO Data Services (annotation, augmentation, auto-labelling, analytics)","https://docs.nvidia.com/tao/tao-toolkit/latest/text/data_services/index.html"],
+ ["TAO Toolkit overview (pruning, quantisation-aware training, ONNX/TensorRT)","https://docs.nvidia.com/tao/tao-toolkit/latest/text/overview.html"],
+ ["NeMo Framework overview (pretraining, SFT, PEFT, Megatron Core)","https://docs.nvidia.com/nemo-framework/user-guide/25.11/overview.html"],
+ ["NeMo Customizer: customization concepts (LoRA, full SFT)","https://docs.nvidia.com/nemo-platform/documentation/customizer-reference/customization-concepts"],
+ ["NIM for LLMs: model profiles and selection","https://docs.nvidia.com/nim/large-language-models/1.14.0/profiles.html"],
+ ["NIM for LLMs: fine-tuned model support","https://docs.nvidia.com/nim/large-language-models/latest/ft-support.html"],
+ ["Indonesia's tech leaders build sovereign AI (Sahabat-AI built with NeMo)","https://blogs.nvidia.com/blog/indonesia-tech-leaders-sovereign-ai/"],
+ ["NVIDIA Dynamo","https://developer.nvidia.com/dynamo"],
+ ["NVIDIA data processing solutions (cuDF, cuVS)","https://www.nvidia.com/en-eu/solutions/data-processing/"],
+ ["Announcing NVIDIA Merlin (NVTabular, HugeCTR)","https://developer.nvidia.com/blog/announcing-nvidia-merlin-application-framework-for-deep-recommender-systems/"],
+ ["NVIDIA Merlin HugeCTR","https://developer.nvidia.com/nvidia-merlin/hugectr"],
  ["NVIDIA NCA-AIIO certification page (exam objectives)","https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/"],
  ["NVIDIA API Trial Terms of Service","https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf"],
  ["A Simple Guide to Deploying Generative AI with NVIDIA NIM","https://developer.nvidia.com/blog/a-simple-guide-to-deploying-generative-ai-with-nvidia-nim/"],
