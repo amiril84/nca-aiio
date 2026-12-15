@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCA-AIIO · L09.1 · Storage for AI</title>
-<meta name="claude:search" content="An interactive study page for the NVIDIA NCA-AIIO exam on storage for AI: storage families (local, NFS, parallel, object), multi-tier storage with a kitchen analogy, a physical tier map, a storage pyramid and a step-through of data travelling to the GPU, with quizzes, exam traps and a glossary. Similar to a course study guide or cheat sheet.">
+<meta name="claude:search" content="An interactive study page for the NVIDIA NCA-AIIO exam on storage for AI: storage families (local, NFS, parallel, object), multi-tier storage with a kitchen analogy, a physical tier map, a storage pyramid and a step-through of data travelling to the GPU, storage access patterns for data prep, training, checkpointing, inference, RAG and agentic AI, with quizzes, exam traps and a glossary. Similar to a course study guide or cheat sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -337,6 +337,51 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 }
 @media(max-width:600px){.pr{width:calc(58% + var(--w) * .42)}.pyr{grid-template-columns:22px minmax(0,1fr) 22px;gap:6px}}
 .btn:disabled{opacity:.4;cursor:default}
+/* access patterns by workload */
+.apq{position:relative;min-height:260px;aspect-ratio:16/9;border:1.5px solid var(--line);border-radius:14px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;margin:12px 0 6px 26px}
+.apq .qn{position:absolute;font-size:13px;color:var(--mute);font-weight:600;padding:6px 10px;max-width:46%;line-height:1.25}
+.apq .qn.tl{left:0;top:0}.apq .qn.tr{right:0;top:0;text-align:right}.apq .qn.bl{left:0;bottom:0}.apq .qn.br{right:0;bottom:0;text-align:right}
+.apd{position:absolute;transform:translate(-50%,50%);font:600 13.5px Inter,sans-serif;cursor:pointer;background:transparent;border:0;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;white-space:nowrap}
+.apd i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);background:var(--bg);flex:none}
+.apd.lft{flex-direction:row-reverse;transform:translate(calc(-100% + 12px),50%)}
+.apd.rgt{transform:translate(-12px,50%)}
+.apd.on{color:var(--gt)}.apd.on i{background:var(--g);border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 30%,transparent)}
+.apax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:26px}
+.apyl{position:absolute;left:-26px;top:0;bottom:0;width:22px;display:flex;align-items:center;justify-content:center}
+.apyl span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--mute);white-space:nowrap}
+.apseg{margin:6px 0 0}
+.aph{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:16px 0 4px}
+.aph h4{margin:0;font-size:21px}
+.aph .an{font-size:14px;font-weight:600;background:var(--gsoft);color:var(--gt);border-radius:10px;padding:3px 10px}
+.wavebox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px 6px;margin:10px 0}
+.wavebox>b{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.wave{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;height:130px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.wave>div{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.wave .u{align-self:end;background:color-mix(in srgb,var(--ink) 72%,transparent);border-radius:2px 2px 0 0}
+.wave .d{align-self:start;background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px);border:1px solid var(--mute);border-top:0;border-radius:0 0 2px 2px}
+@media (prefers-reduced-motion:no-preference){.wave .u,.wave .d{transition:height .35s ease}}
+.phs{position:relative;height:34px;margin-top:4px}
+.phs .br{position:absolute;top:2px;height:6px;border:1.5px solid var(--mute);border-top:0;border-radius:0 0 4px 4px}
+.phs .lb{position:absolute;top:12px;font-size:13px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
+.phs .lb.s{transform:none}.phs .lb.e{transform:translateX(-100%)}
+.wlg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.wlg i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.apg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:10px 0}
+.dials{display:grid;gap:7px}
+.dial{display:grid;grid-template-columns:minmax(8.5em,11em) auto minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.dial>b{font-weight:600}
+.pips{display:flex;gap:4px}
+.pips i{width:18px;height:12px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--g)}
+.dial small{font-size:13px;color:var(--mute)}
+.trib{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.trib span{border:1.5px dashed var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.trib span.h1{border:1.5px solid var(--g);background:var(--gsoft);color:var(--gt)}
+.trib span.h2{border:1.5px solid var(--g);background:var(--g);color:#0b1400}
+.apdl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;font-size:15px}
+.apdl dt{font-weight:700;color:var(--mute);font-size:14px}.apdl dd{margin:0}
+.apsrc{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media(max-width:640px){.apg{grid-template-columns:minmax(0,1fr)}.apdl{grid-template-columns:minmax(0,1fr)}.apdl dd{margin-bottom:6px}.dial{grid-template-columns:minmax(0,1fr) auto}.dial small{grid-column:1/-1;margin-top:-4px}.apq{aspect-ratio:auto;min-height:300px}}
 </style>
 </head>
 <body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l09-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L08-3.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L08.3</a><a href="L10-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L10.1 &rarr;</a></nav>
@@ -353,7 +398,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="meta">
     <span class="chip">Module: Unit 9 · Storage for AI</span>
     <span class="chip">Video: "Storage for AI", 14 min 52 s</span>
-    <span class="chip">Reading time: about 25 min</span>
+    <span class="chip">Reading time: about 35 min</span>
     <span class="chip g">AI Infrastructure · 40%</span>
     <span class="chip g">Essential AI Knowledge · 38%</span>
     <span class="chip">Names verified on 3 Dec 2026</span>
@@ -752,6 +797,91 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="tip"><b>Exam angle:</b> "GPU utilisation is low in epoch 1 and fine afterwards" → expected first-read cost; later epochs hit the cache. "GPU utilisation is low in every epoch" → the shared storage (or its network) is the bottleneck; add caching, faster storage or GPUDirect Storage, not more GPUs.</div>
 </section>
 
+<!-- ================= BEYOND: ACCESS PATTERNS ================= -->
+<section id="patterns" data-nav="Access patterns by workload">
+  <h2>Different AI jobs use storage in very different ways <span class="tag">Added context</span></h2>
+  <p class="why"><b>Why this matters:</b> "AI storage" is not one workload. Training, inference, RAG and AI agents each read and write data in their own rhythm, so the storage that is perfect for one can be the bottleneck for another.</p>
+  <p><span class="src">From the video</span> for training (read and re-read, caching, checkpoints growing with model size) · <span class="tag" style="margin-left:0">Added context</span> for every other workload, from NVIDIA's websites, checked on 14 Dec 2026.</p>
+
+  <p>An <b>access pattern</b> is simply the habit a workload has when it talks to storage. Four plain questions describe any habit:</p>
+  <div class="cols">
+    <div class="card"><h4>Read or write?</h4><p>Does the job mostly fetch data (reads) or save data (writes)?</p></div>
+    <div class="card"><h4>Big streams or tiny pieces?</h4><p>Does it pull long files from start to end (<b>sequential</b>), or jump around for small pieces (<b>random</b>)?</p></div>
+    <div class="card"><h4>Is someone waiting?</h4><p>Is a person waiting for the answer right now (<b>latency</b> matters), or is it a batch job that just has to finish (<b>throughput</b> matters)?</p></div>
+    <div class="card"><h4>Will it come back?</h4><p>Is the same data used again (a cache pays off), or read once and done?</p></div>
+  </div>
+  <div class="def"><b>Definition: latency vs throughput</b>Latency is how long one request takes to come back, like the wait for one coffee. Throughput is how much gets delivered per second overall, like how many coffees the café serves an hour. A café can serve hundreds of coffees an hour and still make you wait ten minutes for yours.</div>
+
+  <h3>Picture 1 · The workload map</h3>
+  <p class="small">Each dot is a workload. Left to right: from big, sequential streams to tiny, random lookups. Bottom to top: from batch jobs nobody watches to interactive jobs where a person is waiting. Click a dot (or use the buttons below) to open its profile.</p>
+  <figure style="margin-top:8px">
+    <div class="apq" id="apq" aria-label="Workloads placed by access pattern">
+      <div class="apyl" aria-hidden="true"><span>Batch → user waiting</span></div>
+      <span class="qn tl" aria-hidden="true">Fast starters</span>
+      <span class="qn tr" aria-hidden="true">Quick finders</span>
+      <span class="qn bl" aria-hidden="true">Bulk movers</span>
+      <span class="qn br" aria-hidden="true">Re-readers</span>
+    </div>
+    <div class="apax" aria-hidden="true"><span>Big, sequential I/O</span><span>Small, random I/O</span></div>
+    <figcaption>Conceptual placement made for this page, based on the patterns NVIDIA describes for each workload. Positions are approximate.</figcaption>
+  </figure>
+  <div class="seg apseg" id="apSeg" role="group" aria-label="Workload"></div>
+
+  <div class="panel" id="apOut" aria-live="polite">
+    <div class="aph"><h4 id="apName"></h4><span class="an" id="apAn"></span></div>
+    <p id="apSees" style="margin:6px 0 0"></p>
+    <div class="wavebox">
+      <b>Picture 2 · What the storage sees over time</b>
+      <div class="wave" id="apWave" aria-hidden="true"></div>
+      <div class="phs" id="apPhs" aria-hidden="true"></div>
+      <div class="wlg"><span><i style="background:color-mix(in srgb,var(--ink) 72%,transparent)"></i>Reads (bars up)</span><span><i style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px);border:1px solid var(--mute)"></i>Writes (bars down)</span><span>Bar height = how much data moves in that moment</span></div>
+    </div>
+    <div class="apg">
+      <div>
+        <b style="font-size:14px;color:var(--mute)">Picture 3 · The workload's habits</b>
+        <div class="dials" id="apDials" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <b style="font-size:14px;color:var(--mute)">Picture 4 · Which tiers it leans on</b>
+        <div class="trib" id="apTiers"></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>Works hardest</span><span><i style="background:var(--gsoft);border:1.5px solid var(--g)"></i>Used</span><span><i style="border:1.5px dashed var(--line)"></i>Little or none</span></div>
+      </div>
+    </div>
+    <dl class="apdl" id="apDl"></dl>
+    <p class="apsrc" id="apSrc"></p>
+  </div>
+
+  <h3>All six side by side</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Workload</th><th>Mostly</th><th>Pattern</th><th>Request size</th><th>Someone waiting?</th><th>Key metric</th><th>Main home</th></tr></thead>
+    <tbody id="apTable"></tbody>
+  </table></div>
+  <p class="small">Summary of the profiles above. "Main home" uses the tiers from <a href="#tiers-visual">Tiers, explained visually</a>.</p>
+
+  <h3>New words in this section</h3>
+  <div class="def"><b>Definition: KV cache (key-value cache)</b>The model's short-term memory of a conversation. While a language model reads your prompt and writes its reply, it saves intermediate results for every token so it doesn't redo that work for the next word. It grows with every token of context, so long chats and agents create a lot of it.</div>
+  <div class="def"><b>Definition: embedding and vector database</b>An <b>embedding</b> is a list of numbers that captures the meaning of a piece of text or an image, like a fingerprint of its meaning. A <b>vector database</b> stores millions of these fingerprints and quickly finds the ones closest to a question's fingerprint.</div>
+  <div class="def"><b>Definition: RAG (retrieval-augmented generation)</b>A way to answer questions where the system first <b>retrieves</b> relevant passages from your own documents, then gives them to the language model so its answer is grounded in your data.</div>
+  <div class="def"><b>Definition: agentic AI</b>AI that works through a task in many steps on its own: it plans, looks things up, calls tools and remembers what happened in earlier steps and turns.</div>
+  <div class="def"><b>Definition: cold start</b>The delay when a new inference server starts and must load the model's weights from storage into GPU memory before it can answer anyone.</div>
+
+  <div class="extra"><b>Added context: KV cache now has its own storage tiers</b>
+    <p>NVIDIA Dynamo's KV Block Manager can move KV cache out of GPU memory step by step: GPU memory (NVIDIA calls it G1) → host RAM (G2) → local disk (G3) → object storage (G4), so long contexts don't have to be recomputed. NVIDIA also describes a new shared, pod-level flash tier between local SSD and shared storage, nicknamed <b>G3.5</b>: the <b>NVIDIA CMX context memory storage platform</b>, powered by the BlueField-4 storage processor and connected over Spectrum-X Ethernet. <a class="nu" href="#naming">Name update</a> NVIDIA announced it at CES in January 2026 as the "NVIDIA Inference Context Memory Storage Platform"; its product page now says NVIDIA CMX. The date of the rename could not be verified.</p>
+    <p><a href="https://docs.dynamo.nvidia.com/dynamo/dev/reference/components/kvbm-configuration">KVBM configuration</a> · <a href="https://developer.nvidia.com/blog/how-to-reduce-kv-cache-bottlenecks-with-nvidia-dynamo/">Dynamo KV cache blog</a> · <a href="https://www.nvidia.com/en-us/data-center/ai-storage/cmx/">NVIDIA CMX</a> · <a href="https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/">CMX technical blog</a></p>
+  </div>
+
+  <div class="def"><b>Key takeaway: two kinds of storage problem</b><b>Data preparation, training and checkpointing are throughput problems</b>: move a lot of bytes, nobody is waiting on a single request. <b>Inference, RAG and agentic AI are latency problems</b>: a person is waiting, so each small request must come back fast. Size and choose storage for the problem you actually have.</div>
+
+  <h3>Quick check</h3>
+  <div class="qc">
+    <details><summary>A chatbot takes minutes to become ready each time it scales out, then answers quickly. What should you fix?</summary>Model loading (cold start): keep the model in a local or shared model cache and stream weights faster, for example with NVIDIA Run:ai Model Streamer. More GPUs would not help.</details>
+    <details><summary>A RAG assistant answers slowly; the vector lookups are the slow step. Throughput or latency?</summary>Latency (and IOPS) of the storage under the vector database. Small random lookups need fast, low-latency storage, not a bigger pipe.</details>
+    <details><summary>Training pauses for minutes every hour. Which pattern is it?</summary>Checkpointing: a burst of large writes. Size the shared file system for write bandwidth, not only reads.</details>
+    <details><summary>An AI agent with very long conversations runs out of GPU memory. Which data is filling it?</summary>The KV cache. Offload it to host RAM, local SSD or a shared context tier (NVIDIA Dynamo KVBM, NVIDIA CMX) instead of recomputing it.</details>
+  </div>
+  <div class="tip"><b>Exam angle:</b> scenario questions often hide the access pattern in the story. "Read every epoch in random order" → caching and read speed. "Users wait for an answer" → latency. "Model takes long to load" → cold start and model cache. "Long multi-turn context" → KV cache. Pick the storage fix that matches the pattern, and don't answer a storage problem with "add more GPUs".</div>
+</section>
+
 <!-- ================= BEYOND: SIZING ================= -->
 <section id="dgx-sizing" data-nav="How NVIDIA sizes storage">
   <h2>How NVIDIA's reference designs size storage <span class="tag">Added context</span></h2>
@@ -801,6 +931,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>IBM Spectrum Scale (slide)</td><td>IBM Storage Scale</td><td>NVIDIA's current pages say IBM Storage Scale; older NVIDIA papers say Spectrum Scale (GPFS). Date: could not verify</td><td><a href="https://www.nvidia.com/en-us/data-center/dgx-basepod/">BasePOD page</a></td><td>Recognise both</td></tr>
       <tr><td>Weka.io</td><td>WEKA</td><td>NVIDIA lists the company as WEKA (product: WEKAPod). Date: could not verify</td><td><a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">list</a></td><td>Recognise both</td></tr>
       <tr><td>"DataDirect POSIX" (auto-captions)</td><td>DDN</td><td>Caption error: the narrator and slide mean DDN, whose parallel file system is EXAScaler. Not a rename</td><td><a href="https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf">GDS guide</a></td><td>Use "DDN"</td></tr>
+      <tr><td>NVIDIA Inference Context Memory Storage Platform (not in the video; used in <a href="#patterns">Access patterns</a>)</td><td>NVIDIA CMX context memory storage platform</td><td>Announced at CES, January 2026, under the longer name; NVIDIA's product page now says NVIDIA CMX. Exact rename date could not be verified</td><td><a href="https://www.nvidia.com/en-us/data-center/ai-storage/cmx/">CMX page</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-bluefield-4-powers-new-class-of-ai-native-storage-infrastructure-for-the-next-frontier-of-ai">CES release</a></td><td>Very new; unlikely on the exam. Recognise both names</td></tr>
       <tr><td>InfiniBand</td><td>NVIDIA Quantum InfiniBand</td><td>NVIDIA's InfiniBand products carry the Quantum brand (older material says "NVIDIA Mellanox Quantum")</td><td><a href="https://www.nvidia.com/en-us/networking/quantum2/">Quantum-2</a></td><td>"InfiniBand" alone is still the protocol name</td></tr>
     </tbody>
   </table></div>
@@ -813,11 +944,11 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <div class="take"><div>More complex, more accurate models <b>need more data</b>, so AI storage must be <b>fast, flexible, scalable and shared</b>.</div></div>
     <div class="take"><div>Storage performance is described by <b>IOPS, bandwidth and metadata operations</b>.</div></div>
     <div class="take"><div>Pick storage by the data's <b>full lifecycle</b>: how it's written, read, how often, how fast, who needs it, failures, privacy, retirement.</div></div>
-    <div class="take"><div><b>Local storage</b> is fast and simple but <b>not shared</b>; use it as a cache.</div></div>
-    <div class="take"><div><b>NFS</b> is the most common shared file system: a standard, POSIX-accessed, reliable and simple, with snapshots and replication.</div></div>
+        <div class="take"><div><b>NFS</b> is the most common shared file system: a standard, POSIX-accessed, reliable and simple, with snapshots and replication.</div></div>
     <div class="take"><div><b>Parallel/distributed file systems</b> scale out across many storage units (striping chunks), use custom clients and networks like InfiniBand, and can be the fastest by far.</div></div>
     <div class="take"><div><b>Object storage</b> has no folders: objects in buckets, found by keys, accessed by a <b>REST API</b>, protected by replication, scaling to petabytes and beyond.</div></div>
-    <div class="take"><div>The best design is a <b>multi-tier hierarchy</b>: fast tiers near the GPU, data lakes as archive.</div></div>
+    <div class="take"><div>The best design is a <b>multi-tier hierarchy</b>: fast tiers near the GPU (local storage is fast but <b>not shared</b>, so it works as cache), data lakes as archive.</div></div>
+    <div class="take"><div>Workloads have different <b>access patterns</b>: data prep, training and checkpoints are <b>throughput</b> problems; inference (cold start), <b>RAG</b> (vector lookups) and <b>agentic AI</b> (KV cache) are <b>latency</b> problems.</div></div>
     <div class="take"><div>For DL training, <b>read and re-read performance is the key metric</b>; caching in RAM or local disk speeds training and avoids over-provisioning shared storage.</div></div>
     <div class="take"><div><b>Validated (now NVIDIA-Certified) storage partners</b> test their storage with DGX SuperPOD/BasePOD for performance, reliability, scalability, security and lower cost.</div></div>
   </div>
@@ -835,7 +966,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>AI Infrastructure (40%): Identify hardware requirements for specific AI training task use cases.</td><td><a href="#requirements">Requirements</a> · <a href="#access">Data access</a> · <a href="#dgx-sizing">Sizing</a></td><td>Choose-for-a-scenario</td><td>High</td></tr>
       <tr><td>AI Infrastructure (40%): Scale a GPU infrastructure for different use cases.</td><td><a href="#parallel">Parallel FS</a> · <a href="#access">Many jobs</a></td><td>Explain</td><td>Medium</td></tr>
       <tr><td>AI Infrastructure (40%): Determine networking requirements for AI workloads.</td><td><a href="#parallel">InfiniBand</a> · <a href="#dgx-sizing">Storage fabric</a> · <a href="#gds">GDS</a></td><td>Recognise</td><td>Medium</td></tr>
-      <tr><td>Essential AI Knowledge (38%): Compare and contrast training and inference architecture requirements and considerations.</td><td><a href="#access">Read/re-read, checkpoints</a></td><td>Explain</td><td>Medium</td></tr>
+      <tr><td>Essential AI Knowledge (38%): Compare and contrast training and inference architecture requirements and considerations.</td><td><a href="#access">Read/re-read, checkpoints</a> · <a href="#patterns">Access patterns by workload</a></td><td>Explain</td><td>Medium</td></tr>
       <tr><td>Essential AI Knowledge (38%): Explain the purpose and use case of various NVIDIA solutions.</td><td><a href="#partners">DGX SuperPOD/BasePOD, certified storage</a> · <a href="#gds">GDS</a></td><td>Recognise</td><td>Medium</td></tr>
       <tr><td>AI Infrastructure (40%): Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.</td><td><a href="#object">Object storage in cloud repositories</a></td><td>Recognise</td><td>Low</td></tr>
     </tbody>
@@ -847,6 +978,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <li>Given "GPUs are idle / training is slow", can you <b>identify storage as the bottleneck</b> and choose caching or faster shared storage over more GPUs?</li>
     <li>Given a DL training job, can you name <b>read and re-read</b> as the key metric, and writes (checkpoints) as rising with model size?</li>
     <li>Given a DGX SuperPOD buyer, can you explain <b>why validated/certified partner storage</b> is the right choice?</li>
+    <li>Given a workload (training, inference, RAG, agent), can you tell whether its storage need is <b>throughput</b> or <b>latency</b>, and choose the matching fix?</li>
   </ul>
   <p class="small"><b>Nice to know, low exam yield:</b> NFS's 1984 Sun origin; the 1 MB chunk example; exact partner product models; the exact GB/s figures in NVIDIA's sizing tables.</p>
 
@@ -864,6 +996,9 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>Many models trained at the same time</td><td>Storage needs are amplified</td></tr>
       <tr><td>Tested and tuned with DGX SuperPOD / BasePOD</td><td>Validated (NVIDIA-Certified) storage partner</td></tr>
       <tr><td>Skip the CPU bounce buffer, storage straight to GPU memory</td><td>GPUDirect Storage</td></tr>
+      <tr><td>Cold start, model takes long to load, scaling out replicas</td><td>Model cache (local NVMe or shared) and faster weight streaming, not more GPUs</td></tr>
+      <tr><td>Vector database, retrieval, answer in milliseconds</td><td>RAG: low-latency, high-IOPS storage for small random lookups</td></tr>
+      <tr><td>Long context, multi-turn agent, KV cache</td><td>Tiered KV cache offload (NVIDIA Dynamo KVBM, NVIDIA CMX)</td></tr>
     </tbody>
   </table></div>
 
@@ -931,7 +1066,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 <!-- ================= SOURCES ================= -->
 <section id="sources" data-nav="Sources">
   <h2>Sources</h2>
-  <p>Course: NVIDIA, "Storage for AI" (Unit 9), Coursera video and transcript. Every <span class="tag" style="margin:0">Added context</span> item comes from these NVIDIA pages, checked on 3 Dec 2026 (tier product names and DGX B200 figures checked on 8 Dec 2026):</p>
+  <p>Course: NVIDIA, "Storage for AI" (Unit 9), Coursera video and transcript. Every <span class="tag" style="margin:0">Added context</span> item comes from these NVIDIA pages, checked on 3 Dec 2026 (tier product names and DGX B200 figures checked on 8 Dec 2026; the access-patterns section checked on 14 Dec 2026):</p>
   <ul class="src-list">
     <li><a href="https://docs.nvidia.com/certification-programs/certified-storage/latest/nvidia-certified-storage.html">NVIDIA-Certified Storage (program overview)</a> · docs.nvidia.com</li>
     <li><a href="https://docs.nvidia.com/certification-technology/certified-storage/systems-list">List of NVIDIA-Certified Storage Systems</a> · docs.nvidia.com</li>
@@ -955,6 +1090,18 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <li><a href="https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf">GPUDirect Storage Installation and Troubleshooting Guide (DDN EXAScaler, Lustre-based)</a> · docs.nvidia.com</li>
     <li><a href="https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-magnum-io-storage-partnerships/">Accelerating IO in the Modern Data Center: Magnum IO Storage Partnerships</a> · developer.nvidia.com</li>
     <li><a href="https://www.nvidia.com/en-us/networking/quantum2/">NVIDIA Quantum-2 InfiniBand Platform</a> · nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/dsx/ncp/inference-ra/home">NVIDIA Inference Reference Architecture: storage tiers for inference</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/reducing-cold-start-latency-for-llm-inference-with-nvidia-runai-model-streamer/">Reducing Cold Start Latency for LLM Inference with NVIDIA Run:ai Model Streamer</a> · developer.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview">Enterprise RAG Deployment Guide: storage requirements (vector DB block storage, NFS file storage)</a> · docs.nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/cuvs">NVIDIA cuVS</a> · developer.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/ai-data-platform/">NVIDIA AI Data Platform</a> · nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/how-to-reduce-kv-cache-bottlenecks-with-nvidia-dynamo/">How to Reduce KV Cache Bottlenecks with NVIDIA Dynamo</a> · developer.nvidia.com</li>
+    <li><a href="https://docs.dynamo.nvidia.com/dynamo/dev/reference/components/kvbm-configuration">NVIDIA Dynamo KVBM configuration: G1–G4 cache tiers</a> · docs.dynamo.nvidia.com</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/ai-storage/cmx/">NVIDIA CMX Context Memory Storage Platform</a> · nvidia.com</li>
+    <li><a href="https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/">Introducing NVIDIA BlueField-4-Powered CMX Context Memory Storage Platform</a> · developer.nvidia.com</li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-bluefield-4-powers-new-class-of-ai-native-storage-infrastructure-for-the-next-frontier-of-ai">NVIDIA BlueField-4 Powers New Class of AI-Native Storage Infrastructure (CES 2026)</a> · nvidianews.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nemo/curator/reference/infra/memory-management">NeMo Curator: memory management (petabyte-scale datasets)</a> · docs.nvidia.com</li>
+    <li><a href="https://docs.nvidia.com/nemo/curator/latest/curate-video">NeMo Curator: video curation (100+ PB)</a> · docs.nvidia.com</li>
   </ul>
   <p class="small">Not covered on NVIDIA's sites, so taken from the course only: the history of NFS, the POSIX definition and the object-storage examples (Amazon S3, Google Cloud Storage, OpenStack, Azure Blob Storage).</p>
 </section>
@@ -1088,6 +1235,7 @@ const TRAPS=[
   ['Wrong bottleneck, wrong fix','"Training is slow and GPU utilisation is low in every epoch, so add more GPUs."','More GPUs sounds like more speed, and compute is the headline of AI infrastructure.','If GPUs are starved, the bottleneck is data delivery: storage or the storage network. Fix it with local caching (RAM/NVMe), faster shared storage or GPUDirect Storage. More GPUs would wait too.','Low utilisation every epoch → storage/network bottleneck. Low only in epoch 1 → normal first read, cache is working.','GPUs are busy in epochs 2+ but idle in epoch 1. Problem or expected?','Expected: the first read comes from shared storage; later epochs hit the cache.'],
   ['Local storage as the shared store','"Use each server\'s local NVMe as the main dataset store, because local is fastest."','The course itself says local storage is fast, strong and simple.','Local storage is not shared. Every server needing the data would need its own copy. Its proper role is a cache or staging tier in front of shared storage.','Local = fast, private, duplicated. Shared tier = one copy, many readers. Use local as cache.','What is the drawback of local file systems for multi-server training?','They are not shared, so data must be duplicated to every server.'],
   ['Absolute words about partners','"Choosing a validated storage partner guarantees that any of that vendor\'s products will perform optimally with every NVIDIA system."','The course uses strong words such as "guarantees seamless integration".','Validation is about tested combinations. NVIDIA states that certification applies only to the exact product and configuration it tested, not to a whole brand or product family. Distrust "any", "every", "always".','Certified = this product, this configuration, tested with NVIDIA systems. Not "everything from that brand".','Does NVIDIA-Certified Storage transfer to a vendor\'s whole product family?','No. Only the exact product and configuration that was tested.'],
+  ['One storage recipe for every AI job','"A RAG chatbot answers slowly, so buy the highest-throughput parallel file system, the same as for training."','Training is the headline AI storage story, and "faster storage" sounds like a fix for anything.','Training is a throughput problem: big, repeated reads. RAG queries are a latency problem: many tiny random lookups in a vector database while a user waits. Put the vector database on low-latency, high-IOPS storage; throughput mainly helps the ingestion phase.','Big streams, nobody waiting → throughput. Tiny lookups, user waiting → latency and IOPS.','A model server takes minutes to become ready but then answers fast. Storage throughput, latency, or cold start?','Cold start: model weights loading into GPU memory. Fix with a model cache and faster weight streaming.'],
   ['Gigabits vs gigabytes','"A guideline of 12.5 Gb/s per GPU means a 16-GPU cluster needs 200 GB/s of storage."','The numbers multiply correctly, and "Gb" and "GB" look almost the same.','Lower-case b = bits, capital B = bytes; 8 bits = 1 byte. 16 × 12.5 Gb/s = 200 Gb/s ≈ 25 GB/s. Network links are quoted in Gb/s; storage throughput often in GB/s.','Divide Gb/s by 8 to get GB/s.','How many GB/s is 400 Gb/s?','About 50 GB/s.']
 ];
 $('#trapBox').innerHTML=TRAPS.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4>
@@ -1171,6 +1319,23 @@ const G=[
   ['Striping','Splitting a file into chunks spread across several storage devices so they can be read in parallel.','Industry concept','#parallel'],
   ['Validated storage partner','A company that works with NVIDIA to make its storage compatible and tuned with DGX SuperPOD and DGX BasePOD. Now formalised as NVIDIA-Certified Storage.','Industry concept','#partners'],
   ['VAST (VAST Data)','Storage partner on the course\'s validated partner slide.','Hardware','#partners'],
+  ['Access pattern','The habit a workload has with storage: reads or writes, sequential or random, big or small requests, and whether a user is waiting.','Industry concept','#patterns'],
+  ['Agentic AI','AI that works through a task in many steps: planning, looking things up, calling tools and remembering earlier turns.','Industry concept','#patterns'],
+  ['Cold start','The delay while a new inference server loads model weights from storage into GPU memory before it can answer.','Industry concept','#patterns'],
+  ['Embedding','A list of numbers capturing the meaning of text or an image, used to find similar content.','Industry concept','#patterns'],
+  ['KV cache (key-value cache)','A language model\'s saved working memory of the context so far, so it doesn\'t recompute earlier tokens. Grows with context length.','Industry concept','#patterns'],
+  ['Latency','How long one request takes to come back. Critical when a user is waiting, as in inference, RAG and agents.','Industry concept','#patterns'],
+  ['NVIDIA CMX (formerly Inference Context Memory Storage Platform)','A BlueField-4-powered, shared pod-level flash tier for KV cache that extends GPU memory for long-context and agentic inference.','NVIDIA product','#patterns'],
+  ['NVIDIA AI Data Platform','A customisable NVIDIA reference design that partners use to build enterprise storage with accelerated computing for RAG and AI agents.','NVIDIA product','#patterns'],
+  ['NVIDIA cuVS','An open-source NVIDIA library for GPU-accelerated vector search and index builds, used by vector databases for RAG.','NVIDIA product','#patterns'],
+  ['NVIDIA Dynamo','NVIDIA\'s inference-serving framework; its KV Block Manager (KVBM) offloads KV cache from GPU memory to RAM, disk and object storage.','NVIDIA product','#patterns'],
+  ['NVIDIA NeMo Curator','An NVIDIA framework for GPU-accelerated cleaning, filtering and de-duplication of very large training datasets.','NVIDIA product','#patterns'],
+  ['NVIDIA NeMo Retriever','NVIDIA microservices that extract, embed and retrieve enterprise data for RAG pipelines.','NVIDIA product','#patterns'],
+  ['NVIDIA Run:ai Model Streamer','An open-source NVIDIA SDK that reads model weights concurrently from storage and streams them into GPU memory to shorten cold starts.','NVIDIA product','#patterns'],
+  ['RAG (retrieval-augmented generation)','Answering by first retrieving relevant passages from your own data, then giving them to the language model.','Industry concept','#patterns'],
+  ['Sequential vs random access','Sequential reads a file from start to end; random jumps around for small pieces, which stresses IOPS and metadata.','Industry concept','#patterns'],
+  ['Shard','One of many large files a big dataset is split into, so it can be read efficiently in parallel.','Industry concept','#patterns'],
+  ['Vector database','A database that stores embeddings and quickly finds the ones closest to a query; the lookup engine behind RAG.','Industry concept','#patterns'],
   ['WEKA (formerly Weka.io)','Storage partner whose WekaFS is a parallel/distributed file system.','Hardware','#parallel']
 ].sort((a,b)=>a[0].localeCompare(b[0]));
 const gl=$('#gl');
@@ -1232,9 +1397,111 @@ $('#jNext').addEventListener('click',()=>{js=js===JOUR[jm].length-1?0:js+1;jDraw
 $('#jPrev').addEventListener('click',()=>{if(js>0){js--;jDraw()}});
 jDraw();
 
+/* ---------- access patterns by workload ---------- */
+const APT=['GPU memory (HBM)','System RAM','Local NVMe','Parallel FS','NFS / file','Object / data lake','Vector database','KV cache tier'];
+const APDIAL=['Reads','Writes','Randomness','User waiting','Re-use (cache payoff)'];
+const APDW=[['very few','few','moderate','heavy','very heavy'],['very few','few','moderate','heavy','very heavy'],['sequential','mostly sequential','mixed','mostly random','random'],['batch, no one waits','mostly batch','sometimes','often','always'],['read once','little','some','a lot','constant']];
+// 0 id,1 name,2 short,3 x,4 y,5 label side,6 analogy,7 sees,8 metric,9 bottleneck,10 helps,11 example,12 dials[5],13 tiers[8],14 phases,15 source html (fixed text),16 table row
+const AP=[
+  ['prep','Data preparation','Data prep',16,12,'r','Washing and chopping a truckload of vegetables before the restaurant opens',
+   'Long streams. Raw data (web text, images, video) is read once, cleaned, de-duplicated and filtered, then written back as tidy dataset files called shards. Nobody waits on any single request; the job just has to finish.',
+   'Throughput (GB/s) in both directions.',
+   'Bandwidth of the shared storage and its network. Millions of tiny files can also overload metadata.',
+   'GPU-accelerated curation with NVIDIA NeMo Curator and RAPIDS; packing data into large shard files (JSONL, Parquet, tar) instead of millions of tiny ones; streaming data in batches rather than loading it all into memory.',
+   'A team filters several terabytes of web text into a clean pretraining set: every byte is read once, and a smaller, cleaner copy is written out.',
+   [5,4,1,1,1],[1,1,1,1,0,2,0,0],
+   [[0,40,'one long read-and-write stream']],
+   'NVIDIA notes curation datasets can exceed petabytes (100+ PB for video), so streaming and batching are essential. <a href="https://docs.nvidia.com/nemo/curator/reference/infra/memory-management">NeMo Curator docs</a> · <a href="https://docs.nvidia.com/nemo/curator/latest/curate-video">video curation</a>',
+   ['Reads and writes','Sequential streams, read once','Large','No','Throughput','Data lake + parallel FS']],
+  ['train','Training','Training',80,25,'l','A student revising from the same textbook every night, opening it at random pages each time',
+   'Many reads of the same dataset, epoch after epoch, in a new random order each time. Very few writes, apart from checkpoints (next profile). Fine-tuning follows the same pattern, usually on a much smaller dataset.',
+   'Read and re-read speed; metadata and IOPS when the dataset is many small files.',
+   'Shared storage when nothing is cached: GPUs wait in every epoch.',
+   'Cache in system RAM and local NVMe after the first read; a parallel file system for the shared copy; GPUDirect Storage for the last hop.',
+   '64 DGX servers train a vision model on a 200 TB image set for many epochs.',
+   [5,1,5,2,5],[2,2,2,2,0,1,0,0],
+   [[0,10,'epoch 1'],[10,20,'epoch 2'],[20,30,'epoch 3'],[30,40,'epoch 4']],
+   'From the video: read and re-read is the key metric for deep learning training, and local caching pays off. See <a href="#access">How training reads data</a>.',
+   ['Reads','Random, re-read every epoch','Small to medium','No','Read and re-read speed','Parallel FS + RAM/NVMe cache']],
+  ['ckpt','Checkpointing','Checkpointing',8,45,'r','Pressing "save" in a long video game: the game freezes for a moment while it writes',
+   'Quiet most of the time, then a big burst of writes when the training job saves a snapshot of the model. Reads happen only when a failed job restarts from its last checkpoint.',
+   'Write bandwidth during the burst: how fast the save finishes.',
+   'Training stops while the checkpoint is written, so slow writes leave every GPU in the job idle.',
+   'A parallel file system sized for writes as well as reads (NVIDIA suggests planning writes at about half of read speed for large language models); older checkpoints moved down to the data lake.',
+   'A large language model writes a multi-terabyte checkpoint at regular intervals; every minute the save takes is a minute all of its GPUs sit idle.',
+   [1,5,1,3,1],[1,1,0,2,0,1,0,0],
+   [[7,11,'save'],[21,25,'save'],[29,32,'restore'],[35,39,'save']],
+   'Checkpoints can reach terabytes and are written while training waits. <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-h200/latest/storage-architecture.html">DGX SuperPOD storage architecture</a>. The video also says write performance matters more as models grow.',
+   ['Writes (in bursts)','Sequential bursts','Very large','GPUs wait','Write bandwidth','Parallel FS, then data lake']],
+  ['infer','Inference serving','Inference',25,84,'r','Opening a restaurant each morning: carrying the heavy pots to the stove is the slow part; after that, each order is quick',
+   'One huge read when a model server starts (the model weights, tens to hundreds of gigabytes), then very little storage traffic while it answers requests, plus small log writes. Every new replica repeats the big read.',
+   'Model load time (cold start): how fast weights travel from storage into GPU memory.',
+   'Cold starts when scaling out: GPUs are allocated but sit idle while the weights load.',
+   'A node-local or shared model cache for hot models; NVIDIA Run:ai Model Streamer, which reads weights concurrently and streams them into GPU memory; NIM microservices keeping a model cache on shared file storage.',
+   'A chatbot scales from 2 to 20 replicas at 9 a.m. Each new replica must load a model of about 140 GB (a 70-billion-parameter LLM) before it can answer anyone.',
+   [3,1,1,4,4],[2,1,2,1,1,2,0,0],
+   [[0,6,'load'],[6,24,'serving'],[24,29,'new replica'],[29,40,'serving']],
+   'NVIDIA\'s inference reference architecture: model artifacts start in object or file storage, hot models need node-local or shared cache, and cold starts call for faster model-data paths, not more GPUs. <a href="https://docs.nvidia.com/dsx/ncp/inference-ra/home">Inference RA</a> · <a href="https://developer.nvidia.com/blog/reducing-cold-start-latency-for-llm-inference-with-nvidia-runai-model-streamer/">Model Streamer blog</a>',
+   ['Reads (at start-up)','One big load, then quiet','Very large, then tiny','Yes','Model load time','Model store + local model cache']],
+  ['rag','RAG','RAG',90,76,'l','A librarian: build the card catalogue once, then for every question look up a few cards and fetch those pages quickly',
+   'Two phases. Ingestion: documents are read, turned into embeddings and written into a vector database. Queries: every user question triggers many small, random lookups that must come back in milliseconds.',
+   'Latency and IOPS for queries; throughput for ingestion.',
+   'High-latency storage under the vector database: every answer waits for it.',
+   'Put the vector database on fast, low-latency storage; NVIDIA cuVS speeds up vector index builds and search on GPUs; NVIDIA NeMo Retriever extracts and embeds documents.',
+   'An HR assistant searches two million policy pages. Each question runs a vector lookup, fetches the top few passages and hands them to the model.',
+   [4,2,5,5,3],[1,1,2,0,1,1,2,0],
+   [[0,12,'ingestion'],[12,40,'questions: many tiny lookups']],
+   'NVIDIA\'s Enterprise RAG guide asks for a separate fast block-storage tier on local NVMe for the Milvus vector database (p99 latency under 5 ms), next to general NFS file storage (p90 under 10 ms) for model caches. <a href="https://docs.nvidia.com/reference-architectures/enterprise-rag-deployment-guide/enterprise-ra-overview">Enterprise RAG RA</a> · <a href="https://developer.nvidia.com/cuvs">cuVS</a>',
+   ['Reads','Random lookups','Tiny','Yes','Latency, IOPS','Vector DB on fast NVMe/block']],
+  ['agent','Agentic AI','Agentic AI',64,62,'l','A personal assistant juggling errands: keeps notes on every conversation, looks things up, phones other people and picks up exactly where they left off',
+   'Many steps per task: RAG-style lookups, tool calls, and a growing working memory of the conversation (the KV cache) that is saved and reloaded across turns. Lots of small reads and writes, and every one sits on the path to the user\'s answer.',
+   'Latency and capacity for context memory (KV cache), plus fast lookups like RAG.',
+   'GPU memory fills up with KV cache for long contexts; recomputing that history wastes GPU time.',
+   'NVIDIA Dynamo\'s KV Block Manager offloads KV cache from GPU memory to host RAM, local SSD and object storage; NVIDIA CMX adds a shared pod-level context tier on BlueField-4; storage built on the NVIDIA AI Data Platform reference design prepares enterprise data for agents.',
+   'A research agent works through a 40-step task for an hour, reading hundreds of documents. Its context grows to hundreds of thousands of tokens, and it must resume instantly when the user replies.',
+   [4,4,4,5,5],[2,2,2,0,0,1,1,2],
+   [[0,10,'turns 1–2'],[10,40,'more turns: context keeps growing']],
+   'NVIDIA: agentic, multi-turn inference needs memory that persists across turns, tools and sessions. <a href="https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/">CMX blog</a> · <a href="https://www.nvidia.com/en-us/data-center/ai-data-platform/">AI Data Platform</a>',
+   ['Reads and writes','Random, repeated every turn','Small to medium','Yes','Latency + context capacity','GPU → RAM → SSD → shared KV tier']]
+];
+// deterministic pseudo-random so the waves don't change between clicks
+const rnd=seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const WAVE={
+  prep:r=>[...Array(40)].map(()=>[62+r()*25,40+r()*22]),
+  train:r=>[...Array(40)].map(()=>[25+r()*65,r()<.08?6:0]),
+  ckpt:r=>[...Array(40)].map((_,i)=>{const s=[7,8,9,10,21,22,23,24,35,36,37,38].includes(i),re=i>=29&&i<=31;return [re?70:3+r()*4,s?82+r()*14:0]}),
+  infer:r=>[...Array(40)].map((_,i)=>{const ld=i<6||(i>=24&&i<29);return [ld?85+r()*12:4+r()*8,i%4===2?6:0]}),
+  rag:r=>[...Array(40)].map((_,i)=>i<12?[45+r()*25,35+r()*25]:[8+r()*30,r()<.1?5:0]),
+  agent:r=>[...Array(40)].map((_,i)=>{const t=Math.floor(i/5),g=1+t*.12,k=i%5;return k===0?[30*g,0]:k===1?[12+r()*10,0]:k===2?[0,26*g]:k===3?[14+r()*14,4]:[6,12*g]})
+};
+const apq=$('#apq');
+apq.insertAdjacentHTML('beforeend',AP.map((a,i)=>`<button class="apd ${a[5]==='l'?'lft':'rgt'}" data-i="${i}" style="left:${a[3]}%;bottom:${a[4]}%"><i></i>${esc(a[2])}</button>`).join(''));
+$('#apSeg').innerHTML=AP.map((a,i)=>`<button data-i="${i}">${esc(a[2])}</button>`).join('');
+$('#apTable').innerHTML=AP.map(a=>`<tr><td><b>${esc(a[1])}</b></td>${a[16].map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const showAp=i=>{const a=AP[i];
+  document.querySelectorAll('#apq .apd,#apSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  $('#apName').textContent=a[1];$('#apAn').textContent='Picture it: '+a[6];$('#apSees').textContent=a[7];
+  const w=WAVE[a[0]](rnd(7+i*31));
+  $('#apWave').innerHTML=w.map(v=>`<div><i class="u" style="height:${Math.min(100,v[0]).toFixed(1)}%"></i><i class="d" style="height:${Math.min(100,v[1]).toFixed(1)}%"></i></div>`).join('');
+  $('#apPhs').innerHTML=a[14].map(p=>{const c=(p[0]+p[1])/2/40*100,cls=c<9?'s':c>91?'e':'';const x=cls==='s'?p[0]/40*100:cls==='e'?p[1]/40*100:c;
+    return `<div class="br" style="left:${p[0]/40*100}%;width:${(p[1]-p[0])/40*100}%"></div><span class="lb ${cls}" style="left:${x}%">${esc(p[2])}</span>`}).join('');
+  fitPhs();
+  $('#apDials').innerHTML=a[12].map((v,k)=>`<div class="dial"><b>${esc(APDIAL[k])}</b><span class="pips">${[1,2,3,4,5].map(n=>`<i class="${n<=v?'on':''}"></i>`).join('')}</span><small>${esc(APDW[k][v-1])}</small></div>`).join('');
+  $('#apTiers').innerHTML=APT.map((t,k)=>`<span class="${a[13][k]===2?'h2':a[13][k]===1?'h1':''}">${esc(t)}</span>`).join('');
+  $('#apDl').innerHTML=[['Key metric',a[8]],['Bottleneck to watch',a[9]],['What helps',a[10]],['Example',a[11]]].map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('#apSrc').innerHTML=(a[0]==='train'?'<span class="src" style="margin-left:0">From the video</span> ':'<span class="tag" style="margin-left:0">Added context</span> ')+a[15]};
+function fitPhs(){const box=$('#apPhs'),ends=[-1e9,-1e9];let rows=1;
+  box.querySelectorAll('.lb').forEach(l=>{l.style.top='12px';const r=l.getBoundingClientRect();let k=r.left>ends[0]+6?0:1;
+    if(k===1){l.style.top='30px';rows=2}ends[k]=r.right});
+  box.style.height=rows===2?'52px':'34px'}
+const phsRO=new ResizeObserver(fitPhs);phsRO.observe($('#apWave'));
+const apPick=e=>{const b=e.target.closest('[data-i]');if(b)showAp(+b.dataset.i)};
+apq.addEventListener('click',apPick);$('#apSeg').addEventListener('click',apPick);
+showAp(1);
+
 /* ---------- nav ---------- */
 const secs=[...document.querySelectorAll('section[data-nav]')];
-const groups={requirements:'The course','dgx-sizing':'Beyond the video',naming:'Review'};
+const groups={requirements:'The course',patterns:'Beyond the video',naming:'Review'};
 $('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
 $('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
 const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});

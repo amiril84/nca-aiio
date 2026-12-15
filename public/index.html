@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCA-AIIO · Master Study Hub</title>
+<meta name="claude:search" content="A study hub for the NVIDIA NCA-AIIO AI Infrastructure and Operations exam that gathers lesson study pages and practice exams in one place. Learners browse lessons by module, check which exam objectives each lesson covers, and open study-mode mocks and domain drills that save progress in the browser. It works like a course dashboard or exam-prep portal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -136,7 +137,7 @@ tr.flash td{background:var(--gsoft)}
   <div class="herogrid">
     <div>
       <h1>NCA-AIIO master study hub</h1>
-      <p class="lead">All 14 course units in one place: every lesson page, mapped against all 22 exam objectives. Open any lesson from here; each one has a link back to this hub.</p>
+      <p class="lead">All 14 course units plus a final exam cheat sheet in one place: every lesson page, mapped against all 22 exam objectives. Open any lesson from here; each one has a link back to this hub.</p>
       <div class="stats" id="stats"></div>
       <p class="small" style="margin-top:12px">Last updated <span id="upd"></span>. Share this hub once and every lesson page inside it comes along.</p>
       <p style="margin:10px 0 0"><a class="btn ghost" href="#practice">Practice exams →</a></p>
@@ -177,7 +178,7 @@ tr.flash td{background:var(--gsoft)}
     <span class="small" id="covsum"></span>
   </div>
   <div class="scroll"><table id="cov"></table></div>
-  <div class="tip"><b>Study angle:</b> with all 14 units built, only <a href="#obj-3-3">3.3, monitoring GPUs</a>, is still thin: L05.1, L06.1 and L13.1 touch it, but none teaches GPU metrics in depth, so do extra reading on GPU health and utilisation metrics (for example DCGM) before the exam. Also watch objectives taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1) and <a href="#obj-3-4">3.4</a> (L05.1). Re-read those pages close to exam day.</div>
+  <div class="tip"><b>Study angle:</b> with L13.2 added, every objective is now taught in depth by at least one lesson; <a href="#obj-3-3">3.3, monitoring GPUs</a>, was the last thin one. Some are still taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1), <a href="#obj-3-3">3.3</a> (L13.2) and <a href="#obj-3-4">3.4</a> (L05.1). Re-read those pages close to exam day.</div>
 </section>
 </main>
 
@@ -186,7 +187,7 @@ tr.flash td{background:var(--gsoft)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const UPDATED='11 December 2026';
+const UPDATED='15 December 2026';
 
 const DOM=[
   {k:'ek',name:'Essential AI Knowledge',w:38},
@@ -220,9 +221,10 @@ const OBJ=[
 const PARTS=[
   {k:'s1',name:'Section 1 · Introduction to AI',sub:'Units 1–5'},
   {k:'s2',name:'Section 2 · AI Infrastructure',sub:'Units 6–12'},
-  {k:'s3',name:'Section 3 · AI Operations',sub:'Units 13–14'}
+  {k:'s3',name:'Section 3 · AI Operations',sub:'Units 13–14'},
+  {k:'s4',name:'Final review',sub:'Lessons 15–16 · no video'}
 ];
-const UNITS={1:'AI Transformation',2:'Introduction to AI',3:'Generative AI',4:'Accelerating AI with GPUs',5:'AI Software Ecosystem',6:'Data Center and Cloud',7:'Compute Platforms for AI',8:'AI Networking',9:'Storage for AI',10:'Energy Efficient Computing',11:'Reference Architectures',12:'AI in the Cloud',13:'Infrastructure Monitoring and Management',14:'Orchestration and Scheduling'};
+const UNITS={1:'AI Transformation',2:'Introduction to AI',3:'Generative AI',4:'Accelerating AI with GPUs',5:'AI Software Ecosystem',6:'Data Center and Cloud',7:'Compute Platforms for AI',8:'AI Networking',9:'Storage for AI',10:'Energy Efficient Computing',11:'Reference Architectures',12:'AI in the Cloud',13:'Infrastructure Monitoring and Management',14:'Orchestration and Scheduling',15:'Final Review',16:'Master Case Study'};
 // cov: 2 = taught in depth, 1 = touched (from each lesson's Exam Angle objective map: High priority, or Medium at Explain/Choose depth = in depth)
 const L=[
   {id:'L01-1',unit:1,part:'s1',title:'AI Transformation Across Industries',min:20,
@@ -264,8 +266,8 @@ const L=[
   {id:'L08-3',unit:8,part:'s2',title:'NVIDIA Networking Portfolio',min:55,
    sum:'NVLink to scale up, Quantum InfiniBand and Spectrum-X Ethernet to scale out, BlueField DPUs for north-south, plus SHARP and co-packaged optics. Deep dives: adaptive routing and congestion control step by step (InfiniBand vs Spectrum-X), BlueField-3 DPU vs SuperNIC with DOCA, what the “in-band” BlueField-3 is (in-band vs out-of-band management, and how storage and in-band share its ports), and BlueField-3 vs ConnectX-8 SuperNICs.',
    cov:{'2.9':2,'2.7':2,'2.8':2,'2.10':2,'1.6':2,'2.2':2,'2.5':1,'2.3':1,'3.1':1}},
-  {id:'L09-1',unit:9,part:'s2',title:'Storage for AI',min:25,
-   sum:'Why AI needs fast, shared, scalable storage: local, NFS, parallel and object storage, multi-tier storage explained visually with product names for every tier, and how GPUDirect Storage feeds the GPUs.',
+  {id:'L09-1',unit:9,part:'s2',title:'Storage for AI',min:35,
+   sum:'Why AI needs fast, shared, scalable storage: local, NFS, parallel and object storage, multi-tier storage explained visually with product names for every tier, storage access patterns for data prep, training, checkpointing, inference, RAG and agentic AI, and how GPUDirect Storage feeds the GPUs.',
    cov:{'2.5':2,'2.1':2,'2.2':2,'1.2':2,'2.7':1,'1.6':1,'2.4':1}},
   {id:'L10-1',unit:10,part:'s2',title:'Energy Efficient Computing',min:30,
    sum:'Power, cooling and space as one budget: why GPUs use less energy per job, heat density and cooling options, and colocation.',
@@ -294,9 +296,20 @@ const L=[
   {id:'L13-1',unit:13,part:'s3',title:'AI Data Center Management and Monitoring',min:30,
    sum:'The three jobs of running a cluster (provisioning, resource monitoring, workload monitoring) and Base Command Manager and Mission Control.',
    cov:{'3.1':2,'1.6':2,'3.3':1,'3.2':2,'1.1':1,'2.5':1}},
+  {id:'L13-2',unit:13,part:'s3',title:'GPU Monitoring Metrics and Criteria',min:35,
+   sum:'The measures and criteria for monitoring GPUs: utilisation vs SM activity, memory capacity vs bandwidth, heat, power and clocks, ECC, row remapping and Xid errors, PCIe and NVLink, and when to use nvidia-smi, DCGM health checks and diagnostics.',
+   cov:{'3.3':2,'3.1':2,'1.6':1,'2.3':1,'3.2':1,'3.4':1}},
   {id:'L14-1',unit:14,part:'s3',title:'Orchestration, MLOps, and Job Scheduling',min:30,
    sum:'Kubernetes vs Slurm, the GPU and Network Operators, Enroot and Pyxis, and where MLOps tools and NVIDIA Run:ai fit on top.',
-   cov:{'3.2':2,'1.6':2,'1.7':2,'1.1':2,'3.1':1,'2.5':1,'2.7':2,'1.2':1}}
+   cov:{'3.2':2,'1.6':2,'1.7':2,'1.1':2,'3.1':1,'2.5':1,'2.7':2,'1.2':1}},
+  {id:'L15-1',unit:15,part:'s4',title:'Exam Cheat Sheet',min:60,
+   sum:'A 60-minute final review of all 22 objectives, ranked MUST / SHOULD / SKIM, with 11 decision flowcharts, a stack map, look-alikes, keyword cues and flashcards.',
+   // review page: every objective marked as touched (1), so the coverage map still shows where each is taught in depth
+   cov:{'1.1':1,'1.2':1,'1.3':1,'1.4':1,'1.5':1,'1.6':1,'1.7':1,'1.8':1,'2.1':1,'2.2':1,'2.3':1,'2.4':1,'2.5':1,'2.6':1,'2.7':1,'2.8':1,'2.9':1,'2.10':1,'3.1':1,'3.2':1,'3.3':1,'3.4':1}},
+  {id:'L16-1',unit:16,part:'s4',title:'Master Case Study: Bank Kenari AI Factory',min:45,
+   sum:'Capstone: a fictional Indonesian bank designs, builds and runs an on-prem NVIDIA AI factory for seven workloads (chatbot, copilot, fraud, credit, eKYC, recommendations, VDI) across five phases, with a sizing method, decision log, GPU-sharing choices, peak and drift runbooks.',
+   // from the page's Exam Angle: High, or Medium at Explain/Choose = in depth (2); Recognise or Low = touched (1)
+   cov:{'2.1':2,'2.2':2,'2.3':2,'2.4':2,'2.5':2,'2.7':2,'2.8':2,'2.9':2,'2.10':2,'1.1':2,'1.2':2,'1.6':2,'1.7':2,'3.1':2,'3.2':2,'3.4':2,'2.6':1,'3.3':1,'1.5':1,'1.8':1}}
 ];
 
 const lab=id=>id.replace('-','.');
@@ -317,9 +330,9 @@ $('#upd').textContent=UPDATED;
 const units=new Set(L.map(l=>l.unit)).size;
 $('#stats').innerHTML=[
   [L.length,'lesson pages in the hub'],
-  [`${units} of 14`,'course units covered'],
+  [`${units} of ${Object.keys(UNITS).length}`,'units covered (14 course units + final review + case study)'],
   [`${counts.ok} of ${OBJ.length}`,'objectives covered in depth'],
-  [counts.gap?counts.gap:counts.thin,counts.gap?'objectives with no lesson yet':counts.thin===1?'objective only touched so far':'objectives only touched so far']
+  [counts.gap?counts.gap:counts.thin,counts.gap?'objectives with no lesson yet':counts.thin===0?'objectives still thin':counts.thin===1?'objective only touched so far':'objectives only touched so far']
 ].map(s=>`<div class="stat"><div class="big">${esc(s[0])}</div><div>${esc(s[1])}</div></div>`).join('');
 $('#doms').innerHTML=DOM.map(d=>{
   const os=OBJ.filter(o=>o[1]===d.k);
@@ -375,9 +388,9 @@ const EXAMS=[
   {id:'mock-1',title:'Mock exam 1',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'Full-length mock across all 22 objectives, each tested at least twice.'},
   {id:'mock-2',title:'Mock exam 2',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A second full-length mock: 50 new questions across all 22 objectives.'},
   {id:'mock-3',title:'Mock exam 3',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A third full-length mock: 50 new questions on new concepts across all 22 objectives.'},
-  {id:'drill-eak',title:'Drill: Essential AI Knowledge',n:64,doms:'Essential AI Knowledge · 38%',built:false,sum:'Eight questions on each of the eight objectives.'},
-  {id:'drill-infra',title:'Drill: AI Infrastructure',n:80,doms:'AI Infrastructure · 40%',built:false,sum:'Eight questions on each of the ten objectives.'},
-  {id:'drill-ops',title:'Drill: AI Operations',n:32,doms:'AI Operations · 22%',built:false,sum:'Eight questions on each of the four objectives.'}
+  {id:'drill-eak',title:'Drill: Essential AI Knowledge',n:64,doms:'Essential AI Knowledge · 38%',built:true,sum:'Eight questions on each of the eight objectives, two of each drawing on a second objective.'},
+  {id:'drill-infra',title:'Drill: AI Infrastructure',n:80,doms:'AI Infrastructure · 40%',built:true,sum:'Eight questions on each of the ten objectives, two or more of each drawing on a second objective.'},
+  {id:'drill-ops',title:'Drill: AI Operations',n:32,doms:'AI Operations · 22%',built:true,sum:'Eight questions on each of the four objectives, two or more of each drawing on a second objective.'}
 ];
 const ls=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 $('#exams').innerHTML=EXAMS.map(x=>{

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-AIIO · L15.1 · Exam Cheat Sheet</title>
+<meta name="claude:search" content="A 60-minute final-review cheat sheet for the NVIDIA NCA-AIIO exam. It ranks all 22 exam objectives into must-know, should-know and skim tiers, with compact cards, clickable decision flowcharts, a layered NVIDIA stack map, look-alike tables, keyword cues and flip flashcards. Also called an exam cram sheet or revision guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#121614,#e9eeea);--mute:light-dark(#56605a,#a3aea7);
+  --line:light-dark(#dfe4e0,#2a302d);--panel:light-dark(#f3f6f2,#171c19);
+  --g:#76b900;--gt:light-dark(#3d6b00,#9bd43a);--gsoft:light-dark(#eaf5d6,#1e2a10);
+  --b:light-dark(#1666c5,#5aa2f5);--bsoft:light-dark(#e3eefb,#14233a);
+  --a:light-dark(#a35a00,#f0a848);--asoft:light-dark(#fff3e0,#2a1f10);
+  --r:light-dark(#c62828,#ff6b6b);--rsoft:light-dark(#fdecec,#2c1515);
+  --o:light-dark(#3b4540,#c9d2cc);--osoft:light-dark(#e6eae7,#222825);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+@media(max-width:1000px){html{scroll-padding-top:64px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.02em;margin:6px 0 12px}
+h2{font-size:clamp(27px,3.4vw,36px);font-weight:700;margin:0 0 10px}
+h3{font-size:20px;font-weight:700;margin:28px 0 8px}
+h4{font-size:17px;margin:0 0 6px}
+a{color:var(--gt)}
+p{margin:0 0 12px}
+.small,.cap{font-size:14px;color:var(--mute)}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:640px){body{font-size:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-tier="all"><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l15-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L14-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L14.1</a><a href="L16-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L16.1 &rarr;</a></nav>
+<style>
+/* frame + nav */
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1320px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:40px 0 30px;border-bottom:1px solid var(--line);max-width:940px}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:22px 14px 28px 20px;border-right:1px solid var(--line);font-size:14px}
+nav.rail>b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:6px}
+nav.rail a{display:flex;gap:6px;align-items:baseline;padding:5px 8px;border-radius:8px;color:var(--mute);text-decoration:none;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;font-weight:700;margin:14px 8px 4px;display:flex;justify-content:space-between;gap:6px;color:var(--ink)}
+nav.rail .grp i{font-style:normal;color:var(--mute);font-weight:600}
+nav.rail a .ck{margin-left:auto;color:var(--gt);font-weight:700}
+nav.rail a.sub{padding-left:14px;font-size:13.5px}
+.toprow{display:none}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}nav.rail{display:none}
+ .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--bg);z-index:5}
+ .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}}
+/* controls bar */
+.ctl{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:1000px){.ctl{position:static}}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 14.5px Inter,sans-serif;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.prog{font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+/* chips, badges */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.d-EAK{background:var(--bsoft);color:var(--b)}.d-INF{background:var(--gsoft);color:var(--gt)}.d-OPS{background:var(--osoft);color:var(--o)}
+.t{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;border:1.5px solid var(--ink)}
+.t-must{background:var(--ink);color:var(--bg)}.t-should{background:transparent;color:var(--ink)}.t-skim{border-style:dashed;border-color:var(--mute);color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:4px}
+.lk{font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:1px dotted var(--gt)}
+/* tier filter */
+body[data-tier=must] [data-t=should],body[data-tier=must] [data-t=skim],body[data-tier=should] [data-t=skim]{display:none!important}
+/* panels */
+.def{background:var(--gsoft);border-radius:12px;padding:14px 18px;margin:14px 0}
+.def>b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:12px 16px;margin:14px 0}
+.tip>b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:14px 18px;margin:14px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.warn{background:var(--rsoft);border-radius:12px;padding:12px 16px;margin:12px 0}
+.warn>b:first-child{color:var(--r)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border-radius:12px;padding:14px 16px}
+ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px;padding:4px 0}
+.at{display:inline-block;font-size:13px;font-weight:700;color:var(--mute);background:var(--panel);border-radius:8px;padding:3px 9px}
+</style>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>L15.1 cheat sheet</b></nav>
+<main>
+<style>
+.hero{padding-top:28px;max-width:none}
+.eyebrow{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:64ch}
+.how{display:grid;gap:6px;margin:14px 0;padding:0;list-style:none;counter-reset:h}
+.how li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.how li:before{counter-increment:h;content:counter(h);font:800 18px "Inter Tight",sans-serif;color:var(--gt)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+</style>
+<section class="hero" id="top" data-nav="Header" data-g="start">
+  <div class="eyebrow">NVIDIA NCA-AIIO prep · Lesson 15 · final review, no video</div>
+  <h1>Exam cheat sheet: the whole blueprint in 60 minutes</h1>
+  <p class="lead">Everything from lessons L01.1 to L14.1, ranked by how many points it is likely to earn. High-yield objectives get full cards, flowcharts and traps; low-yield details stay out.</p>
+  <div class="meta" id="heroMeta"></div>
+  <ol class="how">
+    <li><span><b>Pick a lane</b> in the bar below. <b>MUST only (~20 min)</b> shows the 12 MUST cards as headline, picks and traps. <b>MUST + SHOULD (~40 min)</b> adds visuals and the SHOULD cards. <b>Everything (~60 min)</b> adds key terms, flowcharts, Go deeper panels and SKIM cards.</span></li>
+    <li><span><b>Read the visible line first</b> on each card, then open "Go deeper" or an expander only where you feel unsure. Tick the box when an objective feels solid.</span></li>
+    <li><span><b>Finish with rapid recall</b>: flip the flashcards, then do a mock exam in the hub. Every card links back to the lesson section for detail.</span></li>
+  </ol>
+  <p class="small">Built from the 25 lesson pages (L01.1–L14.1), the Exam Topics, the Quiz Bank Spec and the Quiz Ledger (326 practice questions). No Lesson 15 folder was connected, so there is no transcript behind this page. Content without a lesson link is tagged <span class="tag">Added context</span> and listed in Sources.</p>
+</section>
+
+<div class="ctl" id="ctl" role="toolbar" aria-label="Page controls">
+  <div class="seg" id="tierSeg" aria-label="Tier filter">
+    <button data-v="must" title="MUST-KNOW only: about 20-minute fast lane">MUST · ~20 min</button><button data-v="should" title="MUST + SHOULD: about 40 minutes">+ SHOULD · ~40</button><button data-v="all" class="on" title="Everything: about 60 minutes">All · ~60</button>
+  </div>
+  <button class="btn ghost" id="expAll">Expand all</button>
+  <button class="btn ghost" id="colAll">Collapse all</button>
+  <span class="prog" id="progTxt">0 / 22 solid</span>
+  <button class="btn ghost" id="resetProg">Reset</button>
+</div>
+
+<style>
+.stk{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:10px 0 4px}
+.stk div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;padding:0 6px;text-align:center;line-height:1.15}
+.stk .e{background:var(--b)}.stk .i{background:var(--g);color:#0b1400}.stk .o{background:var(--o);color:var(--bg)}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:12px 0}
+.hc{border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;text-decoration:none;color:var(--ink);border-top:5px solid var(--line);min-height:64px;display:block}
+.hc b{display:block;font-size:14px}
+.hc.must{background:light-dark(#d9dfdb,#2f3733)}.hc.should{background:var(--panel)}.hc.skim{background:transparent;border:1px dashed var(--line);border-top:5px solid var(--line)}
+.hc.EAK{border-top-color:var(--b)}.hc.INF{border-top-color:var(--g)}.hc.OPS{border-top-color:var(--o)}
+.tl{display:grid;grid-template-columns:6fr 20fr 22fr 12fr;gap:3px;margin:12px 0 4px}
+.tl div{border-radius:8px;padding:8px 8px;font-size:13px;font-weight:600;line-height:1.25}
+.tl .s{background:var(--panel)}.tl .e{background:var(--bsoft);color:var(--b)}.tl .i{background:var(--gsoft);color:var(--gt)}.tl .o{background:var(--osoft);color:var(--o)}
+.tl b{display:block;font:800 16px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.tl{grid-template-columns:minmax(0,1fr)}}
+.facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.facts4 div{background:var(--panel);border-radius:12px;padding:12px}
+.facts4 b{display:block;font:800 clamp(26px,3.6vw,36px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rank td,.rank th{font-size:14px}
+</style>
+<section id="glance" data-nav="Exam at a glance" data-g="start">
+  <h2>The exam rewards breadth: 50 questions, 72 seconds each</h2>
+  <div class="facts4">
+    <div><b>50</b>questions, single best answer</div>
+    <div><b>60</b>minutes, online, remotely proctored</div>
+    <div><b>~72 s</b>per question on average</div>
+    <div><b>22</b>objectives in 3 domains</div>
+  </div>
+  <h3>Domain split: about 19 / 20 / 11 questions</h3>
+  <div class="stk" aria-hidden="true"><div class="e" style="flex:38">EAK 38% · ~19 Qs</div><div class="i" style="flex:40">INF 40% · ~20 Qs</div><div class="o" style="flex:22">OPS 22% · ~11 Qs</div></div>
+  <p class="cap">Essential AI Knowledge (EAK) 38%, AI Infrastructure (INF) 40%, AI Operations (OPS) 22%, from the NCA-AIIO Exam Topics. Question counts are 50 × weight, rounded.</p>
+  <div class="tip"><b>Per-objective weights are estimates.</b> NVIDIA publishes weights per domain only. Dividing each domain by its number of objectives gives EAK ≈ <b>4.75%</b> each (~2.4 Qs), INF ≈ <b>4.0%</b> (~2.0 Qs) and OPS ≈ <b>5.5%</b> (~2.75 Qs). So <b>each OPS objective is worth the most</b>, even though OPS is the smallest domain. Four OPS objectives = about 11 questions: never skip them.</div>
+  <h3>All 22 objectives, shaded by tier</h3>
+  <div class="heat" id="heat"></div>
+  <p class="cap">Dark = MUST-KNOW, light = SHOULD-KNOW, dashed = SKIM. The coloured top edge shows the domain. Select a cell to jump to its card.</p>
+  <h3>Your 60-minute plan</h3>
+  <div class="tl" id="plan">
+    <div class="s"><b>0–6</b>Glance, top 30, tactics</div>
+    <div class="e"><b>6–26</b>Essential AI Knowledge · 20 min</div>
+    <div class="i"><b>26–48</b>AI Infrastructure · 22 min</div>
+    <div class="o"><b>48–60</b>AI Operations · 12 min, then rapid recall</div>
+  </div>
+  <p class="cap">Minute budgets follow domain weight. The reference sections after AI Operations (flowchart gallery, stack map, look-alikes, numbers, cues, names, glossary) are for lookups and are not in the 60-minute path.</p>
+  <details id="method" class="nt"><summary>How this was prioritized (ranked list and scoring)</summary><div id="methodBody"></div></details>
+</section>
+
+<style>
+.top30{counter-reset:f;list-style:none;padding:0;margin:12px 0;display:grid;gap:4px}
+.top30 li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.top30 li:before{counter-increment:f;content:counter(f);font:800 17px "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.top30 .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.top30 li{grid-template-columns:26px minmax(0,1fr)}.top30 .r{grid-column:2;justify-content:flex-start}}
+</style>
+<section id="top30" data-nav="Top 30 facts" data-g="start">
+  <h2>Thirty facts that answer the most questions</h2>
+  <p>One line each. The bold word is usually the answer option. Ordered by tier, then by domain.</p>
+  <ol class="top30" id="top30list"></ol>
+</section>
+
+<section id="tactics" data-nav="Exam-day tactics" data-g="start">
+  <h2>Exam-day tactics: pace, then pick the BEST answer</h2>
+  <div class="cols">
+    <div class="card"><h4>Pace with checkpoints</h4><p class="small">About <b>72 s</b> per question. Aim for question 17 by minute 20 and question 34 by minute 40, leaving about 8 minutes to review.</p></div>
+    <div class="card"><h4>Flag and return</h4><p class="small">If you can't decide in about 90 seconds, pick your best guess, <b>flag it</b> and move on. Never leave an answer blank; a guess can still score.</p></div>
+    <div class="card"><h4>"Possible" vs "BEST"</h4><p class="small">Several options often work. Find the <b>constraint</b> in the stem (data must stay on site, multi-tenant, lowest latency, existing Ethernet team, no data center) and pick the option that fits it best.</p></div>
+    <div class="card"><h4>Distrust absolute words</h4><p class="small"><b>Always, never, only, every, all</b> are usually wrong: cloud is not always cheaper, InfiniBand is not always best, not every GPU supports seven MIG instances.</p></div>
+    <div class="card"><h4>Eliminate by layer</h4><p class="small">Ask which layer the question is about: hardware, network, driver/CUDA, library, framework, orchestration, monitoring. Remove real products from <b>the wrong layer</b> (DCGM can't schedule; Slurm can't monitor ECC).</p></div>
+    <div class="card"><h4>Check units and names</h4><p class="small"><b>Gb vs GB</b> (÷8), kW vs kWh, bandwidth vs latency. Old names still count: Triton = Dynamo-Triton, Bright = Base Command Manager, Mellanox = NVIDIA Networking.</p></div>
+  </div>
+  <div class="tip"><b>Read the last line of the stem first.</b> It tells you whether the question wants a product, a reason, a layer or a number. Then read the scenario looking only for that.</div>
+</section>
+<style>
+.dhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.minute{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:var(--mute);margin:8px 0 12px}
+.minute b{font:800 15px "Inter Tight",sans-serif;color:var(--ink);background:var(--panel);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.lanes{display:grid;gap:8px;margin:12px 0 18px;background:var(--panel);border-radius:14px;padding:14px}
+.lane{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.lane>em{font-style:normal;font-weight:700;color:var(--mute);min-width:9em}
+.lane a{text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-weight:600}
+.lane a[data-t=must]{border:1.5px solid var(--ink)}
+.lane .ar{color:var(--mute);font-weight:700}
+.oc{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;scroll-margin-top:12px}
+.oc.must{border-color:var(--ink)}
+.och{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.och h3{margin:0;font-size:19px;flex:1 1 260px}
+.och label{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px}
+.och input{width:20px;height:20px;accent-color:var(--g)}
+.obj{font-size:13.5px;color:var(--mute);margin:4px 0 8px}
+.core{font-size:16.5px;margin:6px 0 10px}
+.oc h5{font-size:14px;margin:14px 0 6px;color:var(--mute)}
+dl.kt{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);margin:0;font-size:15px}
+dl.kt dt,dl.kt dd{padding:5px 0;border-bottom:1px solid var(--line);margin:0}
+dl.kt dt{font-weight:700;padding-right:10px}
+@media(max-width:640px){dl.kt{grid-template-columns:minmax(0,1fr)}dl.kt dt{border:0;padding-bottom:0}}
+ul.pick{list-style:none;padding:0;margin:0;font-size:15px}
+ul.pick li{padding:4px 0 4px 22px;position:relative}
+ul.pick li:before{content:"→";position:absolute;left:0;color:var(--gt);font-weight:700}
+.trap{background:var(--rsoft);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.trap b{color:var(--r)}
+.links{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px;font-size:13.5px}
+.links span{color:var(--mute);font-weight:600}
+.nt{}
+body[data-tier=must] .oc .dv,body[data-tier=must] .oc .dt2,body[data-tier=must] .oc .dfc,body[data-tier=must] .oc .deeper,body[data-tier=should] .oc .dt2,body[data-tier=should] .oc .dfc,body[data-tier=should] .oc .deeper{display:none}
+.deeper{background:var(--gsoft);border-radius:12px;padding:4px 14px;margin:12px 0 4px}
+.deeper ul{margin:4px 0 10px;padding-left:20px;font-size:15px}
+/* visuals */
+.vflow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.vflow .st{flex:1 1 120px;background:var(--panel);border-radius:10px;padding:8px 10px;font-size:14px;position:relative}
+.vflow .st b{display:block;font-size:14.5px}
+.vflow .st:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700;z-index:1}
+.vflow.cyc{counter-reset:c}
+.vflow.cyc .st:before{counter-increment:c;content:counter(c);font:800 14px "Inter Tight";color:var(--gt);margin-right:4px}
+.vflow.cyc:after{content:"↺ loops back to step 1";flex-basis:100%;font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:640px){.vflow{flex-direction:column}.vflow .st:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:none}}
+.vstack{display:grid;gap:5px;margin:10px 0}
+.vstack .ly{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr);gap:8px;align-items:center}
+.vstack .ly>b{font-size:13.5px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span,.chips button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font:600 13.5px Inter,sans-serif;color:var(--ink)}
+.vstack .ly.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+@media(max-width:640px){.vstack .ly{grid-template-columns:minmax(0,1fr);gap:3px}}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 10px;align-items:center;margin:10px 0;font-size:14.5px}
+.hb .bar{height:20px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}.hb .bar i.r{background:var(--r)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media(max-width:640px){.hb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hb .v{grid-column:1/-1;white-space:normal;font-size:13.5px;margin:-4px 0 4px}}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}
+.vs .side{border-radius:12px;padding:12px 14px;font-size:14.5px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{font-size:16px}.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs ul{margin:0;padding-left:18px}
+@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}}
+.tree{margin:10px 0;font-size:14.5px}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}
+.tree>ul{padding-left:0;border:0}
+.tree li{padding:3px 0 3px 10px;position:relative}
+.tree ul ul li:before{content:"";position:absolute;left:-18px;top:14px;width:22px;border-top:2px solid var(--line)}
+.tree b{font-weight:700}
+/* flowcharts */
+.fc{background:var(--panel);border-radius:14px;padding:14px 16px;margin:14px 0}
+.fc>h4{margin:0 0 2px}
+.fc .fsub{font-size:13.5px;color:var(--mute);margin-bottom:8px}
+.fn{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 0;border-top:1px solid var(--line);transition:opacity .2s}
+.fn .q{font-weight:700;font-size:15px}
+.fn .q i{font-style:normal;color:var(--mute);font-weight:600;margin-right:6px}
+.fo{display:flex;flex-wrap:wrap;gap:6px}
+.fo button{font:600 14px Inter,sans-serif;text-align:left;min-height:40px;padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.3}
+.fo button em{font-style:normal;color:var(--mute);font-weight:500}
+.fo button.res em{color:var(--gt)}
+.fo button.pk{border-color:var(--g);background:var(--gsoft)}
+.fc.act .fn:not(.onp){opacity:.45}
+.fwhy{display:none;font-size:14.5px;background:var(--bg);border-radius:10px;padding:8px 12px;border:1.5px solid var(--g)}
+.fc.act .fwhy{display:block}
+.fc .fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fc .fr button{min-height:36px;padding:4px 12px;font-size:13.5px}
+</style>
+<div id="domains"></div>
+
+<section id="gallery" data-nav="Flowchart gallery" data-g="ref">
+  <h2>Flowchart gallery: eleven decisions the exam keeps asking</h2>
+  <p>The same charts appear next to their objective cards. Pick a branch: the path lights up and a one-line reason appears. Use <b>Reset</b> to try another route.</p>
+  <div id="fcGallery"></div>
+</section>
+
+<style>
+.smap{display:grid;gap:6px;margin:12px 0}
+.smap .ly{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.smap .ly>b{font-size:14px}
+.smap .ly>b small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.smap button{cursor:pointer;min-height:36px}
+.smap button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.smap .hw button{background:var(--gsoft);color:var(--gt);border-color:transparent}
+@media(max-width:640px){.smap .ly{grid-template-columns:minmax(0,1fr)}}
+#roleBox{position:sticky;bottom:10px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:15px;min-height:44px}
+</style>
+<section id="stack" data-nav="Stack map" data-g="ref">
+  <h2>Stack map: put every product in its layer</h2>
+  <p>"Wrong layer" is the most common trap. Bottom to top: hardware → networking → driver and CUDA → libraries → frameworks and AI software → orchestration and scheduling → management and monitoring. Select a product to see its one-line role.</p>
+  <div class="smap" id="smap"></div>
+  <div id="roleBox" aria-live="polite">Select any product above.</div>
+</section>
+
+<style>
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.fbar input{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 220px}
+.lat td:first-child{font-weight:700}
+.rel{font-size:13px;font-weight:700;white-space:nowrap}
+.rel.x{color:var(--gt)}.rel.n{color:var(--mute)}
+</style>
+<section id="lookalike" data-nav="Look-alike matrix" data-g="ref">
+  <h2>Look-alike matrix: 25 pairs the distractors are built from</h2>
+  <div class="fbar"><div class="seg" id="laSeg"><button data-v="all" class="on">All</button><button data-v="EAK">EAK</button><button data-v="INF">INF</button><button data-v="OPS">OPS</button></div></div>
+  <div class="scroll"><table class="stack lat" id="laTable"><thead><tr><th>Pair</th><th>A does…</th><th>B (and C) does…</th><th>Tell them apart by…</th><th>Obj</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="numbers" data-nav="Numbers and units" data-g="ref">
+  <h2>Numbers and units: know the direction, memorise only a few</h2>
+  <p>"Exam-relevant" rows are worth memorising. "Nice to know" rows help you recognise an option but are rarely the answer.</p>
+  <div class="scroll"><table class="stack" id="numTable"><thead><tr><th>Figure</th><th>Value</th><th>What it implies</th><th>Relevance</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  <h3>Precision ladder: fewer bits, more speed, less memory</h3>
+  <div class="hb" id="precBars"></div>
+  <p class="cap">Bits per value. Lower precision means more math per second and less memory per weight; accuracy is protected by mixed precision (FP32 master weights) or careful quantization. From L02.1 Precision, L07.2 Blackwell and L10.1.</p>
+</section>
+
+<section id="cues" data-nav="Keyword → answer cues" data-g="ref">
+  <h2>Keyword cues: if the stem says this, think that</h2>
+  <div class="fbar"><input id="cueQ" type="search" placeholder="Search cues, e.g. lossless" aria-label="Search cues" autocomplete="off"><div class="seg" id="cueSeg"><button data-v="all" class="on">All</button><button data-v="EAK">EAK</button><button data-v="INF">INF</button><button data-v="OPS">OPS</button></div></div>
+  <div class="scroll"><table class="stack" id="cueTable"><thead><tr><th>If the question mentions…</th><th>…think</th><th>Obj</th><th>Tier</th></tr></thead><tbody></tbody></table></div>
+  <p class="small" id="cueEmpty" style="display:none">No cues match. Clear the search or pick "All".</p>
+</section>
+
+<section id="naming" data-nav="Naming Watch roll-up" data-g="ref">
+  <h2>Naming Watch roll-up: old names still score</h2>
+  <p>Every rename found across the 25 lesson pages, plus status changes re-checked in this review. The exam may lag behind NVIDIA's renames, so recognise both columns.</p>
+  <div class="scroll"><table class="stack" id="nameTable"><thead><tr><th>Older name</th><th>Current name / status</th><th>Which name(s) the exam may use</th><th>Where</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0}
+.flash{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:left;padding:12px 14px;min-height:120px;cursor:pointer;font:15px/1.45 Inter,sans-serif;display:flex;flex-direction:column;gap:8px}
+.flash .fq{font-weight:600}
+.flash .fa{display:none;color:var(--gt);font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+.flash.open{border-color:var(--g);background:var(--gsoft)}
+.flash.open .fa{display:block}
+.flash .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+</style>
+<section id="recall" data-nav="Rapid recall" data-g="end">
+  <h2>Rapid recall: flip, answer out loud, move on</h2>
+  <p>Say your answer before you flip. Cards follow the tier filter. When you finish, take a mock exam in the hub: <a href="../index.html#practice" data-hub="1">Practice exams</a> · <a href="../quizzes/quiz.html#mock-1" data-hub="1">Mock 1</a> · <a href="../quizzes/quiz.html#mock-2" data-hub="1">Mock 2</a> · <a href="../quizzes/quiz.html#mock-3" data-hub="1">Mock 3</a>.</p>
+  <div class="fbar"><div class="seg" id="fcSeg"><button data-v="all" class="on">All domains</button><button data-v="EAK">EAK only</button><button data-v="INF">INF only</button><button data-v="OPS">OPS only</button></div><button class="btn ghost" id="shuf">Shuffle</button><button class="btn ghost" id="flipAll">Flip all back</button></div>
+  <div class="fcards" id="fcards"></div>
+</section>
+
+<section id="gaps" data-nav="Coverage gaps" data-g="ref">
+  <h2>Coverage gaps: four objectives rest on one lesson each</h2>
+  <p>Every objective is now taught in depth by at least one lesson, so there is no outright gap. But four objectives are taught in depth by only <b>one</b> lesson, so the lesson set is thin there. These notes fill the most-tested holes from NVIDIA's own sites.</p>
+  <div id="gapBody"></div>
+</section>
+
+<section id="glossary" data-nav="Glossary" data-g="ref">
+  <h2>Glossary: every term defined on this page</h2>
+  <div class="fbar"><input id="gq" type="search" placeholder="Filter terms, e.g. SHARP" aria-label="Filter glossary" autocomplete="off"><div class="seg" id="glSeg"><button data-v="all" class="on">All</button><button data-v="EAK">EAK</button><button data-v="INF">INF</button><button data-v="OPS">OPS</button></div></div>
+  <dl class="kt" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<section id="sources" data-nav="Sources" data-g="ref">
+  <h2>Sources</h2>
+  <p>Lesson pages are the main source; each card links to its sections. NVIDIA pages below were checked in this review on 15 December 2026.</p>
+  <div id="srcBody"></div>
+</section>
+</main>
+</div>
+<style>
+@media print{
+ @page{size:A4;margin:14mm}
+ body{font-size:11pt;background:#fff;color:#000}
+ nav.rail,.toprow,.ctl,.fbar,.fc .fr,#roleBox,.och label,#resetProg,#gallery{display:none!important}
+ .wrap{display:block}main{padding:0}section{max-width:none;padding:14px 0;break-inside:auto}
+ .oc,.fc,.card,.trap,table tr,.flash{break-inside:avoid}
+ .fc.act .fn:not(.onp){opacity:1}
+ .flash .fa{display:block}.flash{min-height:0}
+ a{color:#000;text-decoration:none}
+ body[data-tier=must] #gallery,body[data-tier=must] #stack,body[data-tier=must] #glossary,body[data-tier=must] #sources,body[data-tier=must] #gaps,body[data-tier=must] #naming,body[data-tier=must] #numbers,body[data-tier=must] #recall{display:none}
+}
+</style>
+<script>
+{
+// ===== Objectives: W = estimated weight %, cov = 2×(lessons teaching in depth) + lessons touching (hub coverage map),
+// hits = practice-bank mentions of this objective's hot concepts (Quiz Ledger banks), tq = ledger trap + compare questions.
+const DOMS={EAK:{name:'Essential AI Knowledge',w:38,min:20,start:6},INF:{name:'AI Infrastructure',w:40,min:22,start:26},OPS:{name:'AI Operations',w:22,min:12,start:48}};
+const OBJ=[
+{id:'EAK-1',n:'1.1',d:'EAK',title:'NVIDIA software stack',full:'Describe the NVIDIA software stack used in an AI environment.',cov:16,hits:26,tq:8,min:4,
+ core:'The stack is layered: <b>GPU → NVIDIA driver → CUDA → CUDA-X libraries → frameworks → AI apps and services</b>. <b>NGC</b> is the catalog that ships it as containers; <b>NVIDIA AI Enterprise</b> is the licensed, supported version; <b>NIM</b> serves models.',
+ vis:{type:'stack',layers:[['Apps and services',['NIM microservices','NeMo','NVIDIA Blueprints','Riva / Speech NIM']],['Frameworks',['PyTorch','TensorFlow','RAPIDS']],['CUDA-X libraries',['cuDNN','NCCL','TensorRT','cuDF']],['Containers',['Docker + NVIDIA Container Toolkit','NGC containers']],['Driver and SDKs',['NVIDIA driver','CUDA','DOCA (for DPUs)']],['Hardware',['GPU','CPU','DPU']]],cap:'Bottom-up deep learning stack, simplified from L05.1 "Deep learning stack" and L07.1 "Full stack platform".'},
+ terms:[['CUDA','NVIDIA\'s parallel computing platform and programming model for GPUs; frameworks build on it.'],['CUDA-X','A collection of GPU-accelerated libraries built on CUDA (cuDNN, NCCL, cuDF and more).'],['NCCL','NVIDIA Collective Communications Library: the all-reduce and other collectives between GPUs and nodes.'],['NGC catalog','NVIDIA\'s hub of GPU-optimized containers, pretrained models, Helm charts and SDKs.'],['NVIDIA AI Enterprise','Licensed, supported software platform: an application layer (NIM, NeMo, frameworks) and an infrastructure layer (drivers, Kubernetes operators, cluster management).'],['NVIDIA Container Toolkit','Lets the container runtime expose the host\'s GPUs to containers (replaced nvidia-docker).'],['DOCA','The SDK and software platform for programming BlueField DPUs and SuperNICs.']],
+ pick:['You need GPU-optimized containers, pretrained models or Helm charts → <b>NGC catalog</b>.','You need enterprise support, SLAs and security patching for production → <b>NVIDIA AI Enterprise</b>.','You write your own GPU code → <b>CUDA</b>; you want a ready-made GPU library → <b>CUDA-X</b>.','You program a BlueField DPU → <b>DOCA</b>, not CUDA.','Containers can\'t see the GPUs → install the <b>host driver + Container Toolkit</b>.'],
+ traps:[['Free NGC software already includes enterprise support.','Support, SLAs and NVIDIA experts come only with an <b>NVIDIA AI Enterprise</b> subscription; NGC is the catalog.'],['CUDA-X is the newer version of CUDA.','CUDA-X is a <b>set of libraries built on CUDA</b>.'],['NGC containers remove the need for a GPU driver on the host.','The host still needs the <b>NVIDIA driver plus the Container Toolkit</b>.']],
+ deeper:['NVIDIA AI Enterprise has two layers: <b>application</b> (NIM, NeMo, frameworks, SDKs) and <b>infrastructure</b> (GPU drivers, Kubernetes operators such as the GPU, Network and NIM Operators, cluster management).','DIY open source means community support and production risk; AI Enterprise adds testing, certification across GPU generations and enterprise support.','<b>Magnum IO</b> sits in system software and moves data (storage and network IO) for multi-GPU, multi-node work; it is not a scheduler.','NVIDIA treats the <b>data center as the unit of computing</b>: hardware, system software, libraries and frameworks are tuned together (full stack).','Status changes: TensorFlow containers and Morpheus reached end of support in NVIDIA AI Enterprise; the products themselves still exist as open source.'],
+ links:['L05-1#stack|DL stack','L05-1#ngc|NGC','L05-1#aie|AI Enterprise','L05-1#cudax|CUDA-X','L07-1#fullstack|Full stack','L12-6#ngc|NGC vs AI Enterprise'],fc:[]},
+
+{id:'EAK-2',n:'1.2',d:'EAK',title:'Training vs inference',full:'Compare and contrast training and inference architecture requirements and considerations.',cov:14,hits:12,tq:6,min:3.5,
+ core:'<b>Training</b> runs forward and backward passes over huge data for days or weeks: the most compute, memory for weights + gradients + optimizer state, and fast GPU-to-GPU links. <b>Inference</b> runs only the forward pass on new data and is judged on <b>latency and throughput</b>, using lower precision and optimized engines.',
+ vis:{type:'table',head:['Aspect','Training','Inference'],rows:[['Compute','Heaviest per job (the most compute-intensive step)','Small per request, but adds up at scale'],['Memory','Weights + gradients + optimizer states + activations','Weights + KV cache (grows with context and users)'],['Precision','Mixed FP16/BF16/FP8 with FP32 master weights','FP8/FP4 or quantized, after optimization'],['Network','East-west fabric for gradient all-reduce','North-south for requests; RDMA only for multi-node serving'],['Success metric','Time to train (job completion time)','Latency (time to first token) and throughput'],['Where','Central data center or cloud cluster','Data center, cloud or edge, close to the user']],cap:'Summarised from L02.1 "Training vs inference" and "Precision and memory", L09.1 access patterns and L12.4 hybrid.'},
+ terms:[['Forward pass','Running input through the network to get a prediction; all that inference needs.'],['Backpropagation','The backward pass that computes gradients so training can update the weights.'],['Mixed precision','Doing math in 16- or 8-bit formats while keeping FP32 master weights, so training is faster without losing accuracy.'],['Quantization','Storing and computing a trained model in fewer bits (FP8, FP4, INT8) to speed inference and save memory.'],['KV cache','Stored attention keys and values for tokens already processed; the main growing memory cost of LLM inference.'],['Batch vs real-time inference','Batch maximizes throughput on large jobs; real-time minimizes the wait for each request.']],
+ pick:['Weeks on thousands of GPUs with gradient exchange → <b>training cluster</b>: NVLink inside, InfiniBand or Spectrum-X between.','Card fraud decided while the customer waits (about 2 ms) → <b>real-time, low-latency inference</b>.','Score millions of records overnight → <b>batch inference</b>, tuned for throughput.','A device must decide during surgery or driving → <b>edge inference</b>; train centrally first.','Serve an LLM under a latency target → <b>optimize (TensorRT-LLM) and autoscale replicas</b> (for example NIM on Kubernetes).'],
+ traps:[['Inference is the most compute-intensive step.','Per job, <b>training is heaviest</b>. Inference cost grows with the number of users.'],['Inference only happens at the edge.','Chatbots for millions of users run inference in the <b>data center or cloud</b>.'],['Lower precision means lower accuracy, so avoid it in training.','<b>Mixed precision</b> keeps FP32 master weights and is used because it keeps accuracy.']],
+ deeper:['The four-step workflow: data prep → training → optimization → inference. Training is where extra hardware helps most.','Pretraining a ChatGPT-scale model took about <b>10,000 GPUs for weeks</b>; most firms customize a pretrained model instead.','Storage: training and checkpoints are <b>throughput</b> problems; inference cold start, RAG lookups and KV cache are <b>latency</b> problems.','A common hybrid pattern: <b>train near the data on-prem, serve inference in the cloud</b> for scale (L12.4).','Orchestrators (Kubernetes) suit always-on inference services; schedulers (Slurm) suit finite training jobs.','<b>NVIDIA Dynamo</b> splits LLM inference phases across GPUs (disaggregated serving) and routes requests to avoid repeated work. <span class="tag">Added context</span>'],
+ links:['L02-1#train-infer|Training vs inference','L02-1#precision|Precision','L09-1#patterns|Access patterns','L12-4#hybrid|Hybrid','L07-1#lifecycle|Dev to production'],fc:['b']},
+
+{id:'EAK-3',n:'1.3',d:'EAK',title:'AI vs ML vs DL',full:'Differentiate the concepts of AI, machine learning, and deep learning.',cov:3,hits:0,tq:5,min:0.5,
+ core:'<b>AI ⊃ ML ⊃ DL ⊃ generative AI.</b> ML learns from data using features people design; DL learns its own features with many-layer neural networks. "Deep" means <b>many layers</b>, not a big dataset.',
+ vis:{type:'tree',t:['AI: machines doing tasks that need intelligence (rules or learning)',[['Machine learning: learns patterns from data, with human-engineered features',[['Deep learning: multi-layer neural networks learn features from raw data',[['Generative AI: creates new text, images, audio (LLMs)',[]]]]]]]],cap:'The nesting from L02.1 "AI vs ML vs DL vs GenAI".'},
+ terms:[['Machine learning','Algorithms that learn patterns from data instead of following hand-written rules.'],['Deep learning','Machine learning with neural networks of many layers that learn features automatically.'],['Generative AI','Deep learning models that create new content such as text, images or sound.'],['Agentic AI','AI that reasons, plans and acts, mostly through software tools.'],['Physical AI','AI that perceives and acts in the real world through sensors and actuators.']],
+ pick:['Hand-written if-then rules → <b>AI, but not ML</b>.','Engineered features fed to a tree model → <b>ML, not DL</b>.','Raw pixels or text into a many-layer network → <b>DL</b>.'],
+ traps:[['"Deep" means trained on a very large dataset.','Deep refers to the <b>many hidden layers</b>.']],
+ links:['L02-1#realms|AI vs ML vs DL','L02-1#evolution|How AI evolved'],fc:[]},
+
+{id:'EAK-4',n:'1.4',d:'EAK',title:'Why AI took off',full:'Explain the factors contributing to recent rapid improvements and adoption of AI.',cov:11,hits:0,tq:5,min:1,
+ core:'Three drivers: <b>GPU computing, big data and better algorithms</b> (deep learning around 2010, then transformers). Pretrained <b>foundation models</b> and ready-made software lowered the barrier. Moore\'s law has slowed, so <b>acceleration</b> is how work per watt keeps rising.',
+ vis:{type:'flow',steps:[['GPUs + big data + algorithms','the ingredients'],['Deep learning breakthrough','around 2010–2012'],['Transformers, foundation models','reuse instead of train from scratch'],['Generative and agentic AI','the current wave']],cap:'From L02.1 "How AI evolved", L03.1 and L04.1 "Moore\'s law and acceleration".'},
+ terms:[['Foundation model','A large model pretrained on massive unlabelled data, then adapted to many tasks.'],['Transformer','The neural network design behind LLMs; self-attention lets it process sequences in parallel on GPUs.'],['Accelerated computing','Running parallel work on GPUs (and DPUs) to get more work per watt than CPUs alone.']],
+ pick:['"Why now?" → <b>GPUs + data + algorithms</b>.','A company without ML researchers adopts AI fast → <b>pretrained foundation models</b> and NGC containers.'],
+ traps:[['Moore\'s law still delivers automatic CPU speed-ups.','It has slowed; <b>accelerated computing</b> delivers the gains.']],
+ links:['L02-1#evolution|How AI evolved','L03-1#foundation|Foundation models','L04-1#moore|Moore\'s law'],fc:[]},
+
+{id:'EAK-5',n:'1.5',d:'EAK',title:'AI use cases and industries',full:'Explain the key AI use cases and industries.',cov:8,hits:4,tq:2,min:1,
+ core:'Match the use case by its <b>input data</b>: transactions → fraud detection, audio → speech AI, sensor data → predictive maintenance, text opinions → sentiment, purchase history → recommenders, a factory in 3D → digital twin, molecules → drug discovery.',
+ vis:{type:'table',head:['Industry','Typical use','NVIDIA platform named in the lessons'],rows:[['Healthcare','Drug discovery, imaging, medical devices','BioNeMo (Clara family), Holoscan'],['Finance','Real-time fraud detection, LLM assistants','GPU inference, NIM'],['Automotive','Design to self-driving','DRIVE'],['Manufacturing','Digital twins, quality inspection','Omniverse'],['Retail','Recommenders, store analytics','Merlin'],['Call centres','Virtual agents, speech, sentiment','Riva (Speech NIM)']],cap:'From L01.1 industry sections and L12.3 "Cloud AI use cases".'},
+ terms:[['Digital twin','A physically accurate virtual copy kept in sync with a real site, used to test changes safely.'],['Recommender system','A model that suggests products or content from past behaviour.'],['Predictive maintenance','Using equipment sensor data to anticipate failures before they happen.']],
+ pick:['Test a production line change without stopping the plant → <b>Omniverse digital twin</b>.','Product suggestions → <b>Merlin</b>; cybersecurity → <b>Morpheus</b>; routing → <b>cuOpt</b>; speech → <b>Riva</b>.'],
+ traps:[['Omniverse is the financial LLM Deutsche Bank uses.','Omniverse = <b>3D simulation and digital twins</b>; the bank\'s LLMs were Finformers.']],
+ links:['L01-1#why-ai|Why every industry','L01-1#factory|Digital twin','L12-3#usecases|Cloud use cases'],fc:[]},
+
+{id:'EAK-6',n:'1.6',d:'EAK',title:'Purpose of NVIDIA solutions',full:'Explain the purpose and use case of various NVIDIA solutions.',cov:37,hits:25,tq:6,min:4.5,
+ core:'Know each product by its <b>job</b>. Systems: <b>DGX</b> is NVIDIA\'s complete AI system; <b>HGX</b> is the GPU baseboard inside partner servers. Software: <b>NeMo</b> builds and customizes, <b>NIM</b> serves, <b>Nemotron</b> is the model. Platforms: Omniverse (digital twins), Riva (speech), Merlin (recommenders), DRIVE (vehicles), Jetson/IGX (edge).',
+ vis:{type:'table',head:['If you need…','Pick'],rows:[['A turnkey AI system with NVIDIA software and expertise','DGX (BasePOD / SuperPOD to scale)'],['Your usual vendor\'s server with 8 NVLink GPUs','OEM server built on HGX; NVIDIA-Certified System'],['AI plus graphics in an air-cooled enterprise room','RTX PRO Server (RTX PRO 6000 Blackwell Server Edition)'],['Rack-scale reasoning inference, liquid-cooled','GB300 NVL72 / DGX GB300'],['Deploy a popular model fast with standard APIs','NVIDIA NIM'],['Fine-tune or build an LLM on your data','NVIDIA NeMo (with Nemotron models)'],['A custom model built end-to-end in NVIDIA\'s cloud','AI Foundry (models + NeMo + DGX Cloud)'],['Try models free in the browser','build.nvidia.com'],['Edge AI in robots or devices','Jetson (embedded), IGX (industrial, medical)'],['Managed multi-node training without owning hardware','DGX Cloud (Lepton: marketplace across clouds)']],cap:'Compiled from L07.1 "Where to get compute", L07.3 "DGX family", L12.6 and the L05.1 look-alikes.'},
+ terms:[['DGX','NVIDIA\'s own purpose-built AI system, with DGX OS and NVIDIA support.'],['HGX','NVIDIA\'s multi-GPU baseboard platform that server makers build into their own systems.'],['NVIDIA NIM','A container per model with an optimized inference engine and industry-standard APIs.'],['NVIDIA NeMo','NVIDIA\'s software suite for building and customizing generative AI models and agents.'],['Nemotron','NVIDIA\'s family of open models.'],['Omniverse','NVIDIA\'s platform for 3D simulation and physically accurate digital twins.'],['DGX Cloud Lepton','An AI platform with a compute marketplace that connects developers to GPUs from many cloud providers.'],['NVIDIA-Certified Systems','Partner servers tested by NVIDIA for performance, manageability, scalability and security.']],
+ pick:['Turnkey, NVIDIA expertise → <b>DGX</b>; vendor choice → <b>NVIDIA-Certified OEM server</b>; nothing to manage → <b>cloud</b>.','Serve a popular LLM this week → <b>NIM</b>; customize it first → <b>NeMo</b>.','Robot simulation and synthetic data → <b>Omniverse</b> (Isaac Sim) and Cosmos world models.','Speech recognition/TTS → <b>Riva</b>; recommendations → <b>Merlin</b>; autonomous vehicles → <b>DRIVE</b>.'],
+ traps:[['HGX is NVIDIA\'s complete turnkey system.','<b>DGX</b> is the complete system; HGX is the GPU baseboard OEMs build on.'],['Use NIM to fine-tune the model on your data.','<b>NeMo customizes; NIM serves</b>; TensorRT-LLM makes serving faster.'],['"AI Foundations" is the service that builds your custom model.','Foundation models are the ingredients; <b>AI Foundry</b> combines them with NeMo and DGX Cloud.']],
+ deeper:['The <b>three-computer idea</b>: DGX trains the model, Omniverse (and Cosmos) simulates and tests it, Jetson/DRIVE AGX runs it on the device.','The idealized path: cloud GPUs → workstation experiments → DGX training → BasePOD/SuperPOD at scale → inference at the edge, with a feedback loop.','<b>GB300 NVL72</b>: 72 Blackwell Ultra GPUs + 36 Grace CPUs in one liquid-cooled NVLink domain, built for test-time scaling inference.','<b>RTX PRO Servers</b> hold up to 8 RTX PRO 6000 Blackwell Server Edition GPUs (96 GB GDDR7) for AI plus graphics in air-cooled rooms.','<b>DGX Cloud</b> is NVIDIA-managed, full-stack AI training in partner clouds; <b>Lepton</b> (May 2025) adds a marketplace across many GPU clouds.'],
+ links:['L07-1#platforms|Where to get compute','L07-3#family|DGX family','L07-3#rtxpro|RTX PRO Server','L12-6#dgx-cloud|DGX Cloud','L12-6#foundry|AI Foundry','L05-1#lookalikes|Look-alikes','L01-1#three|Three computers'],fc:[]},
+
+{id:'EAK-7',n:'1.7',d:'EAK',title:'AI life-cycle software',full:'Describe the software components related to the life cycle of AI development and deployment.',cov:13,hits:17,tq:3,min:2.5,
+ core:'Four steps, one tool family each: <b>data prep</b> (RAPIDS) → <b>training</b> (PyTorch; NeMo for LLMs; TAO for vision) → <b>optimization</b> (TensorRT, TensorRT-LLM) → <b>serving</b> (NIM, Dynamo-Triton, Dynamo). MLOps wraps the loop with versioning, monitoring and retraining.',
+ vis:{type:'flow',steps:[['Data prep','RAPIDS cuDF; Accelerator for Spark'],['Train / customize','PyTorch · NeMo · TAO'],['Optimize','TensorRT · TensorRT-LLM'],['Serve','NIM · Dynamo-Triton · Dynamo'],['Monitor and retrain','MLOps']],cyc:true,cap:'The workflow from L02.1 and L05.1 "AI workflow steps", plus MLOps from L14.1.'},
+ terms:[['RAPIDS','GPU data-science libraries (cuDF, cuML, cuGraph); cudf.pandas speeds pandas code with no changes.'],['TensorRT','NVIDIA\'s inference optimizer and runtime (layer fusion, quantization); TensorRT-LLM adds LLM features.'],['NVIDIA Dynamo-Triton','The multi-framework inference server, formerly Triton Inference Server.'],['NVIDIA Dynamo','Distributed inference framework for large generative models; successor to Triton for distributed serving.'],['NVIDIA TAO','Low-code fine-tuning and optimization of vision models (formerly TAO Toolkit).'],['MLOps','Practices that version data and models, automate deployment, monitor models and retrain them.']],
+ pick:['Speed up existing Spark ETL with no rewrite → <b>RAPIDS Accelerator for Apache Spark</b>.','Your own models from many frameworks → <b>Dynamo-Triton</b>; a popular model fast → <b>NIM</b>.','A huge LLM across many nodes → <b>Dynamo</b> (disaggregated serving).','Fine-tune a vision model with little code → <b>TAO</b>; an LLM → <b>NeMo</b>.'],
+ traps:[['TensorRT is used to train models.','TensorRT <b>optimizes trained models</b> for inference.'],['Triton Inference Server was discontinued.','It was <b>renamed NVIDIA Dynamo-Triton</b> on 18 March 2025.']],
+ links:['L02-1#workflow|AI workflow','L05-1#workflow|Workflow steps','L03-1#workflow|GenAI build workflow','L14-1#mlops|MLOps','L12-3#develop|Dev cycle'],fc:['i']},
+
+{id:'EAK-8',n:'1.8',d:'EAK',title:'GPU vs CPU architecture',full:'Compare and contrast GPU and CPU architectures.',cov:8,hits:7,tq:9,min:3,
+ core:'<b>CPU</b>: few powerful cores and big caches, low latency for serial, branchy work and the OS. <b>GPU</b>: thousands of simpler cores and fast memory, <b>throughput</b> for parallel math; it hides memory delays by switching among many threads. Offload the parallel part to the GPU and keep the rest on the CPU.',
+ vis:{type:'vs',a:['CPU (the baseline)',['Few complex cores, large caches','Optimized for low latency on one task','Runs the OS, control logic, data prep','Huge but slower system memory']],b:['GPU (the accelerator)',['Thousands of simple cores, Tensor Cores','Optimized for throughput on many tasks','Needs lots of parallel work to stay busy','Smaller, much faster HBM close to the cores']],cap:'From L04.1 "CPU vs GPU" and "Latency hiding", L07.2 "CPU + GPU teamwork".'},
+ terms:[['Latency hiding','A GPU runs far more threads than cores and switches between them at no cost, so memory waits don\'t stall it.'],['HBM','High-bandwidth memory stacked next to the GPU die.'],['Grace CPU','NVIDIA\'s Arm-based data center CPU for AI, HPC and memory-hungry work.'],['NVLink-C2C','The coherent chip-to-chip link (900 GB/s) between Grace and the GPU inside a superchip.'],['Superchip','A CPU and GPU module joined by NVLink-C2C: GH200 (Grace + Hopper), GB200 (Grace + 2 Blackwell).'],['Transformer Engine','GPU hardware and software that run transformer math in FP8 (Hopper) and FP4 (Blackwell) with care for accuracy.']],
+ pick:['Serial, branch-heavy logic or the OS → <b>CPU</b>.','The same math over millions of values (matrices, pixels) → <b>GPU</b>.','Encryption, virtual switching, storage protocols → <b>DPU</b>.','A giant memory footprint that must be coherent with the CPU → <b>Grace superchip</b>.'],
+ traps:[['NVLink-C2C connects GPUs across a rack.','C2C joins <b>CPU ↔ GPU on one module</b>; NVLink joins GPU ↔ GPU.'],['The DPU speeds up model training.','The DPU accelerates <b>infrastructure</b>; model math runs on the GPU.'],['A small one-off job is always faster on the GPU.','Copying data over PCIe and back can cost more than the GPU saves.']],
+ deeper:['Basic flow: copy data CPU → GPU over <b>PCIe</b>, run the GPU program, copy results back; NVLink is the faster path.','Generations: <b>Hopper</b> (H100, Transformer Engine, FP8) → <b>Blackwell</b> (B200, FP4, RAS and decompression engines) → <b>Blackwell Ultra</b> (B300, GB300) → <b>Rubin</b> (with the Vera CPU).','<b>Ada Lovelace</b> (L40S, L40, L4) blends AI with graphics, ray tracing and video: VDI, rendering, edge.','Three pillars: <b>CPU</b> general purpose, <b>GPU</b> accelerated computing, <b>DPU</b> data-centric infrastructure.','Form factors: PCIe cards, <b>SXM</b> modules on HGX boards; servers hold 2–16 GPUs.'],
+ links:['L04-1#cpu-gpu|CPU vs GPU','L04-1#latency|Latency hiding','L04-1#flow|Processing flow','L07-2#superchips|Superchips','L07-2#matrix|GPU by workload','L07-1#pillars|Three pillars'],fc:['c']},
+
+{id:'INF-1',n:'2.1',d:'INF',title:'Hardware for training use cases',full:'Identify hardware requirements for specific AI training task use cases.',cov:13,hits:15,tq:2,min:0.5,
+ core:'Size from the <b>model and its memory</b>: weights, gradients and optimizer state decide GPU memory and count. Large-scale pretraining → data-center GPUs with big HBM, <b>NVLink inside, RDMA network between</b>. AI plus graphics in an air-cooled room → <b>RTX PRO Server</b>. FP8 needs Hopper or newer; FP4 needs Blackwell.',
+ vis:{type:'table',head:['Training task','Hardware that fits'],rows:[['Pretrain a large LLM','8-GPU DGX/HGX nodes, NVLink + NVSwitch, InfiniBand/Spectrum-X'],['Fine-tune a model','A single multi-GPU server is often enough'],['Mixed AI + rendering, air-cooled','RTX PRO Server, L40S'],['Data starving the GPUs','Faster storage path, not more GPUs']],cap:'From L07.2 "GPU by workload", L07.3 and L09.1.'},
+ terms:[['DGX H100','8 H100 GPUs, 4 NVSwitch chips, 10 ConnectX-7 400 Gb/s ports, 8U, up to 10.2 kW, air-cooled.'],['FP8','8-bit floating point for training and inference; needs Hopper-generation Tensor Cores or newer.']],
+ pick:['Model doesn\'t fit in one GPU\'s memory → more GPUs with <b>NVLink</b> and model parallelism.','GPU utilization low every epoch → fix <b>storage and data loading</b>, not the GPU count.'],
+ traps:[['More GPUs always cut training time proportionally.','Scaling is <b>sub-linear</b>; communication and data loading limit it.']],
+ links:['L07-2#matrix|GPU by workload','L07-3#dgxh100|DGX H100','L07-3#rtxpro|RTX PRO','L09-1#requirements|Storage needs'],fc:[]},
+
+{id:'INF-2',n:'2.2',d:'INF',title:'Scaling GPU infrastructure',full:'Scale a GPU infrastructure for different use cases.',cov:23,hits:9,tq:5,min:2.5,
+ core:'<b>Scale up</b> = more GPUs in one node or rack, joined by NVLink/NVSwitch. <b>Scale out</b> = more nodes, joined by InfiniBand or Spectrum-X. Grow by blueprint: <b>DGX BasePOD</b> (2–8 DGX) → <b>DGX SuperPOD</b> (repeat scalable units). Network and storage must scale with the GPUs.',
+ vis:{type:'flow',steps:[['1 GPU','or a MIG slice'],['Multi-GPU node','scale up: NVLink + NVSwitch'],['Cluster','scale out: IB / Spectrum-X'],['DGX BasePOD','2–8 DGX systems'],['DGX SuperPOD','scalable units, thousands of GPUs']],cap:'From L07.3 "Scale up vs scale out" and L11.1 BasePOD and SuperPOD.'},
+ terms:[['Scale up','Adding GPUs inside one server or rack, linked by NVLink.'],['Scale out','Adding servers, linked by a high-speed network.'],['Scalable unit (SU)','The repeatable building block of a DGX SuperPOD; its size depends on the system (a GB300 SU is 8 DGX GB300 racks).'],['DGX BasePOD','Reference architecture for 2–8 DGX systems with NVIDIA networking, software and partner storage.'],['DGX SuperPOD','Reference architecture that scales by repeating SUs on a shared spine to thousands of GPUs.'],['Rail-optimized','Same-position GPUs on different nodes connect to the same leaf switch, keeping collectives one hop.']],
+ pick:['4 DGX systems for an enterprise start → <b>BasePOD</b>; thousands of GPUs → <b>SuperPOD</b>.','"Add GPUs to the same box" → <b>scale up</b>; "add servers" → <b>scale out</b>.','One failed node shouldn\'t stop everything → <b>scale out</b> (plus checkpoints).'],
+ traps:[['DGX SuperPOD is right for a 4-node cluster.','<b>BasePOD</b> = 2–8 DGX; SuperPOD is for scalable units at scale.'],['A SuperPOD SU always has 32 DGX systems.','SU size <b>varies by system</b>; GB200/GB300 SUs are 8 NVL72 racks.']],
+ deeper:['Scale-out gives better <b>fault tolerance</b>: one failed node needn\'t stop the system, though a single multi-node job still needs checkpoints.','Scaling is <b>sub-linear</b>: GPUs exchange gradients every step, so interconnect speed and NCCL decide how close you get to linear.','A BasePOD runs three networks: <b>InfiniBand compute</b>, <b>Ethernet storage + in-band</b>, and <b>out-of-band</b> management.','In a SuperPOD, SUs never cable directly to each other: each SU\'s leaves connect to a <b>shared spine</b> (rail-optimized).','Shared storage bandwidth and power/cooling must grow with GPU count, or the new GPUs wait.'],
+ links:['L07-3#scale|Scale up vs out','L07-3#tiers|Scale-up + scale-out','L11-1#basepod-stack|BasePOD','L11-1#superpod|SuperPOD','L11-1#choose-ra|Which blueprint'],fc:['d']},
+
+{id:'INF-3',n:'2.3',d:'INF',title:'Power and cooling',full:'Identify key concepts and high-level specifications related to power and cooling requirements within a data center.',cov:8,hits:13,tq:6,min:2,
+ core:'Almost all power becomes <b>heat</b>. <b>Energy = power × time</b>, so GPUs that draw more but finish sooner use less energy. Cold air tops out near <b>30 kW per rack</b>; rear-door or water exchangers handle about 20–60 kW; dense GPU racks (120 kW+) need <b>direct liquid cooling</b>. <b>PUE</b> = total facility energy ÷ IT energy; 1.0 is ideal.',
+ vis:{type:'bars',rows:[['Typical enterprise rack',15,'','8–15 kW'],['Cold air + hot/cold aisles',30,'b','≈30 kW max'],['Rear-door / water exchanger',60,'b','≈20–60 kW'],['DGX SuperPOD rack (H100)',40,'g','> 40 kW'],['NVL72 rack, direct liquid',120,'g','≈120 kW+']],unit:'kW',max:130,cap:'Approximate figures from L10.1 "Heat and PUE", "Cooling options" and "Direct liquid cooling".'},
+ terms:[['PUE','Power usage effectiveness: total facility energy divided by IT equipment energy; lower is better, 1.0 is ideal.'],['CRAH','Computer room air handler: pushes cold air under a raised floor and takes back hot air.'],['Hot aisle / cold aisle','Racks face each other across cold aisles and back onto hot aisles, ideally with containment.'],['Rear-door heat exchanger','A chilled-water coil on the back of the rack that removes heat at the source.'],['Direct liquid cooling','Coolant through cold plates on the chips; needed for the densest racks.'],['Blanking panel','A cover for empty rack slots so hot exhaust can\'t recirculate into the cold aisle.']],
+ pick:['Racks under ~30 kW, low cost → <b>cold air with containment</b>.','20–60 kW on a slab floor → <b>rear-door heat exchangers</b>.','NVL72-class racks → <b>direct liquid cooling</b>.'],
+ traps:[['A data center with PUE 1.8 beats one with PUE 1.2.','<b>Lower PUE is better</b>; PUE says nothing about AI work done.'],['GPU servers raise energy use because they draw more power.','Energy = power × time: in the course\'s study GPUs used <b>2.6 vs 12.1 GWh</b>.'],['Seven MIG instances draw seven times the power.','MIG raises <b>utilization</b>, not the GPU\'s power draw.']],
+ links:['L10-1#accel|Power vs energy','L10-1#heat|Heat and PUE','L10-1#cooling-options|Cooling options','L10-1#air-flow|Air cooling','L10-1#liquid|Liquid cooling'],fc:[]},
+
+{id:'INF-4',n:'2.4',d:'INF',title:'On-prem vs cloud',full:'Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures.',cov:19,hits:3,tq:5,min:2,
+ core:'<b>Cloud</b> is renting: OpEx, elastic, fast to start, best for bursty or early work. <b>On-prem</b> is buying: CapEx, control, data sovereignty and the lowest cost at steady high use. <b>Hybrid</b>: own the base, rent the spike, and train where the data lands. Neither is always cheaper.',
+ vis:{type:'vs',a:['Cloud (rent)',['OpEx, pay as you go, no upfront purchase','Elastic: add capacity for a burst, release it','Fast access to new GPU generations','Cost passes an inflection point at high, steady use']],b:['On-prem (own)',['CapEx purchase, predictable cost','Data stays behind your firewall (sovereignty)','Lowest TCO when GPUs are busy every day','Needs power, cooling, space and specialist staff']],cap:'From L12.4 "Cloud vs on-prem", L12.2 and L06.1.'},
+ terms:[['CapEx vs OpEx','Capital expense is an upfront purchase (on-prem); operating expense is ongoing pay-as-you-go spend (cloud).'],['Data gravity','Large datasets are slow and costly to move, so compute is pulled toward the data.'],['Cloud bursting','Running overflow work in the cloud when on-prem capacity is full.'],['IaaS / PaaS / SaaS','Who manages what: IaaS gives VMs (you own the OS up); PaaS also manages OS and scaling; SaaS delivers the finished app.'],['NVIDIA Cloud Partner (NCP)','NVIDIA\'s program label for providers whose business is NVIDIA-accelerated cloud services.'],['BYOL','Bring your own licence: standard cloud GPU instances need your own NVIDIA AI Enterprise licence.']],
+ pick:['Small team, uncertain demand, no budget for hardware → <b>cloud</b>.','GPUs busy 24/7 for years, data must stay on site → <b>on-prem</b>.','On-prem full at peak, sensitive data stays home → <b>hybrid / bursting</b>.','Facility can\'t host 40 kW racks, wants to own DGX → <b>DGX-Ready Colocation</b>.'],
+ traps:[['The cloud is always cheaper.','It depends on utilization; past the <b>inflection point</b> owning wins. Distrust "always".'],['Every cloud GPU instance includes NVIDIA AI Enterprise.','Standard instances are <b>BYOL</b>; marketplace images and private offers include it.'],['In IaaS the provider manages the OS.','In IaaS <b>the OS is yours</b>; PaaS moves it to the provider.']],
+ links:['L12-4#choose|Cloud vs on-prem','L12-4#hybrid|Hybrid','L12-2#onprem-cloud|On-prem, cloud, hybrid','L12-5#models|IaaS/PaaS/SaaS','L12-6#consumption|Consumption models'],fc:['h']},
+
+{id:'INF-5',n:'2.5',d:'INF',title:'Cluster components',full:'Identify key components and considerations of a cluster of an accelerated infrastructure.',cov:19,hits:26,tq:3,min:2.5,
+ core:'A cluster = <b>GPU compute nodes + management (head) nodes + shared storage</b>, joined by separate networks (compute, storage, in-band, out-of-band). Storage tiers: <b>NFS</b> (simple, shared), <b>parallel file system</b> (fastest at scale), <b>object</b> (petabyte archive via API), <b>local NVMe</b> as cache. Training reads and re-reads the dataset every epoch.',
+ vis:{type:'table',head:['Storage family','Strength','Use it for'],rows:[['NFS','Standard, simple, POSIX, snapshots','Home directories, small shared data'],['Parallel / distributed FS','Stripes data over many servers, custom clients, InfiniBand','Hundreds of GPUs reading one big dataset'],['Object storage','Buckets + keys over a REST API, scales to petabytes','Data lakes, archives, cloud repositories'],['Local NVMe / RAM','Fastest, but not shared','Cache or staging tier near the GPU']],cap:'From L09.1 "Storage families", "Multi-tier hierarchy" and "How training reads data".'},
+ terms:[['Parallel file system','Shared storage that stripes files across many storage units for very high aggregate throughput.'],['Object storage','Storage of objects in buckets, found by keys and read through a REST API; no folders.'],['GPUDirect Storage (GDS)','A direct data path between storage and GPU memory that skips the CPU bounce buffer.'],['BMC','Baseboard management controller: out-of-band hardware management that works even when the server is off.'],['Head node','A management node that runs cluster services such as provisioning and scheduling.']],
+ pick:['Hundreds of GPUs read one huge dataset → <b>parallel file system</b>.','Petabyte archive accessed by API → <b>object storage</b>.','Epochs re-read the same data → <b>cache on local NVMe/RAM</b>.'],
+ traps:[['Object storage gives a POSIX folder view, so scripts work unchanged.','Object storage uses a <b>REST API</b>; apps must be written for it.'],['GPUs idle every epoch, so add GPUs.','Fix the <b>data path</b>: caching, faster storage, GDS.'],['Use each server\'s local NVMe as the main dataset store.','Local storage <b>isn\'t shared</b>; use it as a cache.']],
+ links:['L09-1#families|Storage families','L09-1#hierarchy|Tiers','L09-1#access|How training reads','L09-1#gds|GDS','L06-1#datacenter|Data center map','L11-1#topology|BasePOD networks'],fc:['k']},
+
+{id:'INF-6',n:'2.6',d:'INF',title:'Facility requirements',full:'Identify facility requirements.',cov:4,hits:0,tq:4,min:0.5,
+ core:'Plan <b>power, cooling and space together</b>: redundant A and B power feeds validated at every rack, enough cooling for rack density, floor load and a delivery route (a DGX H100 weighs about 130 kg and needs a lift). If your site can\'t host it, use <b>DGX-Ready Colocation</b>.',
+ vis:{type:'flow',steps:[['Power','A + B feeds, per-rack checks'],['Cooling','match rack kW'],['Space','rack depth, floor load, lift'],['Or colocate','DGX-Ready partner']],cap:'From L10.1 "Planning and resources", "Power provisioning", "DGX-Ready colocation" and L07.3 "Physical build".'},
+ terms:[['A/B power feeds','Two independent power paths to each rack so one can fail without an outage.'],['DGX-Ready Colocation','NVIDIA program of partner data centers certified to host DGX systems, in an OpEx model.']],
+ pick:['Your hall supports only 8–15 kW racks → <b>colocation</b> or spread systems over more racks.'],
+ traps:[['DGX-Ready colocation means renting cloud GPU instances.','You place <b>your own DGX systems</b> in a partner\'s certified facility.']],
+ links:['L10-1#planning|Planning','L10-1#power|Power','L10-1#colo|Colocation','L07-3#physical|Physical build'],fc:[]},
+
+{id:'INF-7',n:'2.7',d:'INF',title:'Networking requirements for AI',full:'Determine networking requirements for AI workloads.',cov:17,hits:11,tq:5,min:2.5,
+ core:'Training is <b>tightly coupled</b>: the slowest message sets the pace, so the east-west fabric must be <b>RDMA, lossless or congestion-managed, low-jitter and non-blocking</b>. A cluster runs four networks: compute, storage, in-band management and out-of-band. The measure is <b>job completion time</b>.',
+ vis:{type:'table',head:['Network','Carries','Typical tech'],rows:[['Compute (east-west)','GPU-to-GPU traffic between nodes','InfiniBand or Spectrum-X, RDMA'],['Storage','Datasets and checkpoints at high throughput','InfiniBand or Ethernet (RoCE)'],['In-band management','SSH, DNS, scheduler, NFS home, NGC pulls','Ethernet'],['Out-of-band','BMC: power control, console, sensors, even when off','1 GbE management switch']],cap:'From L08.1 "Four networks" and L11.1 "BasePOD wiring".'},
+ terms:[['East-west traffic','Server-to-server traffic inside the cluster, such as gradient exchange.'],['North-south traffic','Traffic into and out of the cluster: users, control, external storage.'],['Tail latency','The delay of the slowest messages; in synchronized training it sets the step time.'],['Job completion time','How long a training job takes start to finish: the key measure of an AI network.'],['Out-of-band network','A separate management network to each server\'s BMC that works when the OS is down.']],
+ pick:['Power-cycle a frozen server → <b>out-of-band</b> network (BMC).','Training slow though links are fast → look at <b>jitter and tail latency</b>.','Keep checkpoint bursts from slowing collectives → <b>separate storage network</b>.'],
+ traps:[['GPU traffic between servers is north-south because it goes up to a switch.','Server-to-server inside the cluster is <b>east-west</b>.'],['Training is slow, so buy higher-bandwidth links.','Tightly coupled jobs often suffer from <b>tail latency and jitter</b>, not bandwidth.']],
+ links:['L08-1#networks|Four networks','L08-1#requirements|What AI demands','L08-1#fabric|N-S vs E-W','L08-1#gpu-busy|Keep the GPU busy'],fc:[]},
+
+{id:'INF-8',n:'2.8',d:'INF',title:'Networking protocols and concepts',full:'Identify and describe data center networking protocols and key concepts.',cov:7,hits:23,tq:9,min:3,
+ core:'<b>RDMA</b> lets an adapter read or write a remote server\'s memory without that server\'s CPU. <b>InfiniBand</b> does it natively and is lossless by design. <b>RoCE</b> carries RDMA over Ethernet (<b>RoCEv2</b> uses UDP/IP, so it routes). <b>GPUDirect RDMA</b> moves data NIC ↔ GPU memory directly. Spectrum-X adds <b>adaptive routing</b> and <b>congestion control</b> to Ethernet.',
+ vis:{type:'table',head:['','InfiniBand','RoCEv2 (Ethernet)','TCP/IP'],rows:[['RDMA','Native','Yes, inside UDP/IP','No'],['Lossless','By design (credit-based flow control)','Needs QoS / congestion control','No, retransmits'],['CPU on data path','Bypassed','Bypassed','Through the OS stack'],['Routable across subnets','Within the subnet manager\'s fabric','Yes (RoCEv1 was L2 only)','Yes'],['Standard','IBTA','IBTA','IETF']],cap:'From L08.2 "RDMA", "RoCE", "InfiniBand vs Spectrum-X" and L08.3 traps.'},
+ terms:[['RDMA','Remote direct memory access: an adapter moves data to a remote server\'s memory without involving its CPU.'],['RoCE','RDMA over Converged Ethernet; RoCEv2 wraps it in UDP/IP so routers can forward it.'],['HCA','Host channel adapter: an InfiniBand network adapter (ConnectX).'],['Subnet Manager','InfiniBand software that discovers the fabric, assigns addresses (LIDs) and computes routes.'],['SHARP','In-network computing: InfiniBand switches perform reductions such as all-reduce, so less data crosses the fabric.'],['GPUDirect RDMA','A direct path between GPU memory and the network adapter for traffic between servers.'],['Adaptive routing','The switch picks a path per packet by live queue load, fixing ECMP hash collisions.'],['Congestion control','Detects queues and slows the sending flow at its source; the fix for many-to-one incast.']],
+ pick:['An Ethernet shop wants RDMA → <b>RoCE</b> (Spectrum-X for AI).','RDMA must cross IP routers → <b>RoCEv2</b>.','Network data straight into GPU memory → <b>GPUDirect RDMA</b>.','All-reduce done inside the switches → <b>SHARP</b>.','Some links idle while others saturate (ECMP) → <b>adaptive routing</b>; many-to-one incast → <b>congestion control</b>.'],
+ traps:[['RoCE requires InfiniBand switches.','RoCE runs on <b>Ethernet</b> switches and adapters.'],['GPUDirect RDMA is how 8 GPUs inside a server talk.','Inside a server GPUs use <b>NVLink</b>; GPUDirect RDMA crosses the network.'],['With RDMA the CPU is never involved.','The CPU <b>sets up</b> connections and registers memory; it leaves the data path.']],
+ deeper:['DMA = device ↔ local memory; RDMA = adapter ↔ remote memory; GPUDirect RDMA = adapter ↔ GPU memory across servers. GPUDirect Storage = storage ↔ GPU memory.','ECMP hashes each flow to one path, so a few huge, low-entropy AI flows collide; <b>adaptive routing</b> spreads packets and the receiving SuperNIC restores order.','InfiniBand stays lossless with <b>credits</b> (send only when the receiver has buffer) and marks congestion with FECN/BECN. Lossless never means uncongested.','Spectrum-X features need an <b>NVIDIA Spectrum-X switch and an NVIDIA SuperNIC together</b>; with generic gear it behaves like ordinary RoCE.','Link speeds are in <b>bits</b>: 800 Gb/s ÷ 8 ≈ 100 GB/s.'],
+ links:['L08-2#rdma|RDMA','L08-2#roce|RoCE','L08-2#gpudirect|GPUDirect RDMA','L08-3#adaptive|Adaptive routing','L08-3#congestion|Congestion control'],fc:[]},
+
+{id:'INF-9',n:'2.9',d:'INF',title:'High-speed network options',full:'Identify high-speed data center network options and their use cases.',cov:11,hits:73,tq:5,min:3.5,
+ core:'Three tiers: <b>NVLink + NVLink Switch</b> scale up inside a node or rack (GPUs act as one); <b>Quantum InfiniBand</b> or <b>Spectrum-X Ethernet</b> scale out between nodes (east-west); <b>BlueField DPUs</b> handle north-south. Choose InfiniBand for dedicated maximum performance; Spectrum-X for multi-tenant AI clouds and Ethernet teams.',
+ vis:{type:'table',head:['Option','Scope','Speed (note the units)','Pick it when'],rows:[['NVLink 5 + NVLink Switch','GPU ↔ GPU in a node or NVL72 rack','1.8 TB/s per GPU (bytes)','All-to-all GPU traffic, one big GPU'],['NVLink-C2C','CPU ↔ GPU in a superchip','900 GB/s','Coherent CPU-GPU memory'],['Quantum-X800 InfiniBand','Node ↔ node (east-west)','800 Gb/s per port (bits)','Dedicated training, HPC, SHARP'],['Spectrum-X Ethernet','Node ↔ node (east-west)','800 Gb/s (bits)','Multi-tenant AI cloud, Ethernet ops'],['Spectrum-XGS Ethernet','Site ↔ site','—','Join distant data centers into one fabric'],['BlueField DPU','North-south, infrastructure','400 Gb/s (BF-3), 800 Gb/s (BF-4)','Offload networking, storage, security']],cap:'From L07.3, L08.2 "Choosing a fabric" and L08.3 "Three networks, three jobs"; BlueField-4 speed checked on nvidia.com.'},
+ terms:[['NVLink','NVIDIA\'s direct high-bandwidth GPU-to-GPU interconnect (900 GB/s per H100; 1.8 TB/s per GPU in NVLink 5).'],['NVLink Switch (NVSwitch)','A switch chip that joins every GPU\'s NVLinks so any pair talks at full speed, beyond 8 GPUs.'],['Quantum-X800','NVIDIA\'s 800 Gb/s (XDR) InfiniBand platform: switches, ConnectX-8 SuperNICs and LinkX cables.'],['Spectrum-X','NVIDIA\'s AI-optimized Ethernet platform: Spectrum-X switches plus SuperNICs.'],['SuperNIC','A network accelerator for east-west AI traffic (BlueField-3 SuperNIC, ConnectX-8, ConnectX-9).'],['Co-packaged optics','Silicon photonics in the switch package, cutting optics power (3.5× efficiency in the course).']],
+ pick:['GPUs inside a server or rack must act as one → <b>NVLink + NVLink Switch</b>.','Dedicated training supercomputer, MPI, SHARP → <b>Quantum InfiniBand</b>.','Multi-tenant AI cloud or an Ethernet-skilled team → <b>Spectrum-X Ethernet</b>.','Several data centers as one fabric → <b>Spectrum-XGS</b>.','Fabric management for InfiniBand → <b>UFM</b>.'],
+ traps:[['NVLink is NVIDIA\'s east-west network between racks.','NVLink <b>scales up</b> inside a server or rack; InfiniBand/Spectrum-X scale out.'],['Spectrum-X is 1.6× faster than InfiniBand.','The 1.6× compares Spectrum-X with <b>off-the-shelf Ethernet</b>.'],['InfiniBand is always the best network for AI.','<b>Most deployed ≠ always best</b>: multi-tenant or Ethernet shops may fit Spectrum-X better.']],
+ deeper:['GB200/GB300 NVL72 = <b>72 GPUs</b> in one NVLink domain; 576 is NVLink 5\'s maximum domain size, not one rack.','Vera Rubin NVL72 keeps 72 GPUs but <b>NVLink 6</b> doubles per-GPU bandwidth to 3.6 TB/s. <span class="tag">Added context</span>','ConnectX-8 SuperNIC: 800 Gb/s, InfiniBand or Ethernet, built-in PCIe Gen6 switch. <b>ConnectX-9</b>: 800 Gb/s per SuperNIC; L08.3 lists 1.6 Tb/s, which NVIDIA quotes per module of two. <span class="tag">Added context</span>','BlueField-3 as <b>DPU</b> (Arm cores on, north-south) vs <b>SuperNIC</b> (NIC mode, east-west): same chip family, different job.','Choose by workload, team skills, tooling, tenancy and number of sites, not by "fast vs slow".'],
+ links:['L07-3#nvlink|NVLink','L07-3#nvswitch|NVSwitch','L08-2#choose|Choosing a fabric','L08-2#ibvsx|IB vs Spectrum-X','L08-3#three-nets|Three networks','L08-3#quantum|Quantum-X800','L08-3#photonics|Co-packaged optics'],fc:['a']},
+
+{id:'INF-10',n:'2.10',d:'INF',title:'Purpose and benefits of a DPU',full:'Explain the purpose and benefits of a DPU in a data center.',cov:10,hits:46,tq:6,min:3,
+ core:'A <b>DPU (BlueField)</b> <b>offloads, accelerates and isolates</b> infrastructure work: networking (virtual switching), storage (NVMe-oF, GDS) and security (firewall, encryption) run on its Arm cores and engines. That frees host CPU cores and keeps policies safe even if the host is compromised (<b>zero trust</b>). It is programmed with <b>DOCA</b>.',
+ vis:{type:'vs',a:['Without a DPU',['Host CPU cores run virtual switch, storage and encryption','Fewer cores left for applications','Security runs in the same domain as tenant code']],b:['With a BlueField DPU',['Infrastructure runs on the DPU\'s Arm cores and accelerators','Host cores return to applications','Isolated domain: policies survive a compromised host']],cap:'From L07.4 "Offload, accelerate, isolate" and "Infrastructure on a chip".'},
+ terms:[['DPU','Data processing unit: Arm CPU cores + a fast network interface + accelerators for networking, storage and security.'],['BlueField-3','NVIDIA\'s 400 Gb/s DPU with 16 Arm A78 cores; also ships as a SuperNIC.'],['BlueField-4','The 800 Gb/s next generation, pairing a 64-core Grace CPU with ConnectX-9 networking.'],['Zero trust','Security where every server enforces its own policies, here from the DPU\'s isolated domain.'],['NIC mode','A BlueField setting with the Arm cores off, acting like a ConnectX adapter (the SuperNIC default).']],
+ pick:['Host CPU busy with virtual switching or encryption → <b>add a DPU</b>.','Security must survive a compromised host → <b>DPU isolation</b>.','Write a service that runs on BlueField → <b>DOCA</b>.','Fast east-west RoCE per GPU → <b>SuperNIC</b>, not a DPU.'],
+ traps:[['The CPU is overloaded by networking and encryption, so add GPUs.','Infrastructure work belongs on the <b>DPU</b>.'],['Write BlueField software in CUDA.','CUDA is for GPUs; <b>DOCA</b> is for DPUs.'],['Put a BlueField-3 DPU on every GPU for the compute fabric.','East-west GPU traffic uses <b>SuperNICs</b>; the DPU handles north-south.']],
+ deeper:['Use cases: cloud (bare metal, virtualized, Kubernetes), cybersecurity (firewall, micro-segmentation), HPC/AI, telco and edge, storage (NVMe-oF, GPUDirect Storage), media streaming.','BlueField-3: 400 Gb/s Ethernet or NDR InfiniBand, 16 Arm A78 cores plus 16 datapath accelerator cores.','<b>BlueField-4</b> (800 Gb/s, Grace CPU + ConnectX-9) is part of the Vera Rubin platform; <b>BlueField Astra</b> lets it control the ConnectX-9 SuperNICs without the host. <span class="tag">Added context</span>','DOCA keeps compatibility across BlueField generations and also covers ConnectX SuperNICs.','In DGX systems the in-band and storage card is often a BlueField-3 shipped in NIC mode: "in-band" names a network, not a card.'],
+ links:['L07-4#mission|Offload, accelerate, isolate','L07-4#bluefield|BlueField-3','L07-4#use-cases|Use cases','L07-4#doca|DOCA','L08-3#bf3-roles|DPU vs SuperNIC'],fc:[]},
+
+{id:'OPS-1',n:'3.1',d:'OPS',title:'Data center management and monitoring',full:'Describe AI data center management and monitoring essentials.',cov:14,hits:22,tq:5,min:3,
+ core:'Three pillars: <b>provisioning</b> (install and update OS, drivers, firmware), <b>resource monitoring</b> (node and GPU health, network, storage) and <b>workload management</b> (get jobs onto GPUs). <b>Base Command Manager</b> (formerly Bright) does all three in one tool; <b>Mission Control</b> includes BCM and Run:ai and adds autonomous recovery for AI factories.',
+ vis:{type:'tree',t:['AI infrastructure management',[['Provisioning: Ansible, Terraform, Foreman, Base Command Manager',[]],['Resource monitoring: Redfish/BMC (hardware) · DCGM Exporter → Prometheus → Grafana (GPUs)',[]],['Workload management: Slurm, Kubernetes, NVIDIA Run:ai',[]],['All-in-one: Base Command Manager; Mission Control = BCM + Run:ai + autonomous recovery',[]]]],cap:'From L13.1 "Three pillars", "Monitoring tools" and "Mission Control".'},
+ terms:[['Provisioning','Setting up and updating installed hardware: firmware, OS, GPU and network drivers, tools.'],['Base Command Manager (BCM)','NVIDIA cluster manager (formerly Bright Cluster Manager): provisioning, user access, workload managers and monitoring.'],['Mission Control','NVIDIA\'s operations software for AI factories; includes BCM and Run:ai and adds autonomous recovery.'],['Redfish','A DMTF standard API for managing servers, storage and network hardware, often through the BMC.'],['Prometheus','Open-source system that scrapes and stores time-series metrics.'],['Grafana','Open-source dashboards that visualize metrics.'],['UFM','Unified Fabric Manager: monitors and manages InfiniBand fabrics.']],
+ pick:['Update firmware and drivers on 200 nodes → <b>provisioning</b> (BCM, Ansible).','Fleet GPU dashboards → <b>DCGM Exporter → Prometheus → Grafana</b>.','Server hung, OS dead → <b>BMC over the out-of-band network</b>.','GB200/GB300 NVL72 operations with automatic job and hardware recovery → <b>Mission Control</b>.','InfiniBand fabric visibility → <b>UFM</b>; Ethernet/NVLink → <b>NetQ</b>.'],
+ traps:[['Base Command Platform provisions our on-prem cluster.','<b>Base Command Manager</b> does; Base Command Platform is a hosted AI workflow service.'],['Grafana collects GPU metrics from each node.','<b>DCGM Exporter exposes</b>, Prometheus stores, Grafana only displays.'],['BCM automatically restarts failed jobs and isolates bad hardware.','That\'s Mission Control\'s <b>autonomous recovery engine</b>.']],
+ deeper:['Mission Control is recommended for DGX B200/B300, GB200/GB300 NVL72 and Vera Rubin NVL72; its licence also covers <b>UFM</b> (InfiniBand) and <b>NetQ</b>. <span class="tag">Added context</span>','Course roles: <b>IT admins</b> own provisioning, <b>data scientists</b> need workload management, <b>line-of-business owners</b> use resource monitoring (L06.1).','In-band management needs a running OS (SSH, DNS, scheduler, NFS); <b>out-of-band</b> reaches the BMC for power control, console and sensors.','Ansible, Terraform and Foreman <b>set up systems</b>; they are not job schedulers.','NVLink switches have their own management software (NMX), separate from UFM.'],
+ links:['L13-1#pillars|Three pillars','L13-1#provisioning|Provisioning','L13-1#telemetry|Monitoring tools','L13-1#bcm|BCM','L13-1#mission-control|Mission Control','L06-1#operations|Who owns what'],fc:[]},
+
+{id:'OPS-2',n:'3.2',d:'OPS',title:'Orchestration and job scheduling',full:'Describe AI cluster orchestration and job scheduling essentials.',cov:12,hits:39,tq:5,min:3.5,
+ core:'<b>Orchestration (Kubernetes)</b> runs long-lived containerized services: deploy, scale replicas, load-balance — ideal for inference. <b>Scheduling (Slurm)</b> queues finite batch jobs on bare metal with priorities, reservations and preemption — ideal for training. Kubernetes needs an AI scheduler such as <b>Run:ai (KAI Scheduler)</b> for quotas and fair share.',
+ vis:{type:'vs',a:['Slurm (scheduling)',['Finite batch and interactive jobs','Queues, priority, reservations, preemption','Bare-metal HPC and multi-node training','slurmctld controller + slurmd per node; Enroot + Pyxis for containers']],b:['Kubernetes (orchestration)',['Long-running containerized services','Scales replicas, load-balances, restarts','Inference APIs and microservices (NIM)','GPU Operator, Network Operator; Run:ai for AI scheduling']],cap:'From L14.1 "Orchestration vs scheduling", "Kubernetes job flow" and "Slurm".'},
+ terms:[['Kubernetes','Open-source container orchestrator; deploys pods onto nodes that meet their requirements.'],['Pod','One or more containers managed as one app, with shared storage and a network identity.'],['Namespace','Logical isolation for tenants in Kubernetes, optionally with resource quotas.'],['Slurm','Open-source workload manager for batch and interactive jobs (developed by SchedMD, now part of NVIDIA).'],['NVIDIA GPU Operator','Automates the driver, Container Toolkit, device plugin, feature discovery and DCGM monitoring on Kubernetes GPU nodes.'],['NVIDIA Network Operator','Deploys networking software (DOCA-OFED driver, RDMA device plugin, peer memory) so pods can use RDMA and GPUDirect RDMA.'],['NVIDIA Run:ai','Kubernetes-based AI workload and GPU orchestration: pools GPUs, quotas, fair share, fractional GPUs.'],['Enroot and Pyxis','Enroot runs containers unprivileged; Pyxis plugs Enroot into Slurm.']],
+ pick:['Always-on inference API that scales with demand → <b>Kubernetes</b>.','Multi-node training with queues and priorities on bare metal → <b>Slurm</b>.','Many teams share K8s GPUs with quotas and borrowing → <b>Run:ai</b>.','Get GPU drivers and toolkit onto K8s nodes → <b>GPU Operator</b>; add RDMA → <b>Network Operator</b>.'],
+ traps:[['Use Slurm for an auto-scaling chatbot.','Always-on, auto-scaling services → <b>Kubernetes</b>.'],['The GPU Operator enforces team GPU quotas.','Quotas and fair share come from <b>Run:ai</b>; the GPU Operator installs node software.'],['The GPU Operator alone enables GPUDirect RDMA.','It needs the <b>Network Operator</b> too.'],['Pyxis creates the unprivileged container sandbox.','<b>Enroot</b> does; Pyxis connects it to Slurm.']],
+ deeper:['Slurm roles: <b>slurmctld</b> central controller, <b>slurmd</b> on each compute node, optional <b>slurmdbd</b> for accounting.','NVIDIA acquired <b>SchedMD</b> on 15 Dec 2025; Slurm stays open source and vendor-neutral. <span class="tag">Added context</span>','With Run:ai 3.0 the whole <b>Run:ai platform is open source</b>; its engine, the <b>KAI Scheduler</b>, does fair share, preemption, bin-packing, gang and topology-aware scheduling. <span class="tag">Added context</span>','MLOps covers data prep, versioning, experiment tracking, deployment and model monitoring.','Orchestrators lack advanced queues out of the box; the course calls the add-on a <b>meta-scheduler</b>.'],
+ links:['L14-1#orch-vs-sched|Orchestration vs scheduling','L14-1#kubernetes|Kubernetes','L14-1#gpu-operator|GPU Operator','L14-1#network-operator|Network Operator','L14-1#slurm|Slurm','L14-1#runai|Run:ai','L14-1#enroot-pyxis|Enroot/Pyxis'],fc:['f']},
+
+{id:'OPS-3',n:'3.3',d:'OPS',title:'Monitoring GPUs: measures and criteria',full:'Articulate the key measures and criteria related to monitoring GPUs.',cov:5,hits:27,tq:5,min:2.5,
+ core:'Five families: <b>utilization, memory, heat/power/clocks, errors and health, interconnect</b>. GPU utilization only says a kernel ran; <b>SM activity</b> shows real use. Memory used (GB) is not bandwidth. Correctable ECC: watch the rate; <b>uncorrectable ECC, Xid 79, failed row remap: act</b>. <b>nvidia-smi</b> checks one node now; <b>DCGM</b> watches the cluster continuously.',
+ vis:{type:'table',head:['Reading','Criterion','Action'],rows:[['GPU utilization 100%','Only means a kernel was running','Check SM activity: ≥ 0.8 good, < 0.5 poor'],['Memory used near full','Capacity (GB), not bandwidth','Risk of out-of-memory; DRAM activity shows bandwidth'],['Temperature high, clocks low','Versus the GPU\'s slowdown temperature','Thermal slowdown: check cooling'],['SW Power Cap active','Normal at full load','Review power limits, not hardware'],['Correctable (single-bit) ECC','Watch the rate (Xid 92 = high rate)','Trend it; act if it climbs'],['Uncorrectable ECC, Xid 79','Data corrupted / GPU fell off the bus','Drain node, run DCGM diagnostics']],cap:'From L13.2 "Criteria cheat sheet", "Utilisation vs SM activity" and "Errors and health".'},
+ terms:[['SM activity','The share of streaming multiprocessors doing work (DCGM profiling); a better efficiency measure than utilization.'],['DRAM activity','How busy the memory interface is moving data: memory bandwidth use.'],['ECC','Error-correcting code: fixes single-bit memory errors; double-bit (uncorrectable) errors corrupt data.'],['Xid','Driver error reports in the kernel log, e.g. 48 double-bit ECC, 74 NVLink, 79 GPU fell off the bus.'],['Row remapping','Ampere-and-newer feature (formerly page retirement) that fences off bad memory rows after a GPU reset.'],['Clocks event reasons','Why clocks were lowered: SW power cap, thermal slowdown, HW power brake (formerly "throttle reasons").'],['DCGM','Data Center GPU Manager: cluster-wide GPU telemetry, health checks, diagnostics, policies and job stats.'],['nvidia-smi','Command-line tool (built on NVML) that queries one node\'s GPUs on demand.']],
+ pick:['Quick look at one server now → <b>nvidia-smi</b>; fleet, continuous, alerts → <b>DCGM</b>.','"100% busy but slow" → <b>SM activity</b> and tensor activity.','Pre-job readiness check → <b>DCGM diagnostics level 1</b>; post-mortem → levels 3–4.','HW Power Brake active → an <b>external power signal</b>; check power delivery.'],
+ traps:[['nvidia-smi shows 100%, so the GPU is fully used.','Utilization ≠ efficiency: check <b>SM activity</b>.'],['Memory is 98% used, so the job is bandwidth-bound.','Used is <b>capacity</b>; bandwidth is DRAM activity.'],['One correctable ECC error means replace the GPU.','Correctable errors are fixed in hardware; <b>watch the rate</b>.']],
+ deeper:['Volatile ECC counters reset with the driver; <b>aggregate</b> counters last the GPU\'s lifetime. A rising volatile count shows a current problem.','Xid codes to recognize: 48 double-bit ECC, 63/64 remap recorded/failed, 74 NVLink, 79 fell off the bus, 92 high single-bit rate, 94/95 contained/uncontained ECC.','DCGM background health watches are <b>passive</b>; diagnostics are <b>invasive</b> and need the GPU to themselves.','A pending row remap takes effect at the <b>next GPU reset</b>.','Partitioned GPUs need <b>per-MIG-instance</b> metrics, not whole-GPU figures.'],
+ links:['L13-2#families|Measures','L13-2#utilization|Utilization vs SM','L13-2#memory|Memory','L13-2#thermal|Heat, power, clocks','L13-2#errors|Errors','L13-2#tools|nvidia-smi vs DCGM'],fc:['g','j']},
+
+{id:'OPS-4',n:'3.4',d:'OPS',title:'Virtualizing accelerated infrastructure',full:'Identify the key considerations for virtualizing accelerated infrastructure.',cov:9,hits:22,tq:6,min:3,
+ core:'Three ways to share a GPU: <b>time-slicing</b> (take turns, no memory or fault isolation), <b>MIG</b> (up to 7 hardware-isolated instances on Hopper and Blackwell data-center GPUs) and <b>vGPU</b> (VMs on a hypervisor: vGPU Manager on the host, driver and licence in each VM, live migration). <b>MIG-backed vGPU</b> combines VMs with hardware isolation. Performance is near bare metal.',
+ vis:{type:'table',head:['Mode','How it shares','Isolation','Best for'],rows:[['Time-slicing (containers)','Workloads take turns on the whole GPU','None for memory or faults','Bursty dev, light inference'],['MIG','Fixed hardware slices, up to 7','Own memory, cache, compute','Many small, isolated jobs'],['Time-sliced vGPU','VMs take turns; each has its own memory slice','Memory reserved per VM','VDI, mixed VMs'],['MIG-backed vGPU','Each VM on its own MIG instance','Hardware isolation per VM','VMs with QoS needs'],['GPU passthrough','One VM gets the whole GPU','Full, but no sharing','One big VM']],cap:'From L05.1 "Time-sliced vs MIG", "How vGPU works" and the look-alikes "vGPU vs MIG vs GPU passthrough".'},
+ terms:[['vGPU','NVIDIA virtual GPU software that lets VMs share a physical GPU (or one VM use several).'],['Virtual GPU Manager','The vGPU component installed on the hypervisor host.'],['MIG','Multi-Instance GPU: splits a supported GPU into up to seven isolated instances.'],['Time-slicing','Sharing a GPU by taking turns; no memory or fault isolation.'],['GPU passthrough','Assigning a whole physical GPU directly to one VM.'],['vGPU for Compute','The compute vGPU edition (formerly Virtual Compute Server), licensed through NVIDIA AI Enterprise.']],
+ pick:['Many small jobs need guaranteed isolation → <b>MIG</b>.','VMs must live-migrate between hosts → <b>vGPU</b>.','Bursty notebooks on Kubernetes, no isolation needed → <b>time-slicing</b>.','VMs need hardware isolation and SLAs → <b>MIG-backed vGPU</b>.'],
+ traps:[['Every NVIDIA GPU splits into seven MIG instances.','"Up to 7" applies to <b>supported data-center GPUs</b>; RTX PRO 6000 Blackwell offers up to 4.'],['Time-slicing isolates each workload\'s memory.','Container time-slicing gives <b>no memory or fault isolation</b>.'],['Virtualizing GPUs always costs a lot of performance.','vGPU delivers <b>near bare-metal</b> performance.']],
+ deeper:['vGPU setup chain: GPU in server → <b>vGPU Manager</b> on the hypervisor → vGPU profile per VM → <b>NVIDIA driver in the guest</b>.','Editions: vPC and vApps for knowledge workers, RTX vWS for pro graphics, <b>vGPU for Compute</b> for AI (with NVIDIA AI Enterprise).','vGPU benefits beyond sharing: bare-metal-like performance, <b>live migration</b>, monitoring, utilization and data security.','MIG runs up to seven workloads at once <b>without raising the GPU\'s power draw</b> (L10.1).','See Coverage gaps for licensing and profile types. <span class="tag">Added context</span>'],
+ links:['L05-1#why-vgpu|Why vGPU','L05-1#vgpu-arch|How vGPU works','L05-1#vgpu-benefits|Benefits','L05-1#vgpu-modes|Time-sliced vs MIG','L07-2#hopper|MIG on Hopper'],fc:['e']}
+];
+
+// ===== Flowcharts. o = [label, next node id or null, result or null, why]
+const FC=[
+{id:'a',obj:'INF-9',title:'Which interconnect?',sub:'Start from where the traffic goes.',nodes:[
+ ['n1','Where does the traffic go?',[['GPU ↔ GPU inside a server or NVL72 rack','n2',null,'Inside the box or rack is scale-up territory.'],['Server ↔ server (east-west)','n3',null,'Between nodes is scale-out: a fabric, not NVLink.'],['Users, storage, management in and out (north-south)',null,'BlueField DPU on the north-south Ethernet network','The DPU handles north-south and offloads and isolates infrastructure.'],['CPU ↔ GPU on one superchip',null,'NVLink-C2C (900 GB/s, coherent)','C2C joins chips in one package; it is not GPU-to-GPU networking.']]],
+ ['n2','Must every GPU pair talk at full speed, or more than 8 GPUs?',[['Yes: all-to-all, any pair, beyond 8',null,'NVLink + NVLink Switch (NVSwitch)','The switch fabric gives any GPU pair full bandwidth; point-to-point links can\'t.'],['No: a few GPUs, simple pairs',null,'Point-to-point NVLink','A direct link already beats the PCIe bottleneck.']]],
+ ['n3','What does the customer care about most?',[['Dedicated maximum performance, HPC/MPI, SHARP',null,'Quantum InfiniBand (Quantum-X800)','Native RDMA, lossless by design, in-network computing.'],['Multi-tenant AI cloud or an Ethernet-skilled team',null,'Spectrum-X Ethernet (switch + SuperNIC)','AI-tuned Ethernet with adaptive routing and congestion control; standard tools.'],['Several distant data centers as one fabric',null,'Spectrum-XGS Ethernet','The scale-across option of the Spectrum-X family.']]]]},
+{id:'b',obj:'EAK-2',title:'Training or inference: what changes?',sub:'Compute, memory, precision and network all follow from this choice.',nodes:[
+ ['n1','Are the model\'s weights being updated?',[['Yes: it is learning','n2',null,'Updating weights means forward + backward passes: training.'],['No: it answers new inputs','n3',null,'Forward pass only: inference.']]],
+ ['n2','Does the model with its training state fit on one GPU, in acceptable time?',[['Yes',null,'Single GPU or one node, mixed precision (FP16/BF16/FP8)','Small jobs need no fabric; mixed precision speeds training without losing accuracy.'],['No: large model or huge dataset',null,'Multi-node cluster: NVLink inside, InfiniBand/Spectrum-X between, checkpoints to shared storage','Gradient all-reduce needs a lossless, low-latency east-west fabric.']]],
+ ['n3','What is the serving target?',[['Answer while a user waits',null,'Real-time: optimize for latency (TensorRT, FP8/FP4), serve with NIM, autoscale on Kubernetes','Latency and time to first token decide the design.'],['Score millions of items overnight',null,'Batch: large batches tuned for throughput','Per-item latency doesn\'t matter; keep GPUs full.'],['Decide on the device (car, robot, surgery)',null,'Edge inference on Jetson, IGX or DRIVE; train centrally first','Train where data and GPUs are; infer where the answer is needed.']]]]},
+{id:'c',obj:'EAK-8',title:'CPU, GPU or DPU: who runs the job?',sub:'Match the work to the pillar.',nodes:[
+ ['n1','What kind of work is it?',[['OS, control logic, serial or branch-heavy code',null,'CPU','Few powerful cores, big caches, low latency on one task.'],['The same math over huge data (matrices, pixels, training)',null,'GPU','Thousands of cores give throughput on parallel work.'],['Moving, securing or storing data (virtual switch, encryption, NVMe-oF, firewall)',null,'DPU (BlueField, programmed with DOCA)','Offload, accelerate and isolate infrastructure; frees host cores.'],['An app with a parallel hotspot',null,'Both: offload the parallel part to the GPU, keep the rest on the CPU','Accelerated computing pairs CPU and GPU; neither replaces the other.']]]]},
+{id:'d',obj:'INF-2',title:'Sizing GPU infrastructure',sub:'Grow only when the smaller step can\'t do the job.',nodes:[
+ ['n1','Do the model and its training state fit in one GPU\'s memory, fast enough?',[['Yes',null,'A single GPU (or a MIG slice for small jobs)','Don\'t build a cluster for a one-GPU job.'],['No','n2',null,'Move up a level.']]],
+ ['n2','Does it fit in one 8-GPU node?',[['Yes',null,'Multi-GPU node: DGX/HGX with NVLink + NVSwitch (scale up)','NVLink keeps GPU-to-GPU traffic off PCIe.'],['No','n3',null,'Scale out across nodes.']]],
+ ['n3','How big, and do you own a data center?',[['2–8 DGX systems, enterprise start',null,'DGX BasePOD','Prescriptive design: InfiniBand compute, Ethernet storage/management, OOB.'],['Hundreds to thousands of GPUs',null,'DGX SuperPOD (repeat scalable units)','SUs on a rail-optimized leaf-spine fabric.'],['No data center, or a short project',null,'Cloud cluster with RDMA networking, or DGX Cloud','Rent capacity; check the instances are linked by InfiniBand or RoCE.']]]]},
+{id:'e',obj:'OPS-4',title:'Sharing a GPU: MIG, vGPU or time-slicing?',sub:'Start with who shares, then how much isolation you need.',nodes:[
+ ['n1','Who shares the GPU?',[['Containers or pods on Kubernetes','n2',null,'Container sharing: MIG or time-slicing via the GPU Operator.'],['Virtual machines on a hypervisor','n3',null,'VM sharing needs vGPU (or passthrough).']]],
+ ['n2','Do the workloads need guaranteed isolation (memory, faults, QoS)?',[['Yes',null,'MIG: up to 7 hardware instances (Hopper/Blackwell)','Each instance has its own memory, cache and compute.'],['No: bursty, light work',null,'Time-slicing','Turns on the whole GPU; no memory or fault isolation.']]],
+ ['n3','What do the VMs need?',[['Hardware isolation between VMs',null,'MIG-backed vGPU','Each VM sits on its own MIG instance.'],['Flexible sharing, live migration',null,'Time-sliced vGPU','VMs take turns on compute; each has a reserved memory slice; supports live migration.'],['One VM needs the whole GPU',null,'GPU passthrough','Full GPU to one VM; no sharing and no vGPU live migration.']]]]},
+{id:'f',obj:'OPS-2',title:'Which orchestration or scheduling tool?',sub:'Shape of the workload decides it.',nodes:[
+ ['n1','What does the workload look like?',[['Always-on service that scales with demand (inference API)',null,'Kubernetes + NVIDIA GPU Operator','Orchestration: replicas, load balancing, restarts.'],['Finite batch or HPC training on bare metal, with queues and priorities',null,'Slurm (Enroot + Pyxis for containers)','Scheduling: queues, reservations, preemption, multi-node jobs.'],['Many teams sharing Kubernetes GPUs with quotas and fair share',null,'NVIDIA Run:ai (KAI Scheduler)','AI scheduling layer on Kubernetes: quotas, borrowing, fractional GPUs.'],['Build and run the whole cluster: OS images, deploy Slurm or Kubernetes, monitoring',null,'Base Command Manager (inside Mission Control)','Cluster lifecycle, not job placement.']]]]},
+{id:'g',obj:'OPS-3',title:'Which monitoring tool, and what does the metric mean?',sub:'Pick by scope, then read the symptom.',nodes:[
+ ['n1','What scope do you need?',[['One node, right now',null,'nvidia-smi (NVML)','On-demand query of one server\'s GPUs.'],['Whole cluster, continuous, alerts and diagnostics','n2',null,'DCGM with DCGM Exporter → Prometheus → Grafana.'],['Server hardware even when the OS is down',null,'BMC via Redfish/IPMI on the out-of-band network','Works with the server off or hung.']]],
+ ['n2','What does DCGM show?',[['100% utilization but the job is slow',null,'Check SM and tensor activity','Utilization only says a kernel ran.'],['Clocks low, temperature at slowdown',null,'Thermal slowdown: fix cooling','Compare with the GPU\'s own slowdown temperature.'],['SW Power Cap active',null,'Normal power limiting at full load','Software keeps the GPU within its power limit.'],['Uncorrectable ECC or Xid 79',null,'Drain the node, run DCGM diagnostics, replace if needed','Data corruption or a GPU off the bus needs action now.']]]]},
+{id:'h',obj:'INF-4',title:'On-prem, cloud or hybrid?',sub:'Data rules first, then demand shape.',nodes:[
+ ['n1','Must the data stay on site or in the country?',[['Yes','n2',null,'Sovereignty narrows the options.'],['No','n3',null,'Decide by demand and cost.']]],
+ ['n2','Do you need extra capacity at peaks?',[['Yes',null,'Hybrid: own the base, burst non-sensitive work (or use an in-country cloud)','Own the base, rent the spike.'],['No',null,'On-prem (or DGX-Ready Colocation if your hall can\'t host it)','Data stays behind your firewall.']]],
+ ['n3','What does GPU demand look like?',[['Early experiments, bursty or uncertain',null,'Cloud: OpEx, elastic, fast start','No upfront purchase; scale down when idle.'],['Busy 24/7 for years',null,'On-prem: lowest TCO at high utilization','Past the inflection point, renting costs more than owning.'],['Petabytes already on-prem',null,'Train where the data lands (data gravity)','Moving huge datasets costs time and money.']]]]},
+{id:'i',obj:'EAK-7',title:'Which NVIDIA software for which life-cycle stage?',sub:'Data prep → train → optimize → serve.',nodes:[
+ ['n1','Which stage are you in?',[['Data prep / ETL',null,'RAPIDS (cuDF; Accelerator for Apache Spark)','GPU data frames and Spark acceleration.'],['Build, train or customize','n2',null,'Depends on the model type.'],['Make a trained model faster',null,'TensorRT (TensorRT-LLM for LLMs)','Inference optimizer and runtime.'],['Serve in production','n3',null,'Depends on the model and scale.'],['Get software and support',null,'NGC catalog; NVIDIA AI Enterprise for support','Catalog vs supported platform.']]],
+ ['n2','What kind of model?',[['LLM or agent',null,'NVIDIA NeMo (with Nemotron models)','Build and customize generative AI.'],['Computer vision',null,'NVIDIA TAO','Low-code fine-tuning of vision models.'],['General deep learning',null,'PyTorch from an NGC container','Framework layer.']]],
+ ['n3','Which model, at what scale?',[['Popular model, fastest path',null,'NVIDIA NIM','Prebuilt container with standard APIs.'],['Your own models, many frameworks',null,'NVIDIA Dynamo-Triton','Multi-framework inference server (formerly Triton).'],['Huge LLM across many nodes',null,'NVIDIA Dynamo','Disaggregated, distributed serving.']]]]},
+{id:'j',obj:'OPS-3',title:'Diagnosing a bottleneck',sub:'Find where the GPU waits.',nodes:[
+ ['n1','What do you observe?',[['GPUs busy (high SM activity), job still slow',null,'Compute-bound: more or newer GPUs, lower precision','The GPUs are genuinely working.'],['GPUs idle between steps or low every epoch','n2',null,'Something upstream starves them.'],['Clocks dropping, temperature at slowdown',null,'Power/cooling: airflow, cooling capacity, power limits','The GPU is protecting itself.'],['Out-of-memory errors',null,'Memory capacity: smaller batch, model parallelism, more GPUs','Capacity, not bandwidth.']]],
+ ['n2','Where does the wait happen?',[['Reading data from storage',null,'Storage: cache on NVMe/RAM, parallel FS, GPUDirect Storage','Training re-reads the dataset every epoch.'],['Gradient exchange between nodes',null,'Network: check tail latency, jitter, RDMA, congestion','The slowest message sets the step time.'],['CPU cores maxed by networking or preprocessing',null,'CPU: move data prep to GPU (RAPIDS) or offload infrastructure to a DPU','Free the host CPU.']]]]},
+{id:'k',obj:'INF-5',title:'Storage path for AI',sub:'Match the storage family to the access pattern.',nodes:[
+ ['n1','What does the data need?',[['Shared home directories, standard and simple',null,'NFS','The most common shared file system; POSIX, snapshots.'],['Hundreds of GPUs reading one big dataset',null,'Parallel / distributed file system','Stripes data across many servers over InfiniBand.'],['A petabyte archive or data lake via API',null,'Object storage','Buckets and keys over REST; scales without limit.'],['Fast re-reads next to each GPU',null,'Local NVMe or RAM cache tier','Fast but not shared: a cache, not the main store.'],['Skip the CPU bounce buffer',null,'GPUDirect Storage (GDS)','Direct storage ↔ GPU memory path.']]]]}
+];
+
+// ===== Domain mini-maps: lanes of objective ids
+const MAPS={
+ EAK:[['Concepts',['EAK-3','EAK-4','EAK-5']],['Hardware basis',['EAK-8','EAK-2']],['Software',['EAK-1','EAK-7','EAK-6']]],
+ INF:[['Size the compute',['INF-1','INF-2','INF-5']],['Connect it',['INF-7','INF-8','INF-9','INF-10']],['House it',['INF-3','INF-6','INF-4']]],
+ OPS:[['Run the cluster',['OPS-1','OPS-3']],['Run the jobs',['OPS-2','OPS-4']]]
+};
+const MAPNOTE={EAK:'Concepts explain why AI needs GPUs; GPU vs CPU and training vs inference set the hardware need; the stack, life-cycle tools and NVIDIA solutions answer it.',INF:'Size compute from the workload, connect it with the right fabric for each traffic type, then fit it into power, cooling, space or the cloud.',OPS:'Management and GPU monitoring keep the cluster healthy; orchestration, scheduling and virtualization share it among jobs and users.'};
+
+// ===== Stack map: [layer, note, [[product, role, obj]]]
+const SMAP=[
+ ['Management and monitoring','top layer',[['Mission Control','Operations software for AI factories: BCM + Run:ai + autonomous recovery.','OPS-1'],['Base Command Manager','Cluster provisioning, workload managers and monitoring (formerly Bright).','OPS-1'],['DCGM','Cluster-wide GPU telemetry, health checks and diagnostics.','OPS-3'],['nvidia-smi','One-node GPU query tool built on NVML.','OPS-3'],['UFM','InfiniBand fabric management and monitoring.','OPS-1'],['NetQ','Observability for Ethernet and NVLink fabrics.','OPS-1']]],
+ ['Orchestration and scheduling','',[['Kubernetes','Container orchestration for long-running services.','OPS-2'],['Slurm','Batch and HPC job scheduler (SchedMD, now NVIDIA).','OPS-2'],['NVIDIA Run:ai','AI workload and GPU orchestration on Kubernetes; KAI Scheduler inside.','OPS-2'],['GPU Operator','Installs GPU driver, toolkit, device plugin and DCGM on Kubernetes nodes.','OPS-2'],['Network Operator','Installs networking drivers and RDMA plugins on Kubernetes nodes.','OPS-2'],['vGPU','Shares GPUs among virtual machines on a hypervisor.','OPS-4']]],
+ ['Frameworks and AI software','',[['PyTorch','Deep learning framework for building and training models.','EAK-7'],['NeMo','Build and customize generative AI models and agents.','EAK-6'],['NIM','Prebuilt inference microservice per model with standard APIs.','EAK-6'],['Dynamo-Triton','Multi-framework inference server (formerly Triton).','EAK-7'],['Dynamo','Distributed inference for large generative models.','EAK-7'],['RAPIDS','GPU data science: cuDF, cuML, cuGraph.','EAK-7'],['NVIDIA AI Enterprise','Supported software platform spanning these layers.','EAK-1'],['NGC','Catalog that delivers containers, models and Helm charts.','EAK-1']]],
+ ['Libraries (CUDA-X)','',[['cuDNN','Tuned deep-learning building blocks for frameworks.','EAK-1'],['NCCL','Collective communication between GPUs and nodes.','EAK-1'],['TensorRT','Inference optimizer and runtime; TensorRT-LLM for LLMs.','EAK-7'],['Magnum IO','Data-movement stack: GPUDirect RDMA and GPUDirect Storage.','INF-8']]],
+ ['Driver, CUDA and SDKs','',[['NVIDIA driver','Lets the OS use the GPU; needed on every host.','EAK-1'],['CUDA','GPU programming model and platform.','EAK-1'],['Container Toolkit','Exposes GPUs to containers.','EAK-1'],['DOCA','SDK for BlueField DPUs and SuperNICs.','INF-10'],['DOCA-OFED','Network adapter driver stack (formerly MLNX_OFED).','OPS-2']]],
+ ['Networking','',[['NVLink / NVLink Switch','Scale-up GPU-to-GPU inside a node or rack.','INF-9'],['Quantum InfiniBand','Scale-out east-west fabric with native RDMA and SHARP.','INF-9'],['Spectrum-X Ethernet','AI-optimized Ethernet for scale-out.','INF-9'],['ConnectX SuperNIC','Network adapter for east-west AI traffic.','INF-9'],['BlueField DPU','North-south offload, acceleration and isolation.','INF-10']]],
+ ['Hardware','bottom layer',[['GPU (Hopper, Blackwell)','Parallel accelerated computing.','EAK-8'],['Grace CPU','Arm-based data center CPU; pairs with GPUs in superchips.','EAK-8'],['DGX','NVIDIA\'s complete AI system.','EAK-6'],['HGX','GPU baseboard for partner servers.','EAK-6'],['NVL72 rack','72 GPUs in one NVLink domain, liquid-cooled.','INF-2']]]
+];
+
+// ===== Look-alike matrix: [pair, A does, B does, tell apart, obj, lessonLink]
+const LA=[
+['NVLink vs NVSwitch','NVLink: a direct, point-to-point GPU-to-GPU link.','NVSwitch (NVLink Switch): a switch chip joining all GPUs\' NVLinks.','"Any pair, all-to-all, beyond 8 GPUs" → NVSwitch.','INF-9','L07-3#nvswitch'],
+['NVLink vs InfiniBand / Spectrum-X','NVLink scales up inside a server or rack.','InfiniBand and Spectrum-X scale out between servers.','Inside the box or rack → NVLink; between boxes → fabric.','INF-9','L08-3#three-nets'],
+['InfiniBand vs Spectrum-X Ethernet','Quantum InfiniBand: native RDMA, lossless, SHARP; dedicated max performance.','Spectrum-X: AI-tuned Ethernet (RoCE, adaptive routing) for multi-tenant clouds and Ethernet teams.','Look for tenancy, team skills, tools and sites in the stem.','INF-9','L08-2#ibvsx'],
+['NVLink vs NVLink-C2C','NVLink joins GPU ↔ GPU.','NVLink-C2C joins CPU ↔ GPU chips inside one superchip.','"Superchip, coherent CPU memory" → C2C.','EAK-8','L07-2#superchips'],
+['RoCE vs InfiniBand','RoCE carries RDMA over Ethernet switches.','InfiniBand is a separate fabric with its own switches and subnet manager.','Ethernet cables and switches + RDMA → RoCE.','INF-8','L08-2#roce'],
+['RDMA vs GPUDirect RDMA vs GPUDirect Storage','RDMA: adapter ↔ remote server memory.','GPUDirect RDMA: adapter ↔ GPU memory; GDS: storage ↔ GPU memory.','Name the two ends of the transfer.','INF-8','L08-2#gpudirect'],
+['Adaptive routing vs congestion control','Adaptive routing spreads packets over paths (fixes ECMP collisions).','Congestion control slows senders (fixes many-to-one incast).','"Some links idle, others full" → routing; "incast" → congestion control.','INF-8','L08-3#adaptive'],
+['DPU vs SuperNIC','DPU: Arm cores on, north-south offload, security, storage.','SuperNIC: NIC mode, fast east-west RoCE per GPU.','Infrastructure offload → DPU; GPU-to-GPU networking → SuperNIC.','INF-10','L08-3#bf3-roles'],
+['CPU vs GPU vs DPU','CPU: general-purpose, serial logic. GPU: parallel math.','DPU: moving, protecting and storing data.','Ask what the overloaded work is.','EAK-8','L07-1#pillars'],
+['CUDA vs CUDA-X vs DOCA','CUDA: GPU programming model.','CUDA-X: libraries on CUDA. DOCA: DPU programming model.','Which processor? GPU → CUDA; DPU → DOCA.','EAK-1','L07-1#fullstack'],
+['NGC vs NVIDIA AI Enterprise','NGC: the catalog of containers, models, Helm charts.','AI Enterprise: licensed, supported platform (support, SLAs, branches).','"Enterprise support" → AI Enterprise.','EAK-1','L12-6#ngc'],
+['NeMo vs NIM vs Nemotron','NeMo builds and customizes models.','NIM serves a model; Nemotron is NVIDIA\'s model family.','Build → NeMo, serve → NIM, the model → Nemotron.','EAK-6','L05-1#lookalikes'],
+['DGX vs HGX','DGX: NVIDIA\'s complete AI system with DGX OS.','HGX: the GPU baseboard OEMs build into their servers.','Turnkey from NVIDIA → DGX; vendor server → HGX inside.','EAK-6','L07-1#platforms'],
+['TensorRT vs Dynamo-Triton vs Dynamo','TensorRT makes a model faster.','Dynamo-Triton serves many-framework models; Dynamo serves huge LLMs across nodes.','Optimize vs serve; single-node vs distributed.','EAK-7','L05-1#lookalikes'],
+['Training vs inference','Training: forward + backward, heaviest compute, east-west fabric.','Inference: forward only, latency and throughput, near users.','Are weights updated?','EAK-2','L02-1#train-infer'],
+['Scale up vs scale out','Scale up: more GPUs per node (NVLink).','Scale out: more nodes (network).','"Same server" vs "add servers".','INF-2','L07-3#scale'],
+['BasePOD vs SuperPOD','BasePOD: 2–8 DGX, enterprise start.','SuperPOD: scalable units, thousands of GPUs.','Count the systems.','INF-2','L11-1#superpod'],
+['East-west vs north-south','East-west: server ↔ server inside the cluster.','North-south: into and out of the cluster.','Who talks to whom, not cable direction.','INF-7','L08-1#fabric'],
+['In-band vs out-of-band management','In-band: SSH, DNS, scheduler, NFS; needs a running OS.','Out-of-band: BMC power control, console, sensors; works when off.','Is the OS alive?','OPS-1','L08-1#networks'],
+['Power vs energy (and PUE)','Power (kW) is a rate; it sizes circuits and cooling.','Energy (kWh) = power × time; PUE = facility ÷ IT energy.','kW for capacity, kWh for bills, PUE lower is better.','INF-3','L10-1#accel'],
+['NFS vs parallel FS vs object','NFS: simple shared POSIX.','Parallel FS: striped, fastest at scale. Object: buckets over REST.','Scale and access method.','INF-5','L09-1#families'],
+['MIG vs vGPU vs time-slicing','MIG: hardware slices with isolation (up to 7).','vGPU: VMs share a GPU via the hypervisor. Time-slicing: turns, no isolation.','Containers or VMs? Isolation needed?','OPS-4','L05-1#vgpu-modes'],
+['Kubernetes vs Slurm (vs Run:ai)','Kubernetes orchestrates long-running containers.','Slurm schedules finite batch jobs; Run:ai adds AI quotas on Kubernetes.','Service or job? Teams sharing?','OPS-2','L14-1#orch-vs-sched'],
+['DCGM vs nvidia-smi','DCGM: cluster-wide, continuous, health, diagnostics, policies.','nvidia-smi: one node, on demand.','Fleet → DCGM; quick look → nvidia-smi.','OPS-3','L13-2#tools'],
+['BCM vs Base Command Platform vs Mission Control','Base Command Manager runs your cluster (formerly Bright).','Platform: hosted AI workflow service. Mission Control: BCM + Run:ai + autonomous recovery.','Manager = cluster; Platform = hosted jobs; Mission Control = AI factory ops.','OPS-1','L13-1#bcm']
+];
+
+// ===== Numbers: [figure, value, implies, 'x' exam-relevant | 'n' nice to know, link or url]
+const NUM=[
+['Gb vs GB','1 byte = 8 bits; 800 Gb/s ≈ 100 GB/s','Network speeds are in bits; data and NVLink in bytes. Divide by 8.','x','L08-2#rdma'],
+['Transfer time','100 GB over 400 Gb/s ≈ 2 s (not 0.25 s)','Convert GB to Gb first: 100 GB = 800 Gb.','x','L08-1#traps'],
+['Bandwidth vs latency','How much per second vs how long one message takes','More bandwidth does not fix latency, jitter or tail latency.','x','L08-1#requirements'],
+['NVLink per H100','900 GB/s GPU-to-GPU','Far above PCIe; why GPUs in a node use NVLink.','n','L07-3#nvlink'],
+['NVLink 5 per GPU','1.8 TB/s; NVLink 6 (Vera Rubin) 3.6 TB/s','Bytes, not bits: per direction roughly 9× an 800 Gb/s NIC (900 vs 100 GB/s).','n','L08-3#naming'],
+['NVLink-C2C','900 GB/s, coherent','CPU ↔ GPU inside a superchip.','n','L07-2#superchips'],
+['NVL72 rack','72 GPUs + 36 Grace CPUs, 130 TB/s NVLink','One rack = one 72-GPU NVLink domain (576 is the NVLink 5 maximum).','x','L07-3#family'],
+['NDR / XDR InfiniBand','400 Gb/s (Quantum-2, QM9700) / 800 Gb/s (Quantum-X800)','HDR = 200 Gb/s (QM8700, DGX A100 era).','n','L11-1#switches'],
+['ConnectX-7 / -8 / -9','400 / 800 / 800 Gb/s per SuperNIC','ConnectX-9 modules carry two SuperNICs (1.6 Tb/s per module).','n','https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubinx86/latest/dgx-superpod-components.html'],
+['BlueField-3 / BlueField-4','400 Gb/s, 16 Arm A78 / 800 Gb/s, 64-core Grace','Newer DPU generation doubles speed.','n','L07-4#bluefield'],
+['Spectrum-X claim','1.6× AI network performance','Versus off-the-shelf Ethernet, not versus InfiniBand.','x','L08-2#ibvsx'],
+['MIG instances','Up to 7 (Hopper, Blackwell); up to 4 on RTX PRO 6000 Blackwell','"Every GPU splits into 7" is false.','x','L07-2#hopper'],
+['DGX H100','8 GPUs, 4 NVSwitch, 10× 400 Gb/s ConnectX-7, 10.2 kW, ~130 kg, 8U','Air-cooled; heavy enough to need a lift.','n','L07-3#dgxh100'],
+['DGX H100 inlet air','5–30 °C','Air-cooled system; the rack total is the cooling problem.','n','L10-1#dgx'],
+['Chip power to heat','≈ 99.99%','Cooling must remove about the full electrical load.','x','L10-1#heat'],
+['Cold-air rack limit','≈ 30 kW per rack','Above that: rear-door/water exchangers (≈20–60 kW) or liquid.','x','L10-1#cooling-options'],
+['Rack densities','Enterprise 8–15 kW; GPU racks 12–45 kW; SuperPOD > 40 kW; heading to 100 kW+','Density drives cooling choice and facility upgrades.','x','L10-1#heat'],
+['PUE','Total facility energy ÷ IT energy; 1.0 ideal','Lower is better; says nothing about AI work done.','x','L10-1#heat'],
+['Energy','Energy = power × time','GPUs draw more but finish faster: less energy per job.','x','L10-1#accel'],
+['HPC study','50 HGX H100 servers ≈ 1,150 CPU servers; 2.6 vs 12.1 GWh/year','The course\'s proof that acceleration saves energy.','n','L10-1#case-study'],
+['Precision ladder','FP64 → FP32 → TF32 → FP16/BF16 → FP8 → FP4','Fewer bits = faster and smaller; FP8 needs Hopper+, FP4 needs Blackwell.','x','L02-1#precision'],
+['Cooling choices','Air with containment → rear-door → direct liquid','Pick by rack kW and floor type (rear doors suit slab floors).','x','L10-1#cooling-options'],
+['Latency over distance','≈ 1 ms per 60 miles','Distance adds latency however wide the pipe (data gravity).','n','L12-4#cloud'],
+['SM activity','≥ 0.8 needed (not sufficient); < 0.5 likely ineffective','Better than "GPU utilization" for efficiency.','x','L13-2#utilization'],
+['Key Xid codes','48 DBE · 74 NVLink · 79 fell off bus · 92 high SBE rate','Act on 48/79; trend 92.','n','L13-2#errors'],
+['BasePOD size','2–8 DGX systems','More than that → SuperPOD scalable units.','x','L11-1#basepod-stack'],
+['OOB management','≈ 1 GbE links to BMCs','Low speed, separate network, works when servers are off.','n','L11-1#topology'],
+['Exam pacing','50 Q in 60 min ≈ 72 s each','Checkpoints: Q17 at 20 min, Q34 at 40 min.','x','#tactics']
+];
+
+// ===== Keyword cues: [cue, think, obj]
+const CUES=[
+['Offload networking, storage or security from the CPU','DPU (BlueField) + DOCA','INF-10'],
+['Policies must survive a compromised host; zero trust','DPU isolation','INF-10'],
+['SDK for programming DPUs','DOCA','INF-10'],
+['GPUs act as one big GPU, shared memory pool, within the rack','NVLink / NVLink Switch','INF-9'],
+['All-to-all, any GPU pair, beyond 8 GPUs','NVSwitch (NVLink Switch)','INF-9'],
+['Dedicated, maximum-performance training; SHARP; MPI','Quantum InfiniBand','INF-9'],
+['Multi-tenant AI cloud, existing Ethernet team and tools','Spectrum-X Ethernet','INF-9'],
+['Manage the InfiniBand fabric','UFM','OPS-1'],
+['Access remote memory without the remote CPU','RDMA','INF-8'],
+['RDMA over an existing Ethernet network','RoCE','INF-8'],
+['RDMA crossing IP routers','RoCEv2 (UDP/IP)','INF-8'],
+['Adapter writes straight into GPU memory','GPUDirect RDMA','INF-8'],
+['ECMP hash collision, elephant flows, some links idle','Adaptive routing','INF-8'],
+['Incast, many-to-one, noisy neighbour','Congestion control','INF-8'],
+['All-reduce performed inside the switch','SHARP (in-network computing)','INF-8'],
+['Server-to-server GPU traffic during training','East-west / compute network','INF-7'],
+['Remote power-cycle, serial console, server offline','Out-of-band network (BMC)','INF-7'],
+['SSH, DNS, job scheduling, NFS home, NGC pulls','In-band management network','INF-7'],
+['Slowest element, tail latency, jitter','Tightly coupled cluster; measure job completion time','INF-7'],
+['2 to 8 DGX systems, enterprise starter design','DGX BasePOD','INF-2'],
+['Scalable units, thousands of GPUs','DGX SuperPOD','INF-2'],
+['Hundreds of GPUs reading one huge dataset','Parallel file system','INF-5'],
+['Petabyte archive, buckets, REST API','Object storage','INF-5'],
+['GPU idle every epoch, data not arriving','Storage / data path bottleneck','INF-5'],
+['Under 30 kW per rack, inexpensive cooling','Cold air with hot/cold aisle containment','INF-3'],
+['20–60 kW, slab floor, chilled water at the rack','Rear-door heat exchanger','INF-3'],
+['Total facility energy ÷ IT energy','PUE (lower is better)','INF-3'],
+['Facility can\'t support the racks, avoid building, OpEx','DGX-Ready Colocation','INF-6'],
+['Little upfront capital, unpredictable demand','Cloud','INF-4'],
+['Data must stay behind the firewall, GPUs busy every day','On-premises','INF-4'],
+['On-prem full at peak, sensitive data stays home','Hybrid / cloud bursting','INF-4'],
+['Turnkey, purpose-built, NVIDIA expertise','DGX','EAK-6'],
+['Prebuilt, optimized inference microservice, standard APIs','NVIDIA NIM','EAK-6'],
+['Fine-tune an LLM, guardrails, data curation','NVIDIA NeMo','EAK-6'],
+['Digital twin, 3D simulation, test without stopping the plant','Omniverse','EAK-5'],
+['Recommender system','Merlin','EAK-5'],
+['Multi-framework model repository, dynamic batching','Dynamo-Triton','EAK-7'],
+['LLM at data-center scale, disaggregated serving','Dynamo','EAK-7'],
+['Speed up Spark ETL without code changes','RAPIDS Accelerator for Apache Spark','EAK-7'],
+['Optimize a trained model for inference','TensorRT (TensorRT-LLM for LLMs)','EAK-7'],
+['GPU-optimized containers, pretrained models, Helm charts','NGC catalog','EAK-1'],
+['Enterprise support, SLA, licensed per GPU','NVIDIA AI Enterprise','EAK-1'],
+['Serial tasks, operating system, complex instructions','CPU','EAK-8'],
+['CPU and GPU share one coherent memory space','Grace superchip (NVLink-C2C)','EAK-8'],
+['Most compute-intensive step','Training','EAK-2'],
+['Long-running service that scales replicas, load balancing','Kubernetes (orchestration)','OPS-2'],
+['Priority queues, reservations, preemption on bare metal','Slurm (scheduling)','OPS-2'],
+['Team GPU quotas, fair share, fractional GPUs on Kubernetes','NVIDIA Run:ai','OPS-2'],
+['Install driver, toolkit, device plugin on Kubernetes nodes','GPU Operator','OPS-2'],
+['Provision nodes, deploy Slurm or Kubernetes, prevent drift','Base Command Manager','OPS-1'],
+['Autonomous job and hardware recovery for NVL72','Mission Control','OPS-1'],
+['GPU metrics into Prometheus','DCGM Exporter','OPS-1'],
+['100% utilization but slow','SM activity (DCGM profiling)','OPS-3'],
+['Double-bit ECC, Xid 79, GPU fell off the bus','Act now: drain and diagnose','OPS-3'],
+['Cluster-wide health checks and diagnostics','DCGM (not nvidia-smi)','OPS-3'],
+['Split one GPU into isolated instances, up to seven','MIG','OPS-4'],
+['VMs share a GPU, live migration','vGPU','OPS-4'],
+['Share a GPU by taking turns, no isolation','Time-slicing','OPS-4']
+];
+
+// ===== Naming roll-up: [older, current, exam note, where (lesson link or url)]
+const NAMES=[
+['Triton Inference Server','NVIDIA Dynamo-Triton, part of the Dynamo platform (renamed 18 Mar 2025)','Both; older items likely say "Triton". Same multi-framework server.','L02-1#naming'],
+['(new) NVIDIA Dynamo','Distributed inference framework; NVIDIA calls it Triton\'s successor for distributed serving','Recognize for "LLM at data-center scale, disaggregated serving".','https://developer.nvidia.com/dynamo'],
+['Bright Cluster Manager','NVIDIA Base Command Manager (BCM 10, 2023); shipped inside Mission Control for DGX B200/B300 and NVL72','Both. "Bright" may appear in older items.','L13-1#naming'],
+['Base Command (generic)','Split: Base Command Manager (cluster) vs Base Command Platform (hosted AI workflow service)','Read the job described: cluster ops → Manager.','L07-1#naming'],
+['Run:ai / Run.ai','NVIDIA Run:ai; open source since Run:ai 3.0; KAI Scheduler is its engine','Either name; same product.','https://www.nvidia.com/en-us/software/run-ai/'],
+['Slurm "by SchedMD"','Slurm, developed by SchedMD, now part of NVIDIA (15 Dec 2025); still open source','"Open-source workload manager" is still correct.','https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/'],
+['Mellanox (MLNX)','NVIDIA Networking: ConnectX, BlueField, Quantum InfiniBand, Spectrum Ethernet','Treat Mellanox ConnectX = NVIDIA ConnectX.','L07-1#naming'],
+['MLNX_OFED','DOCA-OFED (part of DOCA-Host); MLNX_OFED gets no new features, support ends Oct 2027','Both mean "the NVIDIA adapter driver stack".','https://docs.nvidia.com/networking/software/adapter-software/index.html'],
+['NVIDIA Container Runtime / nvidia-docker','NVIDIA Container Toolkit','Both mean "lets containers see GPUs".','L14-1#naming'],
+['NVSwitch','NVLink Switch (NVSwitch still used in docs)','Same thing.','L07-3#naming'],
+['BlueField-3 DPU (as Spectrum-X endpoint)','BlueField-3 SuperNIC / Spectrum-X Ethernet SuperNIC for east-west','DPU → north-south; SuperNIC → east-west.','L08-3#naming'],
+['BlueField-3 as newest DPU','BlueField-4 (800 Gb/s, Grace + ConnectX-9), Vera Rubin platform','Purpose questions: any BlueField. Generation: BF-4 is newer.','https://resources.nvidia.com/en-us-accelerated-networking-resource-library/bluefield-4-dpu-datasheet'],
+['ConnectX-9 "1.6 Tb/s" (L08.3 takeaway)','ConnectX-9 SuperNIC: up to 800 Gb/s; 1.6 Tb/s is per module of two','Correction to the lesson. Low exam yield.','https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware'],
+['Blackwell as "latest"','Blackwell Ultra (B300, GB300 NVL72), then Vera Rubin (NVLink 6, 3.6 TB/s per GPU)','Know the order Hopper → Blackwell → Blackwell Ultra → Rubin.','L07-2#naming'],
+['TAO Toolkit / TLT','NVIDIA TAO','Same vision fine-tuning tool.','L05-1#names'],
+['NIM Agent Blueprints / AI workflows','NVIDIA Blueprints','Reference workflows built from NIM and NeMo.','L05-1#names'],
+['Modulus','NVIDIA PhysicsNeMo','Low yield; physics-ML framework.','L10-1#naming'],
+['Riva ASR/TTS/NMT NIMs; Jarvis','Speech NIM microservices / Nemotron Speech; Riva remains the speech SDK','"Riva = speech AI" still holds.','L12-3#naming'],
+['Clara Discovery / Clara Holoscan','BioNeMo (drug discovery) / Holoscan, within the Clara family','Recognize both.','L01-1#names'],
+['Virtual Compute Server (vCS)','NVIDIA vGPU for Compute, licensed with NVIDIA AI Enterprise','Same compute vGPU idea.','L05-1#names'],
+['DGX Cloud (course)','DGX Cloud on partner clouds; DGX Cloud Lepton marketplace (May 2025)','Know both; "managed AI platform in partner clouds".','L12-6#naming'],
+['AI Foundations, Picasso','Models delivered as NIM at build.nvidia.com; Picasso → Edify (no longer offered as NIM preview)','Low yield.','L12-6#naming'],
+['Clocks throttle reasons / page retirement','Clocks event reasons / row remapping (Ampere and newer)','Same ideas, newer names.','L13-2#naming'],
+['Morpheus, TensorFlow containers in AI Enterprise','End of support in NVIDIA AI Enterprise; open-source code remains','Morpheus still = cybersecurity AI.','https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html'],
+['NeMo microservices (Customizer, Evaluator, Guardrails…)','NVIDIA AI Enterprise EOL notices list "NVIDIA NeMo Microservices" as End of Support; the NeMo name continues','Could not verify what replaces them. Exam: NeMo = build and customize.','https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html'],
+['EGX (edge)','Could not verify a rename; NVIDIA\'s edge pages lead with Jetson and IGX','Associate edge with Jetson / IGX.','L07-1#naming']
+];
+
+// ===== Flashcards: [question, answer, obj]
+const FLASH=[
+['NGC or NVIDIA AI Enterprise: which adds support and SLAs?','NVIDIA AI Enterprise.','EAK-1'],
+['What SDK programs a BlueField DPU?','DOCA.','EAK-1'],
+['Which phase is most compute-intensive per job?','Training.','EAK-2'],
+['What grows LLM inference memory with context and users?','The KV cache.','EAK-2'],
+['Real-time fraud scoring while the customer waits: what matters most?','Low latency (real-time inference).','EAK-2'],
+['What does "deep" in deep learning mean?','Many layers in the neural network.','EAK-3'],
+['Turnkey NVIDIA system vs partner baseboard?','DGX vs HGX.','EAK-6'],
+['Serve a popular LLM this week with standard APIs?','NVIDIA NIM.','EAK-6'],
+['Fine-tune an LLM on company data?','NVIDIA NeMo.','EAK-6'],
+['Current name of Triton Inference Server?','NVIDIA Dynamo-Triton.','EAK-7'],
+['Tool that optimizes a trained model for inference?','TensorRT (TensorRT-LLM for LLMs).','EAK-7'],
+['How does a GPU hide memory latency?','By running far more threads than cores and switching between them.','EAK-8'],
+['NVLink vs NVLink-C2C?','NVLink: GPU ↔ GPU. C2C: CPU ↔ GPU inside a superchip.','EAK-8'],
+['Scale up or scale out: more servers?','Scale out (network).','INF-2'],
+['2–8 DGX systems: which blueprint?','DGX BasePOD.','INF-2'],
+['Cold air practical limit per rack?','About 30 kW.','INF-3'],
+['PUE 1.2 or 1.6: which is better?','1.2 (lower is better).','INF-3'],
+['Is the cloud always cheaper?','No: at steady high use owning wins (inflection point).','INF-4'],
+['Hundreds of GPUs reading one dataset: storage?','Parallel file system.','INF-5'],
+['GPUs idle every epoch: add GPUs?','No: fix the data path (cache, faster storage, GDS).','INF-5'],
+['Which network reaches a server whose OS has crashed?','Out-of-band (BMC).','INF-7'],
+['GPU traffic between servers: N-S or E-W?','East-west.','INF-7'],
+['RDMA across IP routers?','RoCEv2.','INF-8'],
+['Fix for many-to-one incast?','Congestion control (not adaptive routing).','INF-8'],
+['All-reduce inside the switch?','SHARP (InfiniBand in-network computing).','INF-8'],
+['Spectrum-X "1.6×" compares against?','Off-the-shelf Ethernet.','INF-9'],
+['Any GPU pair at full speed beyond 8 GPUs?','NVLink Switch (NVSwitch).','INF-9'],
+['Multi-tenant AI cloud with an Ethernet team?','Spectrum-X Ethernet.','INF-9'],
+['Three verbs for a DPU?','Offload, accelerate, isolate.','INF-10'],
+['DPU or SuperNIC for east-west GPU traffic?','SuperNIC.','INF-10'],
+['Three pillars of AI infrastructure management?','Provisioning, resource monitoring, workload management.','OPS-1'],
+['What does Mission Control add to BCM?','Run:ai plus autonomous job and hardware recovery.','OPS-1'],
+['Auto-scaling inference service: Kubernetes or Slurm?','Kubernetes.','OPS-2'],
+['Team GPU quotas and fair share on Kubernetes?','NVIDIA Run:ai (KAI Scheduler).','OPS-2'],
+['What enables GPUDirect RDMA in Kubernetes besides the GPU Operator?','The Network Operator.','OPS-2'],
+['100% utilization but slow: which metric?','SM activity.','OPS-3'],
+['Correctable or uncorrectable ECC needs action now?','Uncorrectable (double-bit).','OPS-3'],
+['One node now vs the whole cluster?','nvidia-smi vs DCGM.','OPS-3'],
+['Max MIG instances on H100/B200?','Seven.','OPS-4'],
+['VMs that must live-migrate?','vGPU.','OPS-4']
+];
+
+// ===== Top 30: [html line, obj, link]
+const TOP=[
+['<b>CUDA</b> programs GPUs, <b>DOCA</b> programs DPUs, <b>CUDA-X</b> is libraries on CUDA.','EAK-1','L07-1#fullstack'],
+['<b>NGC</b> = catalog; <b>NVIDIA AI Enterprise</b> = supported, licensed platform that includes NIM.','EAK-1','L12-6#ngc'],
+['<b>NeMo</b> builds and customizes, <b>NIM</b> serves, <b>Nemotron</b> is the model.','EAK-6','L05-1#lookalikes'],
+['<b>DGX</b> = NVIDIA\'s complete system; <b>HGX</b> = baseboard inside partner servers.','EAK-6','L07-1#platforms'],
+['<b>GB300 NVL72</b>: 72 Blackwell Ultra GPUs in one liquid-cooled NVLink domain, for reasoning inference.','EAK-6','L07-3#family'],
+['<b>Training</b> is the most compute-intensive step; <b>inference</b> is judged on latency and throughput.','EAK-2','L02-1#train-infer'],
+['<b>Mixed precision</b> keeps FP32 master weights: faster training, same accuracy.','EAK-2','L02-1#precision'],
+['<b>CPU</b> = few cores, low latency; <b>GPU</b> = thousands of cores, throughput; <b>DPU</b> = infrastructure.','EAK-8','L07-1#pillars'],
+['<b>NVLink-C2C</b> joins CPU and GPU in a superchip; NVLink joins GPUs.','EAK-8','L07-2#superchips'],
+['<b>NVLink + NVLink Switch</b> scale up inside a node/rack; <b>InfiniBand / Spectrum-X</b> scale out.','INF-9','L08-3#three-nets'],
+['<b>InfiniBand</b> for dedicated max performance; <b>Spectrum-X</b> for multi-tenant clouds and Ethernet teams.','INF-9','L08-2#choose'],
+['Spectrum-X\'s <b>1.6×</b> is versus off-the-shelf Ethernet, not InfiniBand.','INF-9','L08-2#ibvsx'],
+['<b>RDMA</b> bypasses the remote CPU; <b>RoCEv2</b> routes it over Ethernet in UDP/IP.','INF-8','L08-2#roce'],
+['<b>GPUDirect RDMA</b>: NIC ↔ GPU memory across servers; inside a server GPUs use NVLink.','INF-8','L08-2#gpudirect'],
+['<b>Adaptive routing</b> fixes ECMP collisions; <b>congestion control</b> fixes incast.','INF-8','L08-3#congestion'],
+['A <b>DPU</b> offloads, accelerates and isolates networking, storage and security.','INF-10','L07-4#mission'],
+['<b>DPU</b> → north-south; <b>SuperNIC</b> → east-west GPU traffic.','INF-10','L08-3#bf3-roles'],
+['Three pillars: <b>provisioning, resource monitoring, workload management</b>.','OPS-1','L13-1#pillars'],
+['<b>BCM</b> (formerly Bright) runs the cluster; <b>Mission Control</b> = BCM + Run:ai + autonomous recovery.','OPS-1','L13-1#mission-control'],
+['<b>DCGM Exporter → Prometheus → Grafana</b>: expose, store, show.','OPS-1','L13-1#telemetry'],
+['<b>Kubernetes</b> for long-running services; <b>Slurm</b> for queued batch training.','OPS-2','L14-1#orch-vs-sched'],
+['<b>GPU Operator</b> installs GPU software; <b>Run:ai</b> handles quotas; <b>Network Operator</b> adds RDMA.','OPS-2','L14-1#landscape'],
+['GPU utilization ≠ efficiency: check <b>SM activity</b>.','OPS-3','L13-2#utilization'],
+['<b>Uncorrectable ECC / Xid 79</b>: act now. Correctable ECC: watch the rate.','OPS-3','L13-2#errors'],
+['<b>nvidia-smi</b> = one node now; <b>DCGM</b> = cluster, continuous, diagnostics.','OPS-3','L13-2#tools'],
+['<b>MIG</b>: up to 7 isolated instances; <b>time-slicing</b>: no isolation; <b>vGPU</b>: VMs.','OPS-4','L05-1#vgpu-modes'],
+['<b>BasePOD</b> = 2–8 DGX; <b>SuperPOD</b> = scalable units, thousands of GPUs.','INF-2','L11-1#superpod'],
+['<b>Cloud</b> for bursty or early work; <b>on-prem</b> for steady high use and data control; <b>hybrid</b> for both.','INF-4','L12-4#choose'],
+['Training <b>re-reads</b> data: parallel FS for scale, local NVMe as <b>cache</b>.','INF-5','L09-1#access'],
+['<b>PUE</b> = facility ÷ IT energy, lower is better; cold air tops out near <b>30 kW</b> per rack.','INF-3','L10-1#heat']
+];
+
+// ===== Coverage gaps (Added context): [obj, title, html, [[label,url]]]
+const GAPS=[
+['OPS-4','Virtualization rests on one lesson (L05.1)','<ul class="tight"><li>NVIDIA <b>vGPU C-Series</b> profiles are the compute profiles for AI in VMs; they give VMs full GPU performance plus sharing, live migration and monitoring.</li><li><b>vGPU for Compute</b> is licensed as part of NVIDIA AI Enterprise.</li><li>A <b>time-sliced vGPU</b> shares compute in turns but reserves each VM\'s frame-buffer slice for its whole life.</li><li><b>Live migration</b> (for example vMotion) works with vGPU, not with GPU passthrough.</li><li>Air-gapped sites license vGPU through an on-site <b>Delegated License Service (DLS)</b>.</li></ul>',[['NVIDIA AI Enterprise cloud deployment: platform overview','https://docs.nvidia.com/ai-enterprise/deployment/cloud/latest/platform-overview.html'],['Get started with NVIDIA AI Enterprise','https://www.nvidia.com/en-us/data-center/products/ai-enterprise/get-started/'],['NVIDIA vGPU for Compute overview','https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html'],['NVIDIA Virtual GPU FAQ: deployment','https://docs.nvidia.com/vgpu/faq/latest/deployment.html'],['NVIDIA DLS user guide','https://docs.nvidia.com/license-system/dls/3.1.4/nvidia-dls-user-guide/index.html']]],
+['INF-6','Facility requirements rest on one lesson (L10.1)','<ul class="tight"><li>Check cabinet size: NVIDIA\'s DGX B200 guidance calls for <b>19-inch racks at least 1100 mm deep and 48U</b> tall.</li><li>Keep supply air filtered to <b>MERV 13</b> or better; keep unrelated equipment out of DGX racks.</li><li>Plan <b>cable reach</b>: 400G passive copper reaches only about 3 m; longer runs need active optical cables or fiber.</li><li>Air-cooled inlet limits <b>drop with altitude</b>.</li><li>Use <b>blanking panels</b> so hot exhaust can\'t recirculate into the cold aisle.</li></ul>',[['Data center best practices with DGX B200 (PDF)','https://docs.nvidia.com/dgx-pdf/nvidia-dgx-superpod-data-center-best-practices-with-dgx-b200.pdf'],['DGX SuperPOD design: cooling and airflow','https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/cooling.html'],['DGX-Ready Colocation partners','https://www.nvidia.com/en-us/data-center/colocation-partners/']]],
+['OPS-3','GPU monitoring rests on one lesson (L13.2)','<p>L13.2 is thorough, so no extra facts are added here. Re-read its criteria cheat sheet close to exam day: with four OPS objectives worth about 2.75 questions each, this is high value per minute.</p>',[]],
+['EAK-3','AI vs ML vs DL rests on one lesson (L02.1)','<ul class="tight"><li><b>Supervised</b> learning uses labelled data (classification, regression); <b>unsupervised</b> finds structure (clustering); <b>reinforcement</b> learning learns actions from rewards.</li><li>Small tabular datasets often favour classic ML such as <b>gradient-boosted trees (XGBoost)</b> over deep learning.</li></ul>',[['NVIDIA blog: supervised, unsupervised and reinforcement learning','https://blogs.nvidia.com/blog/supervised-unsupervised-learning/'],['NVIDIA glossary: XGBoost','https://www.nvidia.com/en-us/glossary/xgboost/']]]
+];
+
+// ===== Verified-in-this-review NVIDIA sources
+const SRC=[
+['NVIDIA Dynamo-Triton (formerly Triton Inference Server)','https://developer.nvidia.com/dynamo-triton'],
+['NVIDIA Dynamo','https://developer.nvidia.com/dynamo'],
+['NVIDIA Mission Control docs (includes BCM and Run:ai)','https://docs.nvidia.com/mission-control/index.html'],
+['NVIDIA acquires SchedMD','https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/'],
+['NVIDIA Run:ai (open source, KAI Scheduler)','https://www.nvidia.com/en-us/software/run-ai/'],
+['BlueField-4 DPU datasheet','https://resources.nvidia.com/en-us-accelerated-networking-resource-library/bluefield-4-dpu-datasheet'],
+['Vera Rubin NVL72 RA: system hardware (ConnectX-9)','https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware'],
+['DGX SuperPOD Rubin NVL8: key components (ConnectX-9 800 Gb/s)','https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubinx86/latest/dgx-superpod-components.html'],
+['Inside the NVIDIA Vera Rubin platform (NVLink 6, BlueField-4)','https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/'],
+['MLNX_OFED to DOCA-OFED: adapter software','https://docs.nvidia.com/networking/software/adapter-software/index.html'],
+['NVIDIA DGX Cloud Lepton announcement','https://nvidianews.nvidia.com/news/nvidia-announces-dgx-cloud-lepton-to-connect-developers-to-nvidias-global-compute-ecosystem'],
+['NVIDIA Networking platforms (Spectrum-X 1.6× vs off-the-shelf Ethernet)','https://www.nvidia.com/en-us/networking/'],
+['Quantum-X800 InfiniBand switches','https://www.nvidia.com/en-us/networking/infiniband-switching/'],
+['NVIDIA AI Enterprise docs (application and infrastructure layers)','https://docs.nvidia.com/ai-enterprise/index.html'],
+['NVIDIA AI Enterprise end-of-life notices','https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html'],
+['NVIDIA GB300 NVL72','https://www.nvidia.com/en-us/data-center/gb300-nvl72/'],
+['DGX SuperPOD with DGX GB300 RA (8 systems per SU)','https://docs.nvidia.com/pdf/dgx-spod-gb300-ra.pdf'],
+['NVIDIA DGX B300','https://www.nvidia.com/en-us/data-center/dgx-b300/']
+];
+const LESSONS={'L01-1':'AI Transformation Across Industries','L02-1':'Introduction to Artificial Intelligence','L03-1':'Generative AI Overview','L04-1':'Accelerating AI with GPUs','L05-1':'AI Software Ecosystem','L06-1':'Data Center and Cloud','L07-1':'Compute Platform for AI','L07-2':'GPUs and CPUs for AI','L07-3':'Multi-GPU Systems','L07-4':'Introduction to DPUs','L08-1':'Networking for AI','L08-2':'InfiniBand and Ethernet','L08-3':'NVIDIA Networking Portfolio','L09-1':'Storage for AI','L10-1':'Energy Efficient Computing','L11-1':'Reference Architectures','L12-1':'AI in the Cloud Unit Overview','L12-2':'Introduction to AI in the Cloud','L12-3':'AI Use Cases in the Cloud','L12-4':'AI in the Cloud Considerations','L12-5':'Supported CSPs and Consumption Models','L12-6':'NVIDIA Solutions in the Cloud','L13-1':'AI Data Center Management and Monitoring','L13-2':'GPU Monitoring Metrics and Criteria','L14-1':'Orchestration, MLOps, and Job Scheduling'};
+const VERIFIED='15 December 2026';
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DORDER=['EAK','INF','OPS'];
+const TIERN={must:'MUST',should:'SHOULD',skim:'SKIM'};
+const TRANK={must:0,should:1,skim:2};
+const byId={};OBJ.forEach(o=>byId[o.id]=o);
+
+// ---------- links: relative inside the hub, absolute on the live site otherwise
+const inHub=true; // hub copy: lesson and quiz links stay relative
+const LIVE='https://nca-aiio.masaril.dev';
+const lessonHref=(ref)=>{const [l,a]=ref.split('#');return inHub?`${l}.html${a?'#'+a:''}`:`${LIVE}/lessons/${l}${a?'#'+a:''}`};
+const refLabel=(ref)=>{const l=ref.split('#')[0];return l.replace(/^L(\d\d)-(\d)$/,'L$1.$2')};
+const lk=(ref,label)=>{
+  if(/^https?:/.test(ref))return `<a class="lk" href="${esc(ref)}">${esc(label||'NVIDIA source')}</a>`;
+  if(ref.startsWith('#'))return `<a class="lk" href="${esc(ref)}">${esc(label||'this page')}</a>`;
+  return `<a class="lk" href="${esc(lessonHref(ref))}" data-lesson="${esc(ref)}">${esc(refLabel(ref))}${label?' · '+esc(label):''}</a>`};
+
+// ---------- scoring
+const laCount={};LA.forEach(r=>laCount[r[4]]=(laCount[r[4]]||0)+1);
+const WEST={EAK:38/8,INF:40/10,OPS:22/4};
+OBJ.forEach(o=>{
+  o.W=WEST[o.d];o.la=laCount[o.id]||0;
+  o.F=1+Math.min(o.cov,20)/20+Math.min(o.hits,40)/40;
+  o.C=1+Math.min(o.la,3)/3+o.tq/9;
+  o.score=o.W*o.F*o.C;
+  o.tier=o.score>=19?'must':o.score>=12?'should':'skim';
+  o.qs=(50*o.W/100);
+});
+const ranked=[...OBJ].sort((a,b)=>b.score-a.score);
+const chip=d=>`<span class="chip d-${d}">${d}</span>`;
+const tb=t=>`<span class="t t-${t}">${TIERN[t]}</span>`;
+
+// ---------- hero meta + heatmap + method
+$('#heroMeta').innerHTML=DORDER.map(d=>`<span class="chip d-${d}">${esc(DOMS[d].name)} · ${DOMS[d].w}%</span>`).join('')+
+ `<span class="at">~60-min read</span><span class="at">Names verified on ${esc(VERIFIED)}</span>`;
+$('#heat').innerHTML=DORDER.map(d=>OBJ.filter(o=>o.d===d).map(o=>`<a class="hc ${o.tier} ${o.d}" href="#o-${o.id}" data-t="${o.tier}"><b>${o.id} · ${TIERN[o.tier]}</b>${esc(o.title)}</a>`).join('')).join('');
+$('#methodBody').innerHTML=`
+<p><b>Score = estimated weight × frequency × confusability.</b> All inputs are on this page so you can check them.</p>
+<ul class="tight">
+<li><b>Weight (W)</b>: domain weight ÷ number of objectives: EAK 4.75%, INF 4.0%, OPS 5.5% (estimates; NVIDIA publishes domain weights only).</li>
+<li><b>Frequency (F, 1–3)</b> = 1 + lesson coverage ÷ 20 (capped at 1) + practice-bank hits ÷ 40 (capped at 1). Coverage = 2 × lessons that teach it in depth + lessons that touch it (hub coverage map). Bank hits = mentions of the objective's hot concepts across the 326 Quiz Ledger questions.</li>
+<li><b>Confusability (C, 1–3)</b> = 1 + look-alike rows on this page ÷ 3 (capped at 1) + ledger trap and compare questions ÷ 9.</li>
+<li><b>Tiers</b> cut at the natural gaps in the ranked scores: <b>MUST ≥ 19</b>, <b>SHOULD 12–19</b>, <b>SKIM &lt; 12</b>. Training vs inference (19.0) is the borderline MUST.</li>
+</ul>
+<div class="scroll"><table class="stack rank"><thead><tr><th>#</th><th>Objective</th><th>W %</th><th>Coverage</th><th>Bank hits</th><th>Look-alikes</th><th>Trap Qs</th><th>F</th><th>C</th><th>Score</th><th>Tier</th></tr></thead><tbody>
+${ranked.map((o,i)=>`<tr><td class="n">${i+1}</td><td><a href="#o-${o.id}">${o.id}</a> ${esc(o.title)}</td><td class="n">${o.W.toFixed(2)}</td><td class="n">${o.cov}</td><td class="n">${o.hits}</td><td class="n">${o.la}</td><td class="n">${o.tq}</td><td class="n">${o.F.toFixed(2)}</td><td class="n">${o.C.toFixed(2)}</td><td class="n"><b>${o.score.toFixed(1)}</b></td><td>${tb(o.tier)}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="small">Result: ${OBJ.filter(o=>o.tier==='must').length} MUST, ${OBJ.filter(o=>o.tier==='should').length} SHOULD, ${OBJ.filter(o=>o.tier==='skim').length} SKIM. All four OPS objectives land in MUST because each carries the highest estimated weight (~2.75 questions).</p>`;
+
+// ---------- top 30
+$('#top30list').innerHTML=[...TOP].sort((a,b)=>TRANK[byId[a[1]].tier]-TRANK[byId[b[1]].tier]||DORDER.indexOf(byId[a[1]].d)-DORDER.indexOf(byId[b[1]].d)).map(t=>{const o=byId[t[1]];return `<li data-t="${o.tier}"><span>${t[0]}</span><span class="r">${tb(o.tier)}${chip(o.d)}${lk(t[2])}</span></li>`}).join('');
+
+// ---------- visuals
+const vis=v=>{if(!v)return'';let h='';
+ if(v.type==='table')h=`<div class="scroll"><table class="stack"><thead><tr>${v.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${v.rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<td><b>${esc(c)}</b></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ else if(v.type==='flow')h=`<div class="vflow${v.cyc?' cyc':''}">${v.steps.map(s=>`<div class="st"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('')}</div>`;
+ else if(v.type==='stack')h=`<div class="vstack">${v.layers.map((l,i)=>`<div class="ly${i===v.layers.length-1?' hw':''}"><b>${esc(l[0])}</b><div class="chips">${l[1].map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>`).join('')}</div>`;
+ else if(v.type==='bars'){const m=v.max||Math.max(...v.rows.map(r=>r[1]));h=`<div class="hb">${v.rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(2,r[1]/m*100)}%"></i></div><div class="v">${esc(r[3]||r[1]+v.unit)}</div>`).join('')}</div>`}
+ else if(v.type==='vs')h=`<div class="vs"><div class="side c"><h4>${esc(v.a[0])}</h4><ul>${v.a[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="side g2"><h4>${esc(v.b[0])}</h4><ul>${v.b[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+ else if(v.type==='tree'){const t=n=>`<li><b>${esc(n[0])}</b>${n[1]&&n[1].length?`<ul>${n[1].map(t).join('')}</ul>`:''}</li>`;h=`<div class="tree"><ul>${t(v.t)}</ul></div>`}
+ return `<figure style="margin:12px 0">${h}<figcaption class="cap">${esc(v.cap||'')}</figcaption></figure>`};
+
+// ---------- flowcharts
+let fcN=0;const fcState={};
+const fcHtml=(f,where)=>{const k='fc'+(fcN++);fcState[k]={f,path:[]};
+ return `<div class="fc" id="${k}" data-fc="${k}" data-t="${byId[f.obj].tier}"><h4>Flowchart ${f.id.toUpperCase()} · ${esc(f.title)}</h4><div class="fsub">${esc(f.sub)} ${where==='gallery'?`For ${f.obj} · `+`<a href="#o-${f.obj}">${esc(byId[f.obj].title)}</a>`:''}</div>
+ ${f.nodes.map((n,i)=>`<div class="fn" data-node="${n[0]}"><div class="q"><i>Q${i+1}</i>${esc(n[1])}</div><div class="fo">${n[2].map((o,j)=>`<button type="button" data-k="${k}" data-n="${n[0]}" data-o="${j}" class="${o[2]?'res':''}">${esc(o[0])}<em> → ${o[2]?esc(o[2]):'go to Q'+(f.nodes.findIndex(x=>x[0]===o[1])+1)}</em></button>`).join('')}</div></div>`).join('')}
+ <div class="fwhy" aria-live="polite"></div><div class="fr"><button type="button" class="btn ghost" data-reset="${k}">Reset</button><span class="small">Pick an option to trace a path.</span></div></div>`};
+const fcRender=k=>{const s=fcState[k],el=document.getElementById(k);if(!el)return;const f=s.f;
+ el.classList.toggle('act',s.path.length>0);
+ const onNodes=new Set();let cur=f.nodes[0][0];onNodes.add(cur);const picks=new Set();let last=null;
+ for(const p of s.path){picks.add(p.n+':'+p.o);const opt=f.nodes.find(x=>x[0]===p.n)[2][p.o];last=opt;if(opt[1]){onNodes.add(opt[1])}}
+ el.querySelectorAll('.fn').forEach(n=>n.classList.toggle('onp',onNodes.has(n.dataset.node)));
+ el.querySelectorAll('.fo button').forEach(b=>b.classList.toggle('pk',picks.has(b.dataset.n+':'+b.dataset.o)));
+ const why=el.querySelector('.fwhy');
+ why.innerHTML=last?(last[2]?`<b>Answer: ${esc(last[2])}.</b> ${esc(last[3])}`:`<b>Next question.</b> ${esc(last[3])}`):'';
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.fo button');
+ if(b){const s=fcState[b.dataset.k];const ni=s.f.nodes.findIndex(x=>x[0]===b.dataset.n);
+  // keep the path up to this node, then add the pick
+  const keep=[];let cur=s.f.nodes[0][0];for(const p of s.path){if(p.n===b.dataset.n)break;keep.push(p);const o=s.f.nodes.find(x=>x[0]===p.n)[2][p.o];cur=o[1]||cur}
+  if(keep.length===0&&ni!==0){/* allow jumping in: start a path at this node */}
+  keep.push({n:b.dataset.n,o:+b.dataset.o});s.path=keep;fcRender(b.dataset.k);return}
+ const r=e.target.closest('[data-reset]');if(r){fcState[r.dataset.reset].path=[];fcRender(r.dataset.reset)}
+});
+
+// ---------- objective cards
+let minute={};
+const card=o=>{
+ const t=o.tier;
+ const terms=`<details><summary>Key terms (${o.terms.length})</summary><dl class="kt">${o.terms.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></details>`;
+ const pick=`<h5>Pick X when…</h5><ul class="pick">${o.pick.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ const traps=`<h5>Trap${o.traps.length>1?'s':''}</h5>${o.traps.map(x=>`<div class="trap"><b>Trap:</b> ${esc(x[0])} <b>Instead:</b> ${x[1]}</div>`).join('')}`;
+ const fcs=o.fc.map(id=>{const f=FC.find(x=>x.id===id);return `<details><summary>Decision flowchart ${id.toUpperCase()}: ${esc(f.title)}</summary>${fcHtml(f,'card')}</details>`}).join('');
+ const links=`<div class="links"><span>Lesson sections:</span>${o.links.map(l=>{const [r,lab]=l.split('|');return lk(r,lab)}).join('')}</div>`;
+ const deeper=t==='must'&&o.deeper?`<details class="deeper"><summary>Go deeper</summary><ul>${o.deeper.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:'';
+ const head=`<div class="och">${tb(t)}${chip(o.d)}<h3>${o.id} · ${esc(o.title)}</h3><label><input type="checkbox" class="pg" data-id="${o.id}"> Solid</label></div>
+ <div class="obj">Objective ${o.n}: ${esc(o.full)} · est. weight ${o.W.toFixed(2)}% (~${o.qs.toFixed(1)} Qs) · budget ${o.min} min · <span class="at">be at minute ${minute[o.id]}</span></div>
+ <p class="core">${o.core}</p>`;
+ let body;
+ if(t==='skim')body=`<ul class="pick">${o.pick.slice(0,1).map(x=>`<li>${x}</li>`).join('')}</ul>${o.traps.slice(0,1).map(x=>`<div class="trap"><b>Trap:</b> ${esc(x[0])} <b>Instead:</b> ${x[1]}</div>`).join('')}<details><summary>More: visual, terms, picks</summary>${vis(o.vis)}${terms}${o.pick.length>1?`<ul class="pick">${o.pick.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${fcs}</details>`;
+ else body=`<div class="dv">${vis(o.vis)}</div>${pick}${traps}<div class="dfc">${fcs}</div><div class="dt2">${terms}</div>${deeper}`;
+ return `<article class="oc ${t} ${o.d}" id="o-${o.id}" data-t="${t}">${head}${body}${links}</article>`};
+
+$('#domains').innerHTML=DORDER.map(d=>{
+ const D=DOMS[d];const list=OBJ.filter(o=>o.d===d).sort((a,b)=>TRANK[a.tier]-TRANK[b.tier]||b.score-a.score);
+ let m=D.start;list.forEach(o=>{minute[o.id]=Math.round(m*10)/10;m+=o.min});
+ const lanes=MAPS[d].map(l=>`<div class="lane"><em>${esc(l[0])}</em>${l[1].map((id,i)=>`${i?'<span class="ar">→</span>':''}<a href="#o-${id}" data-t="${byId[id].tier}">${id} ${esc(byId[id].title)}</a>`).join('')}</div>`).join('');
+ return `<section id="dom-${d}" data-nav="${esc(D.name)}" data-g="${d}"><div class="dhead">${chip(d)}<span class="at">${D.w}% · ~${Math.round(50*D.w/100)} questions</span><span class="at">Budget ${D.min} min</span><span class="at rt" data-rt="dom-${d}"></span></div>
+ <h2>${esc(D.name)}: ${d==='EAK'?'know the stack, the products and the trade-offs':d==='INF'?'connect, size and house the GPUs':'run the cluster and keep GPUs healthy'}</h2>
+ <div class="minute"><b>Minute ${D.start}</b> You should be here at minute ${D.start} of 60 and finish by minute ${D.start+D.min}.</div>
+ <h3>Domain mini-map</h3><div class="lanes">${lanes}<p class="small" style="margin:4px 0 0">${esc(MAPNOTE[d])}</p></div>
+ ${list.map(card).join('')}</section>`}).join('');
+
+// ---------- gallery
+$('#fcGallery').innerHTML=FC.map(f=>fcHtml(f,'gallery')).join('');
+
+// ---------- stack map
+$('#smap').innerHTML=SMAP.map((l,i)=>`<div class="ly${i===SMAP.length-1?' hw':''}"><b>${esc(l[0])}${l[1]?`<small>${esc(l[1])}</small>`:''}</b><div class="chips">${l[2].map((p,j)=>`<button type="button" data-l="${i}" data-p="${j}">${esc(p[0])}</button>`).join('')}</div></div>`).join('');
+$('#smap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#smap button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const l=SMAP[+b.dataset.l],p=l[2][+b.dataset.p];
+ $('#roleBox').innerHTML=`<b>${esc(p[0])}</b> · ${esc(l[0])}: ${esc(p[1])} <a href="#o-${p[2]}" style="color:inherit">${p[2]}</a>`});
+
+// ---------- look-alikes
+const laRows=f=>LA.filter(r=>f==='all'||byId[r[4]].d===f).map(r=>`<tr data-t="${byId[r[4]].tier}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><a href="#o-${r[4]}">${r[4]}</a> ${lk(r[5])}</td></tr>`).join('');
+$('#laTable tbody').innerHTML=laRows('all');
+const segWire=(id,fn)=>{$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})};
+segWire('#laSeg',v=>{$('#laTable tbody').innerHTML=laRows(v)});
+
+// ---------- numbers
+$('#numTable tbody').innerHTML=NUM.map(r=>`<tr data-t="${r[3]==='x'?'should':'skim'}"><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="rel ${r[3]}">${r[3]==='x'?'Exam-relevant':'Nice to know'}</span></td><td>${lk(r[4])}</td></tr>`).join('');
+const PREC=[['FP64',64,'','HPC science'],['FP32',32,'b','Full precision, master weights'],['TF32',19,'','FP32-range math on Ampere+'],['FP16 / BF16',16,'g','Mixed-precision training'],['FP8',8,'g','Hopper+ training and inference'],['FP4',4,'g','Blackwell inference']];
+$('#precBars').innerHTML=PREC.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]}" style="width:${r[1]/64*100}%"></i></div><div class="v">${r[1]} bits · ${esc(r[3])}</div>`).join('');
+
+// ---------- cues
+let cueF='all';
+const cueDraw=()=>{const q=$('#cueQ').value.trim().toLowerCase();const rows=CUES.filter(r=>(cueF==='all'||byId[r[2]].d===cueF)&&(!q||(r[0]+' '+r[1]+' '+r[2]).toLowerCase().includes(q)));
+ $('#cueTable tbody').innerHTML=rows.map(r=>{const o=byId[r[2]];return `<tr data-t="${o.tier}"><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><a href="#o-${o.id}">${o.id}</a></td><td>${tb(o.tier)}</td></tr>`}).join('');
+ $('#cueEmpty').style.display=rows.length?'none':'block'};
+$('#cueQ').addEventListener('input',cueDraw);segWire('#cueSeg',v=>{cueF=v;cueDraw()});cueDraw();
+
+// ---------- names
+$('#nameTable tbody').innerHTML=NAMES.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${lk(r[3])}</td></tr>`).join('');
+
+// ---------- flashcards
+let fcOrder=FLASH.map((x,i)=>i),flF='all';
+const flashDraw=()=>{$('#fcards').innerHTML=fcOrder.map(i=>FLASH[i]).filter(c=>flF==='all'||byId[c[2]].d===flF).map(c=>{const o=byId[c[2]];return `<button type="button" class="flash" data-t="${o.tier}" aria-expanded="false"><span class="fq">${esc(c[0])}</span><span class="fa">${esc(c[1])}</span><span class="ft">${tb(o.tier)}${chip(o.d)}<span class="at">${o.id}</span></span></button>`}).join('')};
+$('#fcards').addEventListener('click',e=>{const b=e.target.closest('.flash');if(!b)return;b.classList.toggle('open');b.setAttribute('aria-expanded',b.classList.contains('open'))});
+segWire('#fcSeg',v=>{flF=v;flashDraw()});
+$('#shuf').addEventListener('click',()=>{for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]}flashDraw()});
+$('#flipAll').addEventListener('click',()=>$$('.flash.open').forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false')}));
+flashDraw();
+
+// ---------- gaps
+$('#gapBody').innerHTML=GAPS.map(g=>{const o=byId[g[0]];return `<div class="extra"><b>Added context: ${esc(g[1])}</b><div class="dhead">${tb(o.tier)}${chip(o.d)}<a href="#o-${o.id}">${o.id} · ${esc(o.title)}</a></div>${g[2]}${g[3].length?`<p class="small" style="margin:6px 0 0">Sources: ${g[3].map(s=>lk(s[1],s[0])).join(' · ')}</p>`:''}</div>`}).join('');
+
+// ---------- glossary
+const GL=[];const seen=new Set();
+OBJ.forEach(o=>o.terms.forEach(t=>{const k=t[0].toLowerCase();if(!seen.has(k)){seen.add(k);GL.push({t:t[0],d:t[1],dom:o.d,a:'o-'+o.id,src:o.id})}}));
+SMAP.forEach(l=>l[2].forEach(p=>{const k=p[0].toLowerCase();if(!seen.has(k)){seen.add(k);GL.push({t:p[0],d:p[1],dom:byId[p[2]].d,a:'stack',src:'Stack map'})}}));
+GL.sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));
+let glF='all';
+const glDraw=()=>{const q=$('#gq').value.trim().toLowerCase();const rows=GL.filter(g=>(glF==='all'||g.dom===glF)&&(!q||(g.t+' '+g.d).toLowerCase().includes(q)));
+ $('#gl').innerHTML=rows.map(g=>`<dt>${esc(g.t)}</dt><dd>${esc(g.d)} ${chip(g.dom)} <a class="lk" href="#${g.a}">${esc(g.src)}</a></dd>`).join('');
+ $('#glEmpty').style.display=rows.length?'none':'block'};
+$('#gq').addEventListener('input',glDraw);segWire('#glSeg',v=>{glF=v;glDraw()});glDraw();
+
+// ---------- sources
+const ext=new Map();SRC.forEach(s=>ext.set(s[1],s[0]));GAPS.forEach(g=>g[3].forEach(s=>{if(!ext.has(s[1]))ext.set(s[1],s[0])}));
+NAMES.forEach(r=>{if(/^https?:/.test(r[3])&&!ext.has(r[3]))ext.set(r[3],r[0])});NUM.forEach(r=>{if(/^https?:/.test(r[4])&&!ext.has(r[4]))ext.set(r[4],r[0])});
+$('#srcBody').innerHTML=`<h3>Lesson pages (main source)</h3><ul class="tight">${Object.entries(LESSONS).map(([k,v])=>`<li>${lk(k,v)}</li>`).join('')}</ul>
+<h3>NVIDIA pages used for Added context and name checks</h3><ul class="tight">${[...ext].map(([u,l])=>`<li><a href="${esc(u)}">${esc(l)}</a></li>`).join('')}</ul>
+<h3>Project documents</h3><ul class="tight"><li>NVIDIA NCA-AIIO Exam Topics (domains, objectives, weights)</li><li>NCA-AIIO Quiz Bank Spec (objective IDs) and NCA-AIIO Quiz Ledger (326 questions)</li><li>NCA AIIO Study Page Design System</li></ul>`;
+
+// ---------- hub links on this page
+$$('a[data-hub]').forEach(a=>{if(!inHub){const h=a.getAttribute('href');a.href=h.startsWith('../index.html')?LIVE+'/'+h.slice('../index.html'.length):LIVE+'/quizzes/quiz'+h.slice(h.indexOf('#'))}});
+
+// ---------- reading time (200 wpm + 0.3 min per visual)
+const WPM=200;
+const visualsIn=el=>el.querySelectorAll('.vflow,.vstack,.hb,.vs,.tree,table,.fc,.lanes,.heat,.stk,.tl').length;
+const words=s=>(s.match(/\S+/g)||[]).length;
+const timeOf=(el,mode,scan)=>{const c=el.cloneNode(true);
+ if(mode!=='all')c.querySelectorAll(mode==='must'?'[data-t=should],[data-t=skim]':'[data-t=skim]').forEach(x=>x.remove());
+ c.querySelectorAll('.nt').forEach(x=>x.remove());
+ if(mode==='must')c.querySelectorAll('.oc .dv,.oc .dt2,.oc .dfc,.oc .deeper').forEach(x=>x.remove());
+ if(mode==='should')c.querySelectorAll('.oc .dt2,.oc .dfc,.oc .deeper').forEach(x=>x.remove());
+ if(scan)c.querySelectorAll('details').forEach(d=>{[...d.children].forEach(ch=>{if(ch.tagName!=='SUMMARY')ch.remove()})});
+ c.querySelectorAll('script,style,.links,.fr').forEach(x=>x.remove());
+ return words(c.textContent)/WPM+visualsIn(c)*0.3};
+const fmt=x=>x<1?'<1':Math.round(x);
+const putRT=()=>{const mode=document.body.dataset.tier;
+ $$('section[data-nav]').forEach(s=>{let b=s.querySelector('.rt');if(!b){b=document.createElement('span');b.className='at rt';const h=s.querySelector('h2');h&&h.after(b)}
+  b.textContent=`≈ ${fmt(timeOf(s,mode,false))} min read · ${fmt(timeOf(s,mode,true))} min scan`});
+};
+window.__rt=(mode)=>{const out={};$$('section[data-nav]').forEach(s=>{out[s.id]=[timeOf(s,mode,false),timeOf(s,mode,true)]});return out};
+
+// ---------- nav
+const secs=$$('section[data-nav]');
+const GN={start:'Start · 0–6 min',EAK:'Essential AI · 20 min',INF:'Infrastructure · 22 min',OPS:'Operations · 12 min',end:'Finish · 2 min',ref:'Reference (lookups)'};
+let lastG='';
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>{const g=s.dataset.g;let h='';
+ if(g!==lastG){lastG=g;h+=`<div class="grp">${esc(GN[g])}</div>`}
+ h+=`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`;
+ if(DORDER.includes(g))h+=OBJ.filter(o=>o.d===g).sort((a,b)=>TRANK[a.tier]-TRANK[b.tier]||b.score-a.score).map(o=>`<a class="sub" href="#o-${o.id}" data-t="${o.tier}" data-oid="${o.id}">${o.id} ${esc(o.title)}<span class="ck"></span></a>`).join('');
+ return h}).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('#rail a[data-id]').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+
+// ---------- progress
+let prog=store.get('nca-l15:progress',{});
+const progDraw=()=>{$$('.pg').forEach(c=>c.checked=!!prog[c.dataset.id]);const n=Object.values(prog).filter(Boolean).length;
+ $('#progTxt').textContent=`${n} / 22 solid`;$$('#rail a[data-oid]').forEach(a=>a.querySelector('.ck').textContent=prog[a.dataset.oid]?'✓':'')};
+document.addEventListener('change',e=>{const c=e.target.closest('.pg');if(!c)return;prog[c.dataset.id]=c.checked;store.set('nca-l15:progress',prog);progDraw()});
+$('#resetProg').addEventListener('click',()=>{prog={};store.set('nca-l15:progress',prog);progDraw()});
+progDraw();
+
+// ---------- tier filter
+const setTier=v=>{document.body.dataset.tier=v;$$('#tierSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));store.set('nca-l15:tier',v);putRT()};
+segWire('#tierSeg',setTier);
+setTier(store.get('nca-l15:tier','all'));
+
+// ---------- expand / collapse + print
+$('#expAll').addEventListener('click',()=>$$('main details').forEach(d=>d.open=true));
+$('#colAll').addEventListener('click',()=>$$('main details').forEach(d=>d.open=false));
+let wasOpen=[];
+addEventListener('beforeprint',()=>{wasOpen=$$('main details').map(d=>d.open);if(document.body.dataset.tier==='all'||document.body.dataset.tier==='should')$$('main details').forEach(d=>d.open=true);else $$('main details').forEach(d=>d.open=false)});
+addEventListener('afterprint',()=>{$$('main details').forEach((d,i)=>d.open=!!wasOpen[i])});
+
+}
+</script>
+</body>
+</html>

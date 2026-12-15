@@ -43,13 +43,14 @@ At associate level the exam tests concepts, what each component does, and choosi
 
 ## What's inside
 
-**24 lesson pages across all 14 course units**, grouped into the course's three sections:
+**27 lesson pages across all 14 course units, plus a final review**, grouped into the course's three sections:
 
 | Section | Lessons |
 |---|---|
 | **1 · Introduction to AI** (Units 1–5) | L01.1 AI Transformation Across Industries · L02.1 Introduction to Artificial Intelligence · L03.1 Generative AI Overview · L04.1 Accelerating AI with GPUs · L05.1 AI Software Ecosystem |
 | **2 · AI Infrastructure** (Units 6–12) | L06.1 Data Center and Cloud · L07.1 Compute Platform for AI · L07.2 GPUs and CPUs for AI · L07.3 Multi-GPU Systems · L07.4 Introduction to DPUs · L08.1 Networking for AI · L08.2 InfiniBand and Ethernet · L08.3 NVIDIA Networking Portfolio · L09.1 Storage for AI · L10.1 Energy Efficient Computing · L11.1 Reference Architectures · L12.1 AI in the Cloud Unit Overview · L12.2 Introduction to AI in the Cloud · L12.3 AI Use Cases in the Cloud · L12.4 AI in the Cloud Considerations · L12.5 Supported CSPs and Consumption Models · L12.6 NVIDIA Solutions in the Cloud |
-| **3 · AI Operations** (Units 13–14) | L13.1 AI Data Center Management and Monitoring · L14.1 Orchestration, MLOps, and Job Scheduling |
+| **3 · AI Operations** (Units 13–14) | L13.1 AI Data Center Management and Monitoring · L13.2 GPU Monitoring Metrics and Criteria · L14.1 Orchestration, MLOps, and Job Scheduling |
+| **Final review** (Lessons 15–16, no video) | L15.1 Exam Cheat Sheet · L16.1 Master Case Study: Bank Kenari AI Factory (capstone: one fictional bank's AI factory, phase by phase) |
 
 **Practice exams**
 
@@ -58,9 +59,9 @@ At associate level the exam tests concepts, what each component does, and choosi
 | Mock exam 1 | 50 (all domains, 19 / 20 / 11) | Available |
 | Mock exam 2 | 50 (all domains, new questions) | Available |
 | Mock exam 3 | 50 (all domains, new concepts) | Available |
-| Drill: Essential AI Knowledge | 64 (8 per objective) | Planned |
-| Drill: AI Infrastructure | 80 (8 per objective) | Planned |
-| Drill: AI Operations | 32 (8 per objective) | Planned |
+| Drill: Essential AI Knowledge | 64 (8 per objective) | Available |
+| Drill: AI Infrastructure | 80 (8 per objective) | Available |
+| Drill: AI Operations | 32 (8 per objective) | Available |
 
 New lessons and exams appear on the hub as they are added.
 
@@ -76,7 +77,7 @@ New lessons and exams appear on the hub as they are added.
 - **Coverage map:** a grid of all 22 exam objectives against every lesson.
   - A filled dot means the lesson teaches the objective in depth; a ring means it only touches it.
   - A "Thin and gaps only" toggle shows the objectives that need extra reading.
-  - A study note names the weakest objectives (for example, 3.3 *monitoring GPUs* is still thin, and a few objectives are taught in depth by only one lesson).
+  - A study note names the weakest objectives (for example, objectives taught in depth by only one lesson).
 - **Practice exams section:** one card per exam with its question count, domains, your last score and date, and a **Resume** button when you have a paused attempt.
 - **Direct links:** jump straight to a lesson or section from a bookmark or a chat message (see [Direct links](#direct-links)).
 
@@ -161,7 +162,7 @@ You can bookmark or share these:
 ## Suggested study plan
 
 1. **One pass through the lessons in course order.** Do each lesson's quiz right after reading it.
-2. **Fill the gaps.** Use the coverage map's "Thin and gaps only" view and read the extra material it points to (for example, GPU health and utilisation metrics for objective 3.3).
+2. **Fill the gaps.** Use the coverage map's "Thin and gaps only" view and read the lessons it points to.
 3. **Take Mock exam 1** in study mode. Read every explanation, including the ones you got right.
 4. **Fix weak objectives.** Re-read the lesson sections linked from your results, then retry wrong answers only.
 5. **Take Mocks 2 and 3** closer to exam day. Aim for a comfortable margin, not a bare pass.
@@ -195,7 +196,7 @@ You can bookmark or share these:
 ├── public/                    # Everything the website serves
 │   ├── index.html             # Master Study Hub (home page)
 │   ├── lessons/
-│   │   ├── L01-1.html … L14-1.html   # One page per lesson part
+│   │   ├── L01-1.html … L16-1.html   # One page per lesson part
 │   │   └── img/               # Images used by lesson pages
 │   └── quizzes/
 │       ├── quiz.html          # Practice exam engine (study mode)

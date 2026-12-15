@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NCA-AIIO study page: the key measures and criteria for monitoring NVIDIA GPUs (utilisation vs SM activity, memory, heat/power/clocks, ECC and Xid errors, PCIe/NVLink) and how nvidia-smi and DCGM collect them.">
+<title>NCA-AIIO · L13.2 · GPU Monitoring Metrics and Criteria</title>
+<meta name="claude:search" content="An interactive study page for the NVIDIA NCA-AIIO exam on monitoring GPUs: which metrics matter and when a reading needs action. Learners try a GPU monitoring console, an SM activity grid, a thermal and power throttling simulator and an Xid error lookup, then review traps, a quiz and a glossary. It works like an illustrated exam-prep study guide or ops runbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient senior colleague at a whiteboard (NCA-AIIO Study Page Design System v1.0)
+   IDEA: a GPU's vital signs; five families of measures, each judged by a criterion (OK / Watch / Act)
+   PICTURE: hero GPU monitoring console; family map; SM activity grid; capacity vs bandwidth bars; thermal/power clock simulator; row-remap stepper; Xid lookup; criteria cheat sheet; DCGM health-check timeline
+   COLOUR and TYPE: design-system tokens; green = healthy / the metric to trust, blue = the misleading or baseline reading, red = act now, dashed outline = watch; Inter Tight + Inter
+   LAYOUT: sticky contents rail + 900px sections; pill row under 1000px */
+:root{
+  color-scheme:light dark;
+  --bg:    light-dark(#ffffff,#0f1211);
+  --ink:   light-dark(#121614,#e9eeea);
+  --mute:  light-dark(#56605a,#a3aea7);
+  --line:  light-dark(#dfe4e0,#2a302d);
+  --panel: light-dark(#f3f6f2,#171c19);
+  --g:     #76b900;
+  --gt:    light-dark(#3d6b00,#9bd43a);
+  --gsoft: light-dark(#eaf5d6,#1e2a10);
+  --b:     light-dark(#1666c5,#5aa2f5);
+  --bsoft: light-dark(#e3eefb,#14233a);
+  --a:     light-dark(#a35a00,#f0a848);
+  --asoft: light-dark(#fff3e0,#2a1f10);
+  --r:     light-dark(#c62828,#ff6b6b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+main{padding:0 max(4vw,16px) 60px}
+section{padding:44px 0 34px;border-bottom:1px solid var(--line);max-width:900px}
+.hero{padding-top:36px;max-width:none}
+a{color:var(--gt)}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:6px 0 12px;max-width:22ch}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;line-height:1.1;margin:28px 0 8px}
+h4{font-size:17px;line-height:1.2}
+p{margin:0 0 14px;max-width:70ch}
+ul,ol{max-width:70ch}
+.kick{color:var(--gt);font-weight:600;font-size:15px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.why{color:var(--mute);font-size:15px;margin:0 0 16px}
+.why b{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.src{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);color:var(--mute);margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--asoft);color:var(--a);vertical-align:middle;margin-left:6px;text-decoration:none}
+.nu{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1.5px solid var(--a);color:var(--a);vertical-align:middle;margin-left:4px;text-decoration:none;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.chip.g{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.def{background:var(--gsoft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def b:first-child{display:block;color:var(--gt);font-size:14px;margin-bottom:2px}
+.cpudef{background:var(--bsoft)}.cpudef b:first-child{color:var(--b)}
+.tip{border:1.5px dashed var(--g);border-radius:12px;padding:14px 18px;margin:18px 0}
+.tip b:first-child{color:var(--gt)}
+.extra{background:var(--asoft);border-radius:12px;padding:16px 18px;margin:18px 0}
+.extra>b:first-child{display:block;color:var(--a);font-size:14px;margin-bottom:4px}
+.extra p:last-child,.def p:last-child,.tip p:last-child{margin-bottom:0}
+.extra ul,.def ul,.tip ul{margin:6px 0 0;padding-left:20px;font-size:15.5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0}
+.cols.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--panel);border-radius:12px;padding:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{font-size:15px;margin:0}
+.card ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+.card .k{font-size:13px;font-weight:600;color:var(--gt);display:block;margin-bottom:2px}
+.card.gc{background:var(--gsoft)}.card.gc h4{color:var(--gt)}
+.card.bc{background:var(--bsoft)}.card.bc h4{color:var(--b)}
+.card svg{width:38px;height:38px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.vs .side{border-radius:12px;padding:16px}
+.vs .c{background:var(--bsoft)}.vs .g2{background:var(--gsoft)}
+.vs h4{margin:0 0 2px;font-size:19px}
+.vs .c h4{color:var(--b)}.vs .g2 h4{color:var(--gt)}
+.vs h5{margin:12px 0 4px;font-size:14px}
+.vs ul{font-size:15px;margin:6px 0 0;padding-left:20px}
+figure{margin:20px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;margin:6px 0 4px}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--g);height:32px}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible,.opt:focus-visible,a:focus-visible,.lyr:focus-visible,.box:focus-visible,summary:focus-visible,.scn:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.panel{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.panel h4{margin:0 0 6px;font-size:18px}
+.calc{background:var(--panel);border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.calc .f{margin-bottom:10px}
+.calc .f span{float:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font:800 clamp(30px,4.4vw,44px)/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.big.r{color:var(--r)}
+.meter{height:26px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--g);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+/* hero router */
+.router{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start;margin:18px 0 10px}
+.scns{display:grid;gap:8px}
+.scn{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;line-height:1.4}
+.scn.on{border-color:var(--g);background:var(--gsoft);font-weight:600;box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.rout{background:var(--panel);border-radius:14px;padding:18px}
+.pil3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.pil3 div{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:13.5px;font-weight:600;text-align:center;color:var(--mute);background:var(--bg);line-height:1.3}
+.pil3 div.on{background:var(--g);border-color:var(--g);color:#0b1400}
+.rout h4{margin:0 0 6px;font-size:19px}
+.rout dl{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr);margin:0;font-size:15px}
+.rout dt{font-weight:700;color:var(--mute);font-size:14px;padding:7px 8px 7px 0;border-top:1px solid var(--line)}
+.rout dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}
+.rout dd.nv{color:var(--gt);font-weight:600}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.objs div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.objs div b{color:var(--gt)}
+/* three pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px}
+.pill{border:1.5px solid var(--g);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.pill>b{font:700 18px/1.2 "Inter Tight",sans-serif;color:var(--gt)}
+.pill .q{font-size:14.5px;color:var(--mute);font-style:normal}
+.pill .who{margin-top:auto;font-size:13.5px;font-weight:600;background:var(--gsoft);color:var(--gt);border-radius:8px;padding:5px 9px}
+.pill ul{margin:0;padding-left:18px;font-size:14.5px}
+.roof{background:var(--g);color:#0b1400;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;font-size:15px}
+.roof.b2{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+/* flow stepper */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:14px 0 8px}
+.box{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;min-height:72px;position:relative}
+.box b{display:block;font:700 15.5px/1.25 "Inter Tight",sans-serif;padding-right:22px}
+.box small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.box .n{position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--gt)}
+.box.hot{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.box.hot b{color:var(--gt)}
+.detail{background:var(--panel);border-radius:14px;padding:16px 18px;margin:8px 0 16px;font-size:15.5px}
+.detail h4{margin:0 0 6px;font-size:18px}
+.detail ul{margin:6px 0 0;padding-left:20px}
+/* layer stack */
+.layers{display:grid;gap:6px;margin:16px 0}
+.layer{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:center}
+.layer>b{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+.layer.hw .chips span{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+/* telemetry pipe */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);gap:4px;align-items:stretch;margin:14px 0 6px}
+.pipe .box{min-height:84px}
+.arr{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gt);font-size:18px}
+.lane{display:grid;grid-template-columns:minmax(7em,9em) minmax(0,1fr);gap:10px;align-items:center;margin:4px 0}
+.lane>b{font-size:14px;color:var(--mute)}
+.lane .chips span.oob{background:var(--bsoft);border-color:transparent;color:var(--b)}
+/* workload table */
+.mm td:first-child{color:var(--ink)}
+.mm td:last-child{color:var(--ink)}
+.cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 6px;counter-reset:c}
+.cycle div{border-radius:12px;padding:12px;background:var(--panel);font-size:14.5px;position:relative}
+.cycle div b{display:block;font:700 15.5px "Inter Tight",sans-serif}
+.cycle div:before{counter-increment:c;content:counter(c);font:800 15px "Inter Tight",sans-serif;color:var(--gt);position:absolute;top:8px;right:10px}
+.cycle div.fail{background:light-dark(#fdecec,#2c1515)}
+.cycle div.fail b{color:var(--r)}
+.cycle div.fail:before{color:var(--r)}
+/* BCM map */
+.bmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.bmap>div{background:var(--gsoft);border-radius:12px;padding:12px;font-size:14.5px}
+.bmap>div>b{display:block;font:700 16px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:6px}
+.bmap ul{margin:0;padding-left:18px}
+/* mission control */
+.nest{border:2px solid var(--g);border-radius:16px;padding:14px;margin:16px 0}
+.nest>b{display:block;font:700 18px "Inter Tight",sans-serif;color:var(--gt);margin-bottom:10px}
+.nestg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.nestg div{background:var(--gsoft);border-radius:10px;padding:10px 12px;font-size:14px}
+.nestg div b{display:block;font:700 15px "Inter Tight",sans-serif;color:var(--gt)}
+.nestg div.add{background:var(--asoft)}
+.nestg div.add b{color:var(--a)}
+.nest .plus{margin-top:8px;font-size:14px;color:var(--mute)}
+.stk5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start;margin:16px 0}
+.stk{display:grid;gap:8px}
+.lyr{font:inherit;cursor:pointer;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 14px;min-height:52px;display:grid;gap:2px}
+.lyr b{font:700 16px "Inter Tight",sans-serif}
+.lyr small{font-size:13.5px;color:var(--mute)}
+.lyr.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.lyr.on b{color:var(--gt)}
+.lout{background:var(--panel);border-radius:14px;padding:16px 18px;font-size:15px}
+.lout h4{margin:0 0 6px;font-size:19px}
+.lout .step2{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:6px;align-items:stretch;margin:10px 0}
+.lout .step2 div{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:14.5px}
+.lout .step2 div.st{border-style:dashed}
+.lout .step2 .arr{border:0;background:none;padding:0}
+.lout .note{font-size:13.5px;color:var(--mute)}
+.ring{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px;counter-reset:rc}
+.ring div{border:1.5px solid var(--a);border-radius:12px;padding:10px 12px;font-size:14.5px;position:relative;background:var(--bg)}
+.ring div b{display:block;font-family:"Inter Tight",sans-serif;padding-right:22px}
+.ring div:before{counter-increment:rc;content:counter(rc);position:absolute;top:8px;right:10px;font:800 15px "Inter Tight",sans-serif;color:var(--a)}
+.ring div.bad{border-color:var(--r)}
+.ring div.bad:before{color:var(--r)}
+/* timeline */
+.timeline{position:relative;margin:20px 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--line),var(--a))}
+.ev{position:relative;margin:0 0 14px;font-size:15.5px}
+.ev:before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--a)}
+.ev b{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-right:6px;white-space:nowrap}
+/* takeaways */
+.takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
+.take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
+.take:before{counter-increment:t;content:counter(t);font:800 22px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+/* traps */
+.trap{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.trap h4{margin:0 0 8px;font-size:18px}
+.trap .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.trap .row>b{color:var(--mute);font-size:14px}
+.trap .row.bad span{color:var(--r);font-weight:600}
+.trap details{margin:10px 0 0;background:var(--gsoft)}
+.trap details summary{color:var(--gt)}
+/* quiz */
+.q{background:var(--panel);border-radius:14px;padding:18px;margin:14px 0}
+.q h4{margin:0 0 4px;font:600 17px/1.4 Inter,sans-serif}
+.q .qt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:15.5px/1.4 Inter,sans-serif;min-height:44px;padding:10px 14px;margin:6px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--mute)}
+.opt.right{border-color:var(--g);background:var(--gsoft)}
+.opt.wrong{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}
+.q .ans{display:none;font-size:15px;margin-top:8px}
+.q.done .ans{display:block}
+.q .ans ul{margin:6px 0;padding-left:20px}
+.q .ans li.ok{color:var(--gt)}
+.score{position:sticky;bottom:12px;display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;margin-top:10px;z-index:2}
+.score .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:36px;padding:6px 14px}
+.final{display:none;margin:14px 0}
+.final.show{display:block}
+/* glossary */
+#gq{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0 14px}
+dl.gl{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:0;margin:0}
+dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gl dt{font-weight:700;padding-right:14px}
+dl.gl dd{font-size:15px}
+.gt{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);margin-left:4px}
+.src-list li{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+/* nav */
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.rail b{display:block;font:700 15px "Inter Tight",sans-serif;margin-bottom:10px}
+nav.rail a{display:block;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14.5px;line-height:1.3}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
+nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
+.toprow{display:none}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
+  .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+  .toprow a{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+}
+@media(max-width:780px){
+  .router,.stk5{grid-template-columns:minmax(0,1fr)}
+  .pillars,.bmap{grid-template-columns:minmax(0,1fr)}
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .arr{height:20px;transform:rotate(90deg)}
+  .cycle{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ring{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .vs,.calc,.trap .row,.lout .step2{grid-template-columns:minmax(0,1fr)}
+  .lout .step2 .arr{transform:rotate(90deg)}
+  .layer,.lane{grid-template-columns:minmax(0,1fr);gap:4px}
+  .rout dl{grid-template-columns:minmax(0,1fr)}
+  .rout dd{border-top:0;padding-top:0}
+  .pil3 div{font-size:13px;padding:6px 4px}
+  .cycle,.ring{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}
+  dl.gl{grid-template-columns:minmax(0,1fr)}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:600;color:var(--mute)}
+  .stack td:empty{display:none}
+}
+/* ---- L13.2 additions ---- */
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+/* hero dashboard */
+.dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.gau{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);position:relative;font-size:13px}
+.gau .gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;align-items:baseline;color:var(--mute);font-weight:600;line-height:1.25}
+.gau .gh b{font-size:13px;flex:none}
+.gau .gv{font:800 22px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.gau .gv small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+.gau .gm{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.gau .gm i{display:block;height:100%;background:var(--mute)}
+.gau.ok .gh b{color:var(--gt)}.gau.ok .gm i{background:var(--g)}
+.gau.wt{border-style:dashed;border-color:var(--ink)}.gau.wt .gh b{color:var(--ink)}.gau.wt .gm i{background:var(--ink)}
+.gau.ac{border-color:var(--r);background:light-dark(#fdecec,#2c1515)}.gau.ac .gh b{color:var(--r)}.gau.ac .gm i{background:var(--r)}
+.gau.look{box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 30%,transparent)}
+.gau .lk{position:absolute;top:-10px;right:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;border-radius:99px;padding:0 8px;line-height:20px}
+.gau.wide{grid-column:span 2}
+.gau .ge{font-size:14px;font-weight:600;margin-top:4px;line-height:1.35}
+.router.cons{grid-template-columns:minmax(0,1fr)}
+.router.cons .scns{display:flex;flex-wrap:wrap;gap:8px}
+.router.cons .scn{flex:1 1 210px}
+/* family map */
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 8px;grid-template-areas:"a b c" "d core e" "f f f"}
+.fam .core{grid-area:core;background:var(--g);color:#0b1400;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.fam .core b{font:800 20px "Inter Tight",sans-serif}.fam .core small{font-size:13.5px}
+.fam a.f{border:1.5px solid var(--g);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.fam a.f:hover{background:var(--gsoft)}
+.fam a b{display:block;font:700 17px "Inter Tight",sans-serif;color:var(--gt)}
+.fam a small{display:block;font-size:14px;color:var(--mute)}
+.fam a:nth-of-type(1){grid-area:a}.fam a:nth-of-type(2){grid-area:b}.fam a:nth-of-type(3){grid-area:c}.fam a:nth-of-type(4){grid-area:d}.fam a:nth-of-type(5){grid-area:e}
+.fam a.crit{grid-area:f;border:1.5px dashed var(--ink);border-radius:14px;padding:10px 14px;text-decoration:none;color:var(--ink);text-align:center}
+.fam a.crit b{color:var(--ink)}
+/* SM grid */
+.smwrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--panel);border-radius:14px;padding:16px;margin:10px 0 6px}
+.smgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.smgrid i{display:block;aspect-ratio:1;border-radius:3px;background:var(--line)}
+.smgrid i.on{background:var(--g)}
+.smout .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big.b{color:var(--b)}
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(4em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:8px 0 14px;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute)}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.mem2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:var(--panel);border-radius:14px;padding:16px;margin:12px 0 6px}
+.mem2>div>b{font:700 16px "Inter Tight",sans-serif}
+/* event reasons */
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rz{font-size:13.5px;font-weight:600;border-radius:8px;padding:4px 9px;border:1.5px solid var(--line)}
+.rz.o{background:var(--gsoft);border-color:transparent;color:var(--gt)}
+.rz.w{border-style:dashed;border-color:var(--ink)}
+.rz.a{background:light-dark(#fdecec,#2c1515);border-color:var(--r);color:var(--r)}
+/* xid buttons */
+.xids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:10px 0 8px}
+.xb{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:44px}
+.xb b{display:block;font:700 16px "Inter Tight",sans-serif}
+.xb small{display:block;font-size:13.5px;color:var(--mute);line-height:1.3}
+.xb.a b{color:var(--r)}
+.xb.w{border-style:dashed}
+.xb.on{border-color:var(--g);border-style:solid;background:var(--gsoft);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.xb:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+/* criteria table */
+table.crit td.cok{color:var(--gt)}
+table.crit td.cac{color:var(--r)}
+@media(max-width:780px){
+  .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .smwrap,.mem2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .fam{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"core core" "a b" "c d" "e e" "f f"}
+  .smgrid{gap:2px}
+}
+</style>
+</head>
+<body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l13-2" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L13-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L13.1</a><a href="L14-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">L14.1 &rarr;</a></nav>
+<div class="toprow" id="toprow" aria-label="Sections"></div>
+<div class="wrap">
+<nav class="rail" id="rail" aria-label="Contents"><b>Lesson 13.2 contents</b></nav>
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="overview" data-nav="Overview">
+  <div class="kick">NVIDIA NCA-AIIO prep · Unit 13 study guide · Lesson 13.2</div>
+  <h1>Reading a GPU's vital signs: what to measure, and when to worry</h1>
+  <p class="lead">A GPU can look busy while doing little, run hot and quietly slow down, or log memory errors long before a job crashes. This lesson covers the measures that tell you what is really happening, the criteria that turn each number into "fine", "watch" or "act", and the NVIDIA tools that collect them.</p>
+  <div class="meta">
+    <span class="chip">Module: Unit 13 · Infrastructure Monitoring and Management</span>
+    <span class="chip">Source: exam objective 3.3 + NVIDIA documentation (no course video)</span>
+    <span class="chip">Reading time: about 35 min</span>
+    <span class="chip g">AI Operations · 22%</span>
+    <span class="chip">Essential AI Knowledge · 38% (light)</span>
+    <span class="chip">AI Infrastructure · 40% (light)</span>
+    <span class="chip">Names verified on 15 Dec 2026</span>
+  </div>
+  <p class="small"><b>Objectives covered:</b> Articulate the key measures and criteria related to monitoring GPUs · Describe AI data center management and monitoring essentials · Explain the purpose and use case of various NVIDIA solutions · Identify key concepts and high-level specifications related to power and cooling requirements within a data center · Identify the key considerations for virtualizing accelerated infrastructure · Describe AI cluster orchestration and job scheduling essentials. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
+
+  <h3>Lesson at a glance</h3>
+  <p>Monitoring a GPU means reading five families of measures. <b>Utilisation</b> says whether the GPU is busy, and <b>SM activity</b> says whether it is busy doing useful work. <b>Memory</b> measures show how full the GPU's memory is and how hard it is being read and written. <b>Heat, power and clocks</b> show whether the GPU is slowing itself down to stay safe. <b>Errors and health</b> (ECC counts, row remapping, Xid messages) warn of failing hardware. <b>Interconnect</b> measures (PCIe and NVLink) show whether data moves at full speed. A number only becomes useful with a <b>criterion</b>: a limit, a baseline, a trend or a duration. You read single GPUs with <b>nvidia-smi</b> and whole clusters with <b>NVIDIA DCGM</b>, which also runs health checks and diagnostics.</p>
+
+  <div class="def"><b>After this page you can answer…</b>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>A GPU shows 100% utilisation. Is it really being used well, and which metric tells you?</li>
+      <li>Which signals show thermal or power throttling, and which show memory going bad?</li>
+      <li>When should you use nvidia-smi and when DCGM, and which DCGM health check or diagnostic level fits the moment?</li>
+    </ul>
+  </div>
+
+  <h3>Try it: a GPU monitoring console</h3>
+  <p class="small">Pick a situation. The dashboard shows what one GPU's metrics look like, which reading gives the problem away, and what to do. The numbers are made up to show the pattern; they are not specifications.</p>
+  <div class="router cons">
+    <div class="scns" id="dscn" aria-label="GPU situations"></div>
+    <div class="rout" id="dout" aria-live="polite"></div>
+  </div>
+  <p class="small">Labels on each gauge: <b>OK</b> (green), <b>Watch</b> (dashed outline), <b>Act</b> (red). "Look here" marks the reading that tells you what is wrong.</p>
+
+  <h3>The big picture: five families of measures, plus criteria</h3>
+  <div class="fam" aria-hidden="false">
+    <div class="core"><b>One GPU</b><small>read through the driver (NVML)</small></div>
+    <a class="f" href="#utilization"><b>Utilisation</b><small>Is it busy, and busy doing useful work?</small></a>
+    <a class="f" href="#memory"><b>Memory</b><small>How full? How busy? How healthy?</small></a>
+    <a class="f" href="#thermal"><b>Heat, power, clocks</b><small>Is it slowing itself down?</small></a>
+    <a class="f" href="#errors"><b>Errors and health</b><small>Is the hardware failing?</small></a>
+    <a class="f" href="#interconnect"><b>Interconnect</b><small>Is data moving at full speed?</small></a>
+    <a class="crit" href="#criteria"><b>Criteria</b><small>limit · baseline · trend · duration · state</small></a>
+  </div>
+  <p class="small">Click a family to jump to its section. Criteria sit across all five: they decide when a number needs action.</p>
+
+  <div class="tip"><b>Exam angle:</b> this lesson is the main home of the <b>AI Operations</b> objective (22%) "Articulate the key measures and criteria related to monitoring GPUs." The hub marked it as <b>thin</b> until now: L13.1 named the tools but not the metrics. Product questions about nvidia-smi and DCGM also score under <b>Essential AI Knowledge</b> (38%).</div>
+  <p class="small"><b>How to read this page:</b> there is no course video for this part, so every block is <b>Added context</b> from NVIDIA's own sites. Each block carries an amber source tag that links to the NVIDIA page it comes from. Green panels are definitions, dashed panels are exam tips, amber panels go deeper, and an amber outline badge marks a <b>Name update</b>.</p>
+</section>
+
+<!-- ================= FAMILIES / MEASURES VS CRITERIA ================= -->
+<section id="families" data-nav="Measures and criteria">
+  <h2>A measure is the reading; a criterion says whether it is good</h2>
+  <p class="why"><b>Why this matters:</b> the objective asks for "measures <i>and</i> criteria". Exam answers that quote a number without a rule ("the GPU is at 85 °C, so it is failing") are usually wrong.</p>
+  <p>Think of a car dashboard. The temperature needle is a <b>measure</b>. The red zone painted on the dial is the <b>criterion</b>. A needle in the middle is fine; the same needle in the red zone means pull over. GPU monitoring works the same way. Every metric needs a rule that says when it matters, and the rule is often relative to the GPU's own limits rather than one fixed number.</p>
+  <div class="vs">
+    <div class="side c"><h4>Measure (metric)</h4><p style="margin:0;font-size:15px">A value the GPU reports, sampled over time.</p><ul>
+      <li>GPU utilisation 97%</li><li>Memory used 61 of 80 GB</li><li>Temperature 71 °C</li><li>Power draw 640 W</li><li>Correctable ECC errors: 3</li></ul></div>
+    <div class="side g2"><h4>Criterion (rule)</h4><p style="margin:0;font-size:15px">What turns the value into OK, Watch or Act.</p><ul>
+      <li><b>Limit:</b> is it near this GPU's slowdown temperature or power limit?</li>
+      <li><b>Baseline:</b> is it different from identical GPUs doing the same job?</li>
+      <li><b>Trend or rate:</b> is the error count climbing fast?</li>
+      <li><b>Duration:</b> a 2-second spike, or 20 minutes?</li>
+      <li><b>State flag:</b> is a remap pending or a reset recommended?</li></ul></div>
+  </div>
+  <div class="def"><b>Definition: telemetry</b>Measurements a device sends continuously so they can be stored and charted over time. For GPUs, the driver exposes them through the <b>NVIDIA Management Library (NVML)</b>, a C-based programming interface for monitoring and managing NVIDIA GPUs. nvidia-smi and DCGM both read GPU state through it. <a class="tag" href="https://developer.nvidia.com/management-library-nvml">Added context · NVML</a></div>
+  <p><b>Example:</b> two GPUs in the same server both read 84 °C. GPU 0's slowdown temperature is well above that and its clocks are steady: OK. GPU 1's clocks have halved and nvidia-smi lists "HW Thermal Slowdown" as active: Act. The temperature is identical; the criteria give different answers.</p>
+  <div class="tip"><b>Remember:</b> most GPU metrics are <b>averages over a sample interval</b>, not instant readings. A good criterion says how long a condition must last before it counts. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">Added context · DCGM profiling</a></div>
+</section>
+
+<!-- ================= UTILISATION ================= -->
+<section id="utilization" data-nav="Utilisation vs SM activity">
+  <h2>GPU utilisation says "busy", not "busy doing useful work"</h2>
+  <p class="why"><b>Why this matters:</b> the most common GPU-monitoring trap. A GPU can show 100% utilisation while most of its compute units sit idle.</p>
+  <p>A GPU is built from many <b>streaming multiprocessors (SMs)</b>, the GPU's compute units. An H100 has over a hundred of them. The familiar "GPU utilisation" number does not count how many SMs are working. nvidia-smi defines it as the share of the last sample period, between 1/6 s and 1 s depending on the product, in which <b>one or more kernels</b> (programs running on the GPU) was executing. One tiny kernel on one SM is enough to read 100%. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></p>
+  <p>DCGM's <b>profiling metrics</b> look inside the GPU. <b>SM activity</b> is the fraction of time at least one warp (a group of 32 threads) was active on an SM, averaged across <i>all</i> SMs. That is the number that shows whether the whole chip is working. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">Added context · DCGM profiling</a></p>
+
+  <h3>See the difference: ten SMs over twenty time slices</h3>
+  <div class="seg" id="smSeg" role="group" aria-label="Workload"></div>
+  <div class="smwrap">
+    <div class="smgrid" id="smGrid" aria-hidden="true"></div>
+    <div class="smout" id="smOut" aria-live="polite"></div>
+  </div>
+  <p class="small">Each square is one SM in one time slice; green = at least one warp active. Conceptual model, redrawn after NVIDIA's DCGM profiling examples.</p>
+
+  <h3>The utilisation measures side by side</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Measure</th><th>What it answers</th><th>Where you read it</th><th>Criterion</th></tr></thead>
+    <tbody>
+      <tr><td><b>GPU utilisation</b></td><td>Was any kernel running?</td><td>nvidia-smi "Utilization: Gpu"; DCGM_FI_DEV_GPU_UTIL</td><td>Near 0% on an allocated GPU = wasted reservation. 100% says nothing about efficiency.</td></tr>
+      <tr><td><b>Graphics engine activity</b></td><td>Was the graphics/compute engine busy?</td><td>DCGM profiling (field 1001)</td><td>A finer version of GPU utilisation.</td></tr>
+      <tr><td><b>SM activity</b></td><td>How much of the chip was working?</td><td>DCGM profiling (field 1002)</td><td>NVIDIA: ≥ 0.8 is <i>necessary but not sufficient</i> for effective use; &lt; 0.5 likely means ineffective use.</td></tr>
+      <tr><td><b>SM occupancy</b></td><td>How full was each SM with warps?</td><td>DCGM profiling (field 1003)</td><td>Higher helps memory-bound work; not automatically better for compute-bound work.</td></tr>
+      <tr><td><b>Tensor activity</b></td><td>Were the Tensor Cores (AI math units) busy?</td><td>DCGM profiling (field 1004)</td><td>Low on a deep-learning job can mean the model is not using mixed precision or Tensor Core paths.</td></tr>
+      <tr><td><b>FP64 / FP32 / FP16 activity</b></td><td>Which math pipes were busy?</td><td>DCGM profiling (1006–1008)</td><td>Shows which precision the work really uses.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Sources: <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">DCGM profiling metrics</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html">DCGM Exporter metrics</a></p>
+
+  <p><b>Example:</b> a team complains their 8-GPU job is "at 100% and still slow". DCGM shows SM activity of 0.2 and DRAM activity near zero. The GPUs are waiting most of the time, often because data loading or small batches cannot keep them fed. Fixing the input pipeline, not buying more GPUs, is the answer.</p>
+  <details><summary>Go deeper: MIG and multiplexing</summary>
+    <div class="extra" style="margin:6px 0 0"><b>Added context: profiling on shared and partitioned GPUs</b>
+    <ul>
+      <li>With <b>MIG (Multi-Instance GPU)</b>, which splits one GPU into isolated instances, DCGM reports metrics per instance and for the whole device. A per-instance value is scaled by the share of SMs that instance owns, so read both before calling a GPU idle.</li>
+      <li>Some profiling metrics cannot be collected together in hardware. DCGM then <b>multiplexes</b>: it samples them in turns. Very fast sampling can return zeros while it switches groups.</li>
+      <li>Developer profilers such as Nsight Systems and Nsight Compute can conflict with DCGM profiling. DCGM can pause its profiling while they run.</li>
+    </ul>
+    <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">DCGM profiling</a></div>
+  </details>
+  <div class="tip"><b>Don't mix these up:</b> "GPU utilisation = 100%" means <i>a kernel was running all the time</i>. "SM activity = 1.0" means <i>every SM had work all the time</i>. When a question asks how efficiently the GPU is being used, the better answer is the SM-level (profiling) metric.</div>
+</section>
+
+<!-- ================= MEMORY ================= -->
+<section id="memory" data-nav="Memory">
+  <h2>GPU memory has three questions: how full, how busy, how healthy</h2>
+  <p class="why"><b>Why this matters:</b> "memory utilisation" can mean capacity used (GB) or bandwidth used (how busy the memory bus is). Exam options mix the two on purpose.</p>
+  <div class="cols c3">
+    <div class="card"><span class="k">Capacity</span><h4>How full?</h4><p><b>Framebuffer (FB) used / free / reserved</b>, in MiB. FB is NVIDIA's name for the GPU's own memory (HBM on data-center GPUs). Near 100% risks an out-of-memory error that kills the job.</p></div>
+    <div class="card"><span class="k">Bandwidth</span><h4>How busy?</h4><p><b>DRAM activity</b> (DCGM field 1005): the fraction of cycles in which data moved to or from device memory. NVIDIA notes a practical peak of about 0.8. nvidia-smi's "Memory" utilisation is the share of time memory was being read or written.</p></div>
+    <div class="card"><span class="k">Health</span><h4>How healthy?</h4><p><b>ECC error counts</b>, <b>remapped rows</b> and <b>memory temperature</b> (HBM). These are covered under <a href="#errors">Errors and health</a> and <a href="#thermal">Heat, power, clocks</a>.</p></div>
+  </div>
+  <p class="small"><a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">DCGM profiling</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html">DCGM Exporter</a></p>
+
+  <h3>Capacity and bandwidth are different gauges</h3>
+  <div class="mem2">
+    <div><b>Capacity: memory used</b><div class="hb" id="memCap"></div></div>
+    <div><b>Bandwidth: DRAM activity</b><div class="hb" id="memBw"></div></div>
+  </div>
+  <p class="small">Illustrative values for an 80 GB GPU. Job A is a large model being served: its memory is nearly full but the memory bus is quiet. Job B streams data through a small buffer: little memory used, memory bus near its practical peak.</p>
+  <p><b>Analogy:</b> capacity is how many boxes fill a warehouse; bandwidth is how busy the loading dock is. A full warehouse can have an idle dock, and an empty warehouse can have a jammed one.</p>
+  <p><b>Example:</b> an inference service starts failing with out-of-memory errors at peak hours. SM activity is moderate and DRAM activity is moderate, but FB used is at 99%. The criterion that fired is capacity, so the fix is a smaller batch, a quantised model or a GPU with more memory, not faster compute.</p>
+  <div class="tip"><b>Number trap:</b> capacity is in <b>GB</b> (or MiB); bandwidth is in <b>GB/s</b> or a ratio of busy cycles. "80 GB" and "3.35 TB/s" describe different things about the same memory.</div>
+</section>
+
+<!-- ================= THERMAL / POWER / CLOCKS ================= -->
+<section id="thermal" data-nav="Heat, power, clocks">
+  <h2>A hot or power-hungry GPU protects itself by slowing down</h2>
+  <p class="why"><b>Why this matters:</b> throttling does not crash jobs. It quietly makes them slower, so it only shows up if you watch clocks and the reason they dropped.</p>
+  <p>Every GPU has its own limits. nvidia-smi reports a <b>slowdown temperature</b> (hardware starts lowering clocks to cool the chip) and a <b>shutdown temperature</b> (the GPU turns itself off). It also reports <b>power draw</b> against a <b>power limit</b>, the ceiling that power management enforces. When a limit is reached, the GPU lowers its <b>clocks</b> (operating frequency, in MHz) and records why in <b>clocks event reasons</b>. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></p>
+
+  <h3>Try it: push the GPU toward its limits</h3>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="pw">Power the job asks for <span id="pwv"></span></label><input id="pw" type="range" min="30" max="140" value="85"></div>
+      <div class="f"><label for="tp">GPU temperature, relative to its slowdown temperature <span id="tpv"></span></label><input id="tp" type="range" min="40" max="112" value="72"></div>
+      <p class="small" style="margin:0">Marks on this conceptual scale: max operating temperature at 90%, slowdown at 100%, shutdown at 108%. Real values differ per GPU model; read them with <code>nvidia-smi -q -d TEMPERATURE</code>.</p>
+    </div>
+    <div>
+      <div class="small">SM clock, as a share of the maximum</div>
+      <div class="big" id="clk">100%</div>
+      <div class="meter" aria-hidden="true"><i id="clkBar" style="width:100%"></i></div>
+      <div class="small" style="margin-top:6px">Power draw: <b id="pdraw"></b></div>
+      <div class="reasons" id="rsn" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="small">Conceptual shape built from the event-reason definitions in the nvidia-smi documentation; the clock percentages are illustrative.</p>
+
+  <h3>Clocks event reasons: why the clock dropped</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Reason</th><th>What it means</th><th>Criterion</th></tr></thead>
+    <tbody>
+      <tr><td><b>SW Power Cap</b></td><td>Software lowers clocks because the GPU is drawing as much power as its limit allows</td><td>Common at full load; persistent capping on every GPU means power limits or facility power cap performance</td></tr>
+      <tr><td><b>SW Thermal Slowdown</b></td><td>Software lowers clocks because temperature passed the max operating temperature</td><td>Watch: cooling is falling behind</td></tr>
+      <tr><td><b>HW Thermal Slowdown</b></td><td>Hardware cuts clocks by at least half because the GPU is too hot</td><td>Act: check airflow, fans, liquid cooling; drain the node if it continues</td></tr>
+      <tr><td><b>HW Power Brake</b></td><td>An external signal, for example from the system power supply, forces a slowdown</td><td>Act: a power delivery problem at the server or rack</td></tr>
+      <tr><td><b>HW Slowdown</b></td><td>Umbrella flag: on when HW thermal slowdown or HW power brake is on</td><td>Act: find which of the two</td></tr>
+      <tr><td><b>Sync Boost</b></td><td>The GPU is in a group that runs at the speed of its slowest member</td><td>Check the other GPUs in the group for the real cause</td></tr>
+      <tr><td><b>Idle</b> (deprecated)</td><td>Nothing is running, so clocks drop</td><td>Normal when there is no work</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small"><a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a> <a class="tag" href="https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlClocksEventReasons.html">NVML clocks event reasons</a> <a class="nu" href="#naming">Name update</a></p>
+
+  <div class="def"><b>Definition: performance state (P-state)</b>The GPU's current performance level, from <b>P0</b> (maximum performance) to <b>P12</b> (minimum). A busy GPU that sits in a low P-state is worth checking. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></div>
+  <p><b>Example:</b> one node in a 32-node training job runs 15% slower than the rest, and the whole synchronised job waits for it. Its GPUs report "HW Thermal Slowdown: Active" and SM clocks about half of their neighbours'. Their temperatures are only a few degrees higher, but they have crossed the slowdown point. A blocked air filter or failing fan is the usual suspect; the fix is in the facility, not the software.</p>
+  <div class="extra"><b>Added context: DCGM counts slowdown time</b>DCGM job statistics record how much of a job's run time was slowed by power, thermal, reliability, board limit, low utilisation or sync boost, together with energy (joules), average/max/min power, peak memory, clocks and utilisation for each job. That gives a per-job answer to "was my job throttled?". <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html">DCGM feature overview</a></div>
+  <div class="tip"><b>Exam angle:</b> power and cooling questions (AI Infrastructure 40%) often end in a monitoring question: "how would you know the cooling is insufficient?" Answer: rising temperature <i>plus</i> thermal slowdown reasons and lower clocks under load.</div>
+</section>
+
+<!-- ================= ERRORS ================= -->
+<section id="errors" data-nav="Errors and health">
+  <h2>Errors tell you hardware is failing before the job does</h2>
+  <p class="why"><b>Why this matters:</b> error counters are where "monitoring" becomes "keep the cluster healthy". Knowing which errors are routine and which mean "drain the node now" is core exam material.</p>
+
+  <h3>ECC: memory that fixes itself, until it can't</h3>
+  <p><b>ECC (error-correcting code)</b> adds check bits to memory so the GPU can detect and fix flipped bits. nvidia-smi splits ECC errors two ways. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></p>
+  <div class="vs">
+    <div class="side c"><h4>Correctable (single-bit, SBE)</h4><ul><li>Fixed automatically by hardware, no data corruption</li><li>A few over a GPU's life are normal</li><li><b>Criterion:</b> the <i>rate</i>. A high single-bit error rate (Xid 92) means run field diagnostics</li></ul></div>
+    <div class="side g2" style="background:light-dark(#fdecec,#2c1515)"><h4 style="color:var(--r)">Uncorrectable (double-bit, DBE)</h4><ul><li>Detected but not fixed; the data is wrong</li><li>The affected application must be restarted</li><li><b>Criterion:</b> any one is a health event that needs follow-up</li></ul></div>
+  </div>
+  <p>Each count comes in two scopes. <b>Volatile</b> counts start again when the driver reloads; <b>aggregate</b> counts last for the GPU's lifetime. A rising volatile count means a problem now; a large aggregate count shows the GPU's history.</p>
+
+  <h3>Bad memory gets fenced off: page retirement and row remapping</h3>
+  <div class="flow" id="rrFlow"></div>
+  <div class="detail" id="rrOut" aria-live="polite"></div>
+  <p class="small">Redrawn after NVIDIA "GPU Memory Error Management". Row remapping exists on Ampere and newer GPUs (A100, Hopper, Blackwell); older GPUs use <b>dynamic page retirement</b>. <a class="tag" href="https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/response-to-uncorrectable-contained-ecc-errors.html">Added context · GPU memory error management</a> <a class="nu" href="#naming">Name update</a></p>
+
+  <h3>Xid messages: the driver's error log</h3>
+  <p>An <b>Xid message</b> is an error report that the NVIDIA driver writes to the operating system's kernel log. Xids can point to a hardware problem, an NVIDIA software problem or a user application problem, and each number keeps the same meaning across driver versions. Kubernetes reacts to them too: the NVIDIA device plugin marks a GPU unhealthy after a critical Xid and stops scheduling work on it. <a class="tag" href="https://docs.nvidia.com/deploy/xid-errors/introduction.html">Added context · Xid errors</a> <a class="tag" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.7/troubleshooting.html">GPU Operator</a></p>
+  <p class="small">Click an Xid to see what it means and what NVIDIA's debug guide says to do. Red number = act now; dashed outline = watch and follow up.</p>
+  <div class="xids" id="xids" role="group" aria-label="Xid codes"></div>
+  <div class="detail" id="xidOut" aria-live="polite"></div>
+  <p class="small"><a class="tag" href="https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html">Added context · NVIDIA GPU Debug Guidelines</a></p>
+
+  <div class="def"><b>Definition: GPU Recovery Action</b>An nvidia-smi field that says what is needed to clear a past fault: <b>None</b>, <b>Reset</b> (end GPU processes and reset the GPU), <b>Reboot</b> the node, <b>Drain P2P</b>, <b>Drain and Reset</b> (GPU running at reduced capacity: schedule no new work, reset once current work ends), <b>Bus Reset</b> or <b>System Reboot</b>. It tells you the action, not the cause. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></div>
+  <p><b>Example:</b> Prometheus alerts on DCGM_FI_DEV_XID_ERRORS = 48 for GPU 5, then the log shows Xid 63. That is an uncorrectable memory error followed by a successful row-remap record. Cordon the node so no new jobs land on it, let running jobs finish, reset the GPU so the remap takes effect, and return it to service. If Xid 64 had appeared instead (the remap could not be recorded), NVIDIA says to reboot immediately and report the problem if errors continue.</p>
+</section>
+
+<!-- ================= INTERCONNECT ================= -->
+<section id="interconnect" data-nav="PCIe and NVLink">
+  <h2>Interconnect metrics show whether GPUs get data at full speed</h2>
+  <p class="why"><b>Why this matters:</b> a perfectly healthy GPU is still slow if its link to the CPU or to other GPUs is degraded.</p>
+  <p>GPUs talk to the CPU, network cards and storage over <b>PCIe</b>, and to each other over <b>NVLink</b>. Both carry throughput counters and error counters. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html">Added context · DCGM profiling</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html">DCGM Exporter</a></p>
+  <div class="layers">
+    <div class="layer"><b>Throughput</b><div class="chips"><span>PCIe TX / RX bytes per second</span><span>NVLink TX / RX bytes per second</span><span>NVLink bandwidth total</span></div></div>
+    <div class="layer"><b>Link state</b><div class="chips"><span>PCIe link width and speed (e.g. x16, Gen5)</span><span>NVLink links active, at full speed</span></div></div>
+    <div class="layer hw"><b>Errors</b><div class="chips"><span>PCIe replay counter</span><span>NVLink CRC errors</span><span>NVLink replay / recovery errors</span><span>Xid 74 (NVLink error)</span><span>Xid 79 (fell off the bus)</span></div></div>
+  </div>
+  <div class="def"><b>Definition: PCIe replay</b>When a packet on the PCIe link arrives damaged, it is sent again (replayed). nvidia-smi counts replays since the last reset. Repeated replays force the link to retrain. A steadily rising replay count points to a marginal link, card seating or riser problem. <a class="tag" href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">Added context · nvidia-smi</a></div>
+  <p><b>Criteria:</b> throughput is judged against what the job should need and against peer GPUs; link state is judged against the expected width and speed; error counters are judged by whether they are rising. NVIDIA Mission Control's frequent health checks, for example, confirm every GPU appears on the PCIe bus at the correct link width and speed, and that NVLink links are active, at the correct speed and at full bandwidth. <a class="tag" href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/latest/autonomous-hardware-recovery.html">Added context · Mission Control</a></p>
+  <p><b>Example:</b> after maintenance, one GPU loads data more slowly than its seven neighbours. Its PCIe link trained at x8 instead of x16 and its replay counter is climbing. Re-seating the card fixes both. Without link-state monitoring this would look like a "slow job".</p>
+</section>
+
+<!-- ================= CRITERIA ================= -->
+<section id="criteria" data-nav="Criteria cheat sheet">
+  <h2>The criteria cheat sheet: OK, Watch, Act</h2>
+  <p class="why"><b>Why this matters:</b> this table is the objective in one place. Read across a row: the measure, what healthy looks like, when to watch and when to act.</p>
+  <div class="seg" id="crSeg" role="group" aria-label="Filter by family"></div>
+  <div class="scroll"><table class="stack crit">
+    <thead><tr><th>Measure</th><th>OK</th><th>Watch</th><th>Act</th></tr></thead>
+    <tbody id="crBody"></tbody>
+  </table></div>
+  <p class="small">General rules of thumb built from NVIDIA's nvidia-smi, DCGM and GPU Debug Guidelines documentation; site teams set their own exact thresholds. <a class="tag" href="https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html">Added context · GPU Debug Guidelines</a></p>
+  <h3>Five habits of good criteria</h3>
+  <div class="cols c3">
+    <div class="card gc"><h4>Relative to the GPU's own limits</h4><p>Compare temperature with the slowdown temperature and power with the power limit, not with a number from another GPU model.</p></div>
+    <div class="card gc"><h4>Compared with peers</h4><p>Identical GPUs on the same job should look alike. The odd one out is the one to inspect.</p></div>
+    <div class="card gc"><h4>Sustained, not spiky</h4><p>Metrics are interval averages. Alert on conditions that last, not on one sample.</p></div>
+    <div class="card gc"><h4>Rate and trend for counters</h4><p>One correctable error is routine; a fast-rising count is not.</p></div>
+    <div class="card gc"><h4>State flags beat guesses</h4><p>"Remap pending", "Recovery action: Reset" and active event reasons say exactly what to do.</p></div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section id="tools" data-nav="nvidia-smi, DCGM, diagnostics">
+  <h2>nvidia-smi checks one GPU now; DCGM watches the whole cluster</h2>
+  <p class="why"><b>Why this matters:</b> expect a scenario that asks which tool fits: a quick check on one server, continuous cluster-wide monitoring, or a hardware diagnostic before a job.</p>
+  <div class="vs">
+    <div class="side c"><h4>nvidia-smi</h4><p style="margin:0;font-size:15px">NVIDIA System Management Interface</p><ul>
+      <li>Command-line utility built on NVML; ships with the GPU driver</li>
+      <li>Queries one server's GPUs on demand: utilisation, memory, temperature, power, clocks, ECC, remapped rows, processes</li>
+      <li>With admin rights, can change some settings (power limits, reset a GPU)</li>
+      <li><b>Best for:</b> a quick look or a script on one node</li></ul>
+      <a class="tag" href="https://developer.nvidia.com/system-management-interface">Added context · nvidia-smi</a></div>
+    <div class="side g2"><h4>NVIDIA DCGM</h4><p style="margin:0;font-size:15px">NVIDIA Data Center GPU Manager</p><ul>
+      <li>Low-overhead suite for managing and monitoring GPUs across Linux clusters</li>
+      <li>Continuous metric watches, including SM-level profiling metrics</li>
+      <li>Health checks, diagnostics, policies (alerts and automatic actions) and per-job statistics</li>
+      <li>Feeds Prometheus through <b>DCGM Exporter</b>, and cluster managers such as Base Command Manager</li>
+      <li><b>Best for:</b> fleets, schedulers and dashboards</li></ul>
+      <a class="tag" href="https://developer.nvidia.com/dcgm">Added context · DCGM</a></div>
+  </div>
+
+  <h3>Where each tool sits</h3>
+  <div class="layers">
+    <div class="layer"><b>See and act</b><div class="chips"><span>Grafana dashboards</span><span>Base Command Manager health checks</span><span>Mission Control autonomous recovery</span></div></div>
+    <div class="layer"><b>Collect and store</b><div class="chips"><span>Prometheus</span><span>BCM monitoring</span></div></div>
+    <div class="layer"><b>Expose</b><div class="chips"><span>DCGM Exporter (/metrics)</span><span>Kubernetes device plugin health</span></div></div>
+    <div class="layer"><b>Manage and diagnose</b><div class="chips"><span>DCGM (dcgmi, nv-hostengine)</span><span>nvidia-smi</span></div></div>
+    <div class="layer hw"><b>Read the hardware</b><div class="chips"><span>NVML (in the driver)</span><span>GPU</span></div></div>
+  </div>
+  <p class="small">Redrawn from NVIDIA DCGM, NVML and Base Command Manager documentation. L13.1 covers the DCGM Exporter → Prometheus → Grafana pipeline in detail. <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/metricshealthchecksactions">Added context · BCM health checks</a></p>
+
+  <h3>DCGM health checks: when to run which</h3>
+  <p>DCGM separates <b>passive</b> health checks, which only watch, from <b>active</b> diagnostics, which run test workloads on the GPU and so cannot share it with a job. Pick a moment in a job's life. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html">Added context · DCGM feature overview</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html">DCGM diagnostics</a></p>
+  <div class="flow" id="hcFlow"></div>
+  <div class="detail" id="hcOut" aria-live="polite"></div>
+
+  <h3>DCGM diagnostic levels</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Level</th><th>Run time (Hopper, 4–8 GPUs)</th><th>Adds these tests</th><th>Use it as</th></tr></thead>
+    <tbody>
+      <tr><td><b>r1 · Short</b></td><td>Seconds</td><td>Software and deployment checks</td><td>Readiness check before a job</td></tr>
+      <tr><td><b>r2 · Medium</b></td><td>About 2.5–10.5 min</td><td>PCIe and NVLink, GPU memory, memory bandwidth</td><td>Epilogue after a failure</td></tr>
+      <tr><td><b>r3 · Long</b></td><td>About 10–35 min</td><td>Diagnostic, targeted stress, targeted power, nvbandwidth, NCCL tests</td><td>Post-mortem by an administrator</td></tr>
+      <tr><td><b>r4 · Extra long</b></td><td>About 45 min–2.25 h</td><td>Memory stress patterns (memtest), power-supply pulse test</td><td>Post-mortem by an administrator</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Each level includes the tests of the levels below it. Online diagnostics do not replace NVIDIA's field diagnostics, which are usually required before returning a GPU for replacement (RMA). <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html">Added context · DCGM diagnostics</a></p>
+
+  <div class="extra"><b>Added context: DCGM policies act on criteria automatically</b>A DCGM policy watches for a condition and notifies or acts when it is met. Conditions include PCIe or NVLink errors, uncorrectable ECC errors, a page-retirement limit, power and thermal excursions and Xids. An action policy can, for example, isolate the GPU, reset it and run a short diagnostic after a double-bit ECC error. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html">DCGM feature overview</a></div>
+  <p><b>Example:</b> a Slurm cluster runs a quick DCGM level-1 check as a job <b>prologue</b>, so a broken node is caught before a 500-GPU job starts on it. Background health watches stay on all the time. When a job dies with an Xid, an <b>epilogue</b> runs a level-2 diagnostic on its nodes, and anything that fails is drained for a level-3 run.</p>
+  <div class="tip"><b>Don't mix these up:</b> <b>background</b> health checks are passive and safe while jobs run. <b>Diagnostics</b> (dcgmi diag) are invasive: they need the GPU to themselves.</div>
+</section>
+
+<!-- ================= NAMING ================= -->
+<section id="naming" data-nav="Naming Watch">
+  <h2>Naming Watch: three renamed terms, two names to know exactly</h2>
+  <p class="why"><b>Why this matters:</b> exam items and older documents may use the earlier wording. Recognise both. There is no course video for this part, so the left column shows the older or alternative name.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Older or alternative name</th><th>Current name / status</th><th>What changed and when</th><th>Exam note</th></tr></thead>
+    <tbody>
+      <tr><td>"Clocks throttle reasons" (nvmlClocksThrottleReasons, DCGM_FI_DEV_CLOCK_THROTTLE_REASONS)</td><td><b>Clocks event reasons</b></td><td>NVML introduced ClockEventReasons and deprecated ClockThrottleReasons between driver versions 530 and 535; DCGM's field was renamed to match. <a class="tag" href="https://docs.nvidia.com/deploy/nvml-api/change-log.html">source</a> <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html">source</a></td><td>Same concept. "Throttling" is still the everyday word and may appear in questions.</td></tr>
+      <tr><td>"Dynamic page retirement" / "retired pages"</td><td><b>Row remapping</b> on Ampere and newer (with dynamic page offlining and error containment)</td><td>Introduced with the NVIDIA Ampere architecture (A100); also on Hopper and Blackwell. Page retirement remains on earlier GPUs. <a class="tag" href="https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/response-to-uncorrectable-contained-ecc-errors.html">source</a></td><td>Recognise both as "take bad GPU memory out of service". A pending remap needs a GPU reset.</td></tr>
+      <tr><td>"Xid errors"</td><td>Xid errors (current), with <b>GPU Operational Events</b> in preview alongside</td><td>Newer drivers publish structured GPU Operational Events; NVIDIA says legacy Xid output stays the stable contract for production monitoring during the preview. <a class="tag" href="https://docs.nvidia.com/deploy/gpu-operational-events/615/event-catalog.html">source</a></td><td>Learn "Xid". The new name is unlikely on the exam yet.</td></tr>
+      <tr><td>DCGM_FI_PROF_SM_ACTIVE, …_PIPE_TENSOR_ACTIVE, …_DRAM_ACTIVE</td><td>Canonical names now end in _RATIO (e.g. DCGM_FI_PROF_SM_UTIL_RATIO); DCGM Exporter keeps the old names as configured names</td><td>Shown in current DCGM docs. <a class="tag" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html">source</a></td><td>Low exam yield: know the concepts (SM activity, tensor activity, DRAM activity), not the field names.</td></tr>
+      <tr><td>"Data center GPU monitor", "GPU manager"</td><td><b>NVIDIA Data Center GPU Manager (DCGM)</b>; <b>NVIDIA System Management Interface (nvidia-smi)</b>, built on <b>NVIDIA Management Library (NVML)</b></td><td>No change; official names confirmed. <a class="tag" href="https://developer.nvidia.com/dcgm">source</a> <a class="tag" href="https://developer.nvidia.com/system-management-interface">source</a></td><td>Know the expansions; distractors swap them.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= TAKEAWAYS ================= -->
+<section id="takeaways" data-nav="Key takeaways">
+  <h2>Key takeaways</h2>
+  <div class="takes">
+    <div class="take"><div>GPU monitoring covers five families: <b>utilisation</b>, <b>memory</b>, <b>heat/power/clocks</b>, <b>errors and health</b>, and <b>interconnect</b>. A <b>criterion</b> (limit, baseline, trend, duration or state flag) turns each reading into OK, Watch or Act.</div></div>
+    <div class="take"><div><b>GPU utilisation</b> is the share of time any kernel ran; 100% does not mean the GPU is used well. <b>SM activity</b> (DCGM profiling) shows how much of the chip worked: NVIDIA calls ≥ 0.8 necessary but not sufficient, and &lt; 0.5 likely ineffective.</div></div>
+    <div class="take"><div><b>Tensor activity</b> shows whether AI math units are busy; <b>DRAM activity</b> shows memory bandwidth use, with a practical peak of about 0.8.</div></div>
+    <div class="take"><div>Memory <b>capacity</b> (FB used, GB) and memory <b>bandwidth</b> (DRAM activity, GB/s) are different measures. Near-full capacity risks out-of-memory failures.</div></div>
+    <div class="take"><div>GPUs slow down to protect themselves. Watch <b>temperature against the slowdown temperature</b>, <b>power draw against the power limit</b>, <b>clocks</b>, and the active <b>clocks event reasons</b> (SW power cap, thermal slowdown, power brake).</div></div>
+    <div class="take"><div><b>Correctable (single-bit) ECC</b> errors are fixed in hardware; watch their rate. <b>Uncorrectable (double-bit)</b> errors corrupt data and need action. <b>Volatile</b> counters reset with the driver; <b>aggregate</b> counters last for the GPU's lifetime.</div></div>
+    <div class="take"><div>On Ampere and newer GPUs, <b>row remapping</b> (formerly page retirement) fences off bad memory rows; a <b>pending</b> remap takes effect at the next GPU reset.</div></div>
+    <div class="take"><div><b>Xid messages</b> are driver error reports in the kernel log. Key codes: 48 double-bit ECC, 63/64 remap recorded/failed, 74 NVLink, 79 GPU fell off the bus, 92 high single-bit rate, 94/95 contained/uncontained ECC.</div></div>
+    <div class="take"><div><b>nvidia-smi</b> (built on NVML) queries one node on demand. <b>DCGM</b> monitors whole clusters continuously, with health checks, diagnostics, policies and job statistics, and feeds Prometheus through DCGM Exporter.</div></div>
+    <div class="take"><div>DCGM <b>background</b> health checks are passive. <b>Diagnostics</b> are invasive: <b>level 1</b> for pre-job readiness, <b>level 2</b> as an epilogue, and <b>levels 3–4</b> for an administrator's post-mortem.</div></div>
+  </div>
+</section>
+
+<!-- ================= EXAM ANGLE ================= -->
+<section id="exam-angle" data-nav="Exam Angle">
+  <h2>Exam Angle: how this lesson turns into points</h2>
+  <h3>Objective map</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Articulate the key measures and criteria related to monitoring GPUs. <span class="small">(AI Operations, 22%)</span></td><td><a href="#families">Measures and criteria</a>, <a href="#utilization">Utilisation</a>, <a href="#memory">Memory</a>, <a href="#thermal">Heat, power, clocks</a>, <a href="#errors">Errors</a>, <a href="#interconnect">Interconnect</a>, <a href="#criteria">Criteria cheat sheet</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Describe AI data center management and monitoring essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#tools">nvidia-smi, DCGM, diagnostics</a>, <a href="#errors">Xid and recovery actions</a></td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#tools">nvidia-smi vs DCGM</a>, DCGM Exporter, Mission Control health checks</td><td>Choose for a scenario</td><td>Medium</td></tr>
+      <tr><td>Identify key concepts and high-level specifications related to power and cooling requirements within a data center. <span class="small">(AI Infrastructure, 40%)</span></td><td><a href="#thermal">Heat, power, clocks</a></td><td>Recognise</td><td>Medium</td></tr>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#tools">Prologue/epilogue checks</a>, Kubernetes device plugin in <a href="#errors">Errors</a></td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. <span class="small">(AI Operations, 22%)</span></td><td>MIG note in <a href="#utilization">Utilisation</a></td><td>Recognise</td><td>Low</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the exam is really testing</h3>
+  <ul>
+    <li>Given a GPU that "shows 100% utilisation but the job is slow", can you pick <b>SM activity / profiling metrics</b> as the better measure?</li>
+    <li>Given a symptom (slower node, crashed job, out-of-memory error), can you pick the <b>metric family</b> and the <b>criterion</b> that explains it?</li>
+    <li>Given an error type, can you tell <b>routine</b> (single correctable ECC) from <b>act now</b> (double-bit ECC, Xid 79, failed remap)?</li>
+    <li>Given a monitoring need, can you choose <b>nvidia-smi</b> (one node, on demand) or <b>DCGM</b> (cluster, continuous, health and diagnostics)?</li>
+  </ul>
+  <p class="small"><b>Nice to know, low exam yield:</b> DCGM field IDs and _RATIO names, exact Xid decoding bits, P-state numbers beyond "P0 = maximum", multiplexing rules, diagnostic run times in minutes, GPU Operational Events.</p>
+
+  <h3>Keyword → answer cues</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>If the question mentions…</th><th>Think…</th></tr></thead>
+    <tbody>
+      <tr><td>"100% utilisation but slow", "is the GPU used efficiently"</td><td>SM activity / DCGM profiling metrics</td></tr>
+      <tr><td>"Tensor Cores idle", "mixed precision not used"</td><td>Tensor (pipe) activity</td></tr>
+      <tr><td>"out of memory", "model does not fit"</td><td>Framebuffer (memory) used: capacity</td></tr>
+      <tr><td>"memory-bound", "memory bus saturated"</td><td>DRAM activity / memory bandwidth utilisation</td></tr>
+      <tr><td>"clocks dropped", "throttling", "slower node in a synchronised job"</td><td>Clocks event reasons: thermal slowdown, SW power cap, power brake</td></tr>
+      <tr><td>"single-bit", "corrected automatically"</td><td>Correctable ECC: watch the rate</td></tr>
+      <tr><td>"double-bit", "uncorrectable", "data corrupted"</td><td>Uncorrectable ECC: restart app; drain and reset if remap follows</td></tr>
+      <tr><td>"pending until reset", "fence off bad memory on A100/H100"</td><td>Row remapping</td></tr>
+      <tr><td>"kernel log", "driver error code"</td><td>Xid message</td></tr>
+      <tr><td>"quick check on one server"</td><td>nvidia-smi</td></tr>
+      <tr><td>"cluster-wide", "health checks", "diagnostics before a job"</td><td>DCGM (dcgmi health, dcgmi diag)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Likely question patterns</h3>
+  <ul>
+    <li><b>Scenario-choice:</b> "nvidia-smi shows 100% GPU utilisation, yet training is slow. Which metric best shows whether the GPU's compute resources are used efficiently?"</li>
+    <li><b>Which component is responsible:</b> "Which NVIDIA tool runs active hardware diagnostics on GPUs across a cluster?"</li>
+    <li><b>Compare/contrast:</b> "What is the difference between correctable and uncorrectable ECC errors?"</li>
+    <li><b>Order the steps:</b> "A double-bit ECC error is followed by a row-remap event. Put the response in order: cordon, let work finish, reset, return to service."</li>
+    <li><b>Best practice:</b> "Which is the most appropriate alert rule for GPU temperature?" (relative to slowdown, sustained, with clock event reasons)</li>
+  </ul>
+
+  <div class="vs">
+    <div class="side c"><h4>Memorise</h4><ul>
+      <li>The five metric families</li>
+      <li>GPU utilisation = any kernel running; SM activity = share of SMs working</li>
+      <li>SM activity ≥ 0.8 necessary, not sufficient</li>
+      <li>SBE = correctable; DBE = uncorrectable</li>
+      <li>Volatile vs aggregate counters</li>
+      <li>Xid 48, 63/64, 74, 79, 92, 94/95</li>
+      <li>nvidia-smi = NVIDIA System Management Interface (NVML); DCGM = Data Center GPU Manager</li>
+      <li>Diag levels: 1 readiness, 2 epilogue, 3–4 post-mortem</li>
+    </ul></div>
+    <div class="side g2"><h4>Understand</h4><ul>
+      <li>Why a metric needs a criterion</li>
+      <li>Why "busy" is not "efficient"</li>
+      <li>Why throttling hides as slowness, not failure</li>
+      <li>Why error <i>rates</i> matter more than single events</li>
+      <li>Why one slow GPU slows a whole synchronised training job</li>
+      <li>Why passive checks run during jobs but diagnostics do not</li>
+    </ul></div>
+  </div>
+
+  <h3>Connections</h3>
+  <p><b>Builds on:</b> L04.1 and L07.2 (SMs, Tensor Cores, HBM), L07.3 (NVLink and PCIe), L10.1 (power and cooling) and L13.1 (DCGM Exporter → Prometheus → Grafana, Base Command Manager, Mission Control).<br><b>Reappears in:</b> L14.1 (Kubernetes and Slurm use health checks to keep jobs off bad GPUs), virtualisation (MIG and vGPU change how you read per-GPU metrics) and the AI Operations drill in the practice exams.</p>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section id="traps" data-nav="Exam Traps">
+  <h2>Exam Traps: wrong answers that look right</h2>
+  <p class="small">Eight traps. Try each quick check before you reveal it.</p>
+  <div id="trapBox"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" data-nav="Quiz">
+  <h2>Check your understanding</h2>
+  <p>Ten exam-style questions, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
+  <div class="btns"><button class="btn ghost" id="qShuf">Shuffle questions and options</button></div>
+  <div id="quizBox"></div>
+  <div class="panel final" id="final" aria-live="polite"></div>
+  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Retry</button></div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section id="glossary" data-nav="Glossary">
+  <h2>Glossary</h2>
+  <label for="gq">Filter terms</label>
+  <input id="gq" type="search" placeholder="Type a term, e.g. ECC" autocomplete="off">
+  <dl class="gl" id="gl"></dl>
+  <p class="small" id="glEmpty" style="display:none;margin-top:10px">No terms match that filter.</p>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" data-nav="Sources">
+  <h2>Sources</h2>
+  <p class="small">This lesson part has no course video. It was built from the NCA-AIIO exam objective "Articulate the key measures and criteria related to monitoring GPUs" and from NVIDIA's own sites only, checked on 15 Dec 2026. The exam objectives on this page match the project's NCA-AIIO Exam Topics file.</p>
+  <ol class="src-list" id="srcList"></ol>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero: GPU monitoring console ---------- */
+// gauge order: util, sm, mem, dram, temp (% of slowdown), power (% of limit), clock (% of max)
+const GN=[["GPU utilisation","%"],["SM activity","%"],["Memory used","% of capacity"],["DRAM activity","%"],["Temperature","% of slowdown temp"],["Power draw","% of limit"],["SM clock","% of max"]];
+// state per gauge: o=OK, w=Watch, a=Act, m=misleading (shown as Watch), look=index of the reading that gives it away
+const DS=[
+ {t:"Healthy training run",v:[99,88,78,55,72,93,96],s:"ooooooo",look:1,err:"None",h:"Busy, and busy doing useful work",sig:"SM activity 0.88 backs up the 99% utilisation. Power near the limit at full load is normal.",cr:"SM activity ≥ 0.8; temperature well below slowdown; clocks steady; no errors.",act:"Nothing. Keep watching trends."},
+ {t:"Shows 100% but the job is slow",v:[100,18,31,9,48,41,96],s:"waooooo",look:1,err:"None",h:"Looks busy, isn't: the GPU is waiting for work",sig:"GPU utilisation is 100% because a kernel is always running, but SM activity is only 0.18. Low power draw agrees: the chip is mostly idle.",cr:"SM activity below 0.5 for a sustained period = ineffective use.",act:"Look at the input pipeline, batch size and kernel sizes; profile the job. More GPUs will not help."},
+ {t:"One node slower than the rest",v:[99,84,72,48,101,79,48],s:"ooooaoa",look:6,err:"Clocks event reason: HW Thermal Slowdown",h:"Thermal throttling",sig:"Temperature has crossed the slowdown point and the SM clock is about half of normal. Utilisation still looks fine, so only clocks and event reasons reveal it.",cr:"Temperature at or above slowdown, with HW Thermal Slowdown active, for more than a few minutes.",act:"Check airflow, fans and the liquid-cooling loop; drain the node if it continues."},
+ {t:"Clocks slightly low at full load",v:[99,91,80,62,83,100,82],s:"oooooww",look:5,err:"Clocks event reason: SW Power Cap",h:"Power-capped",sig:"Power draw sits at 100% of the limit and software trims clocks to stay under it. The hardware is healthy.",cr:"Occasional capping at full load is expected; capping all the time on every GPU means the power limit sets your speed.",act:"Usually none. If it limits throughput, review power limits and facility power budget."},
+ {t:"Job crashed with a memory error",v:[0,0,4,0,45,12,20],s:"wwooooo",look:7,err:"Xid 48 (double-bit ECC), then Xid 63 (row remap recorded). Remap pending.",h:"Uncorrectable memory error",sig:"The job stopped (utilisation dropped to 0). The kernel log shows Xid 48 followed by Xid 63, and a row remap is pending.",cr:"Any uncorrectable (double-bit) ECC error is a health event; a pending remap needs a GPU reset.",act:"Cordon the node, let other work finish, reset the GPU so the remap takes effect, then return it to service. If Xid 64 appears, reboot and report."},
+ {t:"Reserved GPU, nobody using it",v:[1,0,38,0,34,14,22],s:"aaooooo",look:0,err:"Clocks event reason: Idle",h:"Idle reservation: wasted capacity",sig:"A notebook holds the GPU and some memory, but utilisation and SM activity are near zero for hours.",cr:"Allocated GPU with utilisation near 0% for a sustained period.",act:"A workload-management fix: idle time-outs, quotas or releasing the GPU (see L13.1 and L14.1)."},
+ {t:"Out-of-memory errors at peak",v:[92,64,99,58,70,80,95],s:"ooaoooo",look:2,err:"Application error: CUDA out of memory",h:"Memory capacity exhausted",sig:"Memory used is at 99% of capacity while compute is moderate. The criterion that fired is capacity, not compute or bandwidth.",cr:"Memory used near 100%, especially if it rises with load.",act:"Smaller batches, a quantised model, more GPUs or a GPU with more memory."}
+];
+const dscn=$('#dscn');
+dscn.innerHTML=DS.map((d,i)=>`<button class="scn" data-i="${i}" aria-pressed="false">${esc(d.t)}</button>`).join('');
+const ST={o:['OK','ok'],w:['Watch','wt'],a:['Act','ac']};
+const showD=i=>{const d=DS[i];
+  dscn.querySelectorAll('.scn').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  const g=GN.map((n,k)=>{const st=ST[d.s[k]]||ST.o,v=d.v[k];return `<div class="gau ${st[1]}${d.look===k?' look':''}"><div class="gh"><span>${esc(n[0])}</span><b>${st[0]}</b></div><div class="gv">${v}<small>${esc(n[1])}</small></div><div class="gm"><i style="width:${Math.min(100,v)}%"></i></div>${d.look===k?'<div class="lk">Look here</div>':''}</div>`}).join('');
+  const errSt=d.look===7?'ac':(d.err==='None'?'ok':'wt');
+  $('#dout').innerHTML=`<div class="dash">${g}<div class="gau wide ${errSt}${d.look===7?' look':''}"><div class="gh"><span>Errors and events</span><b>${errSt==='ac'?'Act':errSt==='ok'?'OK':'Info'}</b></div><div class="ge">${esc(d.err)}</div>${d.look===7?'<div class="lk">Look here</div>':''}</div></div>
+  <h4>${esc(d.h)}</h4><dl><dt>Signal to trust</dt><dd>${esc(d.sig)}</dd><dt>Criterion</dt><dd>${esc(d.cr)}</dd><dt>Action</dt><dd class="nv">${esc(d.act)}</dd></dl>`};
+dscn.addEventListener('click',e=>{const b=e.target.closest('.scn');if(b)showD(+b.dataset.i)});
+showD(1);
+
+/* ---------- SM activity grid ---------- */
+const NS=10,NT=20;
+const WL=[
+ {n:"Small kernel, always on",f:(s,t)=>s<2,txt:"Two of ten SMs work all the time. A kernel is always running, so GPU utilisation reads 100%, yet 80% of the chip is idle."},
+ {n:"Whole GPU in short bursts",f:(s,t)=>t%5===0,txt:"Every SM works, but only in one slice out of five. Both GPU utilisation and SM activity read 20%. Same SM activity as before, different cause: NVIDIA notes that one value can come from several patterns."},
+ {n:"Well-fed training job",f:(s,t)=>!(t===7||(s===9&&t%3===0)),txt:"Nearly every SM works nearly all the time. SM activity is above 0.8, NVIDIA's 'necessary but not sufficient' level for effective use."}
+];
+const smSeg=$('#smSeg');
+smSeg.innerHTML=WL.map((w,i)=>`<button data-i="${i}" aria-pressed="false">${esc(w.n)}</button>`).join('');
+const showSm=i=>{const w=WL[i];let cells='',act=0,busyT=0;
+  smSeg.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  for(let s=0;s<NS;s++)for(let t=0;t<NT;t++){const on=w.f(s,t);if(on)act++;cells+=`<i class="${on?'on':''}"></i>`}
+  for(let t=0;t<NT;t++){let any=false;for(let s=0;s<NS;s++)if(w.f(s,t))any=true;if(any)busyT++}
+  const util=Math.round(busyT/NT*100),sm=act/(NS*NT);
+  $('#smGrid').innerHTML=cells;
+  $('#smOut').innerHTML=`<div class="two"><div><div class="small">GPU utilisation<br>(any kernel running)</div><div class="big b">${util}%</div></div><div><div class="small">SM activity<br>(average across SMs)</div><div class="big${sm<0.5?' r':''}">${sm.toFixed(2)}</div></div></div><p style="margin:8px 0 0;font-size:15px">${esc(w.txt)}</p>`};
+smSeg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSm(+b.dataset.i)});
+showSm(0);
+
+/* ---------- memory bars ---------- */
+const bars=(id,rows,max)=>{$(id).innerHTML=rows.map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]||''}" style="width:${Math.max(1.5,r[1]/max*100)}%"></i></div><div class="v">${esc(r[3])}</div>`).join('')};
+bars('#memCap',[["Job A",78,'g',"78 of 80 GB"],["Job B",9,'b',"9 of 80 GB"]],80);
+bars('#memBw',[["Job A",12,'g',"0.12"],["Job B",78,'b',"0.78"]],100);
+
+/* ---------- thermal / power calculator ---------- */
+const pw=$('#pw'),tp=$('#tp');
+const thermo=()=>{const p=+pw.value,t=+tp.value;let c=100;const rs=[];
+  $('#pwv').textContent=p+'% of limit';$('#tpv').textContent=t+'%';
+  if(t>=108){$('#clk').textContent='Off';$('#clk').className='big r';$('#clkBar').style.width='0%';$('#pdraw').textContent='0% of limit';
+    $('#rsn').innerHTML='<span class="rz a">Shutdown temperature reached: the GPU turns itself off to protect the hardware</span>';return}
+  if(p>100){c*=100/p;rs.push(['SW Power Cap','w'])}
+  if(t>=100){c*=0.45;rs.push(['HW Thermal Slowdown','a'],['HW Slowdown','a'])}
+  else if(t>=90){c*=0.85;rs.push(['SW Thermal Slowdown','w'])}
+  if(p<35&&t<90){rs.push(['Idle','o'])}
+  c=Math.round(c);
+  $('#clk').textContent=c+'%';$('#clk').className='big'+(c<60?' r':'');$('#clkBar').style.width=c+'%';
+  $('#pdraw').textContent=Math.min(p,100)+'% of limit'+(p>100?' (held at the limit)':'');
+  $('#rsn').innerHTML=rs.length?rs.map(r=>`<span class="rz ${r[1]}">${esc(r[0])}: Active</span>`).join(''):'<span class="rz o">No event reasons active: clocks as high as possible</span>'};
+pw.addEventListener('input',thermo);tp.addEventListener('input',thermo);thermo();
+
+/* ---------- row remapping flow ---------- */
+const RR=[
+ ["Error detected","Uncorrectable ECC in HBM","The GPU finds a double-bit (uncorrectable) error in its memory. On Ampere and newer, error containment can limit the damage to the application that touched the bad memory (Xid 94, contained). If it can't, the error is uncontained (Xid 95)."],
+ ["Page offlined","Dynamic page offlining","The driver marks the memory page with the fault as unusable, so new allocations avoid it. Unaffected applications keep running, and new work can start without a reset."],
+ ["Row marked","Remap recorded (Xid 63)","The faulty DRAM row is recorded for remapping in the GPU's InfoROM. If recording fails, the driver logs Xid 64: reboot and report if it repeats."],
+ ["Reset","At the next service window","The remap is pending until the GPU is reset. nvidia-smi shows it under remapped rows as Pending."],
+ ["Row remapped","Fixed in hardware","After the reset, a spare row replaces the bad one with no hole in the address space, and the offlined page is reclaimed. Watch the remapped-row counters: a GPU that keeps remapping is a candidate for replacement."]
+];
+const rrf=$('#rrFlow');
+rrf.innerHTML=RR.map((s,i)=>`<button class="box" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('');
+const showRr=i=>{rrf.querySelectorAll('.box').forEach((b,j)=>{b.classList.toggle('hot',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#rrOut').innerHTML=`<h4>Step ${i+1}: ${esc(RR[i][0])}</h4><p style="margin:0">${esc(RR[i][2])}</p>`};
+rrf.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showRr(+b.dataset.i)});
+showRr(0);
+
+/* ---------- Xid lookup ---------- */
+const XD=[
+ [48,"Double-bit ECC error","Memory","a","An uncorrectable memory error. If Xid 63 or 64 follows, drain or cordon the node, let work finish and reset the affected GPUs. If not, run field diagnostics."],
+ [63,"Row remapping (or page retirement) recorded","Memory","w","The bad memory row was recorded for remapping. With Xid 48 or 94, follow that error's action. Alone, reset the GPU or reboot at a convenient time."],
+ [64,"Row remapping (or page retirement) failed","Memory","a","The remap could not be recorded. On A100 and newer, reboot immediately; if errors continue, drain, triage and report."],
+ [74,"NVLink error","Interconnect","a","A problem on a GPU-to-GPU link. NVIDIA's guide decodes the message to tell a hardware fault from a marginal signal; check and re-seat connections, then run diagnostics if it persists."],
+ [79,"GPU has fallen off the bus","Interconnect","a","The system can no longer reach the GPU over PCIe. Drain the node and report the issue."],
+ [92,"High single-bit ECC error rate","Memory","w","Correctable errors are arriving fast: a trend criterion. Run field diagnostics to collect more data."],
+ [94,"Contained ECC error","Memory","w","An uncorrectable error confined to one application. Restart that application; other work can continue until a convenient reset."],
+ [95,"Uncontained ECC error","Memory","a","An uncorrectable error that could not be contained. With MIG, drain the other instances and reset; without MIG, reboot immediately."]
+];
+const xs=$('#xids');
+xs.innerHTML=XD.map((x,i)=>`<button class="xb ${x[3]}" data-i="${i}" aria-pressed="false"><b>Xid ${x[0]}</b><small>${esc(x[1])}</small></button>`).join('');
+const showX=i=>{const x=XD[i];xs.querySelectorAll('.xb').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#xidOut').innerHTML=`<h4>Xid ${x[0]}: ${esc(x[1])}</h4><p class="small" style="margin:0 0 6px">Family: ${esc(x[2])} · Severity: <b>${x[3]==='a'?'Act now':'Watch and follow up'}</b></p><p style="margin:0">${esc(x[4])}</p>`};
+xs.addEventListener('click',e=>{const b=e.target.closest('.xb');if(b)showX(+b.dataset.i)});
+showX(0);
+
+/* ---------- criteria cheat sheet ---------- */
+const CF=[['all','All'],['u','Utilisation'],['m','Memory'],['t','Heat, power, clocks'],['e','Errors'],['i','Interconnect']];
+const CR=[
+ ['u',"GPU utilisation","High while a job runs","High but job slow: check SM activity","Near 0% on an allocated GPU for a long time"],
+ ['u',"SM activity","≥ 0.8 during compute phases","0.5–0.8: room to improve","< 0.5 sustained: ineffective use"],
+ ['u',"Tensor activity","Clearly non-zero on deep-learning jobs","Low on a DL job: check precision and libraries","Zero on a job that should use Tensor Cores"],
+ ['m',"Memory used (FB)","Comfortable headroom","Close to capacity and rising","At capacity / out-of-memory errors"],
+ ['m',"DRAM activity","In line with the job type","Near the ~0.8 practical peak: memory-bound","Memory-bound and SM activity low: rethink the job"],
+ ['t',"Temperature","Well below slowdown temperature","Approaching max operating temp; SW Thermal Slowdown","At or above slowdown with HW Thermal Slowdown; near shutdown"],
+ ['t',"Power draw","Up to the limit under load","SW Power Cap active all the time","HW Power Brake active"],
+ ['t',"SM clock","Steady, matching peers","Lower than peers","Halved with a HW slowdown reason"],
+ ['e',"Correctable ECC (SBE)","Zero or a handful over time","Rising volatile count","High rate (Xid 92): run field diagnostics"],
+ ['e',"Uncorrectable ECC (DBE)","Zero","—","Any: restart the app; follow remap guidance"],
+ ['e',"Remapped rows","Few, none pending","Pending: reset at next window","Remap failure (Xid 64) or rows keep growing"],
+ ['e',"Xid messages","None, or informational","Contained errors (94), remap recorded (63)","48, 64, 74, 79, 95"],
+ ['i',"PCIe link and replays","Expected width and speed; replays flat","Replay count rising","Link degraded (e.g. x8 not x16); Xid 79"],
+ ['i',"NVLink","All links up at full speed; error counters flat","CRC or replay errors rising","Links down; Xid 74"]
+];
+const crs=$('#crSeg');
+crs.innerHTML=CF.map((c,i)=>`<button data-v="${c[0]}" class="${i?'':'on'}" aria-pressed="${i?'false':'true'}">${esc(c[1])}</button>`).join('');
+const HD=['Measure','OK','Watch','Act'];
+const showCr=v=>{crs.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('#crBody').innerHTML=CR.filter(r=>v==='all'||r[0]===v).map(r=>`<tr><td data-l="${HD[0]}"><b>${esc(r[1])}</b></td><td data-l="${HD[1]}" class="cok">${esc(r[2])}</td><td data-l="${HD[2]}" class="cwt">${esc(r[3])}</td><td data-l="${HD[3]}" class="cac">${esc(r[4])}</td></tr>`).join('')};
+crs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showCr(b.dataset.v)});
+showCr('all');
+
+/* ---------- health check timeline ---------- */
+const HC=[
+ ["Before the job","Prologue check","Quick and invasive, a few seconds: DCGM diagnostic level 1 (or a short health check) confirms the GPU is ready before the scheduler starts a job on it.","dcgmi diag -r 1"],
+ ["While it runs","Background health watches","Passive and non-invasive: DCGM watches PCIe, memory, InfoROM, thermal and power, NVLink, driver and ConnectX health while jobs run, with no performance impact. Query the result any time.","dcgmi health -s a, then dcgmi health -c"],
+ ["After a failure","Epilogue check","Medium length, a few minutes, invasive: run when a job fails or GPU health is suspect. DCGM level 2 adds PCIe/NVLink, memory and memory-bandwidth tests.","dcgmi diag -r 2"],
+ ["Investigating","Full system validation","Long, tens of minutes or more, invasive: levels 3 and 4 stress compute, power, memory and NCCL communication. Run by an administrator on a drained node.","dcgmi diag -r 3 (or -r 4)"],
+ ["Before an RMA","Field diagnostics","NVIDIA's offline field diagnostics are the authoritative hardware test and are usually needed before a GPU is returned for replacement. Online DCGM diagnostics don't replace them.","Ask your hardware vendor"]
+];
+const hf=$('#hcFlow');
+hf.innerHTML=HC.map((s,i)=>`<button class="box" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('');
+const showHc=i=>{hf.querySelectorAll('.box').forEach((b,j)=>{b.classList.toggle('hot',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#hcOut').innerHTML=`<h4>${esc(HC[i][1])}</h4><p style="margin:0 0 6px">${esc(HC[i][2])}</p><p class="small" style="margin:0">Typical command: <code>${esc(HC[i][3])}</code></p>`};
+hf.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showHc(+b.dataset.i)});
+showHc(1);
+
+/* ---------- traps ---------- */
+const TR=[
+ ["Utilisation is not efficiency","\"nvidia-smi shows 100% GPU utilisation, so the GPU is fully used.\"","It is the number everyone sees first, and it really does read 100%.","GPU utilisation only says a kernel was running. SM activity (DCGM profiling) shows how much of the chip worked.","Busy = any kernel running. Efficient = most SMs active (≥ 0.8).","Which metric would expose a tiny kernel running on 2 of 132 SMs?","SM activity (DCGM profiling metric), not GPU utilisation."],
+ ["Capacity vs bandwidth","\"Memory is 98% used, so the job is memory-bandwidth-bound.\"","Both are called 'memory utilisation' in casual talk.","Memory used is capacity (GB). Bandwidth use is DRAM activity (busy cycles, GB/s). They are independent.","Full warehouse ≠ busy loading dock.","A job uses 10 GB of 80 GB but DRAM activity is 0.8. Is it capacity-bound or bandwidth-bound?","Bandwidth-bound: capacity is barely used."],
+ ["Temperature alone is not the criterion","\"Alert whenever any GPU passes 80 °C.\"","Absolute thresholds are easy to write, and 'hot = bad' feels right.","Judge temperature against that GPU's own slowdown temperature, look for sustained readings, and confirm with clock event reasons and lower clocks.","Number alone = measure. Number vs limit, over time, with event reason = criterion.","Two GPUs read 84 °C; only one shows HW Thermal Slowdown. Which needs action?","The one with HW Thermal Slowdown active (its clocks have dropped)."],
+ ["SW Power Cap is not a fault","\"SW Power Cap is active, so the GPU's power supply is failing.\"","Anything labelled 'cap' or 'slowdown' sounds like a problem.","SW Power Cap means software keeps the GPU within its power limit; it is common at full load. HW Power Brake (an external signal) is the one that points to a power delivery problem.","SW Power Cap = staying within the limit. HW Power Brake = something external forced it.","Which reason points to a problem with the server's power supply?","HW Power Brake (shown under HW Slowdown)."],
+ ["Correctable vs uncorrectable ECC","\"A single correctable ECC error means the GPU must be replaced.\"","'ECC error' sounds serious whatever the type.","Correctable (single-bit) errors are fixed in hardware; watch their rate (Xid 92). Uncorrectable (double-bit) errors corrupt data and need action.","SBE = fixed, watch the rate. DBE = data wrong, act.","Which ECC type requires restarting the affected application?","Uncorrectable (double-bit)."],
+ ["Volatile vs aggregate counters","\"Aggregate ECC count is high, so the GPU is failing right now.\"","Bigger number, bigger worry.","Aggregate counts cover the GPU's lifetime; volatile counts reset when the driver reloads. A rising volatile count shows a current problem.","Volatile = now. Aggregate = history.","Which counter starts again after the driver reloads?","The volatile counter."],
+ ["nvidia-smi vs DCGM (and diagnostics vs health watches)","\"Use nvidia-smi to run cluster-wide hardware diagnostics before each job.\"","nvidia-smi is the best-known GPU tool and ships with every driver.","nvidia-smi queries one node on demand. DCGM monitors clusters, runs health watches and diagnostics (dcgmi diag), and sets policies. Diagnostics are invasive; background health watches are not.","One node, right now = nvidia-smi. Fleet, continuous, diagnostics = DCGM.","Which DCGM feature can stay on while jobs run?","Background health checks (health watches)."],
+ ["Renamed terms used as distractors","\"Row remapping and page retirement are unrelated features.\" / \"Clock event reasons are a new metric.\"","Older documents use the old names, newer ones the new.","Row remapping replaced dynamic page retirement on Ampere and newer GPUs. Clocks event reasons is the new name for clocks throttle reasons.","Same idea, newer name. A pending remap needs a GPU reset.","On an H100, what takes bad memory rows out of service after a reset?","Row remapping."]
+];
+$('#trapBox').innerHTML=TR.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4><div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div><div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div><div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div><div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div><details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- quiz ---------- */
+const O33="AI Operations · measures and criteria for monitoring GPUs";
+const Q=[
+ {q:"A data scientist reports that nvidia-smi shows 100% GPU utilisation, yet the training job is much slower than expected. Which measurement best shows how much of the GPU's compute capacity is really being used?",o:["Power draw as a share of the power limit","SM activity from DCGM profiling metrics","Aggregate ECC error count","Framebuffer memory used"],a:1,w:["Power draw helps confirm the picture but does not show which compute units are working.","Right: SM activity averages active SMs over time; 100% GPU utilisation only means some kernel was running.","ECC counts measure memory health, not efficiency.","Memory used measures capacity, not compute use."],s:"utilization",t:O33,k:"Scenario"},
+ {q:"What does the GPU utilisation figure reported by nvidia-smi measure?",o:["The share of streaming multiprocessors with active warps", "The share of memory bandwidth in use", "The share of the power limit being used", "The share of the sample period in which one or more kernels was executing"],a:3,w:["That is closer to SM activity, a DCGM profiling metric.", "That is nvidia-smi's memory utilisation or DCGM's DRAM activity.", "That is power draw relative to the power limit.", "Right: it counts time with any kernel running, however small the kernel."],s:"utilization",t:O33,k:"Recall"},
+ {q:"One node in a large synchronised training job is about 15% slower than the others. Its GPUs show normal utilisation, SM clocks about half of their neighbours', and 'HW Thermal Slowdown: Active'. What is the most likely cause and response?",o:["A software bug; reinstall the driver","Insufficient cooling; check airflow, fans or liquid cooling and drain the node if it continues","Memory capacity exhausted; reduce the batch size","An NVLink cable fault; replace the cable"],a:1,w:["Nothing points to software: the active event reason is thermal.","Right: HW Thermal Slowdown cuts clocks by at least half when the GPU is too hot; the fix is cooling.","Out of memory would crash the job, not lower clocks.","An NVLink fault would show NVLink errors or Xid 74, not a thermal reason."],s:"thermal",t:O33,k:"Scenario"},
+ {q:"Which clocks event reason is common at full load and does NOT by itself indicate a hardware fault?",o:["HW Power Brake","HW Thermal Slowdown","SW Power Cap","GPU fallen off the bus"],a:2,w:["HW Power Brake is an external signal, for example from the power supply: a power-delivery issue.","HW Thermal Slowdown means the GPU is too hot.","Right: SW Power Cap keeps the GPU within its configured power limit, which is normal under heavy load.","That is Xid 79, a serious interconnect fault, not a clock reason."],s:"thermal",t:O33,k:"Trap"},
+ {q:"Which statement about ECC memory errors on NVIDIA data center GPUs is correct?",o:["Correctable single-bit errors corrupt data and require the application to restart","Uncorrectable double-bit errors are fixed automatically by hardware","Correctable errors are fixed by hardware; their rate is the key criterion","Volatile ECC counters persist for the GPU's lifetime"],a:2,w:["Correctable errors are fixed without data corruption.","Uncorrectable errors are detected but not fixed.","Right: watch the rate of correctable errors; a high rate is Xid 92.","Aggregate counters persist; volatile counters reset when the driver reloads."],s:"errors",t:O33,k:"Recall"},
+ {q:"An H100 logs Xid 48 followed by Xid 63, and nvidia-smi lists a remapped row as Pending. What is the most appropriate action?",o:["Cordon the node, let running work finish, reset the GPU, then return it to service", "Ignore it; row remapping happens automatically without a reset", "Lower the GPU's power limit", "Immediately replace the GPU without diagnostics"],a:0,w:["Right: this is NVIDIA's guidance when Xid 48 is followed by a remap event.", "A pending remap only takes effect after a GPU reset.", "Power limits have nothing to do with memory errors.", "One remapped row is what the feature is for; replacement decisions follow diagnostics and repeated failures."],s:"errors",t:O33,k:"Scenario"},
+ {q:"An administrator needs continuous, cluster-wide GPU metrics feeding Prometheus, plus health checks and diagnostics across hundreds of nodes. Which NVIDIA tool fits best?",o:["nvidia-smi", "NCCL", "Redfish", "NVIDIA DCGM with DCGM Exporter"],a:3,w:["nvidia-smi is a per-node, on-demand command-line tool.", "NCCL is a GPU communication library; DCGM can test it, but it does not monitor GPUs.", "Redfish is a hardware-management API standard, not a GPU telemetry tool.", "Right: DCGM monitors clusters, runs health checks and diagnostics, and DCGM Exporter exposes metrics to Prometheus."],s:"tools",t:"Essential AI Knowledge · purpose and use case of NVIDIA solutions",k:"Scenario"},
+ {q:"A Slurm cluster wants a quick check that each GPU is ready before a job starts, without delaying jobs by more than a few seconds. Which DCGM option fits?",o:["Diagnostic level 1 (short) as a prologue check","Diagnostic level 4 (extra long) as a prologue check","Field diagnostics before every job","No check; rely on aggregate ECC counters"],a:0,w:["Right: level 1 is the short readiness check, meant as a pre-job check.","Level 4 runs from about 45 minutes to over 2 hours: a post-mortem tool.","Field diagnostics are offline and used before an RMA, not before every job.","Lifetime counters don't show whether a GPU is ready now."],s:"tools",t:"AI Operations · management and monitoring essentials",k:"Scenario"},
+ {q:"An inference service fails with out-of-memory errors at peak. SM activity is 0.6 and DRAM activity is 0.4. Which reading most likely triggered the failures?",o:["SM activity below 0.8","DRAM activity below the 0.8 practical peak","Framebuffer memory used near 100% of capacity","Correctable ECC error count"],a:2,w:["Moderate SM activity is not what makes a job run out of memory.","0.4 means bandwidth is not the bottleneck.","Right: out-of-memory errors come from capacity, the framebuffer used.","Correctable errors are fixed in hardware and don't cause out-of-memory errors."],s:"memory",t:O33,k:"Trap"},
+ {q:"Which alert rule for GPU temperature best follows good monitoring criteria?",o:["Alert on any single sample above 75 °C, on every GPU model","Alert when temperature approaches the GPU's own slowdown temperature for several minutes, or when a thermal slowdown reason is active","Never alert on temperature; the GPU protects itself","Alert only when the GPU reaches its shutdown temperature"],a:1,w:["A fixed number ignores each model's limits, and single samples cause noisy alerts.","Right: relative to the GPU's own limit, sustained, and confirmed by event reasons.","Self-protection makes jobs slower; you still need to know.","By then the GPU has shut down: far too late."],s:"criteria",t:O33,k:"Best practice"}
+];
+const N=Q.length;
+let order=Q.map((_,i)=>i),optOrd=Q.map(q=>q.o.map((_,j)=>j)),answered=0,right=0;
+const qb=$('#quizBox');
+const LT='ABCD';
+const upd=()=>{$('#scoreTxt').textContent=answered<N?`${answered} of ${N} answered · ${right} correct`:`Done: ${right} of ${N} correct`;
+  const f=$('#final');if(answered===N){f.classList.add('show');f.innerHTML=`<h4>Your score: ${right} of ${N}</h4><p style="margin:0">${right>=8?'Strong. Review any traps you missed, then try the AI Operations drill in the hub.':right>=5?'Good base. Re-read the criteria cheat sheet and the traps, then retry with Shuffle.':'Worth another pass: start with Utilisation vs SM activity and Errors and health, then retry.'}</p>`}else{f.classList.remove('show');f.innerHTML=''}};
+const render=()=>{qb.innerHTML=order.map((qi,pos)=>{const q=Q[qi];return `<div class="q" id="q${qi}"><h4>${pos+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.k)} · ${esc(q.t)}</div>${optOrd[qi].map((oj,k)=>`<button class="opt" data-q="${qi}" data-o="${oj}">${LT[k]}. ${esc(q.o[oj])}</button>`).join('')}<div class="ans"></div></div>`}).join('');answered=0;right=0;upd()};
+qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
+  if(box.classList.contains('done'))return;box.classList.add('done');answered++;const q=Q[i],ok=o===q.a;if(ok)right++;
+  box.querySelectorAll('.opt').forEach(x=>{const j=+x.dataset.o;if(j===q.a)x.classList.add('right');else if(j===o)x.classList.add('wrong')});
+  box.querySelector('.ans').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b><ul>${optOrd[i].map((oj,k)=>`<li class="${oj===q.a?'ok':''}"><b>${LT[k]}.</b> ${esc(q.w[oj])}</li>`).join('')}</ul><a href="#${q.s}">Review this in the lesson</a> · <span class="small">Objective: ${esc(q.t)}</span>`;upd()});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('#qReset').addEventListener('click',render);
+$('#qShuf').addEventListener('click',()=>{shuf(order);optOrd.forEach(shuf);render()});
+render();
+
+/* ---------- glossary ---------- */
+const G=[
+ ["Aggregate ECC count","ECC error count kept for the GPU's whole lifetime; it does not reset when the driver reloads.","Industry concept","errors"],
+ ["Clock (SM clock)","The operating frequency of the GPU's compute units, in MHz; it drops when the GPU throttles.","Hardware","thermal"],
+ ["Clocks event reasons","Flags that say why GPU clocks are below maximum, such as SW Power Cap or HW Thermal Slowdown. Formerly clocks throttle reasons.","NVIDIA product","thermal"],
+ ["Correctable ECC error (SBE)","A single-bit memory error that hardware fixes automatically, with no data corruption.","Industry concept","errors"],
+ ["Criterion","The rule that turns a measurement into OK, Watch or Act: a limit, baseline, trend, duration or state flag.","Industry concept","families"],
+ ["DCGM (NVIDIA Data Center GPU Manager)","NVIDIA's suite for managing and monitoring GPUs across Linux clusters: telemetry, health checks, diagnostics, policies and job statistics.","NVIDIA product","tools"],
+ ["DCGM diagnostics (dcgmi diag)","Active, invasive GPU tests in four levels, from a seconds-long readiness check to multi-hour stress tests.","NVIDIA product","tools"],
+ ["DCGM Exporter","Tool that exposes DCGM's GPU metrics at an HTTP endpoint for Prometheus.","NVIDIA product","tools"],
+ ["Dynamic page offlining","Marking a GPU memory page with a fault as unusable so new allocations avoid it, without a reset.","NVIDIA product","errors"],
+ ["Dynamic page retirement","Older mechanism (before Ampere) that retires unreliable GPU memory pages; replaced by row remapping on newer GPUs.","NVIDIA product","naming"],
+ ["DRAM activity","DCGM profiling metric: fraction of cycles in which data moved to or from GPU memory; practical peak about 0.8.","NVIDIA product","memory"],
+ ["ECC (error-correcting code)","Extra check bits in memory that let hardware detect and fix flipped bits.","Industry concept","errors"],
+ ["Epilogue check","A health check or diagnostic run after a job, especially after a failure.","Industry concept","tools"],
+ ["Field diagnostics","NVIDIA's offline, authoritative hardware test, usually required before a GPU is returned for replacement.","NVIDIA product","tools"],
+ ["Framebuffer (FB) memory","NVIDIA's name for the GPU's own memory; FB used/free shows capacity in use.","Hardware","memory"],
+ ["GPU Operational Events","Structured driver event reports in preview alongside Xid messages; Xid remains the stable interface during the preview.","NVIDIA product","naming"],
+ ["GPU Recovery Action","nvidia-smi field that says what is needed to clear a past fault, such as Reset, Reboot or Drain and Reset.","NVIDIA product","errors"],
+ ["GPU utilisation","Share of the sample period in which one or more kernels was running on the GPU.","Industry concept","utilization"],
+ ["HBM (high-bandwidth memory)","Stacked memory used on data center GPUs; its temperature is reported separately.","Hardware","memory"],
+ ["Health watch (background health check)","Passive DCGM monitoring of PCIe, memory, thermal and power, NVLink and more, safe while jobs run.","NVIDIA product","tools"],
+ ["HW Power Brake","Clocks event reason: an external signal, for example from the power supply, forces the GPU to slow down.","NVIDIA product","thermal"],
+ ["HW Thermal Slowdown","Clocks event reason: hardware cuts clocks by at least half because the GPU is too hot.","NVIDIA product","thermal"],
+ ["InfoROM","Small non-volatile store on the GPU that keeps records such as ECC counts and row-remap entries.","Hardware","errors"],
+ ["Kernel (GPU)","A program launched to run on the GPU's SMs.","Industry concept","utilization"],
+ ["MIG (Multi-Instance GPU)","Splits one GPU into isolated instances; DCGM reports metrics per instance and per device.","NVIDIA product","utilization"],
+ ["Multiplexing (DCGM)","Sampling profiling metrics in turns when the hardware cannot collect them all at once.","NVIDIA product","utilization"],
+ ["nvidia-smi (NVIDIA System Management Interface)","Command-line tool, built on NVML and shipped with the driver, for querying and managing GPUs on one node.","NVIDIA product","tools"],
+ ["NVLink","NVIDIA's high-speed GPU-to-GPU interconnect; monitored for bandwidth and CRC, replay and recovery errors.","Hardware","interconnect"],
+ ["NVML (NVIDIA Management Library)","C-based programming interface for monitoring and managing NVIDIA GPUs; the library underneath nvidia-smi.","NVIDIA product","families"],
+ ["PCIe replay","Resending a damaged packet on the PCIe link; a rising replay count points to a marginal link.","Standard-protocol","interconnect"],
+ ["Performance state (P-state)","The GPU's performance level, from P0 (maximum) to P12 (minimum).","Hardware","thermal"],
+ ["Policy (DCGM)","A rule that notifies or acts automatically when a condition such as a double-bit ECC error or thermal excursion occurs.","NVIDIA product","tools"],
+ ["Power limit","The power ceiling the GPU's power management enforces; reaching it triggers SW Power Cap.","Hardware","thermal"],
+ ["Profiling metrics (DCGM)","SM-level metrics such as SM activity, SM occupancy, tensor activity and DRAM activity.","NVIDIA product","utilization"],
+ ["Prologue check","A quick health check run before a job starts, to confirm the GPU is ready.","Industry concept","tools"],
+ ["RMA (return merchandise authorisation)","Returning failed hardware to the vendor for repair or replacement.","Industry concept","tools"],
+ ["Row remapping","Ampere-and-newer hardware feature that replaces a faulty GPU memory row with a spare row at the next GPU reset. Formerly page retirement.","NVIDIA product","errors"],
+ ["Shutdown temperature","Temperature at which the GPU turns itself off to protect the hardware.","Hardware","thermal"],
+ ["Slowdown temperature","Temperature at which hardware starts lowering clocks to cool the GPU.","Hardware","thermal"],
+ ["SM (streaming multiprocessor)","One of the GPU's many compute units; work runs on SMs in groups of threads called warps.","Hardware","utilization"],
+ ["SM activity","DCGM profiling metric: fraction of time at least one warp was active, averaged over all SMs. ≥ 0.8 is necessary but not sufficient for effective use.","NVIDIA product","utilization"],
+ ["SM occupancy","DCGM profiling metric: resident warps as a share of the most each SM can hold.","NVIDIA product","utilization"],
+ ["SW Power Cap","Clocks event reason: software lowers clocks to keep the GPU within its power limit.","NVIDIA product","thermal"],
+ ["SW Thermal Slowdown","Clocks event reason: software lowers clocks because temperature passed the max operating temperature.","NVIDIA product","thermal"],
+ ["Telemetry","Measurements a device sends continuously so they can be stored and charted.","Industry concept","families"],
+ ["Tensor activity","DCGM profiling metric: fraction of cycles the Tensor Core pipe was active.","NVIDIA product","utilization"],
+ ["Uncorrectable ECC error (DBE)","A double-bit memory error that is detected but not fixed; the data is wrong.","Industry concept","errors"],
+ ["Volatile ECC count","ECC error count since the driver last loaded.","Industry concept","errors"],
+ ["Warp","A group of 32 GPU threads that run together on an SM.","Hardware","utilization"],
+ ["Xid message","An error report from the NVIDIA driver in the OS kernel log; each number keeps its meaning across driver versions.","NVIDIA product","errors"]
+].sort((a,b)=>a[0].localeCompare(b[0]));
+const gl=$('#gl');
+gl.innerHTML=G.map(g=>`<dt data-k="${esc((g[0]+' '+g[1]).toLowerCase())}">${esc(g[0])}</dt><dd data-k="${esc((g[0]+' '+g[1]).toLowerCase())}">${esc(g[1])} <span class="gt">${esc(g[2])}</span> <a href="#${g[3]}" class="small">see section</a></dd>`).join('');
+$('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
+  gl.querySelectorAll('dt,dd').forEach(x=>{const ok=!v||x.dataset.k.includes(v);x.style.display=ok?'':'none';if(ok&&x.tagName==='DT')n++});
+  $('#glEmpty').style.display=n?'none':'block'});
+
+/* ---------- sources ---------- */
+const S=[
+ ["NVIDIA NCA-AIIO certification page (exam objectives)","https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/"],
+ ["NVIDIA DCGM product page","https://developer.nvidia.com/dcgm"],
+ ["DCGM documentation: Profiling metrics","https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html"],
+ ["DCGM documentation: Feature overview (health checks, policies, job statistics)","https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html"],
+ ["DCGM documentation: Diagnostics","https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html"],
+ ["DCGM documentation: Health monitoring","https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/health-monitoring.html"],
+ ["DCGM documentation: DCGM Exporter metrics","https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html"],
+ ["DCGM API: Field identifiers","https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html"],
+ ["NVIDIA Data Center GPU Manager Simplifies Cluster Administration (NVIDIA Technical Blog)","https://developer.nvidia.com/blog/nvidia-data-center-gpu-manager-cluster-administration/"],
+ ["NVIDIA System Management Interface (nvidia-smi)","https://developer.nvidia.com/system-management-interface"],
+ ["nvidia-smi documentation","https://docs.nvidia.com/deploy/nvidia-smi/index.html"],
+ ["NVIDIA Management Library (NVML)","https://developer.nvidia.com/management-library-nvml"],
+ ["NVML API Reference: Clocks event reasons","https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlClocksEventReasons.html"],
+ ["NVML API Reference: Change log","https://docs.nvidia.com/deploy/nvml-api/change-log.html"],
+ ["NVIDIA GPU Memory Error Management: Response to uncorrectable contained ECC errors","https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/latest/response-to-uncorrectable-contained-ecc-errors.html"],
+ ["XID Errors: Introduction","https://docs.nvidia.com/deploy/xid-errors/introduction.html"],
+ ["NVIDIA GPU Debug Guidelines: GPU node triage","https://docs.nvidia.com/deploy/gpu-debug-guidelines/gpu-node-triage.html"],
+ ["GPU Operational Events (Preview): Event catalog","https://docs.nvidia.com/deploy/gpu-operational-events/615/event-catalog.html"],
+ ["NVIDIA GPU Operator: Troubleshooting (Xid and device health)","https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/26.7/troubleshooting.html"],
+ ["NVIDIA Mission Control: Autonomous hardware recovery health checks","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/latest/autonomous-hardware-recovery.html"],
+ ["NVIDIA Base Command Manager: Metrics, health checks and actions","https://docs.nvidia.com/base-command-manager/product-manuals/admin/metricshealthchecksactions"]
+];
+$('#srcList').innerHTML=S.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+
+/* ---------- stacked-table labels for phones ---------- */
+document.querySelectorAll('table.stack').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(h=>h.textContent);
+  tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(!td.dataset.l&&hs[i])td.dataset.l=hs[i]}))});
+
+/* ---------- nav ---------- */
+const secs=[...document.querySelectorAll('section[data-nav]')];
+const groups={families:'The lesson',naming:'Review'};
+$('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
+$('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>navObs.observe(s));
+void reduce;
+}
+</script>
+</body>
+</html>
