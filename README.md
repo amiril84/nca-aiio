@@ -56,9 +56,12 @@ At associate level the exam tests concepts, what each component does, and choosi
 
 | Exam | Questions | Status |
 |---|---|---|
+| Official Mock: NVIDIA course quiz | 25 (NVIDIA's own Coursera Module 4 questions, answers and explanations added) | Available |
 | Mock exam 1 | 50 (all domains, 19 / 20 / 11) | Available |
 | Mock exam 2 | 50 (all domains, new questions) | Available |
 | Mock exam 3 | 50 (all domains, new concepts) | Available |
+| Mock exam 4 (ChatGPT set) | 50 (outside set generated with ChatGPT; two case studies, choose-two/three) | Available |
+| Mock exam 5 (Gemini set) | 50 (outside set generated with Gemini; two case studies, choose-two/three) | Available |
 | Drill: Essential AI Knowledge | 64 (8 per objective) | Available |
 | Drill: AI Infrastructure | 80 (8 per objective) | Available |
 | Drill: AI Operations | 32 (8 per objective) | Available |
@@ -165,7 +168,7 @@ You can bookmark or share these:
 2. **Fill the gaps.** Use the coverage map's "Thin and gaps only" view and read the lessons it points to.
 3. **Take Mock exam 1** in study mode. Read every explanation, including the ones you got right.
 4. **Fix weak objectives.** Re-read the lesson sections linked from your results, then retry wrong answers only.
-5. **Take Mocks 2 and 3** closer to exam day. Aim for a comfortable margin, not a bare pass.
+5. **Take Mocks 2 and 3, then the outside sets (Mocks 4 and 5)** closer to exam day. Aim for a comfortable margin, not a bare pass.
 6. **Final review:** skim Key takeaways, Exam Traps and Naming Watch across all lessons in the last day or two.
 
 ---
@@ -200,7 +203,9 @@ You can bookmark or share these:
 │   │   └── img/               # Images used by lesson pages
 │   └── quizzes/
 │       ├── quiz.html          # Practice exam engine (study mode)
-│       └── bank/              # Question banks (mock-1.js, mock-2.js, mock-3.js, …)
+│       ├── bank/              # Question banks written for the site (mock-1.js … mock-3.js, drills)
+│       ├── official/          # Official Mock: NVIDIA's course quiz (official.js)
+│       └── extra/             # Outside mocks: mock-4.js (ChatGPT), mock-5.js (Gemini)
 ├── wrangler.jsonc             # Cloudflare Workers config: static assets from ./public, custom domain
 └── README.md
 ```

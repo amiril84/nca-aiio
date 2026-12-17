@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCA-AIIO Practice Exam</title>
+<meta name="claude:search" content="A study-mode practice exam player for the NVIDIA NCA-AIIO certification. Learners answer shuffled multiple-choice, choose-two and case-study questions, reveal explanations for every option, flag questions, pause and resume, and review a score breakdown by exam domain and objective. It works like an online mock test or flashcard-style quiz runner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,6 +76,8 @@ a{color:var(--gt)}
 .card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .qno{font:800 24px/1 "Inter Tight",sans-serif;margin-right:6px}
 .stem{font-size:17.5px;font-weight:500;margin:6px 0 14px;line-height:1.55}
+.case{background:var(--panel);border-left:4px solid var(--g);border-radius:8px;padding:12px 16px;margin:8px 0 14px;font-size:15.5px;line-height:1.55}
+.case b{display:block;margin-bottom:4px;color:var(--gt)}
 .multi-note{font-size:14px;color:var(--b);font-weight:600;margin:-6px 0 10px}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:11px 14px;margin:8px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font:15.5px/1.45 Inter,sans-serif;color:var(--ink)}
 .opt:hover{border-color:var(--mute)}
@@ -165,7 +168,8 @@ details.qr .body p{margin:6px 0}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const BANKS=['mock-1','mock-2','mock-3','drill-eak','drill-infra','drill-ops'];
+const BANKS=['official','mock-1','mock-2','mock-3','mock-4','mock-5','drill-eak','drill-infra','drill-ops'];
+const BANK_PATH={official:'official/official.js','mock-4':'extra/mock-4.js','mock-5':'extra/mock-5.js'};
 const DOM={EAK:['Essential AI Knowledge',38],INF:['AI Infrastructure',40],OPS:['AI Operations',22]};
 const OBJ={
  'EAK-1':'Describe the NVIDIA software stack used in an AI environment.',
@@ -190,7 +194,9 @@ const OBJ={
  'OPS-2':'Describe AI cluster orchestration and job scheduling essentials.',
  'OPS-3':'Articulate the key measures and criteria related to monitoring GPUs.',
  'OPS-4':'Identify the key considerations for virtualizing accelerated infrastructure.'};
-const TYPE={scenario:'Scenario',tradeoff:'Best choice',trap:'Exam trap',compare:'Compare',multi:'Select all'};
+const TYPE={scenario:'Scenario',tradeoff:'Best choice',trap:'Exam trap',compare:'Compare',multi:'Select all',recall:'Recall',case:'Case study',troubleshoot:'Troubleshooting',design:'Design / sizing',concept:'Concept check'};
+const typeLabel=q=>q.pick?'Select '+q.pick:TYPE[q.type];
+const diffLabel=d=>d==='hard'?'Hard':d==='easy'?'Easy':'Medium';
 const objOrder=Object.keys(OBJ);
 const hubObj=o=>{const [d,n]=o.split('-');return ({EAK:1,INF:2,OPS:3})[d]+'-'+n};
 const LET='ABCDE';
@@ -235,7 +241,7 @@ function intro(){
    <div class="facts">
     <div class="fact"><div class="big">${qs.length}</div><div>questions</div></div>
     <div class="fact"><div class="big">No</div><div>time limit (the real exam allows 60 minutes for 50)</div></div>
-    <div class="fact"><div class="big">${multi}</div><div>select-all questions, scored all or nothing</div></div>
+    <div class="fact"><div class="big">${multi}</div><div>${B.official?'select-two questions, both needed to score':B.imported?'choose-two or choose-three questions, every pick needed to score':'select-all questions, scored all or nothing'}</div></div>
     <div class="fact"><div class="big">${last?last.pct+'%':'–'}</div><div>${last?'last score, '+esc(new Date(last.at).toLocaleDateString()):'no attempts yet'}</div></div>
    </div>
    <h3>Questions by exam domain</h3>
@@ -245,8 +251,8 @@ function intro(){
      ${last?'<button class="btn ghost" id="lastres">See last results</button>':''}
    </div>
    ${okSaved?'<p class="small" id="startnote">Starting a new attempt discards the paused session.</p>':''}
-   <div class="tip"><b>How this works:</b> questions and options are shuffled on every attempt. Pick an answer, then use <b>Show answer</b> to see why it is right or wrong, with a link back to the lesson. If you open the answer before choosing, that question is not counted as correct. <b>Pause</b> saves your place in this browser; <b>Cancel</b> throws the attempt away. Select-all questions are a practice format: the real exam may not use them.</div>
-   <p class="small">Unofficial practice material written for this study hub, not affiliated with or endorsed by NVIDIA. Facts and product names checked on NVIDIA's websites on ${esc(B.built)}.</p>
+   <div class="tip"><b>How this works:</b> questions and options are shuffled on every attempt. Pick an answer, then use <b>Show answer</b> to see why it is right or wrong, with a link back to the lesson. If you open the answer before choosing, that question is not counted as correct. <b>Pause</b> saves your place in this browser; <b>Cancel</b> throws the attempt away. ${B.official?'The two select-two questions come from the course quiz itself.':B.imported?'Choose-two and choose-three questions score only when every pick is right. Each question links to its objective on the Exam Cheat Sheet.':'Select-all questions are a practice format: the real exam may not use them.'}</div>
+   <p class="small">${B.official||B.imported?esc(B.sourceNote):`Unofficial practice material written for this study hub, not affiliated with or endorsed by NVIDIA. Facts and product names checked on NVIDIA's websites on ${esc(B.built)}.`}</p>
   </section>`;
   $('#resume')?.addEventListener('click',()=>{S=saved;quiz()});
   $('#start').addEventListener('click',e=>{if(okSaved)confirmTap(e.currentTarget,'Tap again to discard the paused session',()=>{newSession('all');quiz()});else{newSession('all');quiz()}});
@@ -299,9 +305,10 @@ function drawNav(){
     return `<button class="${c}" data-i="${i}" ${hide?'hidden':''} aria-label="Question ${i+1}${answered(id)?', answered':', unanswered'}${S.flags[id]?', flagged':''}">${i+1}</button>`}).join('')}
 function drawCard(){
   const id=S.order[S.cur],q=Q[id],multi=q.type==='multi',sel=S.ans[id]||[],shown=revealed(id),perm=S.optOrder[id];
-  let h=`<div class="meta"><span class="qno">${S.cur+1}.</span><span class="chip">${esc(DOM[q.domain][0])}</span><span class="chip light">${esc(q.objective)}</span>${(q.secondary||[]).map(s=>`<span class="chip light">also ${esc(s)}</span>`).join('')}<span class="chip ${q.type==='trap'?'amber':multi?'blue':'light'}">${esc(TYPE[q.type])}</span><span class="chip light">${q.difficulty==='hard'?'Hard':'Medium'}</span></div>
+  let h=`<div class="meta"><span class="qno">${S.cur+1}.</span><span class="chip">${esc(DOM[q.domain][0])}</span><span class="chip light">${esc(q.objective)}</span>${(q.secondary||[]).map(s=>`<span class="chip light">also ${esc(s)}</span>`).join('')}<span class="chip ${q.type==='trap'?'amber':multi?'blue':'light'}">${esc(typeLabel(q))}</span><span class="chip light">${diffLabel(q.difficulty)}</span></div>
+   ${q.case?`<div class="case"><b>Case study: ${esc(q.case.title)}</b>${esc(q.case.text)}</div>`:''}
    <p class="stem">${esc(q.stem).replace(/\b(BEST|MOST|LEAST|NOT|SCALING OUT|RESOURCE|MORE)\b/g,'<b>$1</b>')}</p>
-   ${multi?'<p class="multi-note">Choose every correct option. Practice format, scored all or nothing.</p>':''}
+   ${multi?(q.pick?`<p class="multi-note">Choose ${q.pick} options. ${q.pick===2?'Both':'All three'} must be right to score the point.</p>`:'<p class="multi-note">Choose every correct option. Practice format, scored all or nothing.</p>'):''}
    <div role="${multi?'group':'radiogroup'}" aria-label="Options">`;
   h+=perm.map((oi,k)=>{const on=sel.includes(oi),good=q.answer.includes(oi);let c='opt '+(multi?'check':'radio');
     if(shown){c+=' locked';if(good)c+=' right';else if(on)c+=' wrong'}else if(on)c+=' sel';
@@ -317,7 +324,7 @@ function drawCard(){
     const v=!answered(id)?['no','Answer shown before choosing']:S.peek[id]?['no','Answer viewed first, not counted']:ok?['ok','Correct']:['no',multi?'Not quite: every correct option is needed':'Not quite'];
     const correctLetters=perm.map((oi,k)=>q.answer.includes(oi)?LET[k]:null).filter(Boolean).join(', ');
     h+=`<div class="exp"><p class="verdict ${v[0]}">${v[1]} · answer ${correctLetters}</p><p>${esc(q.explanation)}</p>
-     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">Re-read the lesson section →</a>`:'<span>Not covered by a lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)}</span></div></div>`}
+     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">${q.lesson.startsWith('lessons/L15-1.html#o-')?'Review this objective on the Exam Cheat Sheet →':'Re-read the lesson section →'}</a>`:'<span>Not covered by a lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)}</span></div></div>`}
   $('#card').innerHTML=h;
 }
 function onPick(e){const t=e.target;if(t.name!=='o')return;const id=S.order[S.cur];if(revealed(id))return;
@@ -368,7 +375,7 @@ function results(rec,fresh){
   const optText=(id,arr)=>arr.length?arr.map(i=>Q[id].options[i]).map(esc).join('<br>'):'<i>No answer</i>';
   $('#app').innerHTML=`<section>
    <div class="hero"><div><div class="kick">${esc(B.title)} · ${rec.mode==='all'?'full attempt':rec.mode==='wrong'?'retry of wrong answers':'retry of flagged questions'}</div><div class="score ${lo?'lo':''}">${rec.correct}<span>/${rec.total}</span></div></div>
-    <div><h2>${rec.pct}% correct</h2><p>${verdict}</p><p class="small">Finished ${esc(new Date(rec.at).toLocaleString())}${rec.peek.length?` · ${rec.peek.length} answer${rec.peek.length===1?'':'s'} viewed before choosing (not counted)`:''}. The real exam's passing score is not published, so treat these thresholds as study guides only.</p>
+    <div><h2>${rec.pct}% correct</h2><p>${verdict}</p><p class="small">Finished ${esc(new Date(rec.at).toLocaleString())}${rec.peek.length?` · ${rec.peek.length} answer${rec.peek.length===1?'':'s'} viewed before choosing (not counted)`:''}. ${B.passMark?`The course quiz pass mark is ${B.passMark}%: ${rec.pct>=B.passMark?'you passed':'not passed yet'}. `:''}The real exam's passing score is not published, so treat these thresholds as study guides only.</p>
      <div class="btns"><button class="btn" data-retry="all">Retry all</button><button class="btn ghost" data-retry="wrong" ${rec.wrong.length?'':'disabled'}>Retry wrong only (${rec.wrong.length})</button><button class="btn ghost" data-retry="flagged" ${rec.flagged.length?'':'disabled'}>Retry flagged only (${rec.flagged.length})</button><a class="btn ghost" href="../index.html#practice">Back to hub</a></div></div></div>
    <div class="two"><div><h3>By domain</h3><div class="dbar">${Object.keys(DOM).filter(d=>byD[d]).map(d=>{const g=byD[d],p=pct(g.r,g.n);return `<div>${esc(DOM[d][0])}</div><div class="bar"><i class="${p<70?'lo':''}" style="width:${Math.max(2,p)}%"></i></div><div class="v">${g.r}/${g.n} · ${p}%</div>`}).join('')}</div>
      <h3>Weakest objectives</h3><div class="weak">${weak.length?weak.slice(0,6).map(([o,g])=>{const missed=g.ids.filter(id=>!isOk(id));const ls=[...new Set(missed.map(id=>Q[id].lesson).filter(Boolean))];
@@ -378,7 +385,7 @@ function results(rec,fresh){
    <h3>Every question and your answer</h3><p class="small">Open a row to see the correct answer, the explanation and the lesson link.</p>
    ${ids.map((id,i)=>{const q=Q[id],ok=isOk(id),a=rec.ans[id]||[];return `<details class="qr"><summary><span class="st ${ok?'ok':'no'}">${ok?'✓ Right':a.length?'✗ Wrong':'✗ Unanswered'}</span><span class="sx"><b>${i+1}.</b> ${esc(q.stem)}</span></summary>
      <div class="body"><p><span class="mark ${ok?'ok':'no'}">Your answer:</span><br>${optText(id,a)}${rec.peek.includes(id)?' <span class="small">(answer viewed first)</span>':''}</p><p><span class="mark ok">Correct answer:</span><br>${optText(id,q.answer)}</p><p>${esc(q.explanation)}</p>
-     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">Lesson section →</a>`:'<span>No lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)} · ${esc(q.objective)} · ${esc(TYPE[q.type])}</span></div></div></details>`}).join('')}
+     <div class="srcs">${q.lesson?`<a href="${esc(lessonHref(q.lesson))}">Lesson section →</a>`:'<span>No lesson yet (added context)</span>'}<a href="${esc(q.source.url)}" target="_blank" rel="noopener">Source: ${esc(q.source.label)}</a><span>${esc(q.id)} · ${esc(q.objective)} · ${esc(typeLabel(q))}</span></div></div></details>`}).join('')}
   </section>`;
   $('#app').querySelectorAll('[data-retry]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.retry;
     newSession(m,m==="all"?null:(m==="wrong"?rec.wrong:rec.flagged).filter(id=>Q[id]));quiz()}));
@@ -396,7 +403,7 @@ document.addEventListener('keydown',e=>{if(view!=='quiz'||!S||e.altKey||e.ctrlKe
 function fail(msg){$('#app').innerHTML=`<section class="intro"><h2>This practice exam is not available</h2><p class="lead">${esc(msg)}</p><a class="btn" href="../index.html#practice">Back to the hub</a></section>`}
 if(!BANKS.includes(bankId)){fail('Open a practice exam from the hub so the link includes its name, for example quiz.html#mock-1.')}
 else{
-  const s=document.createElement('script');s.src=`bank/${bankId}.js`;
+  const s=document.createElement('script');s.src=BANK_PATH[bankId]||`bank/${bankId}.js`;
   s.onload=()=>{B=window.QUIZ_BANK;if(!B||!B.questions){fail('The question bank did not load.');return}
     B.questions.forEach(q=>Q[q.id]=q);document.title=`${B.title} · NCA-AIIO`;$('#topinfo').textContent=`${B.title} · study mode`;
     const saved=store.get(KS(),null);

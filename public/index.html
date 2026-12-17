@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCA-AIIO · Master Study Hub</title>
-<meta name="claude:search" content="A study hub for the NVIDIA NCA-AIIO AI Infrastructure and Operations exam that gathers lesson study pages and practice exams in one place. Learners browse lessons by module, check which exam objectives each lesson covers, and open study-mode mocks and domain drills that save progress in the browser. It works like a course dashboard or exam-prep portal.">
+<meta name="claude:search" content="A study hub for the NVIDIA NCA-AIIO AI Infrastructure and Operations exam that gathers lesson study pages and practice exams in one place. Learners browse lessons by module, check which exam objectives each lesson covers, and open NVIDIA's official course quiz plus study-mode mocks and domain drills that save progress in the browser. It works like a course dashboard or exam-prep portal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -116,6 +116,9 @@ tr.flash td{background:var(--gsoft)}
 .exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
 .ex{background:var(--panel);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
 .ex.soon{background:transparent;border:1.5px dashed var(--line)}
+.ex.official{border-color:var(--g)}
+.extbadge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.offbadge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--gsoft);color:var(--gt);border:1px solid var(--g)}
 .ex .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .ex .qn{font:800 28px/1 "Inter Tight",sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
 .ex.soon .qn{color:var(--mute)}
@@ -165,9 +168,9 @@ tr.flash td{background:var(--gsoft)}
 
 <section id="practice">
   <h2>Practice exams: test yourself on the whole blueprint</h2>
-  <p>Three full mocks in the exam's domain weights and three domain drills. All run in study mode: no timer, shuffled questions and options, an explanation for every option, pause and resume. Progress is saved in this browser only.</p>
+  <p>NVIDIA's official course quiz, five full mocks in the exam's domain weights (two of them outside sets from ChatGPT and Gemini) and three domain drills. All run in study mode: no timer, shuffled questions and options, an explanation for every option, pause and resume. Progress is saved in this browser only.</p>
   <div class="exams" id="exams"></div>
-  <p class="small" style="margin-top:12px">Unofficial practice questions written for this hub and checked against NVIDIA's own websites. Exams marked "Not built yet" appear here as soon as they are added.</p>
+  <p class="small" style="margin-top:12px">The Official Mock uses NVIDIA's own questions from the Coursera course; its answers and explanations were written for this hub. Mocks 4 and 5 are outside practice sets generated with ChatGPT and Gemini, added as supplied with notes where a product name has changed. All other exams are unofficial practice questions written for this hub. Everything is checked against NVIDIA's own websites. Exams marked "Not built yet" appear here as soon as they are added.</p>
 </section>
 
 <section id="coverage">
@@ -187,7 +190,7 @@ tr.flash td{background:var(--gsoft)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const UPDATED='15 December 2026';
+const UPDATED='17 December 2026';
 
 const DOM=[
   {k:'ek',name:'Essential AI Knowledge',w:38},
@@ -293,14 +296,14 @@ const L=[
   {id:'L12-6',unit:12,part:'s2',title:'NVIDIA Solutions in the Cloud',min:25,
    sum:'NVIDIA’s three-layer platform in the cloud: GPU VMs and VMIs, NVIDIA AI Enterprise via NGC, and NVIDIA-managed AI services.',
    cov:{'2.4':2,'1.6':2,'1.1':2,'1.7':2,'2.1':1,'2.2':1,'3.2':1,'3.4':1}},
-  {id:'L13-1',unit:13,part:'s3',title:'AI Data Center Management and Monitoring',min:30,
-   sum:'The three jobs of running a cluster (provisioning, resource monitoring, workload monitoring) and Base Command Manager and Mission Control.',
-   cov:{'3.1':2,'1.6':2,'3.3':1,'3.2':2,'1.1':1,'2.5':1}},
+  {id:'L13-1',unit:13,part:'s3',title:'AI Data Center Management and Monitoring',min:50,
+   sum:'The three jobs of running a cluster (provisioning, resource monitoring, workload monitoring), Base Command Manager and Mission Control, plus a case study: which hardware gets Mission Control, where every part runs, and how a GB200 NVL72 rack is monitored.',
+   cov:{'3.1':2,'1.6':2,'3.3':1,'3.2':2,'1.1':1,'2.5':2}},
   {id:'L13-2',unit:13,part:'s3',title:'GPU Monitoring Metrics and Criteria',min:35,
    sum:'The measures and criteria for monitoring GPUs: utilisation vs SM activity, memory capacity vs bandwidth, heat, power and clocks, ECC, row remapping and Xid errors, PCIe and NVLink, and when to use nvidia-smi, DCGM health checks and diagnostics.',
    cov:{'3.3':2,'3.1':2,'1.6':1,'2.3':1,'3.2':1,'3.4':1}},
-  {id:'L14-1',unit:14,part:'s3',title:'Orchestration, MLOps, and Job Scheduling',min:30,
-   sum:'Kubernetes vs Slurm, the GPU and Network Operators, Enroot and Pyxis, and where MLOps tools and NVIDIA Run:ai fit on top.',
+  {id:'L14-1',unit:14,part:'s3',title:'Orchestration, MLOps, and Job Scheduling',min:45,
+   sum:'Kubernetes vs Slurm, the GPU and Network Operators, Enroot and Pyxis, where MLOps tools and NVIDIA Run:ai fit on top, and a case study of one bank using every tool.',
    cov:{'3.2':2,'1.6':2,'1.7':2,'1.1':2,'3.1':1,'2.5':1,'2.7':2,'1.2':1}},
   {id:'L15-1',unit:15,part:'s4',title:'Exam Cheat Sheet',min:60,
    sum:'A 60-minute final review of all 22 objectives, ranked MUST / SHOULD / SKIM, with 11 decision flowcharts, a stack map, look-alikes, keyword cues and flashcards.',
@@ -385,9 +388,12 @@ drawCov();
 
 /* practice exams (quiz banks live in quizzes/; keep this block when rebuilding the hub) */
 const EXAMS=[
+  {id:'official',title:'Official Mock: NVIDIA course quiz',n:25,doms:'All three domains · 8 / 13 / 4',built:true,official:true,sum:'NVIDIA\'s own 25 graded questions from the Coursera course (Module 4), with the answer and a full explanation added for each. Course pass mark: 70%.'},
   {id:'mock-1',title:'Mock exam 1',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'Full-length mock across all 22 objectives, each tested at least twice.'},
   {id:'mock-2',title:'Mock exam 2',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A second full-length mock: 50 new questions across all 22 objectives.'},
   {id:'mock-3',title:'Mock exam 3',n:50,doms:'All three domains · 19 / 20 / 11',built:true,sum:'A third full-length mock: 50 new questions on new concepts across all 22 objectives.'},
+  {id:'mock-4',title:'Mock exam 4 (ChatGPT set)',n:50,doms:'All three domains · 19 / 20 / 11',built:true,ext:'ChatGPT',sum:'An outside full-length mock generated with ChatGPT: scenario-heavy, with two case studies and choose-two/three questions. Each question links to its objective on the Exam Cheat Sheet.'},
+  {id:'mock-5',title:'Mock exam 5 (Gemini set)',n:50,doms:'All three domains · 19 / 20 / 11',built:true,ext:'Gemini',sum:'An outside full-length mock generated with Gemini: more definition-style, with two case studies and choose-two/three questions. Several distractors are easy to rule out.'},
   {id:'drill-eak',title:'Drill: Essential AI Knowledge',n:64,doms:'Essential AI Knowledge · 38%',built:true,sum:'Eight questions on each of the eight objectives, two of each drawing on a second objective.'},
   {id:'drill-infra',title:'Drill: AI Infrastructure',n:80,doms:'AI Infrastructure · 40%',built:true,sum:'Eight questions on each of the ten objectives, two or more of each drawing on a second objective.'},
   {id:'drill-ops',title:'Drill: AI Operations',n:32,doms:'AI Operations · 22%',built:true,sum:'Eight questions on each of the four objectives, two or more of each drawing on a second objective.'}
@@ -396,8 +402,8 @@ const ls=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}cat
 $('#exams').innerHTML=EXAMS.map(x=>{
   const h=ls(`nca-quiz:${x.id}:history`)||[],last=h[h.length-1],sess=x.built?ls(`nca-quiz:${x.id}:session`):null;
   const answered=sess&&sess.order?sess.order.filter(id=>(sess.ans&&sess.ans[id]||[]).length).length:0;
-  return `<article class="ex ${x.built?'':'soon'}" id="ex-${x.id}">
-   <div class="top"><span class="qn">${x.n}</span><span class="small">questions</span>${sess?'<span class="paused">Paused</span>':''}</div>
+  return `<article class="ex ${x.built?'':'soon'}${x.official?' official':''}" id="ex-${x.id}">
+   <div class="top"><span class="qn">${x.n}</span><span class="small">questions</span>${x.official?'<span class="offbadge">Official NVIDIA questions</span>':''}${x.ext?`<span class="extbadge">Outside set · ${esc(x.ext)}</span>`:''}${sess?'<span class="paused">Paused</span>':''}</div>
    <h4>${esc(x.title)}</h4><p>${esc(x.sum)}</p>
    <div class="chips"><span class="chip ${x.built?'':'light'}">${esc(x.doms)}</span></div>
    <div class="last">${x.built?(last?`Last score <b>${last.correct}/${last.total} (${last.pct}%)</b> · ${esc(new Date(last.at).toLocaleDateString())}`:'Not attempted yet'):'Not built yet'}</div>

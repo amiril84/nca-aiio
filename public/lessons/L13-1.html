@@ -260,6 +260,76 @@ nav.rail a:hover{background:var(--panel);color:var(--ink)}
 nav.rail a.on{background:var(--gsoft);color:var(--gt);font-weight:600}
 nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
 .toprow{display:none}
+/* case study */
+.pil4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.pil4 div{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:13.5px;font-weight:600;text-align:center;color:var(--mute);background:var(--bg);line-height:1.3}
+.pil4 div.on{background:var(--g);border-color:var(--g);color:#0b1400}
+.labn{background:var(--bsoft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.labn b{color:var(--b)}
+.detail ol{margin:6px 0 0;padding-left:22px}
+.detail ol li{margin:0 0 6px}
+.dt{margin:16px 0;display:grid;gap:8px}
+.dq{justify-self:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-weight:600;font-size:15px;text-align:center}
+.dbr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dn{border-radius:12px;padding:14px;font-size:14.5px;display:grid;gap:6px;align-content:start}
+.dn.g{background:var(--gsoft)}.dn.b{background:var(--bsoft)}
+.dn .to{font:700 19px/1.2 "Inter Tight",sans-serif}
+.dn .to:before{content:"\2192  "}
+.dn.g .to{color:var(--gt)}.dn.b .to{color:var(--b)}
+.dn small{font-size:14px}
+td.mc{color:var(--gt);font-weight:700}
+td.bc{color:var(--b);font-weight:700}
+.amap{display:grid;gap:10px;margin:14px 0 8px}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.zrow.z2b{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.zone{border:1.5px dashed var(--line);border-radius:14px;padding:10px}
+.zone.cp{border:2px solid var(--g)}
+.zl{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.zone.cp>.zl{color:var(--gt)}
+.nds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px}
+.nd{position:relative;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 9px;font-size:13.5px;line-height:1.35;transition:opacity .25s,border-color .25s,background .25s}
+.nd b{display:block;font:700 14.5px/1.25 "Inter Tight",sans-serif;padding-right:24px}
+.nd small{display:block;color:var(--mute);font-size:13px}
+.nd ul{margin:4px 0 0;padding-left:16px;font-size:13px}
+.nd.net{background:var(--panel)}
+.amap.on .nd{opacity:.42}
+.amap.on .nd.lit{opacity:1;border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 22%,transparent)}
+.sn{position:absolute;top:5px;right:6px;min-width:21px;height:21px;border-radius:99px;background:var(--g);color:#0b1400;font:800 13px/21px "Inter Tight",sans-serif;text-align:center;padding:0 4px}
+.rkwrap{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:18px;align-items:start;margin:16px 0}
+.rk{position:relative;border:2px solid var(--line);border-radius:12px;padding:8px 26px 8px 8px;display:grid;gap:2px;background:var(--bg);transition:border-color .25s}
+.rk.lit{border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent)}
+.rg{font-size:13px;color:var(--mute);font-weight:600;margin:5px 0 1px;line-height:1.2}
+.rr{display:flex;align-items:center;gap:4px;height:16px;padding:0 6px;border-radius:4px;background:var(--panel);border:1px solid transparent}
+.rr.lit{border-color:var(--g);background:var(--gsoft)}
+.rr i{display:block;flex:none}
+.rr .c{width:9px;height:9px;border-radius:2px;background:#8fb7e8}
+.rr .g{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.rr .s{width:26px;height:8px;border-radius:2px;background:#4b8bd8}
+.rr.ld .s:first-child{outline:2px solid var(--gt);outline-offset:1px}
+.rr .p{width:14px;height:7px;border-radius:2px;background:var(--line);border:1px solid var(--mute)}
+.rr .m{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#f2b84b}
+.rk i.lit{background:var(--g);box-shadow:0 0 0 2px color-mix(in srgb,var(--g) 40%,transparent)}
+.man{position:absolute;right:7px;top:10px;bottom:10px;width:8px;border-radius:4px;background:#8fb7e8}
+.man.lit{background:var(--g)}
+.lk{position:absolute;right:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--bg);background:var(--mute)}
+.rk .lk.lit{background:var(--r);box-shadow:none}
+.tray2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
+.th{border-radius:12px;padding:14px;font-size:15px}
+.th.h{background:var(--gsoft)}.th.o{background:var(--bsoft)}
+.th>b{display:block;font:700 17px "Inter Tight",sans-serif}
+.th.h>b{color:var(--gt)}.th.o>b{color:var(--b)}
+.th>small{display:block;color:var(--mute);font-size:14px;margin-bottom:8px}
+.th .chips span{background:var(--bg)}
+.th .via{font-weight:700;font-size:14.5px;margin:10px 0 4px}
+.th ul{font-size:14.5px;padding-left:18px;margin:0 0 6px}
+.hb{display:grid;grid-template-columns:minmax(7em,max-content) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin:14px 0 0;font-size:15px}
+.hb .bar{height:22px;border-radius:5px;background:var(--line)}
+.hb .bar i{display:block;height:100%;border-radius:5px;background:var(--mute);transition:width .3s}
+.hb .bar i.g{background:var(--g)}.hb .bar i.b{background:var(--b)}
+.hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media (prefers-reduced-motion:reduce){.nd,.rk,.hb .bar i{transition:none}}
+@media(max-width:780px){.zrow,.zrow.z2b,.rkwrap,.tray2,.dbr{grid-template-columns:minmax(0,1fr)}.rk{max-width:280px}}
+@media(max-width:640px){.pil4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){
   .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
   .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
@@ -306,11 +376,11 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="meta">
     <span class="chip">Module: Unit 13 · Infrastructure Monitoring and Management</span>
     <span class="chip">Video: "AI Data Center Management and Monitoring", 13 min</span>
-    <span class="chip">Reading time: about 30 min</span>
+    <span class="chip">Reading time: about 50 min</span>
     <span class="chip g">AI Operations · 22%</span>
     <span class="chip g">Essential AI Knowledge · 38%</span>
     <span class="chip">AI Infrastructure · 40% (light)</span>
-    <span class="chip">Names verified on 3 Dec 2026</span>
+    <span class="chip">Names verified on 3 Dec 2026 · case study on 16 Dec 2026</span>
   </div>
   <p class="small"><b>Objectives covered:</b> Describe AI data center management and monitoring essentials · Articulate the key measures and criteria related to monitoring GPUs · Describe AI cluster orchestration and job scheduling essentials · Explain the purpose and use case of various NVIDIA solutions · Describe the NVIDIA software stack used in an AI environment · Identify key components and considerations of a cluster of an accelerated infrastructure. <a href="#exam-angle">Full map in Exam Angle</a>.</p>
 
@@ -617,9 +687,197 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="tip"><b>Exam angle:</b> BCM = cluster management (provision, manage, monitor). Mission Control = BCM + Run:ai + autonomous recovery, validation, telemetry and facility integration for AI factories. If the scenario stresses <b>automatic job recovery without manual intervention</b> or <b>AI factory / GB200 NVL72 operations</b>, the best answer is Mission Control.</div>
 </section>
 
+<!-- ================= CASE STUDY ================= -->
+<section id="case-study" data-nav="Case study: one AI factory">
+  <h2>Case study: one company runs BCM and Mission Control side by side</h2>
+  <p class="why"><b>Why this matters:</b> the exam asks you to pick the right NVIDIA tool for a situation. Following one organisation through its first months of operations shows where each tool sits, what it watches, and why the hardware decides between BCM and Mission Control.</p>
+  <div class="extra"><b>Added context: how to read this section</b>Arunika AI is a fictional company. Every product behaviour in its story comes from NVIDIA's Mission Control, BCM, DGX, NetQ, UFM and Run:ai documentation (see Sources). Numbers such as "512 GPUs" or "Day 52" are story details. Version-specific points follow Mission Control 2.5, the current release in December 2026.</div>
+
+  <h3>Meet the two clusters</h3>
+  <div class="vs">
+    <div class="side c"><h4>Lab cluster (since 2024)</h4>
+      <ul><li>16 OEM HGX H100 servers, 8 GPUs each = 128 GPUs</li><li>Air-cooled, standard racks</li><li>Used for experiments and small fine-tunes</li></ul>
+      <h5>Management software</h5><ul><li>NVIDIA Base Command Manager, licensed through NVIDIA AI Enterprise for support</li></ul></div>
+    <div class="side g2"><h4>AI factory (new)</h4>
+      <ul><li>One DGX SuperPOD scalable unit: 8 DGX GB200 NVL72 racks</li><li>Each rack: 18 compute trays (4 Blackwell GPUs + 2 Grace CPUs each) and 9 NVLink switch trays = 72 GPUs</li><li>In total: 144 compute trays, 72 switch trays, 576 GPUs, liquid-cooled</li></ul>
+      <h5>Management software</h5><ul><li>NVIDIA Mission Control: BCM + NVIDIA Run:ai + UFM + NetQ + autonomous recovery</li></ul></div>
+  </div>
+  <p class="small">The story follows four jobs: <b>infrastructure provisioning</b>, <b>resource management and monitoring</b>, <b>workload management and monitoring</b>, and <b>user access management</b>.</p>
+
+  <h3>Which hardware gets Mission Control, and which gets only BCM?</h3>
+  <p>The deciding question is not "how many GPUs?" but "which systems?". Mission Control is supported on NVIDIA's AI-factory systems. BCM runs on almost any cluster, and it is also inside Mission Control. <span class="tag">Added context</span></p>
+  <div class="dt">
+    <div class="dq">Which systems is the cluster built from?</div>
+    <div class="dbr">
+      <div class="dn g"><b>DGX B200 or DGX B300 systems, or GB200 / GB300 / Vera Rubin NVL72 racks (DGX or OEM)</b><span class="to">NVIDIA Mission Control</span><small>BCM comes inside it, together with Run:ai, UFM, NetQ, autonomous recovery and enterprise support. How many features you get depends on the system (table below).</small></div>
+      <div class="dn b"><b>Anything else: OEM HGX B200/B300 servers, earlier DGX or HGX systems such as H100 or A100, other GPU servers, CPU-only clusters</b><span class="to">NVIDIA Base Command Manager</span><small>Free licence: up to 8 accelerators per node, any number of nodes, community support only. Paid routes: through NVIDIA AI Enterprise, or with standalone support.</small></div>
+    </div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>System</th><th>Software</th><th>What it gets</th></tr></thead>
+    <tbody>
+      <tr><td data-l="System"><b>DGX GB200 NVL72</b> and OEM GB200 NVL72</td><td data-l="Software" class="mc">Mission Control</td><td data-l="Gets">The full set: BCM, Slurm, Run:ai, autonomous hardware and job recovery, observability, NetQ for NVLink, leak detection with building-management integration, power steering and power profiles.</td></tr>
+      <tr><td data-l="System"><b>DGX GB300 NVL72</b> and OEM GB300 NVL72</td><td data-l="Software" class="mc">Mission Control</td><td data-l="Gets">The same set. In 2.5, the energy-optimised power profiles are still waiting for Max-Q support on GB300.</td></tr>
+      <tr><td data-l="System"><b>DGX B200</b> · <b>DGX B300</b></td><td data-l="Software" class="mc">Mission Control</td><td data-l="Gets">BCM, Slurm, Run:ai, autonomous recovery and observability (Mission Control dashboards are beta on B300). NetQ for NVLink doesn't apply: NVLink stays inside each 8-GPU server, so there are no NVLink switch trays to watch.</td></tr>
+      <tr><td data-l="System"><b>DGX Vera Rubin NVL72</b> and OEM Vera Rubin NVL72</td><td data-l="Software" class="mc">Mission Control</td><td data-l="Gets">The newest platform: BCM and Slurm today. Run:ai and the autonomous recovery services are not yet supported in 2.5.</td></tr>
+      <tr><td data-l="System">OEM <b>HGX B200</b> or <b>HGX B300</b> servers</td><td data-l="Software" class="bc">Base Command Manager</td><td data-l="Gets">Named as unsupported in Mission Control's support matrix.</td></tr>
+      <tr><td data-l="System">Earlier or other systems: DGX or HGX H100, H200, A100; other GPU servers; CPU clusters</td><td data-l="Software" class="bc">Base Command Manager</td><td data-l="Gets">Not on Mission Control's support list. BCM provisions, manages and monitors them; anything beyond that is added tool by tool.</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>From the Mission Control 2.5 feature support matrix and release notes, and the BCM licensing page. Support lists change with each release, so check the current matrix before buying.</figcaption>
+  <div class="tip"><b>Remember:</b> the course slide marks building-management integration and power optimisations with an asterisk: only on GB200 NVL72 and GB300 NVL72. That fits the table. Those features need rack-scale, liquid-cooled systems with leak sensors, power shelves and NVLink switch trays that Mission Control can see.</div>
+
+  <h3>The story, chapter by chapter</h3>
+  <p class="small">Pick a chapter. The bar shows which of the four jobs it exercises. "Show the traffic" lights up the path on the map in the next part.</p>
+  <div class="flow" id="chaps"></div>
+  <div class="detail" id="chapOut" aria-live="polite"></div>
+
+  <h3 id="archmap">Where does each piece of Mission Control run?</h3>
+  <p>Mission Control is not one program on one server. It is a set of services spread over a small <b>control plane</b> of management servers, plus light agents on every compute tray and firmware on every BMC. User jobs never run on the control plane. Pick a traffic flow to see its path, step by step. <span class="tag">Added context</span></p>
+  <div class="seg" id="flowSeg" role="group" aria-label="Traffic flow to show"></div>
+  <div class="amap" id="amap">
+    <div class="zrow">
+      <div class="zone"><span class="zl">Corporate IT (outside the SuperPOD)</span>
+        <div class="nds">
+          <div class="nd" data-k="ujh"><b>User jumphost</b><small>Users' way in</small></div>
+          <div class="nd" data-k="ajh"><b>Admin jumphost</b><small>Admins' way in</small></div>
+          <div class="nd" data-k="idp"><b>Company directory</b><small>Optional external LDAP</small></div>
+        </div></div>
+      <div class="zone"><span class="zl">Facility (operational technology)</span>
+        <div class="nds">
+          <div class="nd" data-k="bms"><b>Building management system</b><small>Customer's BMS + MQTT broker</small></div>
+          <div class="nd" data-k="cdu"><b>CDUs and valves</b><small>Coolant loops per row and rack</small></div>
+          <div class="nd" data-k="pwr"><b>Power circuits</b><small>Breakers and feeds</small></div>
+        </div></div>
+    </div>
+    <div class="zone cp"><span class="zl">Control plane: 10 management servers + the UFM appliance (no user jobs run here)</span>
+      <div class="nds">
+        <div class="nd" data-k="head"><b>BCM head nodes ×2</b><small>High-availability pair</small><ul><li>OS images and provisioning</li><li>LDAP users and groups</li><li>Base View and cmsh</li><li>Slurm controller</li><li>Monitoring database</li><li>Redfish to every BMC</li><li>BMS link · PRS power service</li></ul></div>
+        <div class="nd" data-k="admin"><b>Admin service nodes ×3</b><small>Admin Kubernetes</small><ul><li>Prometheus, Loki, Grafana</li><li>Autonomous hardware recovery</li><li>Autonomous job recovery</li><li>NetQ for NVLink</li></ul></div>
+        <div class="nd" data-k="user"><b>User service nodes ×3</b><small>User Kubernetes</small><ul><li>NVIDIA Run:ai control plane and scheduler</li></ul></div>
+        <div class="nd" data-k="slurm"><b>Slurm nodes ×2</b><small>Login and submit</small><ul><li>sbatch, srun, job status</li></ul></div>
+        <div class="nd" data-k="ufm"><b>UFM appliance</b><small>A separate box</small><ul><li>InfiniBand subnet manager</li><li>Fabric telemetry</li></ul></div>
+      </div></div>
+    <div class="zone"><span class="zl">Networks</span>
+      <div class="nds">
+        <div class="nd net" data-k="oob"><b>Out-of-band Ethernet</b><small>BMCs, switch management</small></div>
+        <div class="nd net" data-k="inb"><b>In-band Ethernet</b><small>Provisioning, agents, logs</small></div>
+        <div class="nd net" data-k="ib"><b>Compute InfiniBand</b><small>GPU traffic between racks</small></div>
+        <div class="nd net" data-k="sto"><b>Storage fabric</b><small>Datasets and checkpoints</small></div>
+        <div class="nd net" data-k="nvl"><b>NVLink</b><small>72 GPUs inside each rack</small></div>
+      </div></div>
+    <div class="zrow z2b">
+      <div class="zone"><span class="zl">Compute plane: 8 × GB200 NVL72 racks</span>
+        <div class="nds">
+          <div class="nd" data-k="ct"><b>Compute trays ×18 per rack</b><small>4 GPUs + 2 Grace CPUs</small><ul><li>DGX OS</li><li>GPU driver + DCGM</li><li>BCM CMDaemon agent</li><li>Slurm or Kubernetes worker</li></ul></div>
+          <div class="nd" data-k="st"><b>NVLink switch trays ×9 per rack</b><small>2 NVSwitch chips each</small><ul><li>NVOS</li><li>Leader switch runs NMX-C + NMX-T</li></ul></div>
+          <div class="nd" data-k="bmc"><b>BMCs</b><small>One per compute tray, switch tray and power shelf</small></div>
+          <div class="nd" data-k="ps"><b>Power shelves</b><small>Feed DC power to the trays</small></div>
+          <div class="nd" data-k="leak"><b>Leak detectors</b><small>On cold plates and manifolds</small></div>
+        </div></div>
+      <div class="zone"><span class="zl">Storage</span>
+        <div class="nds">
+          <div class="nd" data-k="hss"><b>High-speed storage</b><small>Datasets, checkpoints</small></div>
+          <div class="nd" data-k="nfs"><b>NFS</b><small>Home folders, cluster service data</small></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="detail" id="flowOut" aria-live="polite"></div>
+  <figcaption>Conceptual layout for a DGX GB200 NVL72 scalable unit, drawn after the Mission Control 2.5 Systems Administration Guide and Software Installation Guide. The green numbers give the order of the steps. On DGX B200/B300 the same roles run on 10 x86 servers and there are no NVLink switch trays.</figcaption>
+  <div class="def"><b>Definition: control plane</b>The management servers that run the cluster's "brain" services (provisioning, scheduling, monitoring, recovery), as opposed to the <b>compute plane</b>, the trays that run user jobs. Mission Control's reference control plane is 10 servers: 2 BCM head nodes, 3 admin service nodes, 3 user service nodes and 2 Slurm nodes.</div>
+
+  <h3>Inside one GB200 NVL72 rack: what exactly is watched?</h3>
+  <p>Short answer: <b>everything, at every level</b>. Each GPU has its own metrics, each compute tray is its own node, each switch tray and power shelf has its own BMC, and the rack and its NVLink domain get roll-up views. Pick a level. <span class="tag">Added context</span></p>
+  <div class="rkwrap">
+    <div>
+      <div class="rk" id="rack" aria-hidden="true"></div>
+      <div class="legend"><span><i style="background:var(--mute);border-radius:50%"></i>GPU</span><span><i style="background:#8fb7e8"></i>Grace CPU</span><span><i style="background:#4b8bd8"></i>NVSwitch chip</span><span><i style="background:#f2b84b;border-radius:50%"></i>BMC</span></div>
+    </div>
+    <div>
+      <div class="seg" id="rkSeg" role="group" aria-label="Monitoring level"></div>
+      <div class="rout" id="rkOut" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption>Conceptual rack, not to scale. Slot order and the number of power shelves differ between systems. The outlined switch tray is the leader. The strip on the right is the coolant manifold, with leak detectors. Counts from the DGX GB Rack Scale Systems User Guide and the BCM Mission Control manual.</figcaption>
+
+  <h3>How the BMC fits in: two roads out of every tray</h3>
+  <p>A <b>BMC (baseboard management controller)</b> is a tiny separate computer on each tray, with its own network port. It watches the hardware and can switch the tray on and off even when the main operating system has crashed. So every tray has two roads to the control plane. <span class="tag">Added context</span></p>
+  <div class="tray2" aria-label="One compute tray, two management paths">
+    <div class="th h"><b>Host side · in-band</b><small>The tray's main computer</small>
+      <div class="chips"><span>2 Grace CPUs</span><span>4 Blackwell GPUs</span><span>DGX OS</span><span>GPU driver + DCGM</span><span>CMDaemon agent</span><span>Slurm or Kubernetes worker</span></div>
+      <div class="via">In-band Ethernet → BCM head nodes</div>
+      <ul><li>Each GPU's metrics and health</li><li>OS metrics and logs</li><li>GPU use per job</li></ul>
+      <p class="small" style="margin:0">Goes quiet if the OS hangs or the tray is off.</p></div>
+    <div class="th o"><b>BMC side · out-of-band</b><small>A tiny separate computer on the same tray</small>
+      <div class="chips"><span>Own processor and port</span><span>Hardware sensors</span><span>Leak detector inputs</span><span>Event log</span></div>
+      <div class="via">Out-of-band Ethernet → Redfish API → BCM head nodes</div>
+      <ul><li>Temperature, voltage, current, power</li><li>Leak and hardware events</li><li>Power on/off, reset, serial console, firmware update</li></ul>
+      <p class="small" style="margin:0">Still answers when the OS has crashed.</p></div>
+  </div>
+  <p><b>Analogy:</b> the host side is the driver telling you how the trip is going. The BMC is the car's black box and remote engine cut-off. If the driver stops answering, the black box still reports, and you can still stop the engine.</p>
+  <p class="small">NVLink switch trays and power shelves have BMCs too, on the same out-of-band network. The switch trays also have separate management ports for their own operating system, NVOS. BCM 11.34 in Mission Control 2.5 added more Redfish power, current, temperature and voltage readings for GB200 and GB300 NVL72.</p>
+
+  <h3>Tool by tool: what it does and where it lives</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tool</th><th>Manages or watches</th><th>Runs on</th><th>Chapters</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Tool"><b>NVIDIA Mission Control</b></td><td data-l="Does">The whole AI factory: bundles everything below and adds autonomy and facility links</td><td data-l="Runs on">Control plane of 10 servers, plus agents on trays</td><td data-l="Chapters">All</td></tr>
+      <tr><td data-l="Tool"><b>Base Command Manager</b></td><td data-l="Does">Provisioning, firmware, OS images, users (LDAP), Slurm, monitoring, BMCs through Redfish, BMS link</td><td data-l="Runs on">2 head nodes; CMDaemon agent on every node</td><td data-l="Chapters">2, 3, 5, 8, 9</td></tr>
+      <tr><td data-l="Tool"><b>NVIDIA Run:ai</b></td><td data-l="Does">Kubernetes AI scheduling: GPU quotas, GPU fractions, departments, projects, roles</td><td data-l="Runs on">User service nodes; Kubernetes workers on trays</td><td data-l="Chapters">3, 4</td></tr>
+      <tr><td data-l="Tool"><b>Slurm</b></td><td data-l="Does">Batch training queue, accounts, QoS, requeue</td><td data-l="Runs on">Controller on the head nodes; login on Slurm nodes; worker on trays</td><td data-l="Chapters">3, 4, 7</td></tr>
+      <tr><td data-l="Tool"><b>DCGM</b></td><td data-l="Does">Each GPU's health, metrics, diagnostics and power settings</td><td data-l="Runs on">Every compute tray</td><td data-l="Chapters">4, 5, 9</td></tr>
+      <tr><td data-l="Tool"><b>UFM</b></td><td data-l="Does">InfiniBand compute fabric: subnet manager, port telemetry, congestion</td><td data-l="Runs on">Its own UFM appliance</td><td data-l="Chapters">2, 6</td></tr>
+      <tr><td data-l="Tool"><b>NetQ</b> <a class="nu" href="#naming">formerly NMX-M</a></td><td data-l="Does">NVLink fabric health per rack; also NVIDIA Ethernet fabrics running Cumulus Linux</td><td data-l="Runs on">Admin service nodes; reads NMX on the switches</td><td data-l="Chapters">2, 5, 6</td></tr>
+      <tr><td data-l="Tool"><b>NMX-C and NMX-T</b></td><td data-l="Does">NVLink partitions and routing (Controller); NVLink telemetry (Telemetry)</td><td data-l="Runs on">The leader NVLink switch tray of each rack</td><td data-l="Chapters">2, 6</td></tr>
+      <tr><td data-l="Tool"><b>Autonomous hardware recovery</b> (AHR)</td><td data-l="Does">Alarm checks, diagnostics, firmware compliance, repair or RMA</td><td data-l="Runs on">Control plane (admin service nodes, working with the head nodes)</td><td data-l="Chapters">5, 7</td></tr>
+      <tr><td data-l="Tool"><b>Autonomous job recovery</b> (AJR)</td><td data-l="Does">Crashes, hangs and slow "straggler" nodes in Slurm and Kubernetes jobs; requeue from checkpoint</td><td data-l="Runs on">Admin service nodes</td><td data-l="Chapters">4, 7, 8</td></tr>
+      <tr><td data-l="Tool"><b>Observability stack</b></td><td data-l="Does">Prometheus metrics, Loki logs, Grafana dashboards and alerts</td><td data-l="Runs on">Admin service nodes; Grafana is reached through the head node</td><td data-l="Chapters">5</td></tr>
+      <tr><td data-l="Tool"><b>BMS integration</b></td><td data-l="Does">Leak, CDU and power-circuit events between the building and the cluster</td><td data-l="Runs on">Customer BMS + MQTT broker ↔ BCM head nodes</td><td data-l="Chapters">2, 8, 9</td></tr>
+      <tr><td data-l="Tool"><b>Power reservation steering</b> (PRS)</td><td data-l="Does">Power caps per power domain, inside a fixed budget</td><td data-l="Runs on">PRS service on the head nodes; client role on trays</td><td data-l="Chapters">9</td></tr>
+      <tr><td data-l="Tool"><b>Workload power profiles</b></td><td data-l="Does">MAX-P or MAX-Q settings for a job's GPUs</td><td data-l="Runs on">BCM, applied through DCGM on the job's trays</td><td data-l="Chapters">4, 9</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Mission Control 2.5 docs group AHR and AJR as the <b>Autonomous Resiliency Engine</b> <a class="nu" href="#naming">Name update</a>; the course slide calls it the autonomous recovery engine.</p>
+
+  <h3>Liquid-cooling events: BCM and the building share the job</h3>
+  <p>Liquid cooling carries heat away far better than air, but coolant near electronics needs layered protection. Mission Control splits it by level: the trays' BMCs report what happens inside a tray, and the customer's building management system covers racks, rows and coolant units. The two talk over MQTT. <span class="tag">Added context</span></p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Event</th><th>Who detects it</th><th>What BCM does</th><th>What the BMS does</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Event"><b>Leak in a tray</b></td><td data-l="Detects">The tray's BMC (read through Redfish)</td><td data-l="BCM">Powers the tray off through its BMC, opens a service ticket, tells the BMS</td><td data-l="BMS">Shows the alarm to facilities staff</td></tr>
+      <tr><td data-l="Event"><b>Rack leak, found by BCM</b></td><td data-l="Detects">BCM</td><td data-l="BCM">Switches off the power shelves' DC output, tells the BMS</td><td data-l="BMS">Opens the rack's breakers and closes its liquid valves</td></tr>
+      <tr><td data-l="Event"><b>Rack leak, found by the BMS</b></td><td data-l="Detects">The BMS's rack sensors</td><td data-l="BCM">Is told about it</td><td data-l="BMS">Cuts rack power, closes supply and return valves, tells BCM</td></tr>
+      <tr><td data-l="Event"><b>Row leak</b></td><td data-l="Detects">The BMS</td><td data-l="BCM">Is told about it</td><td data-l="BMS">Powers off every rack in the row and stops the row's CDU</td></tr>
+      <tr><td data-l="Event"><b>Sensor fault</b></td><td data-l="Detects">Either side</td><td data-l="BCM">Asks for an onsite check</td><td data-l="BMS">Asks for an onsite check</td></tr>
+    </tbody>
+  </table></div>
+  <figcaption>Summarised from the fault table in NVIDIA's guide to integrating a BMS with BCM. The BMS and the MQTT broker are supplied by the customer, not by NVIDIA.</figcaption>
+  <div class="def"><b>Definition: BMS, CDU and MQTT</b>A <b>building management system (BMS)</b> is the facility's own control system for power, cooling and alarms. A <b>coolant distribution unit (CDU)</b> pumps and controls the liquid that flows to the racks. <b>MQTT</b> is a lightweight publish/subscribe messaging protocol: each side publishes events to a broker, and the other side subscribes to them. The BMS also shares CDU status, coolant temperatures and power-circuit readings this way.</div>
+
+  <h3>Power: steer the budget, then pick a profile</h3>
+  <p>In an AI factory, power, not floor space, usually runs out first. Mission Control has two separate knobs. <span class="tag">Added context</span></p>
+  <div class="cols">
+    <div class="card gc"><span class="k">Cluster-wide · automatic</span><h4>Power reservation steering (PRS)</h4><p>Nodes are grouped into <b>power domains</b> that match the real power feeds. A PRS service on the BCM head nodes watches GPU and CPU power, predicts what each job will draw and sets power caps so every domain stays inside its budget. This lets a site safely run more nodes than its nominal power budget would allow (power oversubscription). It plans together with Slurm.</p></div>
+    <div class="card gc"><span class="k">Per job · chosen by the user</span><h4>Workload power profiles</h4><p>Pre-tuned GPU power settings applied to a job's nodes before it starts. <b>MAX-P</b> aims for peak performance. <b>MAX-Q</b> aims for the best performance per watt, which often suits inference. Users pick one when they submit, for example with a Slurm option.</p></div>
+  </div>
+  <div class="calc">
+    <div>
+      <div class="f"><label for="pwP">Power available for GPU racks <span id="pwPv"></span></label><input type="range" id="pwP" min="480" max="4800" step="120" value="1440"></div>
+      <p class="small" style="margin:0">Illustrative arithmetic based on NVIDIA's PRS example for one GB200 NVL72 rack: 120 kW design power, or a 96 kW budget with a 20% margin. Real headroom depends on the workloads; PRS enforces the limit either way.</p>
+    </div>
+    <div>
+      <div class="small">Extra racks the same power can feed</div>
+      <div class="big" id="pwOut">0</div>
+      <div class="hb" id="pwBars"></div>
+    </div>
+  </div>
+
+  <div class="tip"><b>Exam angle:</b> expect "which tool for this job?" questions, not install steps. InfiniBand fabric → <b>UFM</b>. NVLink switch or NVIDIA Ethernet fabric visibility → <b>NetQ</b>. Provisioning, OS images, users, Slurm, BMCs → <b>BCM</b>. Kubernetes GPU quotas and sharing → <b>Run:ai</b>. Automatic job restart and hardware repair → Mission Control's <b>autonomous recovery</b>. Cooling and power links to the building → <b>Mission Control on GB200/GB300 NVL72</b>. Nice to know, low exam yield: control-plane server counts, MQTT, PRS internals, the names NMX-C and NMX-T.</div>
+</section>
+
 <!-- ================= NAMING ================= -->
 <section id="naming" data-nav="Naming Watch">
-  <h2>Naming Watch: four names moved, two slips in the narration</h2>
+  <h2>Naming Watch: names that moved, and slips in the narration</h2>
   <p class="why"><b>Why this matters:</b> the exam may use the name from when it was written, and distractors may use an old or misspelled name. Recognise both.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Name in video</th><th>Current name / status</th><th>What changed and when</th><th>Exam note</th></tr></thead>
@@ -629,7 +887,8 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>"Slurm … created by SchedMD"</td><td>Slurm, developed by <b>SchedMD, now part of NVIDIA</b></td><td>NVIDIA acquired SchedMD on 15 Dec 2025; Slurm stays open-source and vendor-neutral. <a class="tag" href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">source</a></td><td>Exam items may predate this; "open-source workload manager" is still correct.</td></tr>
       <tr><td>"NVIDIA Base Command Manager (BCM)"</td><td>Current name. <b>Formerly Bright Cluster Manager</b></td><td>Renamed and merged in BCM 10 (2023), after NVIDIA acquired Bright Computing in 2022. <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-10-release-notes/overview.html">source</a></td><td>Recognise both; "Bright" may appear in older material.</td></tr>
       <tr><td>"NVIDIA Mission Control … powers NVIDIA Blackwell data centers"</td><td>Current name; scope widened</td><td>Now recommended for DGX B200/B300, GB200/GB300 NVL72 and Vera Rubin NVL72; licence also includes UFM and NetQ. <a class="tag" href="https://docs.nvidia.com/mission-control/index.html">source</a></td><td>The video's description is still right for the exam.</td></tr>
-      <tr><td>"Intelligent Job Restart"</td><td>NVIDIA's docs call it the <b>autonomous recovery engine</b> (job recovery and hardware recovery)</td><td>Could not verify "Intelligent Job Restart" as an official feature name on NVIDIA's sites. <a class="tag" href="https://developer.nvidia.com/blog/automating-ai-factory-operations-with-nvidia-mission-control/">source</a></td><td>Recognise "autonomous recovery" and "automatic job restart" as the same idea.</td></tr>
+      <tr><td>"Intelligent Job Restart"</td><td>NVIDIA's docs call it the <b>autonomous recovery engine</b>; Mission Control 2.5 docs name it the <b>Autonomous Resiliency Engine</b> (autonomous hardware recovery + autonomous job recovery)</td><td>Could not verify "Intelligent Job Restart" as an official feature name on NVIDIA's sites. <a class="tag" href="https://developer.nvidia.com/blog/automating-ai-factory-operations-with-nvidia-mission-control/">source</a></td><td>Recognise "autonomous recovery" and "automatic job restart" as the same idea.</td></tr>
+      <tr><td>Not in the video: "NMX-M" (NMX-Manager), used in the case study</td><td><b>NetQ</b> (NVLink mode)</td><td>NetQ 5.0 is unified with NMX-Manager, and Mission Control's support matrix lists "NetQ (formerly NMX-M)". NMX-C and NMX-T keep their names. <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/nvidia-mission-control/nmxmsettings">source</a></td><td>Recognise NMX-M and NetQ as the same NVLink-monitoring role.</td></tr>
       <tr><td>"Ormin" (transcript)</td><td><b>Foreman</b> (as on the slide)</td><td>Transcript error. Foreman is an open-source project, not an NVIDIA product, so it was not checked on NVIDIA's sites.</td><td>Know it as a server-lifecycle provisioning tool.</td></tr>
     </tbody>
   </table></div>
@@ -660,11 +919,11 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <thead><tr><th>Exam objective</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
     <tbody>
       <tr><td>Describe AI data center management and monitoring essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#pillars">Three pillars</a>, <a href="#provisioning">Provisioning</a>, <a href="#resources">Resource monitoring</a>, <a href="#workloads">Workload management</a></td><td>Explain</td><td><b>High</b></td></tr>
-      <tr><td>Explain the purpose and use case of various NVIDIA solutions. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#bcm">Base Command Manager</a>, <a href="#mission-control">Mission Control</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#bcm">Base Command Manager</a>, <a href="#mission-control">Mission Control</a>, <a href="#case-study">Case study</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
       <tr><td>Articulate the key measures and criteria related to monitoring GPUs. <span class="small">(AI Operations, 22%)</span></td><td><a href="#telemetry">Monitoring tools</a>, <a href="#workloads">Workload management</a></td><td>Recognise</td><td>Medium</td></tr>
       <tr><td>Describe AI cluster orchestration and job scheduling essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#wl-tools">Kubernetes, Jupyter, Slurm</a></td><td>Choose for a scenario</td><td>Medium</td></tr>
       <tr><td>Describe the NVIDIA software stack used in an AI environment. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#bcm">BCM</a>, <a href="#mission-control">Mission Control</a> (management layer of the stack)</td><td>Recognise</td><td>Medium</td></tr>
-      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. <span class="small">(AI Infrastructure, 40%)</span></td><td><a href="#resources">Resource monitoring</a> (compute, network, storage, management nodes)</td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. <span class="small">(AI Infrastructure, 40%)</span></td><td><a href="#resources">Resource monitoring</a> (compute, network, storage, management nodes), <a href="#case-study">Case study: where everything runs</a></td><td>Recognise</td><td>Low</td></tr>
     </tbody>
   </table></div>
 
@@ -675,7 +934,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <li>Given a workload (containers vs batch training vs notebooks), can you pick <b>Kubernetes, Slurm or Jupyter</b>?</li>
     <li>Given an organisation's goals, can you choose <b>Base Command Manager</b> (one tool for cluster lifecycle) or <b>Mission Control</b> (autonomous AI factory operations)?</li>
   </ul>
-  <p class="small"><b>Nice to know, low exam yield:</b> Go APIs behind DCGM Exporter; the GB200/GB300-only asterisks on the Mission Control slide; Base View vs cmsh; Mission Control 3.0 power profiles; BCM licensing options.</p>
+  <p class="small"><b>Nice to know, low exam yield:</b> Go APIs behind DCGM Exporter; the GB200/GB300-only asterisks on the Mission Control slide; Base View vs cmsh; Mission Control 3.0 power profiles; BCM licensing options; the case study's control-plane server counts, MQTT and PRS internals.</p>
 
   <h3>Keyword → answer cues</h3>
   <div class="scroll"><table class="stack">
@@ -689,6 +948,8 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>"visualise time-series data", "dashboards"</td><td>Grafana (Prometheus stores the data)</td></tr>
       <tr><td>"containerised workloads", "operators"</td><td>Kubernetes (+ NVIDIA Run:ai for AI scheduling)</td></tr>
       <tr><td>"batch jobs", "priorities", "reservations", "per-job QoS", "HPC"</td><td>Slurm</td></tr>
+      <tr><td>"InfiniBand fabric", "subnet manager", "port telemetry between racks"</td><td>NVIDIA UFM</td></tr>
+      <tr><td>"NVLink switch telemetry", "Cumulus / NVIDIA Ethernet fabric visibility"</td><td>NVIDIA NetQ (with NMX on the switches)</td></tr>
       <tr><td>"one system to provision, manage and monitor", "prevent server drift"</td><td>NVIDIA Base Command Manager</td></tr>
       <tr><td>"AI factory", "autonomous recovery", "GB200 NVL72", "liquid-cooling events / building management"</td><td>NVIDIA Mission Control</td></tr>
     </tbody>
@@ -729,7 +990,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 <!-- ================= TRAPS ================= -->
 <section id="traps" data-nav="Exam Traps">
   <h2>Exam Traps: wrong answers that look right</h2>
-  <p class="small">Eight traps. Try each quick check before you reveal it.</p>
+  <p class="small">Ten traps. Try each quick check before you reveal it.</p>
   <div id="trapBox"></div>
 </section>
 
@@ -755,7 +1016,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 <!-- ================= SOURCES ================= -->
 <section id="sources" data-nav="Sources">
   <h2>Sources</h2>
-  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 13 video "AI Data Center Management and Monitoring" and its slides. Added context comes only from NVIDIA sites, checked on 3 Dec 2026. The exam objectives on this page match the official NCA-AIIO page.</p>
+  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 13 video "AI Data Center Management and Monitoring" and its slides. Added context comes only from NVIDIA sites, checked on 3 Dec 2026 (case study: 16 Dec 2026). The exam objectives on this page match the official NCA-AIIO page.</p>
   <ol class="src-list" id="srcList"></ol>
 </section>
 
@@ -868,6 +1129,86 @@ const showAu=i=>{aseg.querySelectorAll('button').forEach((b,j)=>{b.classList.tog
 aseg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAu(+b.dataset.i)});
 showAu(0);
 
+/* ---------- case study: traffic map ---------- */
+const FL={
+ prov:{n:"Provisioning",s:[["An admin enters through the admin jumphost and works in Base View or cmsh on the BCM head nodes.",["ajh","head"]],["Firmware goes out over the out-of-band network to each BMC, using Redfish: compute trays, NVLink switch trays and power shelves.",["oob","bmc"]],["Compute trays network-boot over the in-band network and pull the DGX OS image from the head nodes.",["inb","ct"]],["NVLink switch trays come up; the leader switch in each rack runs NMX-C and NMX-T to set up the rack's NVLink partition.",["st","nvl"]],["The UFM appliance runs the InfiniBand subnet manager, which brings the compute fabric up.",["ufm","ib"]]]},
+ access:{n:"User access",s:[["A user signs in through the user jumphost.",["ujh"]],["Their account lives in BCM's LDAP directory on the head nodes, which can link to the company directory.",["head","idp"]],["Slurm users log in to a Slurm node and submit batch jobs; Slurm accounts and QoS decide priority.",["slurm"]],["Kubernetes users go through Run:ai on the user service nodes; access rules give each person a role in a department or project with a GPU quota.",["user"]],["Either way, the scheduler, not the user, decides which compute trays run the work.",["ct"]]]},
+ jobs:{n:"Job submission",s:[["A researcher submits a training job from a Slurm node with sbatch.",["ujh","slurm"]],["The Slurm controller on the head nodes picks free trays and starts the job there.",["head","ct"]],["The job reads its dataset and writes checkpoints to high-speed storage over the storage fabric.",["sto","hss"]],["Product teams submit through Run:ai on the user service nodes, which places pods on the Kubernetes trays.",["user"]],["Home folders and shared tools come from NFS.",["nfs"]]]},
+ gpu:{n:"GPU telemetry",s:[["Each GPU reports to DCGM on its own compute tray: 4 GPUs per tray, each tracked separately.",["ct"]],["BCM's CMDaemon agent on the tray bundles GPU and OS metrics and sends them over the in-band network.",["inb"]],["CMDaemon on the head nodes stores the samples and links GPU use to the job running on that tray.",["head"]],["The observability stack on the admin service nodes scrapes BCM's metrics endpoint; Grafana draws dashboards and sends alerts.",["admin"]],["Admins watch it from the admin jumphost in Grafana or Base View.",["ajh"]]]},
+ bmc:{n:"BMC (out-of-band)",s:[["Every compute tray, NVLink switch tray and power shelf has its own BMC, with sensors, leak-detector inputs and an event log.",["bmc","ps","leak"]],["The BMCs sit on the separate out-of-band network, so they answer even if a tray's OS has crashed.",["oob"]],["The BCM head nodes talk to each BMC through Redfish: read sensors and events, power-cycle, open a serial console, update firmware.",["head"]],["Autonomous hardware recovery on the admin service nodes checks these readings every 5 minutes and raises alarms.",["admin"]]]},
+ fabric:{n:"Network fabrics",s:[["NVSwitch chips in the switch trays link the rack's 72 GPUs over NVLink.",["st","nvl","ct"]],["NMX-Telemetry on the rack's leader switch collects port and link data (same box as step 1).",[]],["NetQ (formerly NMX-Manager) on the admin service nodes shows NVLink health per rack and offers it to Prometheus; BCM pulls a summary.",["admin","head"]],["Between racks, the trays' network cards and the InfiniBand switches report to UFM, which runs the subnet manager and per-port telemetry.",["ib","ufm"]]]},
+ recover:{n:"Autonomous recovery",s:[["A GPU fails; the job's logs go quiet or show errors. Node logs flow to the head nodes.",["ct","inb","head"]],["Autonomous job recovery on the admin service nodes spots the hang and names the suspect tray.",["admin"]],["It asks Slurm, on the head nodes, to requeue the job without that tray (same box as step 1).",[]],["The job restarts from its last checkpoint in high-speed storage, on healthy trays.",["hss","sto"]],["Autonomous hardware recovery diagnoses the suspect tray, through its OS and its BMC, then returns it to the pool or flags it for RMA.",["bmc","oob"]]]},
+ leak:{n:"Leak event",s:[["A leak detector on a tray's cold plate or manifold trips; the tray's BMC logs it.",["leak","bmc"]],["BCM reads it through Redfish over the out-of-band network.",["oob","head"]],["BCM powers the tray off through its BMC, opens a ticket and tells the BMS over MQTT.",["bms"]],["For a rack-level leak, BCM switches off the power shelves' DC output and the BMS closes the rack's breakers and liquid valves.",["ps","pwr","cdu"]]]},
+ power:{n:"Power steering",s:[["DCGM on each tray reports GPU and CPU power draw.",["ct"]],["The PRS service on the BCM head nodes predicts each job's needs and sets power caps per power domain.",["head"]],["The trays enforce their caps; the power shelves keep feeding them.",["ps"]],["The BMS shares power-circuit readings, which BCM links to the circuits it knows about.",["bms","pwr"]]]}
+};
+const FLK=['prov','access','jobs','gpu','bmc','fabric','recover','leak','power'];
+const amap=$('#amap'),fseg=$('#flowSeg');
+fseg.innerHTML=FLK.map(k=>`<button data-k="${k}" aria-pressed="false">${esc(FL[k].n)}</button>`).join('');
+const showFl=k=>{const f=FL[k],first={};
+  fseg.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  f.s.forEach((st,i)=>st[1].forEach(x=>{if(!(x in first))first[x]=i+1}));
+  amap.classList.add('on');
+  amap.querySelectorAll('.nd').forEach(n=>{const x=n.dataset.k,on=x in first;n.classList.toggle('lit',on);const old=n.querySelector('.sn');if(old)old.remove();if(on)n.insertAdjacentHTML('afterbegin',`<span class="sn">${first[x]}</span>`)});
+  $('#flowOut').innerHTML=`<h4>${esc(f.n)}</h4><ol>${f.s.map(st=>`<li>${esc(st[0])}</li>`).join('')}</ol>`};
+fseg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showFl(b.dataset.k)});
+showFl('gpu');
+
+/* ---------- case study: chapters ---------- */
+const P4=['Infrastructure provisioning','Resource management and monitoring','Workload management and monitoring','User access management'];
+const CH=[
+ {d:"Day 0",t:"Two clusters, two answers",p:[],tl:["Base Command Manager","Mission Control","NVIDIA AI Enterprise"],s:"Arunika AI already runs a small lab cluster of 16 OEM HGX H100 servers. Now it is installing its AI factory: one DGX SuperPOD scalable unit of 8 DGX GB200 NVL72 racks, 576 GPUs in all. Four operations engineers will run both.",st:["Lab cluster: OEM HGX servers are not on Mission Control's support list, so the lab gets Base Command Manager. The free licence would cover it (up to 8 GPUs per server, any number of servers), but it has no enterprise support, so Arunika licenses BCM through NVIDIA AI Enterprise.","AI factory: DGX GB200 NVL72 is on Mission Control's support list, so the factory gets a Mission Control licence. It bundles BCM, NVIDIA Run:ai, UFM, NetQ, the autonomous recovery services and enterprise support.","Both clusters share one skill set: the same Base View screens and cmsh commands. Mission Control adds services around BCM; it doesn't replace it."],lab:"This chapter is the decision itself. From here the story follows the AI factory, and each chapter ends with what the lab cluster does instead.",f:[]},
+ {d:"Week 1",t:"Bring-up: from crates to a validated cluster",p:[0],tl:["BCM","Redfish and BMCs","NMX-C + NMX-T","UFM","NetQ","BMS link"],s:"The racks arrive built and cabled. Before any tray is touched, the team builds the control plane: two BCM head nodes, three admin service nodes, three user service nodes, two Slurm nodes and the UFM appliance.",st:["Discover: BCM finds every device in each rack over the out-of-band network: 18 compute trays, 9 NVLink switch trays and the power shelves. A rack overview shows the counts and status per rack.","Firmware: BCM pushes one approved firmware recipe to every tray through its BMC, using Redfish (the BMC bundle first, then the tray bundle). All 144 compute trays end up on identical versions.","Operating system: each compute tray network-boots over the in-band Ethernet and receives the DGX OS image from the head nodes. Nobody installs anything by hand, so there is no drift.","Fabrics: the switch trays start NVOS, and one leader switch per rack runs NMX-Controller (sets up NVLink partitions) and NMX-Telemetry. UFM starts the InfiniBand subnet manager for the compute fabric. NetQ is set up to watch NVLink.","Facility link: BCM is connected to Arunika's building management system through an MQTT broker that Arunika supplies.","Validate: health checks and burn-in tests cover CPU, GPU, memory, storage, network and firmware before users are let in."],lab:"BCM does the same firmware, imaging and validation work for the 16 lab servers. There are no NVLink switch trays to set up and no building link.",f:["prov"]},
+ {d:"Week 2",t:"Opening the doors: who may use what",p:[3],tl:["BCM LDAP","Base View and cmsh","Slurm accounts and QoS","Run:ai departments, projects, roles"],s:"Three groups need access. Research trains large models on Slurm. Product fine-tunes and serves models on Kubernetes. Finance needs usage reports per team.",st:["One identity store: BCM runs an LDAP directory on its head nodes (it can also use the company's own directory). Admins add users and groups once, in Base View or cmsh, and every node sees the change.","Front doors: users reach the cluster through the user jumphost; admins use the admin jumphost. Both belong to corporate IT, not to the SuperPOD.","Slurm side: researchers log in to the Slurm nodes and submit with sbatch. Slurm accounts and QoS settings decide whose jobs go first.","Kubernetes side: in Run:ai the product group is a department with projects, say chatbot-inference and finetune-id, each with a guaranteed GPU quota. An access rule gives each person a role in a scope, for example 'AI practitioner in chatbot-inference'.","Reporting: in BCM, a team lead can be made a project manager who sees every job under the team's account. Finance uses these reports for chargeback."],lab:"BCM's LDAP and Slurm accounts cover the lab. Run:ai is not part of the lab's BCM and AI Enterprise licences, so the lab's Kubernetes (deployed by BCM) runs without Run:ai's quotas and GPU fractions.",f:["access"]},
+ {d:"Month 1",t:"Jobs start flowing",p:[2],tl:["Slurm","Run:ai","DCGM","BCM job metrics","Power profiles"],s:"Research launches a 512-GPU pretraining run. Product deploys three inference services.",st:["Training: the batch script asks for 128 compute trays (4 GPUs each). The Slurm controller on the head nodes places the job, which saves a checkpoint to high-speed storage every 30 minutes. One comment line in the script enrols it in autonomous job recovery.","Inference: Run:ai's scheduler places the inference pods on the trays assigned to Kubernetes. A small model gets a fraction of a GPU. A project that has used its quota can borrow idle GPUs until their owners need them back.","Watching jobs: on every tray, DCGM reports each GPU's utilisation, and BCM ties it to the job running there. Grafana shows GPU use and wasted GPU time per job and per team.","Power profile: the inference team submits with a MAX-Q profile (best performance per watt). Research keeps the default for its training run."],lab:"The lab gets the same Slurm scheduling and the same DCGM-based per-job GPU numbers from BCM. Without autonomous job recovery, a failed job depends on Slurm's own requeue rules or on a person.",f:["jobs"]},
+ {d:"Every minute",t:"Watching every GPU, tray, switch and BMC",p:[1],tl:["CMDaemon","DCGM","Redfish","NetQ","Prometheus, Loki, Grafana","AHR alarm checks"],s:"Nobody stares at screens all day. Five streams of data flow into the control plane, and alerts find the right people.",st:["In-band: on each compute tray, BCM's CMDaemon agent collects OS metrics (CPU, memory, disk, network) and, through DCGM, metrics for each of the 4 GPUs: utilisation, memory, temperature, power, clocks, ECC errors and NVLink status.","Out-of-band: BCM reads every BMC through Redfish: temperatures, voltages, current and power, leak detectors and the hardware event log. That covers compute trays, NVLink switch trays and power shelves.","NVLink fabric: NetQ watches the NVSwitch ports and each GPU's NVLink health, rack by rack; BCM pulls a summary into its own metrics.","Logs: every node forwards its logs to the head nodes, so GPU error codes (Xid) can be counted per tray.","Alerts: the observability stack (Prometheus for metrics, Loki for logs, Grafana for dashboards) sends email or Slack alerts. Autonomous hardware recovery also runs its own checks every 5 minutes: BMC sensors, GPU temperature history, NVLink errors, leak detectors."],lab:"BCM gives the lab the in-band, out-of-band and log streams, with dashboards in Base View. There are no NVLink switch trays to watch and no autonomous hardware recovery.",f:["gpu","bmc"]},
+ {d:"Day 40",t:"Slow training, healthy GPUs: it's the network",p:[1],tl:["NetQ","NMX-T","UFM","Slurm drain"],s:"The pretraining run's step time creeps up by 8%. Every GPU looks healthy, so the team checks the two fabrics.",st:["NVLink, inside a rack: NetQ shows a few GPUs in rack 3 with reduced NVLink bandwidth, and errors on the matching NVSwitch ports, collected by NMX-Telemetry on that rack's leader switch.","InfiniBand, between racks: UFM's port telemetry shows rising bit errors and link-down events on one cable in the compute fabric.","Fix: in a planned window the team drains the affected trays in Slurm, fixes the tray's NVLink connection and replaces the cable. The UFM and NetQ counters go clean and the trays return to service.","If Arunika's Ethernet networks used NVIDIA switches running Cumulus Linux, NetQ would give the same kind of view of those too."],lab:"UFM and NetQ are not in the lab's licences. BCM still lists and monitors the lab's InfiniBand switches as devices, so the team starts from switch counters and cable checks.",f:["fabric"]},
+ {d:"Day 52, 2:07 a.m.",t:"A GPU fails in the middle of the night",p:[2,1],tl:["AJR","AHR","Slurm requeue","Checkpoint","RMA ticket"],s:"One GPU in tray 7 of rack 5 hits an uncorrectable memory error. The 512-GPU training run stops making progress.",st:["Detect: autonomous job recovery (AJR) reads the job's logs. The application normally writes a line at least every two minutes; it has gone quiet, and the error lines point at one tray. AJR classifies it as a hang.","Requeue: AJR asks Slurm to requeue the job without the suspect tray. The job restarts from its last checkpoint on healthy trays.","Isolate and diagnose: autonomous hardware recovery (AHR) takes the tray out of service, runs diagnostics and checks its firmware against the approved versions.","Repair or replace: if a reset or reflash fixes it, the tray rejoins the pool. If not, AHR flags it for RMA (return to the vendor) and a ticket is raised.","Morning: the on-call engineer reads a summary at 8 a.m. The cost was the work since the last checkpoint, not a lost night."],lab:"In the lab, Slurm marks the job failed. In the morning an engineer finds the bad server, drains it in BCM, runs DCGM diagnostics by hand and resubmits the job.",f:["recover"]},
+ {d:"Day 67",t:"Coolant where it shouldn't be",p:[1],tl:["Leak detectors","BMC + Redfish","BCM","BMS over MQTT","AJR"],s:"GB200 NVL72 racks are liquid-cooled: coolant flows through cold plates on the chips. Coolant on electronics is an emergency, so detection works at several levels.",st:["A leak detector on a cold plate in tray 12 of rack 6 changes state. The tray's BMC records the event.","BCM sees it through Redfish, powers the leaking tray off through its BMC and opens a service ticket. The scheduler stops sending work there.","BCM publishes the event to the building management system, so the facilities team sees the same alarm on their own screens.","Bigger leaks are handled at bigger levels. For a rack-level leak, BCM switches off the power shelves' DC output and the BMS closes that rack's breakers and liquid valves. If the BMS finds the leak first, it shuts the rack down and tells BCM. A row-level leak makes the BMS power off the row and stop its CDU.","AJR requeues any job that was running on the affected trays."],lab:"The lab is air-cooled, so there are no leak detectors. Its facility alarms live in a separate system that BCM doesn't see.",f:["leak"]},
+ {d:"Day 90",t:"Out of power before out of space",p:[1,2],tl:["PRS","Power domains","Slurm","MAX-P and MAX-Q","BMS power data"],s:"Arunika wants more racks. The hall has floor space but a fixed electrical feed. Each GB200 NVL72 rack is designed for about 120 kW, yet racks seldom all draw their peak at the same moment.",st:["Power domains: admins map each compute tray to the power feed it actually hangs off. Trays sharing a feed form a power domain with its own budget.","Power reservation steering (PRS): a PRS service on the BCM head nodes collects GPU and CPU power use, predicts what each job will need, and sets power caps per domain so the total stays inside the budget. It plans with Slurm and may hold a job back if the domain's power can't cover it.","Result: Arunika can add racks beyond what nameplate arithmetic allows (power oversubscription), while PRS keeps every domain under its limit. Try the calculator further down.","Per-job knob: users still choose a power profile. MAX-P aims for peak speed; MAX-Q aims for the best performance per watt.","Facility side: the BMS reports power-circuit readings, which BCM links to its own power circuits."],lab:"BCM shows the lab's GPU power numbers. Power reservation steering is a Mission Control capability, and the lab's H100 servers aren't on its support list.",f:["power"]}
+];
+const cb=$('#chaps');
+cb.innerHTML=CH.map((c,i)=>`<button class="box" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><b>${esc(c.t)}</b><small>${esc(c.d)}</small></button>`).join('');
+const showCh=i=>{const c=CH[i];
+  cb.querySelectorAll('.box').forEach((b,j)=>{b.classList.toggle('hot',j===i);b.setAttribute('aria-pressed',j===i)});
+  $('#chapOut').innerHTML=`<div class="pil4">${P4.map((p,j)=>`<div class="${c.p.includes(j)?'on':''}">${esc(p)}</div>`).join('')}</div><h4>${esc(c.d)} · ${esc(c.t)}</h4><p>${esc(c.s)}</p><ol>${c.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="chips" style="margin:10px 0">${c.tl.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p class="labn"><b>Meanwhile in the lab cluster (BCM only):</b> ${esc(c.lab)}</p>${c.f.length?`<div class="btns">${c.f.map(k=>`<button class="btn ghost" data-fl="${k}">Show the traffic: ${esc(FL[k].n)}</button>`).join('')}</div>`:''}`};
+cb.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)showCh(+b.dataset.i)});
+$('#chapOut').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;showFl(b.dataset.fl);$('#archmap').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+showCh(0);
+
+/* ---------- case study: rack levels ---------- */
+const rk=$('#rack');
+const rg=t=>`<div class="rg">${esc(t)}</div>`;
+const rps=()=>`<div class="rr ps">${'<i class="p"></i>'.repeat(6)}<i class="m"></i></div>`;
+const rct=()=>`<div class="rr ct"><i class="c"></i><i class="c"></i>${'<i class="g"></i>'.repeat(4)}<i class="m"></i></div>`;
+const rst=ld=>`<div class="rr st${ld?' ld':''}"><i class="s"></i><i class="s"></i><i class="m"></i></div>`;
+rk.innerHTML=rg('Power shelves')+rps()+rps()+rg('Compute trays 1–10')+rct().repeat(10)+rg('NVLink switch trays 1–9')+rst(true)+rst(false).repeat(8)+rg('Compute trays 11–18')+rct().repeat(8)+rg('Power shelves')+rps()+rps()+`<i class="man"></i>${[18,40,63,84].map(t=>`<i class="lk" style="top:${t}%"></i>`).join('')}`;
+const RK=[
+ {k:'rack',n:'Whole rack',a:'Yes, as a unit, on top of everything inside it.',w:'How many trays, switches and power shelves are up; total rack power; rack-level leak and isolation status; the 72-GPU NVLink domain as one partition.',t:'BCM rack overview · BMS (rack power and liquid) · NetQ (NVLink per rack)',p:'Rolled up from the tray-level data, plus BMS data over MQTT',r:'1',u:'8',sel:[]},
+ {k:'gpu',n:'Each GPU',a:'Yes. Every one of the 72 GPUs has its own metrics.',w:'Utilisation, memory use, temperature, power and power limit, clocks, ECC errors and remapped memory rows, Xid errors, NVLink and C2C link status, throttling.',t:'DCGM on the tray → BCM, with per-job roll-ups',p:'In-band: GPU → DCGM → CMDaemon → head nodes',r:'72',u:'576',sel:['i.g']},
+ {k:'ct',n:'Each compute tray',a:'Yes. Each tray is its own node in BCM.',w:'CPU, memory, disk and network use; node health checks; firmware versions; Slurm or Kubernetes state; logs.',t:'BCM CMDaemon · AHR baseline tests and firmware checks',p:'In-band Ethernet to the head nodes',r:'18 (2 Grace CPUs + 4 GPUs each)',u:'144',sel:['.rr.ct']},
+ {k:'bmc',n:'Each BMC',a:'Yes. Every tray and power shelf has its own BMC, read separately.',w:'Temperature, voltage, current and power sensors; leak detectors; the hardware event log. Also used to power on or off, open a serial console and update firmware.',t:'BCM through Redfish · AHR alarm checks',p:'Out-of-band Ethernet → Redfish → head nodes',r:'27 trays (18 compute + 9 switch), plus the power shelves',u:'216 trays, plus the power shelves',sel:['i.m']},
+ {k:'st',n:'Each NVLink switch tray',a:'Yes, per switch tray and per NVSwitch port.',w:'NVSwitch port state and errors, missing NVLinks, GPUs with reduced NVLink bandwidth, partitions; switch OS health; its own BMC sensors.',t:'NMX-T and NMX-C on the leader switch → NetQ → summary in BCM',p:'Switch management port → NetQ on the admin service nodes; BMC on the out-of-band network',r:'9 (2 NVSwitch chips each)',u:'72',sel:['.rr.st']},
+ {k:'ps',n:'Power shelves',a:'Yes, each shelf through its BMC.',w:'Power supply status and output. During a rack-level leak, BCM can switch off their DC output.',t:'BCM through Redfish',p:'Out-of-band Ethernet',r:'Several per rack',u:'Several per rack × 8',sel:['.rr.ps']},
+ {k:'cool',n:'Liquid cooling',a:'Yes, at tray, rack and row level, split between BCM and the BMS.',w:'Leak detectors on cold plates and manifolds (tray level, through the BMCs); rack and row leaks, CDU status, coolant supply and return temperatures (through the BMS).',t:'BCM for trays · the customer BMS for racks, rows and CDUs, linked over MQTT',p:'BMC → Redfish → BCM ↔ MQTT ↔ BMS',r:'Every tray, plus rack sensors',u:'Every tray, rack and row',sel:['.man','.lk']}
+];
+const rseg2=$('#rkSeg');
+rseg2.innerHTML=RK.map((r,i)=>`<button data-i="${i}" aria-pressed="false">${esc(r.n)}</button>`).join('');
+const showRk=i=>{const r=RK[i];
+  rseg2.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  rk.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));rk.classList.toggle('lit',r.k==='rack');
+  r.sel.forEach(s=>rk.querySelectorAll(s).forEach(x=>x.classList.add('lit')));
+  $('#rkOut').innerHTML=`<h4>${esc(r.n)}</h4><p style="margin:0 0 8px"><b>Is it monitored?</b> ${esc(r.a)}</p><dl><dt>What's watched</dt><dd>${esc(r.w)}</dd><dt>By what</dt><dd class="nv">${esc(r.t)}</dd><dt>Path</dt><dd>${esc(r.p)}</dd><dt>Per rack</dt><dd>${esc(r.r)}</dd><dt>Per scalable unit (8 racks)</dt><dd>${esc(r.u)}</dd></dl>`};
+rseg2.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showRk(+b.dataset.i)});
+showRk(1);
+
+/* ---------- case study: power calculator ---------- */
+const pwP=$('#pwP');
+const pcalc=()=>{const P=+pwP.value,a=Math.floor(P/120),b=Math.floor(P/96);
+  $('#pwPv').textContent=P.toLocaleString('en-GB')+' kW';
+  $('#pwOut').textContent=`+${b-a} racks`;
+  $('#pwBars').innerHTML=[['Nameplate (120 kW per rack)',a,'b'],['With PRS (96 kW budget)',b,'g']].map(r=>`<div>${esc(r[0])}</div><div class="bar"><i class="${r[2]}" style="width:${Math.max(2,r[1]/Math.max(b,1)*100)}%"></i></div><div class="v">${r[1]} racks · ${(r[1]*72).toLocaleString('en-GB')} GPUs</div>`).join('')};
+pwP.addEventListener('input',pcalc);pcalc();
+
 /* ---------- traps ---------- */
 const TR=[
  ["Base Command Manager vs Base Command Platform","\"Base Command Platform provisions and monitors our on-prem cluster.\"","Both start with 'Base Command' and both come from NVIDIA.","BCM (Manager) is the cluster manager: provisioning, workload managers, monitoring. Base Command Platform is a separate NVIDIA AI-development and job-workflow service tied to NGC, which NVIDIA describes as deployable on top of a cluster that BCM provisions.","Manager = runs the cluster. Platform = where AI teams run their work.","Which one installs the OS on new nodes?","Base Command Manager."],
@@ -877,7 +1218,9 @@ const TR=[
  ["Kubernetes vs Slurm: possible vs best","\"Slurm is the best choice for a scalable containerised inference service.\"","Both can schedule GPU work, and both are used for AI.","Kubernetes is built for containers and long-running services; Slurm for queues of batch and interactive jobs with priorities, reservations and QoS. Pick by workload shape.","Containers and services → Kubernetes. Batch jobs and HPC-style queues → Slurm.","A team runs nightly multi-node training jobs with priorities. Best fit?","Slurm."],
  ["Jupyter is not a scheduler","\"JupyterLab decides which node each job runs on.\"","The video lists Jupyter among 'workload management tools'.","Jupyter is an interactive notebook web app for writing code and visualising data. It runs inside containers or on nodes that a scheduler (Kubernetes or Slurm) provides. This is a simplification in the video.","Jupyter = where you write code. Scheduler = where it runs.","Who places the notebook's container on a GPU node?","The scheduler, e.g. Kubernetes."],
  ["Redfish is not a GPU-metrics tool","\"Use Redfish to measure GPU utilisation per training job.\"","Redfish appears on the same 'monitoring tools' slide as DCGM Exporter.","Redfish is a DMTF standard API for managing servers, storage and network hardware, often out-of-band through the BMC. Per-job GPU utilisation comes from DCGM/DCGM Exporter.","Hardware box (power, firmware, sensors) → Redfish. GPU workload behaviour → DCGM.","Which standard lets you update firmware through the BMC while the OS is down?","Redfish."],
- ["Old and acquired names as distractors","\"Bright Cluster Manager and NVIDIA Base Command Manager are competing products.\"","Older documents still use Bright, Run.ai and 'SchedMD's Slurm'.","Bright Cluster Manager became BCM (version 10). Run:ai is now NVIDIA Run:ai. SchedMD is now part of NVIDIA, and Slurm remains open source.","A renamed product is the same product, not an alternative.","Is Slurm still open source after NVIDIA bought SchedMD?","Yes: NVIDIA says it stays open-source and vendor-neutral."]
+ ["Old and acquired names as distractors","\"Bright Cluster Manager and NVIDIA Base Command Manager are competing products.\"","Older documents still use Bright, Run.ai and 'SchedMD's Slurm'.","Bright Cluster Manager became BCM (version 10). Run:ai is now NVIDIA Run:ai. SchedMD is now part of NVIDIA, and Slurm remains open source.","A renamed product is the same product, not an alternative.","Is Slurm still open source after NVIDIA bought SchedMD?","Yes: NVIDIA says it stays open-source and vendor-neutral."],
+ ["UFM vs NetQ vs NMX: one fabric each","\"Use UFM to watch the NVLink switch trays in a GB200 NVL72 rack.\"","All three are NVIDIA fabric tools, and all ship with Mission Control.","UFM manages InfiniBand fabrics (subnet manager, port telemetry). NetQ watches NVLink fabrics, working with NMX-C and NMX-T on each rack's leader switch, and NVIDIA Ethernet fabrics running Cumulus Linux. Each fabric has its own tool.","InfiniBand → UFM. NVLink or NVIDIA Ethernet → NetQ.","Which tool runs the InfiniBand subnet manager in a DGX SuperPOD?","UFM, on its own appliance."],
+ ["Mission Control is not for any GPU server","\"Buy Mission Control to add autonomous recovery to our OEM HGX H100 servers.\"","Mission Control contains BCM, and BCM runs on almost any cluster, so Mission Control feels universal too.","Mission Control 2.5 supports DGX B200/B300 and GB200/GB300/Vera Rubin NVL72 racks (DGX or OEM). OEM HGX B200/B300 servers are named as unsupported, and older systems are not on the list. Those clusters use BCM.","AI-factory DGX system or NVL72 rack → Mission Control. Everything else → BCM.","Which NVIDIA cluster manager has a free licence for up to 8 accelerators per node?","Base Command Manager."]
 ];
 $('#trapBox').innerHTML=TR.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4><div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div><div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div><div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div><div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div><details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
 
@@ -940,7 +1283,7 @@ const G=[
  ["Jupyter / JupyterLab","Open-source web application for creating and sharing computational documents (code and visualisations); JupyterLab is its main interface.","Industry concept","wl-tools"],
  ["Kubernetes","Open-source platform that manages and orchestrates containerised workloads.","Industry concept","wl-tools"],
  ["Mission Control (NVIDIA)","NVIDIA's AI factory operations software; includes BCM and Run:ai and adds autonomous recovery, telemetry, validation and advanced cluster management.","NVIDIA product","mission-control"],
- ["NetQ","NVIDIA network operations and monitoring tool, included in the Mission Control licence.","NVIDIA product","mission-control"],
+ ["NetQ","NVIDIA network operations tool for NVLink fabrics (unified with NMX-Manager since NetQ 5.0) and NVIDIA Ethernet fabrics running Cumulus Linux; part of the Mission Control licence.","NVIDIA product","case-study"],
  ["NVRx (NVIDIA Resiliency Extension)","NVIDIA software that provides the checkpoints Mission Control restarts jobs from.","NVIDIA product","mission-control"],
  ["Operator (Kubernetes)","A Kubernetes extension that installs and manages a piece of software automatically.","Industry concept","wl-tools"],
  ["Out-of-band management","Managing hardware through a separate path (the BMC and its network) that works even when the server's OS is down.","Industry concept","telemetry"],
@@ -957,7 +1300,32 @@ const G=[
  ["Telemetry","Measurements sent continuously from systems (GPU, switch, node) for monitoring.","Industry concept","telemetry"],
  ["Terraform","Infrastructure-as-code tool that defines cloud and on-prem resources.","Industry concept","provisioning"],
  ["Time series","Data recorded as values over time, such as GPU temperature every 15 seconds.","Industry concept","telemetry"],
- ["UFM (Unified Fabric Manager)","NVIDIA software for managing and monitoring InfiniBand and Ethernet fabrics; part of the Mission Control licence.","NVIDIA product","mission-control"],
+ ["UFM (Unified Fabric Manager)","NVIDIA platform that runs and monitors InfiniBand fabrics: subnet manager, port telemetry, congestion; part of the Mission Control licence.","NVIDIA product","case-study"],
+ ["Admin service nodes","Three Mission Control management servers that host infrastructure services: the observability stack, NetQ, and autonomous hardware and job recovery.","NVIDIA product","case-study"],
+ ["AHR (Autonomous Hardware Recovery)","Mission Control service that runs hardware alarm checks, diagnostics and firmware checks, then returns a tray to service or flags it for RMA.","NVIDIA product","case-study"],
+ ["AJR (Autonomous Job Recovery)","Mission Control service that watches Slurm and Kubernetes jobs for crashes, hangs and stragglers and requeues them from a checkpoint.","NVIDIA product","case-study"],
+ ["Autonomous Resiliency Engine","Name used in Mission Control 2.5 docs for autonomous hardware recovery and autonomous job recovery together.","NVIDIA product","case-study"],
+ ["BMS (building management system)","The facility's own control system for power, cooling and alarms; supplied by the customer and linked to Mission Control over MQTT.","Industry concept","case-study"],
+ ["CDU (coolant distribution unit)","Facility equipment that pumps and controls the coolant flowing to liquid-cooled racks.","Hardware","case-study"],
+ ["Compute tray","A 1RU server inside an NVL72 rack; in GB200 NVL72 it holds 2 Grace CPUs and 4 Blackwell GPUs and is one node in BCM.","Hardware","case-study"],
+ ["Control plane","The management servers that run provisioning, scheduling, monitoring and recovery services; user jobs don't run there.","Industry concept","case-study"],
+ ["In-band management","Managing a server through its own operating system and main network, for example metrics sent by an agent on the node.","Industry concept","case-study"],
+ ["Jumphost","A gateway server in corporate IT through which users (user jumphost) or admins (admin jumphost) enter the cluster.","Industry concept","case-study"],
+ ["LDAP (Lightweight Directory Access Protocol)","A standard directory for user and group accounts; BCM runs its own LDAP service on the head nodes.","Standard-protocol","case-study"],
+ ["Leader switch","The NVLink switch tray in each NVLink domain that runs NMX-Controller and NMX-Telemetry.","Hardware","case-study"],
+ ["MAX-P / MAX-Q","GPU power profiles: MAX-P aims for peak performance, MAX-Q for the best performance per watt.","NVIDIA product","case-study"],
+ ["MQTT","A lightweight publish/subscribe messaging protocol that Mission Control and a BMS use to exchange events through a broker.","Standard-protocol","case-study"],
+ ["NMX-C / NMX-T","NVLink Management Software parts on the leader switch: the Controller sets up NVLink partitions, the Telemetry part collects NVLink data.","NVIDIA product","case-study"],
+ ["NVLink switch tray","A 1RU tray in an NVL72 rack with 2 NVSwitch chips that link the rack's 72 GPUs; 9 per rack, each with its own BMC.","Hardware","case-study"],
+ ["NVOS","The operating system of an NVIDIA NVLink switch tray, reached through the tray's own management ports.","NVIDIA product","case-study"],
+ ["Power domain","A group of nodes that share a power feed and a power budget; PRS manages power per domain.","Industry concept","case-study"],
+ ["Power shelf","A 1RU unit of power supplies that feeds DC power to the trays in an NVL72 rack; it has its own BMC.","Hardware","case-study"],
+ ["PRS (Power Reservation Steering)","Mission Control service that predicts power needs and sets power caps per power domain, so more nodes fit within a fixed power budget.","NVIDIA product","case-study"],
+ ["RBAC (role-based access control)","Granting permissions through roles given to users within a scope; Run:ai uses departments and projects as scopes.","Industry concept","case-study"],
+ ["Run:ai department and project","NVIDIA Run:ai units that group users and workloads and carry GPU quotas; a department contains projects.","NVIDIA product","case-study"],
+ ["Scalable unit (SU)","The building block of a DGX SuperPOD; for DGX GB200 it is 8 NVL72 racks, 576 GPUs.","Hardware","case-study"],
+ ["User service nodes","Three Mission Control management servers running the user-side Kubernetes control plane, where NVIDIA Run:ai's control plane and scheduler live.","NVIDIA product","case-study"],
+ ["Workload power profiles (WPPS)","Mission Control feature in BCM that applies a profile such as MAX-Q or MAX-P to a job's nodes; called Workload Power Profile Settings (earlier, Solution).","NVIDIA product","case-study"],
  ["Workload management and monitoring","Getting jobs the resources they need, scheduling, ending and restarting them, and checking their resource use and status.","Industry concept","workloads"]
 ].sort((a,b)=>a[0].localeCompare(b[0]));
 const gl=$('#gl');
@@ -989,13 +1357,41 @@ const S=[
  ["Installing the NVIDIA GPU Operator","https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html"],
  ["NVIDIA DGX B200 Firmware Update Guide (Redfish)","https://docs.nvidia.com/dgx/dgxb200-fw-update-guide/"],
  ["Simplifying AI Development with NVIDIA Base Command Platform (NVIDIA Developer Forums)","https://forums.developer.nvidia.com/t/simplifying-ai-development-with-nvidia-base-command-platform/236363"],
+ ["NVIDIA Mission Control: What's included","https://docs.nvidia.com/mission-control/whats-included"],
+ ["Mission Control 2.5 feature support matrix","https://docs.nvidia.com/mission-control/docs/2.5.0/nmc-software-installation-guide/mission-control-feature-support-matrix"],
+ ["Mission Control 2.5 release notes","https://docs.nvidia.com/mission-control/docs/systems-quick-start-guide/nmc-release-notes"],
+ ["Mission Control 2.5 Systems Administration Guide: overview (control plane, networks)","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/overview"],
+ ["Mission Control Software Installation Guide 2.1: supported configurations","https://docs.nvidia.com/mission-control/docs/nmc-software-installation-guide/2.1.0/nmc-introduction.html"],
+ ["Mission Control: integrating a building management system with BCM","https://docs.nvidia.com/mission-control/docs/2.5.0/nmc-software-installation-guide/integration-of-bms-with-bcm"],
+ ["Mission Control: leak detection","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/leak-detection"],
+ ["Mission Control: out-of-band management","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/out-of-band-management"],
+ ["Mission Control: observability","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/observability"],
+ ["Mission Control: NVLink Management Software (NMX + NetQ)","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/nvlink-management-software"],
+ ["Mission Control: autonomous hardware recovery","https://docs.nvidia.com/mission-control/docs/2.5.0/systems-administration-guide/autonomous-hardware-recovery"],
+ ["Mission Control: Autonomous Job Recovery user guide","https://docs.nvidia.com/mission-control/docs/systems-quick-start-guide/2.0.0/ajr/ajr-overview.html"],
+ ["Mission Control: AJR job monitoring","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/are-admin/are-job-monitoring"],
+ ["Mission Control: Power Reservation Steering introduction","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/latest/prs/introduction.html"],
+ ["Mission Control: PRS concepts and components","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/prs/concepts-and-components"],
+ ["Mission Control: PRS FAQ (GB200 NVL72 rack power example)","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/prs/faq"],
+ ["Mission Control: Workload Power Profile Solution introduction","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/2.0.0/wpps/introduction.html"],
+ ["Mission Control: software stack and user management","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/software-stack"],
+ ["BCM Mission Control manual: NetQ 5.0 settings for NVLink monitoring","https://docs.nvidia.com/base-command-manager/product-manuals/nvidia-mission-control/nmxmsettings"],
+ ["BCM Mission Control manual: DGX GB200 measurables","https://docs.nvidia.com/base-command-manager/product-manuals/nvidia-mission-control/mcmetricshealthchecksactions"],
+ ["BCM Administrator Manual: cluster management daemon","https://docs.nvidia.com/base-command-manager/product-manuals/admin/clustermanagement"],
+ ["BCM Administrator Manual: job accounting (DCGM-based job GPU metrics)","https://docs.nvidia.com/base-command-manager/product-manuals/admin/monitoringaccounting"],
+ ["DGX GB Rack Scale Systems User Guide: hardware","https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html"],
+ ["DGX SuperPOD with DGX GB200 reference architecture: key components","https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html"],
+ ["NVIDIA NetQ product page","https://www.nvidia.com/en-us/networking/ethernet-switching/netq/"],
+ ["NVIDIA UFM product page","https://www.nvidia.com/en-us/networking/infiniband/ufm/"],
+ ["NVIDIA Run:ai: access rules","https://run-ai-docs.nvidia.com/self-hosted/infrastructure-setup/authentication/accessrules"],
+ ["NVIDIA Run:ai: projects","https://docs.nvidia.com/run-ai/self-hosted/documentation/platform-management/manage-ai-initiatives/organization/projects"],
  ["NVIDIA NCA-AIIO certification page (exam objectives)","https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/"]
 ];
 $('#srcList').innerHTML=S.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
 
 /* ---------- nav ---------- */
 const secs=[...document.querySelectorAll('section[data-nav]')];
-const groups={pillars:'The course',naming:'Review'};
+const groups={pillars:'The course','case-study':'Beyond the video',naming:'Review'};
 $('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
 $('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
 const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.querySelectorAll('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});

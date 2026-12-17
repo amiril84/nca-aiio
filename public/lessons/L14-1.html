@@ -266,6 +266,144 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 .key{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key i{display:inline-block;width:14px;height:14px;border-radius:4px}
+/* case study */
+.cs-ck{font-size:14px;font-weight:600;color:var(--gt);margin-top:40px}
+.cs-h{margin-top:2px}
+.chips span.kc{background:var(--gsoft);color:var(--gt);border-color:transparent}
+.chips span.sc{background:var(--bsoft);color:var(--b);border-color:transparent}
+.cs-arch{display:grid;gap:8px}
+.cs-band{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.cs-band>.lbl,.cs-sub{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.cs-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cs-col{border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start}
+.cs-col.k{background:var(--gsoft)}.cs-col.s{background:var(--bsoft)}
+.cs-col>h5{margin:0;font:700 15px/1.3 "Inter Tight",Inter,sans-serif}
+.cs-col.k>h5{color:var(--gt)}.cs-col.s>h5{color:var(--b)}
+.cs-col .cs-sub{margin:0}
+.cs-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.cs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cs-n{display:block;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 9px;font-size:14px;font-weight:600;line-height:1.3;transition:opacity .25s,border-color .25s,box-shadow .25s}
+.cs-n small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.cs-arch.dim .cs-n{opacity:.35}
+.cs-arch.dim .cs-n.on{opacity:1;border-color:var(--g);box-shadow:0 0 0 4px var(--gsoft)}
+.cs-arch.dim .cs-col.s .cs-n.on{border-color:var(--b);box-shadow:0 0 0 4px var(--bsoft)}
+.cs-story{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.cs-story h4{margin:2px 0 10px;font-size:18px}
+.cs-ptr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cs-ptr div{border-radius:10px;padding:10px 12px;font-size:15px;background:var(--panel)}
+.cs-ptr b{display:block;font-size:13px;margin-bottom:2px}
+.cs-ptr .p b{color:var(--r)}.cs-ptr .t b{color:var(--gt)}
+.cs-story p.small{margin:10px 0 0}
+.cs-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;align-items:end;height:170px;padding-top:22px;margin:8px 0 4px}
+.cs-bars div{background:var(--g);border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.cs-bars span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.cs-bx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;font-size:13px;color:var(--mute);text-align:center}
+.cs-gantt{display:grid;grid-template-columns:minmax(6.5em,8.5em) minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px;margin:10px 0 4px}
+.cs-gt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;min-height:26px}
+.cs-gt.hd{min-height:0;color:var(--mute);text-align:center}
+.cs-gt i{grid-row:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.cs-gt i.run{background:var(--b);color:#fff}
+.cs-gt i.wait{border:1.5px dashed var(--b);color:var(--b)}
+.cs-teams{display:grid;gap:14px;margin:14px 0}
+.cs-team{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:10px;align-items:start}
+.cs-team>b{font-size:14px}
+.cs-team>b small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.cs-sq{display:flex;flex-wrap:wrap;gap:3px}
+.cs-sq i{width:15px;height:15px;border-radius:4px;border:2px solid var(--line);background:var(--panel)}
+.cs-sq i.busy{background:var(--g);border-color:var(--g)}
+.cs-sq i.idle{background:var(--rsoft);border-color:var(--r)}
+.cs-sq i.lent{background:var(--bg);border:2px dashed var(--g)}
+.cs-sq i.bor{background:var(--g);border-color:var(--b)}
+.cs-sq i.wait{background:transparent;border:2px dashed var(--mute)}
+.cs-sq i.gap{width:8px;border:0;background:none}
+.cs-modes{display:grid;gap:8px;margin:14px 0 0}
+.cs-modes>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.cs-modes i{grid-row:span 2;font-style:normal;font-weight:800;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.cs-modes .good i{background:var(--g);color:#0b1400}
+.cs-modes .bad i{background:var(--rsoft);color:var(--r)}
+.cs-modes .meh i{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.cs-modes b{font-size:14px;color:var(--mute);font-weight:600}
+.cs-fork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cs-fork .top{grid-column:1/-1;justify-self:center;text-align:center;width:min(100%,26em)}
+.cs-farr{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;text-align:center;color:var(--mute);font-weight:700;font-size:20px;line-height:1}
+.cs-fork .kl{border-color:var(--g);background:var(--gsoft)}
+.cs-fork .sl{border-color:var(--b);background:var(--bsoft)}
+.cs-swim{display:grid;grid-template-columns:minmax(6.5em,8em) repeat(7,minmax(0,1fr));gap:6px 4px;margin:14px 0 6px}
+.cs-lane{grid-column:1;font-size:13px;font-weight:700;color:var(--mute);align-self:center}
+.cs-strip{grid-column:2/-1;border-radius:10px;background:var(--bg)}
+.cs-strip.k{background:var(--gsoft)}.cs-strip.s{background:var(--bsoft)}
+.cs-st{position:relative;z-index:1;margin:6px 3px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px;font:600 13px/1.25 Inter,sans-serif;text-align:center;cursor:pointer;color:var(--ink);min-height:44px}
+.cs-st b{display:block;font:800 17px "Inter Tight",Inter,sans-serif;color:var(--gt)}
+.cs-st.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
+.cs-st .ln{display:none;font-size:13px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:8px;background:var(--panel);color:var(--mute)}
+.cs-st .ln.k{background:var(--gsoft);color:var(--gt)}.cs-st .ln.s{background:var(--bsoft);color:var(--b)}
+.cs-loop{font-size:14px;color:var(--mute);text-align:center;border-top:2px dashed var(--line);padding-top:6px;margin:4px 0 8px}
+.fc{display:grid;gap:8px;margin:14px 0}
+.fc-start,.fc-a,.fc-q{border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600;line-height:1.35}
+.fc-start{background:var(--ink);color:var(--bg);text-align:center;justify-self:center;border-radius:99px;padding:10px 20px}
+.fc-q{border:1.5px dashed var(--mute);background:var(--bg);position:relative;padding-left:42px}
+.fc-q:before{content:"?";position:absolute;left:10px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:6px;background:var(--panel);border:1.5px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:13px}
+.fc-q.top{justify-self:center;width:min(100%,34em)}
+.fc-a{border:1.5px solid var(--line);background:var(--panel)}
+.fc-a.k{background:var(--gsoft);border-color:var(--g);color:var(--gt)}
+.fc-a.s{background:var(--bsoft);border-color:var(--b);color:var(--b)}
+.fc-a.m{background:var(--bg);border-color:var(--ink)}
+.fc-a.big{font:700 17px "Inter Tight",Inter,sans-serif;text-align:center}
+.fc-d{text-align:center;color:var(--mute);font-weight:700;font-size:14px}
+.fc-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fc-br{display:grid;gap:8px;align-content:start;border-radius:14px;padding:10px;border:1.5px solid var(--line)}
+.fc-row{display:grid;grid-template-columns:minmax(0,1.2fr) 22px minmax(0,1fr);gap:6px;align-items:center}
+.fc-row>span{color:var(--mute);font-weight:700;text-align:center}
+.fc-sub{font-size:13px;color:var(--mute);font-weight:600;margin-top:4px}
+.csq details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:8px 0}
+.csq summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.csq details div{margin-top:8px;font-size:15px}
+.cs-room{display:grid;gap:10px}
+.cs-zone{border:1.5px dashed var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.cs-zone>.lbl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.cs-svs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cs-sv,.cs-g1{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);font-size:14px;transition:border-color .25s,box-shadow .25s,background .25s}
+.cs-sv>b{display:block;font-size:14px;margin-bottom:2px}
+.cs-d{display:block;font-size:13px;color:var(--mute);margin-top:4px;border:1.5px solid transparent;border-radius:7px;padding:2px 6px;transition:border-color .25s,box-shadow .25s,background .25s}
+.cs-d.dm{color:var(--b);font-weight:700;border-color:var(--b);background:var(--bg)}
+.cs-gs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cs-g1{padding:6px;text-align:center}
+.cs-g1>b{display:block;font:700 15px "Inter Tight",Inter,sans-serif}
+.cs-g1 .cs-d{margin:3px auto 0;padding:1px 4px}
+.cs-g1 .gd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:5px}
+.cs-g1 .gd i{height:7px;border-radius:2px;background:var(--line)}
+.cs-g1.run .gd i{background:var(--b)}
+.hon{border-color:var(--b)!important;box-shadow:0 0 0 4px var(--bsoft)}
+.hbad{border-color:var(--r)!important;background:var(--rsoft)!important}
+.cs-pq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin:14px 0}
+.cs-pq h5{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.cs-line{margin:0;padding-left:22px;font-size:14.5px}
+.cs-line li{margin:0 0 8px}
+.cs-line small{display:block;color:var(--mute);font-size:13px}
+.pb{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:6px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.pb.urgent{background:var(--b);color:#fff;border-color:var(--b)}
+.cs-gt.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cs-gt i.pre{background:var(--rsoft);color:var(--r);border:1.5px solid var(--r)}
+.cs-sq i.ga{background:var(--g);border-color:var(--g)}
+.cs-sq i.gb{background:var(--mute);border-color:var(--mute)}
+.cs-sq i.st{border:3px solid var(--r)}
+.cs-sq i.wa{background:transparent;border:2px dashed var(--g)}
+.cs-sq i.wb{background:transparent;border:2px dashed var(--mute)}
+.cs-gg-l{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+@media(max-width:640px){
+  .cs-svs,.cs-pq{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .cs-two,.cs-ptr,.fc-split,.cs-fork,.cs-pair,.cs-team,.cs-gantt,.fc-row{grid-template-columns:minmax(0,1fr)}
+  .cs-fork .top{grid-column:auto}
+  .cs-farr{display:none}
+  .fc-row>span{transform:rotate(90deg)}
+  .cs-swim{display:flex;flex-direction:column;gap:6px}
+  .cs-lane,.cs-strip{display:none}
+  .cs-st{text-align:left;margin:0}
+  .cs-st b{display:inline;margin-right:6px}
+  .cs-st .ln{display:inline-block}
+}
 @media(max-width:1000px){
   .wrap{grid-template-columns:minmax(0,1fr)} nav.rail{display:none}
   .toprow{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
@@ -303,7 +441,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <p class="lead">Once a GPU cluster is built, something has to decide which work runs where. This lesson compares the two ways of doing that, container orchestration (Kubernetes) and job scheduling (Slurm), and the NVIDIA tools that make each one GPU-aware.</p>
   <div class="meta">
     <span class="chip">Course unit 14 · single part</span>
-    <span class="chip">About 30 min read</span>
+    <span class="chip">About 45 min read</span>
     <span class="chip main">AI Operations · 22%</span>
     <span class="chip">Essential AI Knowledge · 38%</span>
     <span class="chip">AI Infrastructure · 40%</span>
@@ -318,6 +456,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <div class="card"><div class="kick">After this page you can answer</div><p>Which NVIDIA tool installs GPU software on Kubernetes, which enables GPUDirect RDMA, and which runs containers on Slurm?</p></div>
     <div class="card"><div class="kick">After this page you can answer</div><p>What do MLOps tools and NVIDIA Run:ai add on top of the cluster?</p></div>
   </div>
+  <div class="tip"><b>Mixing these tools up?</b> Read the <a href="#case-study">case study</a>. One bank runs into each problem in turn, and each tool appears at the moment it's needed, with diagrams and a decision flowchart.</div>
 
   <h3>Try it: where should this workload run?</h3>
   <div class="ipanel" id="router">
@@ -650,6 +789,356 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="tip"><b>Exam angle:</b> "Pool GPUs, enforce team quotas, raise utilisation, Kubernetes-based" → <b>NVIDIA Run:ai</b>. It sits <b>above</b> Kubernetes; it doesn't install drivers (that's the GPU Operator).</div>
 </section>
 
+<!-- ============ CASE STUDY (BEYOND) ============ -->
+<section id="case-study" data-nav="Case study: one bank">
+  <h2>Case study: one bank meets every tool in this lesson <span class="tag">Added context</span></h2>
+  <p class="whyline"><b>Why this matters:</b> each tool only makes sense once you see the problem it fixes and where it sits next to the others.</p>
+  <p>The video introduces Kubernetes, Slurm, the GPU and Network Operators, MLOps, Enroot and Pyxis, and Run:ai one at a time, so they're easy to blur together. This section follows <b>one fictional organisation</b> as it runs into each problem in turn, and brings in each tool at the moment it's needed. The bank and its people are invented. How each product behaves comes from the course or from NVIDIA's own sites, linked where it appears. Product names were re-checked on NVIDIA's sites on 16 December 2026.</p>
+
+  <h3>Meet Kirana Bank</h3>
+  <div class="cols">
+    <div class="card"><div class="kick">The hardware</div><h4>16 GPU servers, 128 GPUs</h4><p>Each server has 8 GPUs and fast RDMA network cards. All servers share one storage system for datasets and models.</p></div>
+    <div class="card"><div class="kick">Work type 1 · never stops</div><h4>Chatbot and live fraud scoring</h4><p>The "Tanya Kirana" chatbot answers customers and a fraud model checks every card payment, 24 hours a day. Traffic jumps on payday, the 25th.</p></div>
+    <div class="card"><div class="kick">Work type 2 · runs, then finishes</div><h4>Training runs</h4><p>Retraining the fraud model and fine-tuning the chatbot's large language model (LLM). Each run needs many servers at once for a day or more, then ends.</p></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h4>Maya · data scientist</h4><p>Builds the fraud-detection model.</p></div>
+    <div class="card"><h4>Sari · LLM team lead</h4><p>Fine-tunes the chatbot's language model.</p></div>
+    <div class="card"><h4>Bayu · platform engineer</h4><p>Runs the cluster and keeps everyone's work moving.</p></div>
+  </div>
+
+  <h3>The mental model to keep</h3>
+  <figure>
+    <div class="layers">
+      <div class="layer"><b>The process across both</b><div class="chips"><span>MLOps</span></div></div>
+      <div class="layer op"><b>A layer on top of Kubernetes</b><div class="chips"><span>NVIDIA Run:ai</span></div></div>
+      <div class="layer"><b>The two traffic controllers</b><div class="chips"><span class="kc">Kubernetes: orchestration</span><span class="sc">Slurm: job scheduling</span></div></div>
+      <div class="layer"><b>Helpers for Kubernetes</b><div class="chips"><span class="kc">GPU Operator</span><span class="kc">Network Operator</span></div></div>
+      <div class="layer"><b>Helpers for Slurm</b><div class="chips"><span class="sc">Enroot</span><span class="sc">Pyxis</span></div></div>
+    </div>
+    <figcaption>Roles of the tools in this lesson (conceptual shape). Green = Kubernetes side, blue = Slurm side.</figcaption>
+  </figure>
+  <div class="tip"><b>Remember:</b> Kubernetes and Slurm are the only two "traffic controllers" here. They are <b>alternatives</b>: each decides where work runs. Everything else is a <b>helper</b> for one of them, a <b>layer on top</b> of one (Run:ai on Kubernetes), or the <b>process</b> that uses both (MLOps).</div>
+
+  <h3>The story on one map</h3>
+  <p>Step through the nine chapters. The diagram lights up the parts of Kirana Bank's platform that each chapter adds.</p>
+  <div class="ipanel" id="csMap">
+    <div class="steps" id="csSteps"></div>
+    <figure style="margin:14px 0 6px">
+    <div class="cs-arch dim" id="csArch">
+      <div class="cs-band"><span class="lbl">On top: the process that spans both sides</span>
+        <div class="cs-chips"><span class="cs-n" data-c="mlops">MLOps: data prep → versioning → experiments → deploy → monitor</span></div></div>
+      <div class="cs-two">
+        <div class="cs-col k"><h5>Kubernetes side · 6 servers · 48 GPUs</h5><span class="cs-sub">Always-on services and experiments</span>
+          <div class="cs-pair"><span class="cs-n" data-c="runai">NVIDIA Run:ai<small>pools GPUs, team quotas</small></span><span class="cs-n" data-c="kai">KAI Scheduler<small>meta-scheduler: gang, queues, priority</small></span></div>
+          <span class="cs-n" data-c="k8s">Kubernetes<small>pods, namespaces, services, scaling</small></span>
+          <div class="cs-pair"><span class="cs-n" data-c="gpuop">GPU Operator<small>GPU software</small></span><span class="cs-n" data-c="netop">Network Operator<small>RDMA networking</small></span></div>
+          <span class="cs-n" data-c="khw">GPU servers + RDMA network cards</span>
+        </div>
+        <div class="cs-col s"><h5>Slurm side · 10 servers · 80 GPUs</h5><span class="cs-sub">Big training runs</span>
+          <span class="cs-n" data-c="login">Login node<small>users sign in and submit jobs here</small></span>
+          <span class="cs-n" data-c="ngc">NGC container, e.g. PyTorch<small>the job's software environment</small></span>
+          <div class="cs-pair"><span class="cs-n" data-c="enroot">Enroot<small>runs it without root</small></span><span class="cs-n" data-c="pyxis">Pyxis<small>Slurm plugin</small></span></div>
+          <span class="cs-n" data-c="part">Partitions: normal + urgent<small>priority queues, preemption</small></span>
+          <div class="cs-pair"><span class="cs-n" data-c="ctld">slurmctld<small>on 2 head nodes: queue and decisions</small></span><span class="cs-n" data-c="slurmd">slurmd<small>on every GPU server: runs the job</small></span></div>
+          <span class="cs-n" data-c="shw">GPU servers + RDMA network cards<small>software installed by admins, e.g. with Base Command Manager</small></span>
+        </div>
+      </div>
+      <div class="cs-band"><span class="lbl">Shared by both sides</span>
+        <div class="cs-chips"><span class="cs-n" data-c="store">Shared storage: datasets, model registry</span><span class="cs-n" data-c="reg">Container registry (NGC images)</span><span class="cs-n" data-c="dcgm">DCGM GPU monitoring</span></div></div>
+    </div>
+    <figcaption>Kirana Bank's platform (conceptual shape). Green = Kubernetes side, blue = Slurm side.</figcaption>
+    </figure>
+    <div class="cs-story" id="csStory" aria-live="polite"></div>
+  </div>
+
+  <!-- chapter 1 -->
+  <div class="cs-ck" id="cs-ch1">Chapter 1 of 9</div>
+  <h3 class="cs-h">Two kinds of work need two different managers</h3>
+  <p>Kirana Bank's first idea was to run everything one way. It didn't fit, because the bank has two very different kinds of GPU work.</p>
+  <p>The chatbot and fraud scoring behave like a <b>bank branch</b>: open all day, so the manager opens more counters when the queue grows and closes them when it shrinks. Nothing ever "finishes". Training behaves like the bank's <b>end-of-month batch processing</b>: each run is booked into a queue, gets all the machines it needs at once, runs to the end, then hands them back.</p>
+  <div class="vs">
+    <div class="side g2"><h4>Kubernetes: the chatbot on payday</h4><p class="small" style="margin:0">Running copies (replicas) of the chatbot through the 25th, by hour</p>
+      <div class="cs-bars" id="csBars" aria-hidden="true"></div><div class="cs-bx" id="csBx" aria-hidden="true"></div>
+      <p style="font-size:15px;margin:10px 0 0">The number of copies follows the traffic, from 2 at night to 12 at lunchtime. Kubernetes adds and removes copies and spreads requests across them. The work never ends.</p></div>
+    <div class="side c"><h4>Slurm: one week of training</h4><p class="small" style="margin:0">Jobs in the queue on the 10 Slurm servers</p>
+      <div class="cs-gantt" id="csGantt"></div>
+      <p style="font-size:15px;margin:10px 0 0">The fine-tune needs all 10 servers together, so it waits until they are all free. Every job ends and hands its servers back. A high-priority job would go to the front of the queue; Chapter 3 shows what happens when one arrives.</p></div>
+  </div>
+  <p class="small">Illustrative numbers for the story, not measurements.</p>
+  <p>So Bayu splits the 16 servers: <b>6 run Kubernetes</b> for the always-on services and quick experiments, and <b>10 run Slurm</b> for the big training runs. The servers are the same kind; what differs is the software that decides where work runs.</p>
+  <div class="extra"><b>Added context: one cluster, both managers</b><p>Kirana's split is a real design pattern. NVIDIA Base Command Manager is used to bring up a cluster and deploy either Slurm or Kubernetes with Run:ai. Its Auto Scaler covers organisations that want both on one cluster: if Slurm jobs are waiting and a Kubernetes node is free, it can turn that node into a Slurm node. <a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/cm-scale">Base Command Manager Auto Scaler</a> · <a href="https://docs.nvidia.com/mission-control/docs/2.1.0/systems-administration-guide-b200/overview">NVIDIA Mission Control overview</a></p><p>Another route is <b>Slinky</b>, which runs Slurm clusters inside Kubernetes so both kinds of work can share the same servers. <a href="https://www.nvidia.com/en-us/software/slinky/">NVIDIA Slinky</a></p></div>
+
+  <!-- chapter 2 (Slurm daemons) -->
+  <div class="cs-ck" id="cs-ch2">Chapter 2 of 9</div>
+  <h3 class="cs-h">Inside the Slurm side: one control tower, a crew on every server</h3>
+  <p>Before the first training run, Bayu sets up Slurm. Slurm isn't one program. It's a small team of background programs (daemons), and each one lives on a different kind of server. The two that matter most are <b>slurmctld</b> and <b>slurmd</b>.</p>
+  <p>Picture an airport. <b>slurmctld</b> is the <b>control tower</b>: one tower is in charge, it sees every runway and every waiting plane, and it decides who goes where and when. <b>slurmd</b> is the <b>ground crew at each gate</b>: it makes no scheduling decisions, it carries out the tower's instructions at its own gate and reports back. The <b>login node</b> is the passenger terminal: people arrive and check in there, but no plane takes off from it.</p>
+  <div class="ipanel">
+    <label>Where each part of Slurm lives at Kirana Bank. Step through Maya's job.</label>
+    <div class="steps" id="csHsSteps"></div>
+    <figure style="margin:14px 0 0">
+    <div class="cs-room" id="csRoom">
+      <div class="cs-zone"><span class="lbl">Management servers: small, CPU only, no GPUs needed</span>
+        <div class="cs-svs">
+          <div class="cs-sv" data-h="login"><b>Login node</b><span class="cs-d">users sign in here</span><span class="cs-d">sends commands such as sbatch, srun, squeue</span></div>
+          <div class="cs-sv" data-h="head1"><b>Head node 1 · active</b><span class="cs-d dm" data-h="ctld">slurmctld · primary</span><span class="cs-d" data-h="dbd">slurmdbd + accounting database</span></div>
+          <div class="cs-sv" data-h="head2"><b>Head node 2 · standby</b><span class="cs-d dm" data-h="ctld2">slurmctld · backup</span></div>
+        </div></div>
+      <div class="cs-zone"><span class="lbl">Compute nodes: the 10 GPU servers on the Slurm side, each running slurmd</span>
+        <div class="cs-gs" id="csGs"></div></div>
+    </div>
+    <figcaption>Kirana Bank's Slurm layout (conceptual shape), modelled on NVIDIA's DGX SuperPOD layout. Blue dots are GPUs running a job.</figcaption>
+    </figure>
+    <p class="stepTxt" id="csHsTxt" aria-live="polite"></p>
+  </div>
+  <h4 style="margin-top:22px">Same jobs, different names</h4>
+  <div class="scroll"><table>
+    <thead><tr><th>Role</th><th class="gcol">Kubernetes (from the course)</th><th class="bcol">Slurm</th></tr></thead>
+    <tbody>
+      <tr><td>The brain that decides where work runs</td><td class="gcol">Master node (control plane)</td><td class="bcol">slurmctld, on the head nodes</td></tr>
+      <tr><td>The worker that runs the work</td><td class="gcol">Worker nodes, running pods</td><td class="bcol">slurmd, on every compute node</td></tr>
+      <tr><td>Where people send work from</td><td class="gcol">UI or CLI, through the API</td><td class="bcol">Login node (sbatch, srun)</td></tr>
+      <tr><td>Record keeping</td><td class="gcol">Not covered in the course</td><td class="bcol">slurmdbd and its database (optional)</td></tr>
+    </tbody></table></div>
+  <div class="extra"><b>Added context: how NVIDIA lays this out</b><p>In NVIDIA's Mission Control setup guide, admins give Slurm's server role to the two head nodes and are told not to pick the login nodes; the head nodes also handle accounting. Base Command Manager's manual adds that when the server role sits on the head nodes, slurmctld runs on both and the primary is always on the active head node. It calls slurmctld the control daemon and slurmd the compute node daemon, and notes that login nodes which don't run slurmd use a separate authentication daemon. NVIDIA's DGX SuperPOD reference design lists two dedicated Slurm login nodes. <a href="https://docs.nvidia.com/mission-control/docs/2.2.0/nmc-software-installation-guide/nmc-workload-manager-installation">Mission Control: workload manager installation</a> · <a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement">Base Command Manager: workload management</a> · <a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubinx86/latest/management-servers.html">DGX SuperPOD management servers</a></p></div>
+  <div class="tip"><b>Exam angle:</b> slurmctld = the central manager ("ctl" for control), one in charge plus an optional backup. slurmd = runs on every compute node and executes the jobs. The login node runs neither: it's where users submit.</div>
+
+  <!-- chapter 3 (priority and preemption) -->
+  <div class="cs-ck" id="cs-ch3">Chapter 3 of 9</div>
+  <h3 class="cs-h">An urgent job can't wait: priority queues and preemption</h3>
+  <p>Thursday, 9 a.m. Sari's LLM fine-tune has been running on all 10 Slurm servers since Wednesday and will finish Friday night. Two normal jobs are already waiting behind it. Then a new card-fraud attack hits the bank. Maya must retrain the fraud model on fresh data <b>today</b>, using all 10 servers for about 6 hours.</p>
+  <p>Bayu has set up two queues. In Slurm a queue is called a <b>partition</b>: a named group of servers with its own rules. <b>normal</b> is for everyday work. <b>urgent</b> has a higher priority, its jobs may <b>preempt</b> (interrupt) normal jobs, and only a few people may use it.</p>
+  <div class="ipanel">
+    <label id="csPqLbl">How slurmctld handles Maya's urgent job</label>
+    <div class="seg" role="group" aria-labelledby="csPqLbl" id="csPqSeg"><button data-m="fifo">One queue, first come first served</button><button data-m="prio">Priority queue only</button><button data-m="pre">Priority + preemption</button></div>
+    <div class="cs-pq">
+      <div><h5>Waiting line, front first</h5><ol class="cs-line" id="csPqLine"></ol></div>
+      <div><h5>Thursday to Saturday on the 10 servers</h5><div class="cs-gantt" id="csPqGantt"></div></div>
+    </div>
+    <div class="poolres"><div><div class="big" id="csPqWait">0</div><div class="small">Maya's urgent fix waits</div></div><div><div class="big" id="csPqFt" style="color:var(--b)">0</div><div class="small">delay to the fine-tune</div></div></div>
+    <p id="csPqTxt" aria-live="polite" style="margin:10px 0 0"></p>
+    <p class="small">Illustrative timings for the story.</p>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> <b>priority</b> decides who is next in line. <b>Preemption</b> decides whether running work gets interrupted. A high-priority job without preemption still waits for servers to free up.</div>
+  <p>Preemption only makes sense if the interrupted job doesn't lose days of work. That's why long training runs save a <b>checkpoint</b>, a snapshot of their progress, every few hours. A preempted job is put back in line (<b>requeued</b>) and later resumes from its last checkpoint.</p>
+  <div class="extra"><b>Added context: what NVIDIA's Slurm guides say</b><p>NVIDIA's Mission Control guide defines a Slurm partition as a distinct job queue that groups compute nodes and sets limits for them. Its example partitions each list a priority and whether their jobs can be preempted, and one example partition requeues preempted jobs automatically. NVIDIA's Slurm concepts page describes preemption as suspending or terminating lower-priority jobs for higher-priority ones. In the DGX SuperPOD guide, squeue shows why a job is waiting: for example "Priority" when it's in line behind a higher-priority job. <a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/slurm-workload-management">Mission Control: Slurm workload management</a> · <a href="https://docs.nvidia.com/datacenter/dps/versions/latest/guides/concepts/slurm/">NVIDIA Slurm concepts</a> · <a href="https://docs.nvidia.com/dgx-superpod/administration-guide-dgx-superpod/latest/managing-slurm.html">DGX SuperPOD: managing Slurm</a></p></div>
+
+  <!-- chapter 2 -->
+  <div class="cs-ck" id="cs-ch4">Chapter 4 of 9</div>
+  <h3 class="cs-h">Kubernetes can't see the GPUs, so the GPU Operator fixes that</h3>
+  <p>Bayu installs Kubernetes on the six servers. Maya submits her first pod, asking for one GPU. It sits in the "Pending" state: out of the box, Kubernetes has no idea these servers contain GPUs. Each server needs an NVIDIA driver, a container toolkit so containers can reach the GPU, a device plugin that tells Kubernetes the GPUs exist, and monitoring.</p>
+  <p>Bayu could log in to all six servers and install that by hand, then repeat it for every new server and every upgrade. Instead he installs the <b>NVIDIA GPU Operator</b> once. It works like the bank's facilities team, who fit every new office with the same desks, phones and alarms without being asked.</p>
+  <figure>
+  <div class="flow">
+    <div class="box">New GPU server<span>joins the cluster</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box hot">GPU Operator<span>notices it</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box hot">Deploys, as pods<span>driver, Container Toolkit, device plugin, DCGM Exporter</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box">Kubernetes<span>now sees the node's 8 GPUs</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box">Maya's pod<span>gets its GPU and starts</span></div>
+  </div>
+  <figcaption>What happens each time a server joins the Kubernetes side (conceptual flow). Components from the course slide and <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">NVIDIA's GPU Operator install guide</a>.</figcaption>
+  </figure>
+  <div class="extra"><b>Added context: why there's no GPU Operator on the Slurm side</b><p>The GPU Operator is a Kubernetes tool: it runs as pods and is built on the Kubernetes operator framework. The Slurm servers have no Kubernetes to run it, so the admins put the driver into each server's operating-system image instead. On NVIDIA clusters that's typically Base Command Manager's job, which NVIDIA lists as cluster bring-up, networking setup, firmware upgrades, OS provisioning and deploying Slurm. <a href="https://docs.nvidia.com/mission-control/docs/2.1.0/systems-administration-guide-b200/overview">NVIDIA Mission Control overview</a></p></div>
+
+  <!-- chapter 3 -->
+  <div class="cs-ck" id="cs-ch5">Chapter 5 of 9</div>
+  <h3 class="cs-h">GPUs on different servers talk slowly, so the Network Operator adds a fast lane</h3>
+  <p>Sari wants to test a fine-tuning recipe on two Kubernetes servers (16 GPUs) before booking a big Slurm run. After every training step, all 16 GPUs must swap their updates. The test crawls: each exchange is copied out of GPU memory into the server's CPU memory, sent by the network card (NIC), then copied again on the other side.</p>
+  <p>Bayu installs the <b>NVIDIA Network Operator</b> next to the GPU Operator. It deploys the networking driver, the RDMA device plugin and the peer-memory support that together switch on <b>GPUDirect RDMA</b>: the network card reads and writes GPU memory directly.</p>
+  <figure>
+    <p class="small" style="margin:0"><b>Before</b></p>
+    <div class="path"><span class="hop hg">GPU, server A</span><span class="ar" aria-hidden="true">→</span><span class="hop cpu">CPU memory A</span><span class="ar" aria-hidden="true">→</span><span class="hop nic">NIC A</span><span class="ar" aria-hidden="true">→</span><span class="hop">Network</span><span class="ar" aria-hidden="true">→</span><span class="hop nic">NIC B</span><span class="ar" aria-hidden="true">→</span><span class="hop cpu">CPU memory B</span><span class="ar" aria-hidden="true">→</span><span class="hop hg">GPU, server B</span></div>
+    <p class="small" style="margin:0"><b>After: GPUDirect RDMA</b></p>
+    <div class="path"><span class="hop hg">GPU, server A</span><span class="ar" aria-hidden="true">→</span><span class="hop nic">NIC A</span><span class="ar" aria-hidden="true">→</span><span class="hop">Network</span><span class="ar" aria-hidden="true">→</span><span class="hop nic">NIC B</span><span class="ar" aria-hidden="true">→</span><span class="hop hg">GPU, server B</span></div>
+    <figcaption>Conceptual data path, not drawn to scale. Red stops are the CPU-memory copies that GPUDirect RDMA skips.</figcaption>
+  </figure>
+  <div class="tip"><b>Don't mix these up:</b> the GPU Operator answers "can a pod use a GPU?". The Network Operator answers "can GPUs on <i>different servers</i> exchange data fast?". Fast multi-server work on Kubernetes needs both.</div>
+  <p class="small">The big training runs on the Slurm side use the same fast path. There, the admins install the networking drivers on the servers directly, as in Chapter 4.</p>
+
+  <!-- chapter 4 -->
+  <div class="cs-ck" id="cs-ch6">Chapter 6 of 9</div>
+  <h3 class="cs-h">Teams fight over GPUs, so NVIDIA Run:ai pools them</h3>
+  <p>Three teams share the 48 Kubernetes GPUs. Bayu first gives each team a fixed share: 16 for the fraud team, 24 for chatbot serving, 8 for LLM research. Then comes Tuesday the 25th, payday. Switch between the two views below.</p>
+  <div class="ipanel">
+    <label id="csRaLbl">Tuesday the 25th on the Kubernetes side</label>
+    <div class="seg" role="group" aria-labelledby="csRaLbl" id="csRaSeg"><button data-m="plain">Plain Kubernetes, fixed shares</button><button data-m="pool">With NVIDIA Run:ai</button></div>
+    <div class="cs-teams" id="csRaTeams"></div>
+    <div class="poolres"><div><div class="big" id="csRaIdle">0</div><div class="small">GPUs sitting idle</div></div><div><div class="big" id="csRaWait" style="color:var(--b)">0</div><div class="small">GPU requests waiting</div></div></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>busy, own GPU</span><span><i style="background:var(--g);border:2px solid var(--b)"></i>busy, borrowed</span><span><i style="border:2px dashed var(--g)"></i>lent to another team</span><span><i style="background:var(--rsoft);border:2px solid var(--r)"></i>idle</span><span><i style="border:2px dashed var(--mute)"></i>request waiting</span></div>
+    <p class="small">Illustrative numbers for the story.</p>
+  </div>
+  <p>With fixed shares, 10 fraud-team GPUs sit idle while 10 GPU requests from the other two teams wait. Kubernetes alone can cap each team with a namespace quota, but it can't lend one team's idle GPUs to another and take them back later.</p>
+  <p>Bayu adds <b>NVIDIA Run:ai</b> on top of Kubernetes. Each team keeps a <b>guaranteed quota</b>, but idle GPUs go into a shared pool and are lent to whoever is waiting. On Wednesday the fraud team submits its own work, so Run:ai takes those GPUs back, stopping the borrowed work if it has to (preemption), because those 16 are guaranteed to the fraud team.</p>
+  <div class="extra"><b>Added context: Run:ai is the "meta-scheduler" from the course</b><p>The course said Kubernetes needs extra "meta-schedulers" for features like priority queues. Run:ai is exactly that. NVIDIA says Run:ai replaces the default Kubernetes scheduler with a purpose-built AI scheduler. That scheduler, the open-source <b>KAI Scheduler</b>, adds guaranteed quotas, fair-share, gang scheduling, GPU sharing and hierarchical queues, and hands idle GPUs to waiting work. In other words, Run:ai brings Slurm-style queueing powers to the Kubernetes side. Chapter 7 shows why that matters. <a href="https://docs.nvidia.com/reference-architectures/nim-llm-runai-vanilla-kubernetes/systems-overview">NVIDIA Run:ai reference architecture</a> · <a href="https://developer.nvidia.com/blog/nvidia-open-sources-runai-scheduler-to-foster-community-collaboration/">KAI Scheduler announcement</a></p></div>
+  <div class="tip"><b>Remember the layers:</b> the GPU Operator puts software on each node. Kubernetes places pods. Run:ai decides <i>which team</i> gets GPUs, on top of Kubernetes. Run:ai does not install drivers.</div>
+
+  <!-- chapter 7 (meta-scheduler) -->
+  <div class="cs-ck" id="cs-ch7">Chapter 7 of 9</div>
+  <h3 class="cs-h">Kubernetes' own scheduler thinks one pod at a time, so it needs a meta-scheduler</h3>
+  <p>The course slide says orchestration "requires meta-schedulers" for advanced scheduling, while Slurm has it built in. This chapter shows why, on Kirana Bank's Kubernetes side.</p>
+  <p>Friday, 2 p.m. The chatbot uses 8 of the 48 Kubernetes GPUs, leaving 40 free. At the same moment two teams submit distributed training jobs. Sari's LLM test needs <b>32 pods</b> with one GPU each, and so does Maya's fraud experiment. Each job only works when <b>all 32 pods run together</b>, because they train one model and constantly swap updates (Chapter 5).</p>
+  <p>Kubernetes' default scheduler places pods <b>one by one</b>, as they arrive. It doesn't know that 32 pods belong to one job. Switch between the two views.</p>
+  <div class="ipanel">
+    <label id="csGgLbl">Friday 2 p.m.: 40 free GPUs, two jobs of 32 pods each</label>
+    <div class="seg" role="group" aria-labelledby="csGgLbl" id="csGgSeg"><button data-m="def">Default Kubernetes scheduler</button><button data-m="kai">KAI Scheduler (meta-scheduler)</button></div>
+    <div class="cs-gg-l">The 40 free GPUs</div>
+    <div class="cs-sq" id="csGg" aria-hidden="true"></div>
+    <div class="cs-gg-l" id="csGgWl"></div>
+    <div class="cs-sq" id="csGgW" aria-hidden="true"></div>
+    <div class="poolres" style="margin-top:14px"><div><div class="big" id="csGgRun">0</div><div class="small">jobs actually training</div></div><div><div class="big" id="csGgHeld" style="color:var(--r)">0</div><div class="small">GPUs held but doing nothing</div></div></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Sari's pod</span><span><i style="background:var(--mute)"></i>Maya's pod</span><span><i style="background:var(--g);border:3px solid var(--r)"></i>stuck, waiting for the rest of its job</span><span><i style="border:2px dashed var(--mute)"></i>pod not placed</span><span><i style="background:var(--panel);border:2px solid var(--line)"></i>free GPU</span></div>
+    <p id="csGgTxt" aria-live="polite" style="margin:10px 0 0"></p>
+    <p class="small">Illustrative numbers for the story.</p>
+  </div>
+  <p>A <b>meta-scheduler</b> is a smarter scheduler that works alongside, or in place of, Kubernetes' default one and thinks in <b>jobs and teams</b> rather than single pods. At Kirana Bank it's the <b>KAI Scheduler</b>, which comes with NVIDIA Run:ai (Chapter 6).</p>
+  <figure>
+  <div class="flow">
+    <div class="box">Job<span>32 pods, sent to a team queue</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box hot">KAI Scheduler<span>checks quota, priority, and whether all 32 fit</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box hot">Places all 32 together<span>or waits, holding nothing</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="box">Worker nodes<span>pods start and train</span></div>
+  </div>
+  <figcaption>Where the meta-scheduler sits (conceptual flow). Pods assigned to KAI use it; other pods keep using the default scheduler.</figcaption>
+  </figure>
+  <h4 style="margin-top:22px">Three more Friday situations that need it</h4>
+  <div class="cols">
+    <div class="card"><div class="kick">5 p.m. · priority and preemption</div><h4>Payday peak</h4><p>The chatbot suddenly needs 6 more GPUs. Customer-facing serving sits in a high-priority queue and research experiments in a low one, so KAI stops 6 experiment pods to make room. They go back in their queue and restart when GPUs free up.</p></div>
+    <div class="card"><div class="kick">Placement · topology-aware</div><h4>Keep the gang close</h4><p>Sari's 32 pods swap updates after every step. KAI places them on servers close together on the network, so the swaps take the shortest path.</p></div>
+    <div class="card"><div class="kick">All weekend · queues and fair share</div><h4>Who goes next?</h4><p>Jobs wait in per-team queues. When GPUs free up, KAI picks the next job by priority and each team's fair share, not just by arrival time.</p></div>
+  </div>
+  <h4 style="margin-top:22px">Advanced scheduling: built into Slurm, added to Kubernetes</h4>
+  <div class="scroll"><table>
+    <thead><tr><th>Feature</th><th>Kirana situation</th><th class="bcol">Slurm</th><th>Kubernetes alone</th><th class="gcol">Kubernetes + KAI Scheduler</th></tr></thead>
+    <tbody>
+      <tr><td><b>All-or-nothing start</b> (gang scheduling)</td><td>The two 32-pod jobs above</td><td class="bcol">Built in: a job starts once all the nodes it asked for are free</td><td>Places pods one by one; half-started jobs can deadlock</td><td class="gcol">Holds all pods until the whole gang fits</td></tr>
+      <tr><td><b>Priority queues</b></td><td>Chatbot serving outranks research on payday</td><td class="bcol">Built in: partitions with priorities (Ch. 3)</td><td>Not built in; the course says a meta-scheduler is needed</td><td class="gcol">Hierarchical queues per department and team, with priorities</td></tr>
+      <tr><td><b>Preemption</b></td><td>Experiments make room for the chatbot; the fraud team reclaims lent GPUs</td><td class="bcol">Built in: suspend or requeue lower-priority jobs (Ch. 3)</td><td>Limited; the course says a meta-scheduler is needed</td><td class="gcol">Stops lower-priority work; a gang is stopped together</td></tr>
+      <tr><td><b>Fair share and quotas</b></td><td>Lending idle GPUs on payday (Ch. 6)</td><td class="bcol">Built in: fair-share based on user quotas and priorities</td><td>A namespace quota is a hard cap, with no lending</td><td class="gcol">Guaranteed quotas, borrowing, fair share recalculated as demand changes</td></tr>
+      <tr><td><b>Topology-aware placement</b></td><td>Keeping Sari's 32 pods close together</td><td class="bcol">Reads the network layout from its topology configuration</td><td>Places pods individually, so closeness is only a preference</td><td class="gcol">Topology-aware gang placement</td></tr>
+    </tbody></table></div>
+  <p class="small">Built from the course slide and the NVIDIA pages linked below. Kubernetes' own built-in features weren't checked against NVIDIA's sites.</p>
+  <div class="extra"><b>Added context: NVIDIA describes this exact problem</b><p>NVIDIA's Cluster Readiness Engine guide warns that under the default scheduler, distributed workloads can deadlock when only some of their pods fit: the placed pods hold GPUs while waiting for peers that never arrive. A gang-aware scheduler such as KAI Scheduler holds all of a job's pods until the whole gang can be placed at once. If preemption happens, KAI stops the gang together too. KAI coexists with the default Kubernetes scheduler, and NVIDIA notes the default scheduler places pods individually, so topology-aware gang placement needs a scheduler like KAI. <a href="https://docs.nvidia.com/cluster-readiness-engine/how-to-guides/certify-a-cluster/">Cluster Readiness Engine: gang scheduling</a> · <a href="https://developer.nvidia.com/blog/enable-gang-scheduling-and-workload-prioritization-in-ray-with-nvidia-kai-scheduler/">KAI Scheduler gang scheduling and priority</a> · <a href="https://docs.nvidia.com/nvcf/compute-plane/kai-scheduler">KAI Scheduler integration guide</a> · <a href="https://developer.nvidia.com/blog/topology-aware-workload-scheduling-with-nvidia-topograph/">NVIDIA Topograph</a></p></div>
+  <div class="tip"><b>Exam angle:</b> if a Kubernetes cluster needs gang scheduling, job queues, priorities, preemption or fair share for AI jobs, the answer is a <b>meta-scheduler</b>, such as the KAI Scheduler in NVIDIA Run:ai. On a Slurm cluster those features are already built in.</div>
+
+  <!-- chapter 5 -->
+  <div class="cs-ck" id="cs-ch8">Chapter 8 of 9</div>
+  <h3 class="cs-h">Slurm books the servers, but containers bring the software</h3>
+  <p>Back on the Slurm side, Maya's fraud retraining needs one PyTorch version and Sari's LLM fine-tune needs a newer one. Both jobs land on the same ten servers. This is the step people find most confusing: <b>if Slurm is a scheduler, why does it need containers at all?</b> Because Slurm and a container answer different questions.</p>
+  <div class="vs">
+    <div class="side c"><h4>Slurm decides where and when</h4><ul><li>Which servers, and how many GPUs</li><li>How long the job may run</li><li>Who goes first (priority, preemption)</li><li>When to give the servers back</li></ul><h5>What Slurm doesn't decide</h5><ul><li>Which software the job runs with. On its own, a job uses whatever the admins installed on the server.</li></ul></div>
+    <div class="side g2"><h4>The container decides what runs</h4><ul><li>Operating-system libraries</li><li>Python version</li><li>PyTorch or TensorFlow version</li><li>CUDA libraries</li><li>Every other package the code needs</li></ul><h5>Where it comes from</h5><ul><li>A ready-made, GPU-optimised image from NGC, or one built on top of it</li></ul></div>
+  </div>
+  <p>Think of Slurm as the bank's meeting-room booking system. It picks the room, the time and the length of the meeting, and doesn't care what happens inside. A container is the presenter's own laptop with everything already installed: whichever room you get, the presentation works. <b>Enroot</b> is the house rule "bring your laptop, but you don't get the building's master key". <b>Pyxis</b> is the tick-box on the booking form that says "set up my laptop in the room for me".</p>
+  <div class="ipanel">
+    <label id="csCmLbl">Three ways to run Maya's and Sari's jobs on the same Slurm servers</label>
+    <div class="seg" role="group" aria-labelledby="csCmLbl" id="csCmSeg"><button data-m="bare">No containers</button><button data-m="root">Containers with root</button><button data-m="enroot">Enroot + Pyxis</button></div>
+    <div class="cs-modes" id="csCm" aria-live="polite"></div>
+  </div>
+  <figure>
+    <div class="cs-fork">
+      <span class="cs-n top">One NGC PyTorch container image<small>stored once in the container registry</small></span>
+      <div class="cs-farr" aria-hidden="true"><span>↙</span><span>↘</span></div>
+      <span class="cs-n kl">Kubernetes side: serving and experiments<small>containerd with the NVIDIA Container Toolkit runs it in a pod</small></span>
+      <span class="cs-n sl">Slurm side: training<small>Pyxis and Enroot run it: srun --container-image=…</small></span>
+    </div>
+    <figcaption>The same image travels to both sides, so the model is trained and served with identical software (conceptual shape).</figcaption>
+  </figure>
+  <div class="extra"><b>Added context: why NVIDIA prefers containers on Slurm</b><p>NVIDIA's DGX SuperPOD user guide calls containers the preferred way to run applications there, because a container packages all of an application's software dependencies so it can run on different systems. The same guide says Pyxis lets Slurm launch jobs straight into a container with srun, and Enroot runs ordinary container images in unprivileged mode. <a href="https://docs.nvidia.com/dgx-superpod/user-guide-dgx-superpod/latest/containers.html">DGX SuperPOD: using containers</a></p></div>
+
+  <!-- chapter 6 -->
+  <div class="cs-ck" id="cs-ch9">Chapter 9 of 9</div>
+  <h3 class="cs-h">MLOps ties both sides into one life cycle</h3>
+  <p>The platform now runs well. Then the bank's auditor asks a simple question: "Which data trained the fraud model that blocked this customer's card last week?" Nobody can answer. The model was trained on Slurm and served on Kubernetes, and the trail between the two lived only in people's heads.</p>
+  <p>That's the gap <b>MLOps</b> fills. It isn't a third scheduler, and it doesn't replace Kubernetes or Slurm. If the cluster is a factory floor, Kubernetes and Slurm are the machine operators, and MLOps is the <b>production line and its paperwork</b>: it moves every model through the same stages in order and records what happened at each one. The course notes MLOps tools are often used with Kubernetes, and a pipeline can hand work to either side.</p>
+  <div class="ipanel">
+    <label>Follow fraud-model v2 through its life. Click a step.</label>
+    <div class="cs-swim" id="csSwim"></div>
+    <div class="cs-loop">↺ step 7 sends a new training job back to step 3</div>
+    <p id="csSwTxt" aria-live="polite" style="margin:6px 0 0"></p>
+  </div>
+  <p class="small">Swimlane of the story (conceptual). The steps follow the five MLOps capabilities from the course: data preparation, versioning, experiments, deployment for inference, and monitoring.</p>
+  <div class="vs">
+    <div class="side c"><h4>DCGM watches the GPUs</h4><p style="font-size:15px;margin:0">Is the hardware healthy? Temperature, memory use, errors. An infrastructure question.</p></div>
+    <div class="side g2"><h4>MLOps watches the model</h4><p style="font-size:15px;margin:0">Are the model's answers still right? Accuracy and drift. A data-science question.</p></div>
+  </div>
+  <div class="tip"><b>Don't mix these up:</b> when the fraud model starts missing a new scam, every GPU can be perfectly healthy. DCGM shows nothing wrong; MLOps model monitoring catches it.</div>
+  <div class="extra"><b>Added context: NVIDIA's definition</b><p>NVIDIA describes MLOps as the principles, practices, culture and tools that let organisations develop, deploy and maintain production ML and AI systems. <a href="https://www.nvidia.com/en-us/glossary/mlops/">NVIDIA MLOps glossary</a></p></div>
+
+  <!-- epilogue -->
+  <h3 id="cs-flow">The whole story as one flowchart</h3>
+  <p>When a question, or a real project, describes a problem, start at the top and follow the arrows.</p>
+  <figure>
+  <div class="fc">
+    <div class="fc-start">You have AI work to run on GPUs</div>
+    <div class="fc-d" aria-hidden="true">↓</div>
+    <div class="fc-q top">Does it run nonstop and need to scale with users?</div>
+    <div class="fc-split">
+      <div class="fc-br">
+        <div class="fc-d">Yes ↓</div>
+        <div class="fc-a k big">Kubernetes (orchestration)</div>
+        <div class="fc-sub">Then check, in this order:</div>
+        <div class="fc-row"><div class="fc-q">Pods can't see the GPUs?</div><span aria-hidden="true">→</span><div class="fc-a k">NVIDIA GPU Operator</div></div>
+        <div class="fc-row"><div class="fc-q">GPUs on different servers talk slowly?</div><span aria-hidden="true">→</span><div class="fc-a k">NVIDIA Network Operator (GPUDirect RDMA)</div></div>
+        <div class="fc-row"><div class="fc-q">Teams fight over GPUs and need quotas and lending?</div><span aria-hidden="true">→</span><div class="fc-a k">NVIDIA Run:ai</div></div>
+        <div class="fc-row"><div class="fc-q">Multi-pod jobs must start all at once, or need job queues, priority and preemption?</div><span aria-hidden="true">→</span><div class="fc-a k">A meta-scheduler: KAI Scheduler (in Run:ai)</div></div>
+      </div>
+      <div class="fc-br">
+        <div class="fc-d">No ↓</div>
+        <div class="fc-q">A big batch job that needs many servers at once, with queues and priority?</div>
+        <div class="fc-d">Yes ↓</div>
+        <div class="fc-a s big">Slurm (job scheduling)</div>
+        <div class="fc-sub">Then check:</div>
+        <div class="fc-row"><div class="fc-q">Urgent work must jump the line or interrupt running jobs?</div><span aria-hidden="true">→</span><div class="fc-a s">A high-priority partition with preemption</div></div>
+        <div class="fc-row"><div class="fc-q">Jobs need different software, or the same setup as serving?</div><span aria-hidden="true">→</span><div class="fc-a s">Run each job in an NGC container</div></div>
+        <div class="fc-row"><div class="fc-q">Containers must not get root on shared servers?</div><span aria-hidden="true">→</span><div class="fc-a s">Enroot (runtime) + Pyxis (Slurm plugin)</div></div>
+      </div>
+    </div>
+    <div class="fc-d">↓ on both sides ↓</div>
+    <div class="fc-row"><div class="fc-q">Can't reproduce, track, deploy or monitor models?</div><span aria-hidden="true">→</span><div class="fc-a m">MLOps practices and tools, on top of either side</div></div>
+  </div>
+  <figcaption>Decision flowchart built from this case study (conceptual). Green = Kubernetes side, blue = Slurm side.</figcaption>
+  </figure>
+  <p class="small">Real organisations don't always split work this neatly. A Kubernetes-only company can queue training jobs with Run:ai, and Slinky can run Slurm inside Kubernetes. For the exam, keep the default pairing: always-on, scaling service → Kubernetes; big batch training with queues and priority → Slurm.</p>
+
+  <h3>Who's who at Kirana Bank</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Tool</th><th>The question it answers</th><th>Side</th><th>In the story</th></tr></thead>
+    <tbody>
+      <tr><td><b>Kubernetes</b></td><td>Where should this always-on container run, and how many copies?</td><td>Kubernetes</td><td>Runs the chatbot and fraud scoring; scales on payday (Ch. 1)</td></tr>
+      <tr><td><b>Slurm</b></td><td>Which servers does this job get, and when?</td><td>Slurm</td><td>Queues the multi-day training runs (Ch. 1)</td></tr>
+      <tr><td><b>slurmctld</b></td><td>Which servers does each job get, and who goes first?</td><td>Slurm · head nodes</td><td>Picks servers 1–4 for Maya's job (Ch. 2)</td></tr>
+      <tr><td><b>slurmd</b></td><td>How does the job actually run on this server?</td><td>Slurm · every GPU server</td><td>Starts and watches each job's tasks (Ch. 2)</td></tr>
+      <tr><td><b>Partitions with priority and preemption</b></td><td>Can urgent work jump the line, or interrupt running jobs?</td><td>Slurm</td><td>Maya's urgent fraud fix (Ch. 3)</td></tr>
+      <tr><td><b>NVIDIA GPU Operator</b></td><td>Can pods use the GPUs?</td><td>Kubernetes</td><td>Unblocks Maya's Pending pod (Ch. 4)</td></tr>
+      <tr><td><b>NVIDIA Network Operator</b></td><td>Can GPUs on different servers exchange data fast?</td><td>Kubernetes</td><td>Speeds up Sari's two-server test (Ch. 5)</td></tr>
+      <tr><td><b>NVIDIA Run:ai</b></td><td>Which team gets which GPUs, fairly?</td><td>On top of Kubernetes</td><td>Lends the fraud team's idle GPUs on payday (Ch. 6)</td></tr>
+      <tr><td><b>KAI Scheduler</b> (meta-scheduler)</td><td>Should this whole job start now, and whose work goes first?</td><td>Kubernetes, inside Run:ai</td><td>Ends the half-started deadlock; payday priority (Ch. 7)</td></tr>
+      <tr><td><b>NGC container</b></td><td>What software does the job run with?</td><td>Both</td><td>Same PyTorch image for training and serving (Ch. 8)</td></tr>
+      <tr><td><b>Enroot</b></td><td>How do we run the container without root?</td><td>Slurm</td><td>Unprivileged sandbox for each job (Ch. 8)</td></tr>
+      <tr><td><b>Pyxis</b></td><td>How does Slurm launch the container?</td><td>Slurm</td><td>srun --container-image=… (Ch. 8)</td></tr>
+      <tr><td><b>MLOps</b></td><td>Which data and settings made this model, and is it still good?</td><td>On top of both</td><td>Answers the auditor; triggers retraining (Ch. 9)</td></tr>
+      <tr><td><b>DCGM</b></td><td>Are the GPUs healthy?</td><td>Both</td><td>GPU monitoring, not model monitoring (Ch. 4, 9)</td></tr>
+      <tr><td><b>Base Command Manager</b></td><td>How do bare-metal servers get their OS, drivers and Slurm or Kubernetes?</td><td>Cluster management</td><td>Sets up the servers; can move them between sides (Ch. 1, 2, 4)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Quick checks</h3>
+  <div class="csq">
+    <details><summary>Payday traffic doubles and the chatbot slows down. Which side handles it, and how?</summary><div>The Kubernetes side. It runs more copies (replicas) of the chatbot and spreads requests across them. See Chapter 1.</div></details>
+    <details><summary>A brand-new Kubernetes cluster has no NVIDIA software. Pods asking for GPUs stay Pending. What's missing?</summary><div>The NVIDIA GPU Operator, which installs the driver, Container Toolkit, device plugin and monitoring on every GPU node. See Chapter 4.</div></details>
+    <details><summary>A team needs a different PyTorch version from the one installed on the Slurm servers, and users may not have root. What's the fix?</summary><div>Run the job in an NGC container through Pyxis (the Slurm plugin) and Enroot (the unprivileged runtime). See Chapter 8.</div></details>
+    <details><summary>The fraud team's GPUs are idle while the chatbot team's requests wait. Which product fixes this?</summary><div>NVIDIA Run:ai, which pools GPUs with guaranteed quotas and lends idle ones out. Not the GPU Operator: that only installs software. See Chapter 6.</div></details>
+    <details><summary>The fraud model's accuracy drops, but DCGM shows every GPU is healthy. What catches and fixes this?</summary><div>MLOps. Model monitoring spots the drift, and versioned data and code let the team retrain on Slurm and redeploy on Kubernetes. See Chapter 9.</div></details>
+    <details><summary>Maya's job is in the Slurm queue. Which daemon decides which servers it gets, and where does that daemon run?</summary><div>slurmctld, the control daemon, on the head nodes. The slurmd on each GPU server only runs the job once slurmctld tells it to. See Chapter 2.</div></details>
+    <details><summary>An urgent job is in a high-priority Slurm queue, but it still waits two days. What's missing?</summary><div>Preemption. Priority only moves the job to the front of the line; preemption frees servers by stopping or requeuing lower-priority running jobs. See Chapter 3.</div></details>
+    <details><summary>Two distributed training jobs on Kubernetes each hold some GPUs, and neither starts. What fixes this?</summary><div>Gang scheduling from a meta-scheduler such as the KAI Scheduler in NVIDIA Run:ai: all of a job's pods start together or not at all. See Chapter 7.</div></details>
+  </div>
+  <div class="tip"><b>Exam angle:</b> the exam won't mention Kirana Bank, but it often describes a company like it and asks which tool fits. Name the problem first, then pick the tool, using the <a href="#exam-angle">keyword cues</a>. This maps to AI Operations (22%): "Describe AI cluster orchestration and job scheduling essentials," and Essential AI Knowledge (38%): "Explain the purpose and use case of various NVIDIA solutions."</div>
+</section>
+
 <!-- ============ 10. LANDSCAPE (BEYOND) ============ -->
 <section id="landscape" data-nav="Where each tool sits">
   <h2>Every tool in this lesson sits at a different layer <span class="tag">Added context</span></h2>
@@ -718,9 +1207,9 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <table>
     <thead><tr><th>Exam objective (domain, weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
     <tbody>
-      <tr><td>Describe AI cluster orchestration and job scheduling essentials. (AI Operations, 22%)</td><td><a href="#orch-vs-sched">Orchestration vs scheduling</a>, <a href="#kubernetes">Kubernetes</a>, <a href="#slurm">Slurm</a>, <a href="#runai">Run:ai</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
-      <tr><td>Explain the purpose and use case of various NVIDIA solutions. (Essential AI Knowledge, 38%)</td><td><a href="#gpu-operator">GPU Operator</a>, <a href="#network-operator">Network Operator</a>, <a href="#enroot-pyxis">Enroot and Pyxis</a>, <a href="#runai">Run:ai</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
-      <tr><td>Describe the software components related to the life cycle of AI development and deployment. (Essential AI Knowledge, 38%)</td><td><a href="#mlops">MLOps</a>, <a href="#runai">Run:ai</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials. (AI Operations, 22%)</td><td><a href="#orch-vs-sched">Orchestration vs scheduling</a>, <a href="#kubernetes">Kubernetes</a>, <a href="#slurm">Slurm</a>, <a href="#runai">Run:ai</a>, <a href="#case-study">Case study</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
+      <tr><td>Explain the purpose and use case of various NVIDIA solutions. (Essential AI Knowledge, 38%)</td><td><a href="#gpu-operator">GPU Operator</a>, <a href="#network-operator">Network Operator</a>, <a href="#enroot-pyxis">Enroot and Pyxis</a>, <a href="#runai">Run:ai</a>, <a href="#cs-flow">Case study flowchart</a></td><td>Choose for a scenario</td><td><span class="pr h">High</span></td></tr>
+      <tr><td>Describe the software components related to the life cycle of AI development and deployment. (Essential AI Knowledge, 38%)</td><td><a href="#mlops">MLOps</a>, <a href="#runai">Run:ai</a>, <a href="#cs-ch6">Case study chapter 6</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
       <tr><td>Describe the NVIDIA software stack used in an AI environment. (Essential AI Knowledge, 38%)</td><td><a href="#gpu-operator">GPU Operator</a>, <a href="#landscape">Where each tool sits</a></td><td>Explain</td><td><span class="pr m">Medium</span></td></tr>
       <tr><td>Describe AI data center management and monitoring essentials. (AI Operations, 22%)</td><td><a href="#gpu-operator">GPU Operator (DCGM)</a>, <a href="#slurm">Slurm accounting</a></td><td>Recognize</td><td><span class="pr m">Medium</span></td></tr>
       <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. (AI Infrastructure, 40%)</td><td><a href="#k8s-parts">Kubernetes building blocks</a>, <a href="#slurm">Slurm design</a>, <a href="#enroot-pyxis">login vs compute nodes</a></td><td>Recognize</td><td><span class="pr m">Medium</span></td></tr>
@@ -836,9 +1325,24 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <li><a href="https://www.nvidia.com/en-us/data-center/nvidia-run-ai/get-started/">Get started with NVIDIA Run:ai (open source)</a> (nvidia.com)</li>
     <li><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/getting-started/architecture">NVIDIA Run:ai architecture and components</a> (docs.nvidia.com)</li>
     <li><a href="https://developer.nvidia.com/blog/nvidia-runai-is-now-open-source-as-part-of-nvidia-dsx-ai-factory-platform/">NVIDIA Run:ai is now open source</a> (developer.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/mission-control/docs/2.2.0/nmc-software-installation-guide/nmc-workload-manager-installation">Mission Control: Slurm server role on the head nodes, not login nodes</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubinx86/latest/management-servers.html">DGX SuperPOD management servers: Slurm login nodes</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/dgx-superpod/administration-guide-dgx-superpod/latest/managing-slurm.html">DGX SuperPOD: managing Slurm</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/slurm-workload-management">Mission Control: Slurm partitions, priority and preemption</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/datacenter/dps/versions/latest/guides/concepts/slurm/">NVIDIA Slurm concepts: prioritisation and preemption</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/cluster-readiness-engine/how-to-guides/certify-a-cluster/">Cluster Readiness Engine: gang scheduling and default-scheduler deadlocks</a> (docs.nvidia.com)</li>
+    <li><a href="https://developer.nvidia.com/blog/enable-gang-scheduling-and-workload-prioritization-in-ray-with-nvidia-kai-scheduler/">KAI Scheduler: gang scheduling and workload prioritisation</a> (developer.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/nvcf/compute-plane/kai-scheduler">KAI Scheduler integration guide: coexists with the default scheduler</a> (docs.nvidia.com)</li>
+    <li><a href="https://developer.nvidia.com/blog/topology-aware-workload-scheduling-with-nvidia-topograph/">NVIDIA Topograph: topology-aware scheduling</a> (developer.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/cm-scale">Base Command Manager Auto Scaler: one cluster for Kubernetes and Slurm</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/mission-control/docs/2.1.0/systems-administration-guide-b200/overview">NVIDIA Mission Control: Base Command Manager, Slurm, Kubernetes and Run:ai</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/getting-started/overview">NVIDIA Run:ai overview: built on Kubernetes</a> (docs.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/reference-architectures/nim-llm-runai-vanilla-kubernetes/systems-overview">NVIDIA Run:ai reference architecture: replaces the default Kubernetes scheduler</a> (docs.nvidia.com)</li>
+    <li><a href="https://developer.nvidia.com/blog/nvidia-open-sources-runai-scheduler-to-foster-community-collaboration/">NVIDIA open-sources the Run:ai (KAI) Scheduler</a> (developer.nvidia.com)</li>
+    <li><a href="https://docs.nvidia.com/run-ai/self-hosted/documentation/development/external-dependencies">NVIDIA Run:ai components: GPU fractioning and KAI Resource Management</a> (docs.nvidia.com)</li>
     <li><a href="https://www.nvidia.com/en-us/learn/certification/ai-infrastructure-operations-associate/">NCA-AIIO exam blueprint</a> (nvidia.com), which matches the project's Exam Topics file for this lesson's objectives</li>
   </ul>
-  <p class="small">Not verified on NVIDIA sites: the Kubernetes term "control plane" and the per-command Slurm descriptions. Both are marked where they appear.</p>
+  <p class="small">Not verified on NVIDIA sites: the Kubernetes term "control plane" and the per-command Slurm descriptions, both marked where they appear; and, in the case study, the general terms model drift and model registry, the "Pending" pod state, and the note that typical Docker-style setups run with root rights. Kirana Bank, its people and its numbers are invented for illustration.</p>
 </section>
 
 </main>
@@ -852,7 +1356,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- nav ---------- */
 const secs=$$('section[data-nav]');
-const groups={'orch-vs-sched':'The course',landscape:'Beyond the video',naming:'Review'};
+const groups={'orch-vs-sched':'The course','case-study':'Beyond the video',naming:'Review'};
 $('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
 $('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
 const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
@@ -958,6 +1462,132 @@ const setRA=m=>{$$('#raSeg button').forEach(b=>b.classList.toggle('on',b.dataset
   $('#raIdle').textContent=spare-lend;$('#raWait').textContent=need-lend};
 $('#raSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRA(b.dataset.m)});
 setRA('pool');
+
+/* ---------- case study: story map ---------- */
+const CS=[
+ ['Two kinds of work',['k8s','ctld','slurmd','khw','shw'],'The chatbot never stops and its traffic swings. Training runs need 10 servers at once for days, then end. One way of running work can\'t suit both.','Kubernetes for the always-on services, Slurm for the training runs.','Bayu gives 6 servers to Kubernetes and 10 to Slurm.'],
+ ['Inside Slurm',['login','ctld','slurmd','shw'],'Bayu must decide where each part of Slurm runs, and Maya needs to know where to send her jobs.','slurmctld on two head nodes, slurmd on every GPU server, and a login node for users.','One control tower makes every decision and a crew on each server carries them out. If the main head node fails, the backup takes over.'],
+ ['An urgent job',['part','ctld','slurmd'],'A fraud attack needs a retrain now, but a fine-tune holds all 10 Slurm servers until Friday night.','An urgent partition with higher priority, allowed to preempt normal jobs.','Maya\'s fix starts within minutes. The fine-tune is requeued and resumes from its checkpoint.'],
+ ['Kubernetes can\'t see the GPUs',['gpuop','k8s','khw','dcgm'],'Maya\'s pod asks for a GPU and stays Pending. Plain Kubernetes doesn\'t know the servers have GPUs.','NVIDIA GPU Operator.','Every GPU server automatically gets the driver, Container Toolkit, device plugin and DCGM monitoring.'],
+ ['Servers talk slowly',['netop','gpuop','khw'],'Sari\'s two-server test crawls: every exchange between GPUs is copied through each server\'s CPU memory.','NVIDIA Network Operator, working with the GPU Operator.','GPUDirect RDMA: the network cards read and write GPU memory directly.'],
+ ['Teams fight over GPUs',['runai','k8s'],'The fraud team\'s GPUs sit idle while the chatbot team waits. Kubernetes alone can cap teams but can\'t lend idle GPUs.','NVIDIA Run:ai.','One shared pool with guaranteed quotas. Idle GPUs are lent out and taken back when the owner needs them.'],
+ ['Jobs stuck half-started',['kai','runai','k8s'],'Two 32-pod jobs each grab 20 GPUs and wait forever for the rest: 40 GPUs held, nothing training.','A meta-scheduler: the KAI Scheduler inside NVIDIA Run:ai.','Each job starts whole or not at all, with queues, priorities and preemption across teams.'],
+ ['Whose software runs on Slurm?',['ngc','enroot','pyxis','slurmd','reg'],'Maya and Sari need different PyTorch versions on the same servers, and nobody may have admin (root) rights.','NGC containers, run by Enroot and launched by Slurm through Pyxis.','Each job brings its own software, runs as an ordinary user, and starts with one extra srun option.'],
+ ['One life cycle',['mlops','store','reg','k8s','ctld','runai'],'An auditor asks which data trained the model that blocked a customer\'s card. Nobody can answer.','MLOps practices and tools.','Every model can be traced from data to deployment, and falling accuracy triggers retraining.']
+];
+const csNodes=$$('#csArch [data-c]');
+$('#csSteps').innerHTML=CS.map((c,i)=>`<button class="step" data-i="${i}">${i+1}. ${esc(c[0])}</button>`).join('');
+const setCS=i=>{const c=CS[i];$$('#csSteps .step').forEach((b,j)=>b.classList.toggle('on',j===i));
+  csNodes.forEach(n=>n.classList.toggle('on',c[1].includes(n.dataset.c)));
+  $('#csStory').innerHTML=`<div class="small">Chapter ${i+1} of ${CS.length}</div><h4>${esc(c[0])}</h4><div class="cs-ptr"><div class="p"><b>Problem</b>${esc(c[2])}</div><div class="t"><b>Tool</b>${esc(c[3])}</div><div class="r"><b>Result</b>${esc(c[4])}</div></div><p class="small"><a href="#cs-ch${i+1}">Read chapter ${i+1} in full ↓</a></p>`};
+$('#csSteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)setCS(+b.dataset.i)});
+setCS(0);
+
+/* ---------- case study: chapter 1 charts ---------- */
+const CB=[['0h',2],['3h',2],['6h',3],['9h',6],['12h',12],['15h',10],['18h',7],['21h',3]];
+$('#csBars').innerHTML=CB.map(b=>`<div style="height:${(b[1]/12*100).toFixed(1)}%"><span>${b[1]}</span></div>`).join('');
+$('#csBx').innerHTML=CB.map(b=>`<span>${esc(b[0])}</span>`).join('');
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const GJ=[['Fraud retrain · 4 servers',[['run',1,3,'runs']]],['LLM fine-tune · 10 servers',[['wait',1,3,'waits'],['run',3,6,'runs on all 10']]],['Benchmark · 2 servers',[['run',1,2,'runs']]],['Weekend eval · 3 servers',[['run',6,8,'runs']]]];
+$('#csGantt').innerHTML=`<div></div><div class="cs-gt hd">${DAYS.map(d=>`<span>${d}</span>`).join('')}</div>`+GJ.map(j=>`<div>${esc(j[0])}</div><div class="cs-gt">${j[1].map(s=>`<i class="${s[0]}" style="grid-column:${s[1]}/${s[2]}">${esc(s[3])}</i>`).join('')}</div>`).join('');
+
+/* ---------- case study: run:ai pool ---------- */
+const RT=[['Fraud team',16,6],['Chatbot serving',24,30],['LLM research',8,12]];
+const setCR=m=>{$$('#csRaSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const pool=m==='pool';let spare=0,need=0;RT.forEach(t=>{spare+=Math.max(0,t[1]-t[2]);need+=Math.max(0,t[2]-t[1])});
+  const moved=pool?Math.min(spare,need):0;let lendLeft=moved,borLeft=moved,idle=0,wait=0;
+  $('#csRaTeams').innerHTML=RT.map(t=>{const n=t[0],q=t[1],d=t[2];const c=[];let note;
+    for(let i=0;i<Math.min(q,d);i++)c.push('busy');
+    if(d<q){const free=q-d,l=Math.min(free,lendLeft);lendLeft-=l;for(let i=0;i<l;i++)c.push('lent');for(let i=0;i<free-l;i++)c.push('idle');idle+=free-l;
+      note=l?`Uses ${d} of its ${q}. The other ${l} are lent out and come back when needed.`:`Uses ${d} of its ${q}. The other ${free} sit idle.`}
+    else if(d>q){const ex=d-q,b=Math.min(ex,borLeft);borLeft-=b;c.push('gap');for(let i=0;i<b;i++)c.push('bor');for(let i=0;i<ex-b;i++)c.push('wait');wait+=ex-b;
+      note=b?`Needs ${d}: its own ${q} plus ${b} borrowed.`:`Needs ${d} but is capped at ${q}, so ${ex} requests wait.`}
+    else note=`Uses all ${q}.`;
+    return `<div class="cs-team"><b>${esc(n)}<small>quota ${q} · needs ${d}</small></b><div><div class="cs-sq" aria-hidden="true">${c.map(x=>`<i class="${x}"></i>`).join('')}</div><div class="small" style="margin-top:4px">${esc(note)}</div></div></div>`}).join('');
+  $('#csRaIdle').textContent=idle;$('#csRaWait').textContent=wait};
+$('#csRaSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCR(b.dataset.m)});
+setCR('plain');
+
+/* ---------- case study: containers on slurm ---------- */
+const CQ=['Maya needs one PyTorch version, Sari another, on the same servers','Same software as the model will use when served on Kubernetes','Can a user get admin (root) rights on a shared server?','How a job starts'];
+const CM={
+ bare:[['bad','Clash. A server holds one installed setup, so one team loses, or the admins juggle versions by hand.'],['bad','No. The Slurm servers and the Kubernetes pods are set up separately, so results can differ.'],['good','No. Jobs run as the ordinary user.'],['meh','srun python train.py, with whatever software the server happens to have.']],
+ root:[['good','Solved. Each job brings its own image.'],['good','Yes. One image can run on both sides.'],['bad','Risky. In a typical Docker-style setup the container engine runs with root rights, and access to it can hand a user admin power over a server everyone shares.'],['meh','Through a separate container tool that isn\'t built into Slurm\'s own commands.']],
+ enroot:[['good','Solved. Each job brings its own NGC image.'],['good','Yes. The same NGC image runs on both sides.'],['good','No. Enroot turns the image into an unprivileged sandbox, so the job runs as the ordinary user.'],['good','One extra option on the normal Slurm command: srun --container-image=nvcr.io/nvidia/pytorch:<tag> python train.py']]};
+const ICO={good:'✓',bad:'✕',meh:'–'};
+const setCM=m=>{$$('#csCmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#csCm').innerHTML=CM[m].map((r,i)=>`<div class="${r[0]}"><i aria-hidden="true">${ICO[r[0]]}</i><b>${esc(CQ[i])}</b><span>${esc(r[1])}</span></div>`).join('')};
+$('#csCmSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCM(b.dataset.m)});
+setCM('bare');
+
+/* ---------- case study: mlops swimlane ---------- */
+const LN=[['MLOps (process)','m'],['Kubernetes side','k'],['Slurm side','s']];
+const SW=[
+ [1,2,'Prepare and version the data','Six months of card payments are cleaned and labelled "fraud" or "not fraud", then saved as dataset v7 on shared storage. Versioning means v7 can always be found again.'],
+ [2,3,'Experiment','Maya tries ideas in notebooks running as pods. Run:ai gives her a share of a GPU, and every run\'s settings and scores are tracked so she can compare them.'],
+ [3,4,'Full training run','The winning recipe becomes a Slurm job: 4 servers × 8 GPUs for about two days, inside the NGC PyTorch container via Pyxis and Enroot. Slurm queues it and frees the servers afterwards.'],
+ [1,5,'Register the model','The trained model is saved as fraud-model v2 in the model registry, linked to dataset v7, the code version and the container tag. This is what answers the auditor.'],
+ [2,6,'Deploy for inference','v2 is served as an always-on Kubernetes Deployment. Copies scale up on payday and down at night, and a service spreads requests across them.'],
+ [1,7,'Monitor','Two kinds of watching: DCGM checks that the GPUs are healthy, and MLOps monitoring checks that the model\'s answers are still right.'],
+ [1,8,'Drift → retrain','A new scam pattern appears and v2 starts missing it (model drift). The pipeline prepares dataset v8 and sends a new training job to Slurm: back to step 3.']
+];
+$('#csSwim').innerHTML=LN.map((l,i)=>`<div class="cs-lane" style="grid-row:${i+1}">${esc(l[0])}</div><div class="cs-strip ${l[1]}" style="grid-row:${i+1}"></div>`).join('')+SW.map((s,i)=>`<button class="cs-st" data-i="${i}" style="grid-row:${s[0]};grid-column:${s[1]}"><b>${i+1}</b>${esc(s[2])}<span class="ln ${LN[s[0]-1][1]}">${esc(LN[s[0]-1][0])}</span></button>`).join('');
+const setSW=i=>{$$('#csSwim .cs-st').forEach((b,j)=>b.classList.toggle('on',j===i));const s=SW[i];
+  $('#csSwTxt').innerHTML=`<b>Step ${i+1}, ${esc(s[2])} (${esc(LN[s[0]-1][0])}):</b> ${esc(s[3])}`};
+$('#csSwim').addEventListener('click',e=>{const b=e.target.closest('.cs-st');if(b)setSW(+b.dataset.i)});
+setSW(2);
+
+/* ---------- case study: slurm hosting ---------- */
+$('#csGs').innerHTML=Array.from({length:10},(_,i)=>`<div class="cs-g1" data-h="sd${i+1}"><b>${i+1}</b><span class="cs-d dm">slurmd</span><span class="gd">${'<i></i>'.repeat(8)}</span></div>`).join('');
+const SDS=n=>n.map(x=>'sd'+x);
+const HS=[
+ ['Who lives where',['login','ctld','ctld2','dbd',...SDS([1,2,3,4,5,6,7,8,9,10])],[],[],'Three kinds of server. People work on the login node. slurmctld, the control tower, runs on the head nodes: the primary on head node 1 and a backup on head node 2. slurmd runs on every one of the 10 GPU servers.'],
+ ['Maya submits',['login'],[],[],'Maya signs in to the login node and runs sbatch with her job script: 4 servers, 8 GPUs each, up to 48 hours. The login node runs no jobs itself. It hands the request to slurmctld.'],
+ ['slurmctld decides',['ctld'],[],[],'slurmctld puts the job in the queue, checks which servers are free and what they have, and picks servers 1 to 4. Every placement decision in the cluster is made here, in one place.'],
+ ['slurmd runs it',['ctld',...SDS([1,2,3,4])],[1,2,3,4],[],'slurmctld tells the slurmd on servers 1 to 4 to start. Each slurmd launches its share of the job, here inside the NGC container through Pyxis and Enroot (Chapter 8), and watches over it.'],
+ ['Job ends',['ctld','dbd',...SDS([1,2,3,4])],[],[],'The job finishes. Each slurmd reports back, slurmctld marks the four servers free for the next job, and slurmdbd records who used what and for how long.'],
+ ['Head node fails',['ctld2'],[],['head1'],'Head node 1 loses power. The backup slurmctld on head node 2 takes over the queue and the decisions. This is the optional backup controller from the course.'],
+ ['A GPU server fails',['ctld'],[],['sd7'],'Server 7 stops answering. slurmctld stops sending work to it while the other nine carry on. Bayu repairs it and returns it to service.']
+];
+$('#csHsSteps').innerHTML=HS.map((s,i)=>`<button class="step" data-i="${i}">${i+1}. ${esc(s[0])}</button>`).join('');
+const hsEls=$$('#csRoom [data-h]');
+const setHS=i=>{const s=HS[i];$$('#csHsSteps .step').forEach((b,j)=>b.classList.toggle('on',j===i));
+  hsEls.forEach(el=>{const h=el.dataset.h;el.classList.toggle('hon',s[1].includes(h));el.classList.toggle('hbad',s[3].includes(h));el.classList.toggle('run',h.startsWith('sd')&&s[2].includes(+h.slice(2)))});
+  $('#csHsTxt').textContent=s[4]};
+$('#csHsSteps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b)setHS(+b.dataset.i)});
+setHS(0);
+
+/* ---------- case study: slurm priority and preemption ---------- */
+const PH=['Thu AM','Thu PM','Fri AM','Fri PM','Sat AM','Sat PM'];
+const PQ={
+ fifo:[[['Eval run','normal','2 servers','in line since Wednesday'],['Hyperparameter sweep','normal','6 servers','in line since Wednesday'],['Maya\'s fraud fix','normal','10 servers','joins the back of the line at Thu 9:00']],
+  [['Sari\'s fine-tune',[['run',1,5,'running']]],['Eval run · 2',[['wait',1,5,'waits'],['run',5,6,'runs']]],['Sweep · 6',[['wait',1,5,'waits'],['run',5,6,'runs']]],['Maya\'s fix · 10',[['wait',1,6,'waits'],['run',6,7,'runs']]]],
+  '≈ 2 days','0 h','One shared queue, first come, first served: Maya\'s job joins the back of the line. It starts only after the fine-tune and both older jobs finish, on Saturday afternoon. The new scam runs free for two more days.'],
+ prio:[[['Maya\'s fraud fix','urgent','10 servers','jumps to the front of the line'],['Eval run','normal','2 servers','in line since Wednesday'],['Hyperparameter sweep','normal','6 servers','in line since Wednesday']],
+  [['Sari\'s fine-tune',[['run',1,5,'running']]],['Maya\'s fix · 10',[['wait',1,5,'waits'],['run',5,6,'runs']]],['Eval run · 2',[['wait',1,6,'waits'],['run',6,7,'runs']]],['Sweep · 6',[['wait',1,6,'waits'],['run',6,7,'runs']]]],
+  '≈ 1.5 days','0 h','Maya submits to the urgent partition, so her job jumps to the front of the line. But all 10 servers are still busy, so it waits for the fine-tune to finish on Friday night. Priority decides who goes next. It never frees servers that are already in use.'],
+ pre:[[['Sari\'s fine-tune','normal','10 servers','put back in line (requeued); will resume from its checkpoint'],['Eval run','normal','2 servers','in line since Wednesday'],['Hyperparameter sweep','normal','6 servers','in line since Wednesday']],
+  [['Sari\'s fine-tune',[['pre',1,2,'stopped'],['run',2,6,'resumes']]],['Maya\'s fix · 10',[['run',1,2,'runs now']]],['Eval run · 2',[['wait',1,6,'waits'],['run',6,7,'runs']]],['Sweep · 6',[['wait',1,6,'waits'],['run',6,7,'runs']]]],
+  '≈ minutes','≈ +½ day','The urgent partition may preempt normal jobs. slurmctld stops the fine-tune at once and puts it back in line (requeue), and Maya\'s fix starts within minutes. The fine-tune saved a checkpoint a few hours earlier, so when the fix ends it resumes from that snapshot instead of starting over. It finishes about half a day late.']
+};
+const setPQ=m=>{const p=PQ[m];$$('#csPqSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#csPqLine').innerHTML=p[0].map(l=>`<li><span class="pb ${l[1]}">${esc(l[1])}</span><b>${esc(l[0])}</b> · ${esc(l[2])}<small>${esc(l[3])}</small></li>`).join('');
+  $('#csPqGantt').innerHTML=`<div></div><div class="cs-gt c6 hd">${PH.map(d=>`<span>${d}</span>`).join('')}</div>`+p[1].map(j=>`<div>${esc(j[0])}</div><div class="cs-gt c6">${j[1].map(s=>`<i class="${s[0]}" style="grid-column:${s[1]}/${s[2]}">${esc(s[3])}</i>`).join('')}</div>`).join('');
+  $('#csPqWait').textContent=p[2];$('#csPqFt').textContent=p[3];$('#csPqTxt').textContent=p[4]};
+$('#csPqSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPQ(b.dataset.m)});
+setPQ('fifo');
+
+/* ---------- case study: gang scheduling ---------- */
+const setGG=m=>{$$('#csGgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const d=m==='def';
+  const placed=d?Array.from({length:40},(_,i)=>i%2?'gb st':'ga st'):[...Array(32).fill('ga'),...Array(8).fill('free')];
+  const waiting=d?[...Array(12).fill('wa'),...Array(12).fill('wb')]:Array(32).fill('wb');
+  $('#csGg').innerHTML=placed.map(x=>`<i class="${x}"></i>`).join('');
+  $('#csGgW').innerHTML=waiting.map(x=>`<i class="${x}"></i>`).join('');
+  $('#csGgWl').textContent=d?'Pods that can never be placed: 12 of Sari\'s and 12 of Maya\'s':'Waiting in its queue, holding no GPUs: all 32 of Maya\'s pods';
+  $('#csGgRun').textContent=d?0:1;$('#csGgHeld').textContent=d?40:0;
+  $('#csGgTxt').textContent=d?'The default scheduler sees 64 separate pods, not 2 jobs. It places them as they arrive until the 40 GPUs run out: 20 of Sari\'s and 20 of Maya\'s. Neither job can train without all 32 pods, so each sits on 20 GPUs waiting for pods that can never fit. That is a deadlock: 40 GPUs busy doing nothing until someone cancels a job by hand.':'KAI treats each job as a gang: it places all 32 pods together or none at all. Sari\'s job, first in the queue, gets all 32 and starts training. Maya\'s job waits in its queue holding no GPUs, so the 8 spare GPUs stay free for small work such as notebooks. When Sari\'s job ends, Maya\'s starts whole.'};
+$('#csGgSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGG(b.dataset.m)});
+setGG('def');
 
 /* ---------- traps ---------- */
 const T=[
@@ -1068,7 +1698,25 @@ const G=[
  ['slurmdbd','The optional Slurm database daemon that stores accounting records.','NVIDIA product','slurm'],
  ['Unprivileged sandbox','An isolated space where a container runs with ordinary user rights, not root.','Industry concept','enroot-pyxis'],
  ['Versioning','Recording exact versions of data, models, environments and parameters so results can be reproduced.','Industry concept','mlops'],
- ['Worker node','A Kubernetes node that runs pods assigned by the master node.','Hardware','kubernetes']
+ ['Worker node','A Kubernetes node that runs pods assigned by the master node.','Hardware','kubernetes'],
+ ['Base Command Manager (BCM)','NVIDIA cluster-management software used to bring up servers, provision their operating systems and deploy Slurm or Kubernetes with Run:ai.','NVIDIA product','cs-ch1'],
+ ['Container image','A packaged, read-only template holding an application and all the software it needs; containers are started from it.','Industry concept','cs-ch8'],
+ ['Container registry','A store of container images that clusters pull from, such as NVIDIA\'s NGC catalogue.','Industry concept','case-study'],
+ ['Docker','A popular container tool. In its typical setup the container engine runs with root rights, a concern on shared clusters.','Industry concept','cs-ch8'],
+ ['Fair-share scheduling','Dividing shared GPUs so each team gets its fair portion over time, with idle capacity lent to others.','Industry concept','cs-ch6'],
+ ['GPU fractioning','Letting several pods safely share one GPU, each with its own slice of memory; part of NVIDIA Run:ai.','NVIDIA product','cs-ch9'],
+ ['LLM (large language model)','A very large neural network trained on text, used for chatbots and other language tasks.','Industry concept','case-study'],
+ ['Model drift','A drop in a model\'s accuracy over time because real-world data has changed since it was trained.','Industry concept','cs-ch9'],
+ ['Model registry','A store of trained models with their versions, linked to the data, code and settings that produced them.','Industry concept','cs-ch9'],
+ ['Replica','One running copy of a service; Kubernetes adds or removes replicas as demand changes.','Industry concept','cs-ch1'],
+ ['Checkpoint','A saved snapshot of a training run\'s progress, so it can resume after being stopped instead of starting over.','Industry concept','cs-ch3'],
+ ['Deadlock','A stuck state where jobs each hold resources while waiting for resources the others hold, so none can go on.','Industry concept','cs-ch7'],
+ ['Head node','A management server that runs cluster services such as Base Command Manager and slurmctld, rather than user jobs.','Hardware','cs-ch2'],
+ ['Partition (Slurm)','A Slurm job queue: a named group of servers with its own rules, such as priority and whether its jobs may preempt others.','Industry concept','cs-ch3'],
+ ['Priority queue','A queue whose jobs start before those in lower-priority queues.','Industry concept','cs-ch3'],
+ ['Requeue','Putting a stopped job back in the waiting line so it runs again later.','Industry concept','cs-ch3'],
+ ['sbatch','The Slurm command that submits a batch job script to the queue.','NVIDIA product','cs-ch2'],
+ ['Topology-aware scheduling','Placing a job\'s pods or tasks on servers close together on the network, so their traffic takes the shortest path.','Industry concept','cs-ch7']
 ].sort((a,b)=>a[0].localeCompare(b[0]));
 $('#gl').innerHTML=G.map(g=>`<dt data-t="${esc((g[0]+' '+g[1]+' '+g[2]).toLowerCase())}">${esc(g[0])}</dt><dd><span class="gt">${esc(g[2])}</span>${esc(g[1])} <a href="#${g[3]}">See section</a></dd>`).join('');
 $('#gq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();let n=0;
