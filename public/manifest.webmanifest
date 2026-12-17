@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "NCA-AIIO Master Study Hub",
+  "short_name": "NCA-AIIO",
+  "description": "Lessons, objective coverage and study-mode practice exams for the NVIDIA NCA-AIIO certification.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1211",
+  "theme_color": "#0f1211",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

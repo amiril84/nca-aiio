@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- pwa:start -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1211" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NCA-AIIO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<script src="/pwa.js" defer></script>
+<!-- pwa:end -->
 <meta name="description" content="NCA-AIIO study page: the key measures and criteria for monitoring NVIDIA GPUs (utilisation vs SM activity, memory, heat/power/clocks, ECC and Xid errors, PCIe/NVLink) and how nvidia-smi and DCGM collect them.">
 <title>NCA-AIIO · L13.2 · GPU Monitoring Metrics and Criteria</title>
 <meta name="claude:search" content="An interactive study page for the NVIDIA NCA-AIIO exam on monitoring GPUs: which metrics matter and when a reading needs action. Learners try a GPU monitoring console, an SM activity grid, a thermal and power throttling simulator and an Xid error lookup, then review traps, a quiz and a glossary. It works like an illustrated exam-prep study guide or ops runbook.">
