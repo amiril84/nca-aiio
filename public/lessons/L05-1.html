@@ -16,6 +16,7 @@
 <script src="/pwa.js" defer></script>
 <!-- pwa:end -->
 <title>NCA-AIIO · L05.1 · AI Software Ecosystem</title>
+<meta name="claude:search" content="Interactive study page for the NVIDIA NCA-AIIO exam, lesson 5.1: the AI software ecosystem. Covers vGPU, live migration of vGPU VMs, CUDA-X, frameworks, NGC and NVIDIA AI Enterprise, with diagrams, simulators, a bank case study, a quiz and a glossary. White page with green accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -323,6 +324,101 @@ details.deeper{border:1.5px solid var(--line);border-radius:12px;padding:12px 16
 details.deeper summary{cursor:pointer;font-weight:700;min-height:28px}
 details.deeper[open] summary{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){.orow,.slot{transition:none}}
+/* vGPU stack and live migration */
+.lmans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.lmans>div{background:var(--panel);border-radius:12px;padding:16px}
+.lmans h4{margin:0;font-size:15px;color:var(--mute)}
+.lmans .big{font-size:clamp(24px,3vw,32px);margin:6px 0 8px}
+.lmans p{font-size:15px;margin:0}
+.lm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px;align-items:stretch}
+.lmst{border-radius:12px;padding:12px;background:var(--bsoft);display:grid;gap:6px;align-content:end;grid-template-rows:1fr}
+.lmst.nv{background:var(--gsoft)}
+.lmst h4{margin:0 0 2px;font-size:17px;color:var(--b);align-self:start}
+.lmst.nv h4{color:var(--gt)}
+.lmtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lmvm{border:2px solid var(--line);border-radius:10px;padding:7px;display:grid;gap:5px;background:var(--panel)}
+.lmvm>b{font-size:13px;text-align:center}
+.lmst .vbox{padding:6px 8px;font-size:13.5px;text-align:center}
+.lman{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;background:var(--panel);border-radius:14px;padding:18px;margin:18px 0}
+.lmhost{border:2px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:7px;background:var(--bg);align-content:start}
+.lmhost>b{font-size:14px}
+.lmp{font:600 14px/1.3 Inter,sans-serif;min-height:44px;width:100%;padding:7px 8px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
+.lmp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.lmp.nv{border-color:color-mix(in srgb,var(--g) 55%,var(--line));color:var(--gt)}
+.lmp.on{border-color:var(--g);background:var(--gsoft);box-shadow:0 0 0 4px var(--gsoft)}
+.lmgpu{background:#1d2a12;border:2px solid var(--g);border-radius:10px;padding:7px;display:grid;gap:5px}
+.lmgpu>span{color:#e9f5d2;font-size:13px;font-weight:600}
+.lmfb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.lmfb i{height:28px;border-radius:4px;background:#34451f;color:#dcebc4;font:700 13px/28px Inter,sans-serif;text-align:center;overflow:hidden;white-space:nowrap;transition:background .4s,color .4s}
+.lmfb i.o{background:#8fb7e8;color:#0c2440}
+.lmfb i.v{background:var(--g);color:#0b1400}
+.lmfb i.r{background:repeating-linear-gradient(45deg,#4d7a00 0 4px,#34451f 4px 9px);color:#fff;outline:2px dashed #76b900;outline-offset:-2px}
+.lmgpu .lmp{background:#26361a;color:#e9f5d2;border-color:#76b900}
+.lmgpu .lmp small{color:#c9d8b2}
+.lmgpu .lmp.on{background:#76b900;color:#0b1400}
+.lmgpu .lmp.on small{color:#0b1400}
+.lmdet{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+.lmdet h4{margin:0 0 6px;font-size:18px}
+.lmdet p{font-size:15px;margin:0 0 10px}
+.lmdet p:last-child{margin:0}
+.lmpill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--gsoft);color:var(--gt)}
+.lmpill.stay{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.lmpill.no{background:light-dark(#fdecec,#2c1515);color:var(--r)}
+.lmpill.test{background:var(--ink);color:var(--bg)}
+.lmlic{border:2px solid var(--g);border-radius:10px;padding:8px 12px;background:var(--gsoft);color:var(--gt);font-size:14px;font-weight:600;text-align:center}
+.lmlic small{display:block;font-size:13px;font-weight:400;color:var(--ink)}
+.lmsim{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:10px;margin:10px 0}
+.lmslot{min-height:178px;border:2px dashed var(--line);border-radius:10px;display:grid;padding:5px}
+.lmcard{border:2px solid var(--g);border-radius:8px;background:var(--gsoft);padding:8px;display:grid;gap:5px;align-content:start;transition:opacity .5s,transform .5s}
+.lmcard>b{font-size:14px}
+.lmcard span{background:var(--bg);border-radius:6px;padding:4px 7px;font-size:13px;font-weight:600}
+.lmcard.ghost{opacity:.42;border-style:dashed}
+.lmcard.hold{border-color:var(--r)}
+.lmcard.gone{opacity:0;transform:translateX(24px)}
+.lmempty{font-size:13px;color:var(--mute);align-self:center;text-align:center}
+.lmlay{background:var(--panel);border-radius:8px;padding:6px 8px;font-size:13px;font-weight:600;text-align:center}
+.lmwire{display:grid;align-content:center;gap:8px;text-align:center;font-size:13px;color:var(--mute)}
+.lmwire b{font:800 24px/1 "Inter Tight",Inter,sans-serif;color:var(--gt);font-variant-numeric:tabular-nums}
+.lmtrack{height:14px;border-radius:5px;background:var(--line);overflow:hidden}
+.lmtrack i{display:block;height:100%;width:0;border-radius:5px;background:var(--g);transition:width .8s}
+.lmuser{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.lmuser i{height:14px;border-radius:4px;background:var(--line)}
+.lmuser i.up{background:var(--g)}
+.lmuser i.st{background:var(--r)}
+.lmform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+.lmout{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.lmout h4{margin:8px 0 10px;font-size:20px;line-height:1.25}
+.lmyes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
+.lmyes div{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px}
+.lmyes b{display:block;font-size:14px;color:var(--mute)}
+.lmout ul{list-style:none;padding:0;margin:0;font-size:15px}
+.lmout li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;margin:6px 0}
+.lmout li>b{color:var(--gt)}
+.lmout li.x>b{color:var(--r)}
+.lmout li.t>b{color:var(--ink)}
+.lmroute{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:center;margin:0 0 14px}
+.lmroute>div{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.lmroute>div b{display:block;font-size:15px}
+.lmroute>i{font:800 26px/1 Inter,sans-serif;color:var(--gt);text-align:center}
+.lmroute>i.no{color:var(--r)}
+.lmtr{display:grid;gap:10px;margin:14px 0}
+.lmtr>div{background:var(--panel);border-radius:12px;padding:16px;font-size:15px}
+.lmtr h4{margin:0 0 6px;font-size:17px}
+.lmtr p{margin:0 0 8px}
+.lmtr summary:before{content:'+';margin-right:8px;font-weight:800}
+.lmtr details[open] summary:before{content:'–'}
+.lmtr summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--gt)}
+#lmForm>div{display:grid;align-content:end}
+#lmForm select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+@media(max-width:640px){
+  .lmans,.lm3,.lman{grid-template-columns:minmax(0,1fr)}
+  .lman{padding:14px}
+  .lmsim{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .lmwire{grid-column:1/-1;grid-row:1}
+  .lmhost{padding:7px}
+  .lmfb i{font-size:0}
+}
+@media (prefers-reduced-motion:reduce){.lmcard,.lmtrack i,.lmfb i{transition:none}}
 /* takeaways, quiz, glossary */
 .takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
 .take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
@@ -434,7 +530,7 @@ dt{font-weight:700;padding-right:14px}
   <p>The course lists the professional applications that benefit: CAD and design (Revit, Maya), GIS (Esri ArcGIS Pro), oil and gas (Petrel), financial services (Bloomberg), healthcare (Epic) and manufacturing (CATIA, Siemens NX, SOLIDWORKS). The software runs in on-premises data centres and in the cloud.</p>
   <div class="extra"><b>Added context: the vGPU line-up today</b>
     <ul>
-      <li>NVIDIA's vGPU page now shows <b>vGPU 20</b> as the latest release and still lists RTX vWS, vPC and vApps as the vGPU software editions.</li>
+      <li>NVIDIA's documentation now covers <b>vGPU 21</b> (releases 21.0 and 21.1). NVIDIA still lists RTX vWS, vPC and vApps as the vGPU software editions.</li>
       <li>There was historically a fourth edition, <b>NVIDIA Virtual Compute Server (vCS)</b>, for AI and data science in VMs. It is now called <b>NVIDIA vGPU for Compute</b> (C-series profiles) and is licensed through <b>NVIDIA AI Enterprise</b>, which covers the compute profile only, not vWS, vPC or vApps.</li>
     </ul>
   </div>
@@ -487,6 +583,7 @@ dt{font-weight:700;padding-right:14px}
   </div>
   <p class="small">Conceptual shape using a 48 GB GPU as the example. Real vGPU profiles come in fixed sizes listed by NVIDIA for each GPU model.</p>
   <p>Because work that the CPU used to do now goes to the GPU, a server can support <b>more users</b> with better performance.</p>
+  <p>For every part in its place, and what happens when a VM moves to another server, see <a href="#vgpu-migration">vGPU live migration</a>.</p>
 </section>
 
 <!-- ============ COURSE: vGPU BENEFITS ============ -->
@@ -502,7 +599,7 @@ dt{font-weight:700;padding-right:14px}
     <div class="card"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="18" width="22" height="16" rx="2"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/></svg><h4>Infrastructure and data security</h4><p>Data stays in the data centre; only pixels travel to the user's device.</p></div>
   </div>
   <p class="small">Redrawn from the course slide "Benefits of GPU Virtualization".</p>
-  <div class="tip"><b>Exam angle (AI Operations):</b> when a question asks for <i>considerations for virtualising accelerated infrastructure</i>, think: near bare-metal performance, live migration for continuity, monitoring through existing tools, flexible allocation, and data staying in the data centre. The "Beyond the video" section adds the other big one: <a href="#vgpu-modes">time-sliced versus MIG-backed sharing</a>.</div>
+  <div class="tip"><b>Exam angle (AI Operations):</b> when a question asks for <i>considerations for virtualising accelerated infrastructure</i>, think: near bare-metal performance, live migration for continuity, monitoring through existing tools, flexible allocation, and data staying in the data centre. The "Beyond the video" section adds the other big one: <a href="#vgpu-modes">time-sliced versus MIG-backed sharing</a>, and shows <a href="#vgpu-migration">how live migration works</a>.</div>
 </section>
 
 <!-- ============ COURSE: DEEP LEARNING ============ -->
@@ -815,6 +912,141 @@ dt{font-weight:700;padding-right:14px}
 </section>
 
 <!-- ============ BEYOND: LOOK-ALIKES ============ -->
+<section id="vgpu-migration" data-nav="vGPU live migration">
+  <h2>A vGPU VM can move to another host and keep its driver and licence <span class="tag">Added context</span></h2>
+  <p><b>Why this matters:</b> data-centre teams must patch and repair GPU servers without stopping everyone's work. The course names live migration as a vGPU benefit but does not show how it works. This section opens up the host, puts every part in its place, then moves a running VM to another host.</p>
+
+  <h3>The short answer</h3>
+  <div class="lmans">
+    <div><h4>Does the VM need a different driver?</h4><div class="big">No</div><p>The guest driver is installed inside the VM, so it moves with it. It must be compatible with the vGPU Manager on the new host.</p></div>
+    <div><h4>Does the VM need a different licence?</h4><div class="big">No</div><p>The VM takes a licence when it boots and holds it until it shuts down. A live migration is not a shutdown.</p></div>
+    <div><h4>Will it work as is?</h4><div class="big">If hosts match</div><p>Same GPU type, same ECC setting, same GPU topology, compatible vGPU software, and room for the vGPU.</p></div>
+  </div>
+  <p class="small">NVIDIA documents when the licence is taken and released, and what migration requires. "No new licence" is the conclusion from those two rules; NVIDIA does not print it as one sentence.</p>
+
+  <h3>First, three ways to give a workload a GPU</h3>
+  <p>The difference is where the NVIDIA software sits. <b>Bare metal</b> means the operating system runs directly on the server, with no virtualisation. A <b>host</b> is a physical server that runs a <b>hypervisor</b>, the software that creates VMs. A <b>guest</b> is a VM on that host.</p>
+  <div class="lm3">
+    <div class="lmst"><h4>Bare metal</h4>
+      <div class="vbox">Application</div><div class="vbox nv">NVIDIA driver<small>in the server's own OS</small></div><div class="vbox">Operating system</div><div class="vbox nv">Whole GPU</div><div class="vbox">Server</div></div>
+    <div class="lmst"><h4>GPU passthrough</h4>
+      <div class="lmvm"><b>One VM</b><div class="vbox">Application</div><div class="vbox nv">NVIDIA driver<small>in the VM</small></div></div><div class="vbox">Hypervisor<small>vGPU Manager is bypassed</small></div><div class="vbox nv">Whole GPU, one VM only</div><div class="vbox">Server</div></div>
+    <div class="lmst nv"><h4>NVIDIA vGPU</h4>
+      <div class="lmtwo"><div class="lmvm"><b>VM 1</b><div class="vbox">App</div><div class="vbox nv">Driver<small>+ licence</small></div></div><div class="lmvm"><b>VM 2</b><div class="vbox">App</div><div class="vbox nv">Driver<small>+ licence</small></div></div></div><div class="vbox nv">vGPU Manager<small>in the hypervisor</small></div><div class="vbox nv">GPU shared as vGPUs</div><div class="vbox">Server</div></div>
+  </div>
+  <p class="small">Conceptual view after NVIDIA's vGPU user guide. NVIDIA parts are outlined in green.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Question</th><th>Bare metal</th><th>Passthrough</th><th>vGPU</th></tr></thead>
+    <tbody>
+      <tr><td><b>Who gets the GPU?</b></td><td>The whole server</td><td>One VM</td><td>Several VMs, or one VM</td></tr>
+      <tr><td><b>vGPU Manager on the host?</b></td><td>No</td><td>No</td><td><b>Yes</b></td></tr>
+      <tr><td><b>Where is the driver?</b></td><td>Server OS</td><td>Inside the VM</td><td>Inside every VM</td></tr>
+      <tr><td><b>Live migration?</b></td><td>No VM to move</td><td>No</td><td><b>Yes</b></td></tr>
+      <tr><td><b>Think of it as</b></td><td>Owning a house</td><td>Renting a whole house</td><td>Renting a flat in a managed building</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Inside one vGPU host: tap each part</h3>
+  <p>There are <b>two</b> NVIDIA software pieces, and exam questions like to swap them. The <b>vGPU Manager</b> belongs to the host. The <b>guest driver</b> belongs to the VM.</p>
+  <div class="lman">
+    <div style="display:grid;gap:10px;align-content:start">
+      <button class="lmp nv" data-p="nls">Licence service<small>CLS (cloud) or DLS (on-premises)</small></button>
+      <div class="lmhost" id="lmHost"><b>Host A</b>
+        <div class="lmtwo">
+          <div class="lmvm"><b>VM 1</b><button class="lmp" data-p="app">App + guest OS</button><button class="lmp nv" data-p="drv">Guest driver</button><button class="lmp nv" data-p="lic">Licence</button><button class="lmp nv" data-p="vgpu">vGPU 1</button></div>
+          <div class="lmvm"><b>VM 2</b><button class="lmp" data-p="app">App + guest OS</button><button class="lmp nv" data-p="drv">Guest driver</button><button class="lmp nv" data-p="lic">Licence</button><button class="lmp nv" data-p="vgpu">vGPU 2</button></div>
+        </div>
+        <button class="lmp" data-p="hyp">Hypervisor<small>such as VMware ESXi or Linux KVM</small></button>
+        <button class="lmp nv" data-p="mgr">NVIDIA vGPU Manager<small>one per host, installed in the hypervisor</small></button>
+        <div class="lmgpu"><button class="lmp" data-p="gpu">Physical GPU<small>memory cut into fixed slices</small></button><div class="lmfb" aria-hidden="true"><i class="v">vGPU 1</i><i class="o">vGPU 2</i><i>free</i><i>free</i></div></div>
+      </div>
+    </div>
+    <div class="lmdet" id="lmDet" aria-live="polite"></div>
+  </div>
+
+  <h3>Watch a live migration, step by step</h3>
+  <p><b>Live migration</b> moves a running VM from one host to another. VMware calls it <b>vMotion</b>. Think of moving a patient between hospital wards with the drip still attached: the new bed is ready first, and the swap itself is brief.</p>
+  <div class="lat">
+    <div class="lmlic">Licence service (CLS or DLS)<small id="lmLease"></small></div>
+    <div class="lmsim">
+      <div class="lmhost"><b>Host A</b><div class="lmslot" id="lmA"></div><div class="lmlay">Hypervisor + vGPU Manager</div><div class="lmgpu"><span>GPU memory</span><div class="lmfb" id="lmGA"></div></div></div>
+      <div class="lmwire"><span id="lmNet"></span><div class="lmtrack"><i id="lmBar"></i></div><b id="lmPct"></b></div>
+      <div class="lmhost"><b>Host B</b><div class="lmslot" id="lmB"></div><div class="lmlay">Hypervisor + vGPU Manager</div><div class="lmgpu"><span>GPU memory</span><div class="lmfb" id="lmGB"></div></div></div>
+    </div>
+    <div class="small"><b>What the user feels</b> · <span id="lmFeel"></span></div>
+    <div class="lmuser" id="lmUser" aria-hidden="true"></div>
+    <div class="rfcap" id="lmCap" aria-live="polite" style="margin-top:12px"></div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="lmNext">Next step</button><button class="btn ghost" id="lmPlay">Play all</button><button class="btn ghost" id="lmReset">Reset</button><span class="small" id="lmCount"></span></div>
+  </div>
+  <p class="small">Conceptual view, not to scale. NVIDIA describes the pause as seconds of stun time. More GPU memory means more to copy: 48 GB over a 10 Gb/s link takes at least 48 × 8 ÷ 10 ≈ 38 seconds, while the VM keeps running (our arithmetic; note GB versus Gb).</p>
+
+  <h3>What moves with the VM, and what stays behind</h3>
+  <div class="vs">
+    <div class="side g2"><h4>Moves with the VM</h4><ul><li>Guest OS, apps and system memory</li><li>CPU state</li><li><b>Guest driver</b>, because it is installed in the VM</li><li><b>Licence</b> it already holds, plus its licence settings</li><li>vGPU memory contents and vGPU state</li><li>vGPU type (profile): it stays the same size and kind</li></ul></div>
+    <div class="side c"><h4>Stays on each host</h4><ul><li>Physical GPU</li><li>Hypervisor</li><li><b>vGPU Manager</b>: Host B must already have its own</li><li>The VM's disk, if both hosts use shared storage</li><li>The licence service, which sits outside both hosts</li></ul></div>
+  </div>
+
+  <h3>Try it: will this VM move as is?</h3>
+  <p>The VM runs happily on Host A. Change Host B, or the VM, and see what happens to the move, the driver and the licence.</p>
+  <div class="lat">
+    <div class="lmform" id="lmForm">
+      <div><label for="lmHv">Hypervisor on both hosts</label><select id="lmHv"><option value="vs">VMware vSphere</option><option value="kvm">Linux with KVM</option></select></div>
+      <div><label for="lmGpu">GPU type on Host B</label><select id="lmGpu"><option value="1">Same as Host A</option><option value="0">Different model</option></select></div>
+      <div><label for="lmVer">vGPU Manager on Host B</label><select id="lmVer"><option value="same">Same version as Host A</option><option value="new">One major release newer</option><option value="old">One major release older</option></select></div>
+      <div><label for="lmEcc">ECC memory setting on Host B</label><select id="lmEcc"><option value="1">Same as Host A</option><option value="0">Different</option></select></div>
+      <div><label for="lmCap2">Room for this vGPU on Host B</label><select id="lmCap2"><option value="1">Yes</option><option value="0">No, the GPU is full</option></select></div>
+      <div><label for="lmUvm">CUDA unified memory in the VM</label><select id="lmUvm"><option value="0">Off</option><option value="1">On</option></select></div>
+      <div><label for="lmNls">VM can reach the licence service from Host B's network</label><select id="lmNls"><option value="1">Yes</option><option value="0">No</option></select></div>
+    </div>
+    <div class="lmout" id="lmOut" aria-live="polite"></div>
+  </div>
+  <p class="small">Rules from NVIDIA's vGPU 20 and 21 documentation, assuming the guest driver is from the same release as Host A's vGPU Manager. Always check the release notes for your exact versions.</p>
+
+  <h3>The version rule: upgrade hosts first, guests second</h3>
+  <p>Drivers fail in one direction only. A <b>newer</b> vGPU Manager can work with a guest driver from the previous major release. An <b>older</b> vGPU Manager cannot work with a guest driver from a later one.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>vGPU Manager on the host</th><th>Guest driver 19.x</th><th>Guest driver 20.x</th><th>Guest driver 21.x</th></tr></thead>
+    <tbody>
+      <tr><td><b>21.x</b></td><td><span class="lmpill">Works</span></td><td><span class="lmpill">Works</span></td><td><span class="lmpill">Works</span></td></tr>
+      <tr><td><b>20.x</b></td><td><span class="lmpill">Works</span></td><td><span class="lmpill">Works</span></td><td><span class="lmpill no">Fails</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">"Fails" means the vGPU does not load in the VM. Mixed versions support only the features and guest OSes that both releases support. Driver compatibility alone does not make a migration safe: on Linux KVM, NVIDIA's release notes require the <b>identical</b> vGPU Manager version on both hosts.</p>
+
+  <h3>The licence rule: the VM holds it, not the host</h3>
+  <ol>
+    <li><b>Boot.</b> The VM uses its client configuration token (a small file that tells it where the licence service is) to borrow a licence.</li>
+    <li><b>Run.</b> It keeps the licence and renews it over the network.</li>
+    <li><b>Migrate.</b> The VM never shuts down, so it keeps the same licence on Host B.</li>
+    <li><b>Shut down.</b> The licence goes back to the shared pool.</li>
+  </ol>
+  <p>A VM that never gets a licence runs at full speed for 20 minutes, then slows down. So a licence problem shows up as "the GPU got slow", not as a failed migration.</p>
+  <div class="tip"><b>Don't mix these up:</b> holding a licence in software is one thing; what the company <b>bought</b> is another. NVIDIA AI Enterprise is sold <b>per GPU</b>, so GPUs on Host B that will run its VMs need to be covered too. vPC, vApps and RTX vWS are counted by <b>concurrent user</b>, so moving a VM does not change the count.</div>
+
+  <h3>Case study: five moves at Kenari Bank</h3>
+  <p>Kenari Bank, the fictitious bank used <a href="#casestudy">later on this page</a>, runs its AI services as containers on bare metal, so those are not VMs. Its <b>virtual desktops</b> are: office staff, developers and analysts work in vGPU VMs spread over several GPU hosts. Pick a situation and see what the operations team can do. Lesson L16.1, section 5.4, plays out the same five moves as one longer story.</p>
+  <div class="lkpick" id="lmPick" role="group" aria-label="Pick a scenario"></div>
+  <div class="lkpanel" id="lmScn" aria-live="polite"></div>
+
+  <h3>Exam traps in this topic</h3>
+  <div class="lmtr">
+    <div><h4>"Install the vGPU Manager inside each VM"</h4><p><b>Why it tempts:</b> both pieces are called NVIDIA vGPU software. <b>Rule:</b> Manager = host, driver + licence = VM.</p><details><summary>Quick check: which piece is missing if no VM on a host can get a vGPU?</summary><p>The vGPU Manager on the host. A missing guest driver would affect only that one VM.</p></details></div>
+    <div><h4>"Passthrough VMs can live migrate too"</h4><p><b>Why it tempts:</b> passthrough is also a VM with a GPU. <b>Rule:</b> passthrough gives maximum performance to one VM but no live migration. If the question needs both sharing and mobility, choose vGPU.</p><details><summary>Quick check: a VM needs a full GPU and live migration. What fits?</summary><p>A vGPU profile that covers the whole GPU. It is still a vGPU, so it can migrate.</p></details></div>
+    <div><h4>"Any host with an NVIDIA GPU can receive the VM"</h4><p><b>Why it tempts:</b> VMs are sold as hardware-independent. <b>Rule:</b> the GPU <b>type</b> must be the same, because live GPU state is copied across.</p><details><summary>Quick check: Host B has a newer, faster GPU. Can the VM live migrate to it?</summary><p>No. Shut the VM down, give it a vGPU profile for the new GPU, and boot it there.</p></details></div>
+    <div><h4>"Live migration protects us when a host dies"</h4><p><b>Why it tempts:</b> both end with the VM on another host. <b>Rule:</b> live migration copies from a <b>running</b> source, so it is for planned work. After a crash the VM must be restarted elsewhere.</p><details><summary>Quick check: a power supply fails and Host A goes dark. What happens to in-memory work?</summary><p>It is lost. The VM boots again on another host, and long training jobs resume from their last checkpoint.</p></details></div>
+  </div>
+  <div class="tip"><b>Exam angle (AI Operations, 22%):</b> this maps to "identify the key considerations for virtualizing accelerated infrastructure". Priority: <b>medium</b>. Know who owns which software piece, vGPU versus passthrough, and why hosts must match. <b>Low exam yield:</b> release numbers, hypervisor settings and licence timers.</div>
+  <details class="deeper"><summary>Go deeper: settings and names you may meet at work</summary>
+    <ul>
+      <li><b>vMotion must be switched on for vGPU.</b> In vCenter the advanced setting is <code>vgpu.hotmigrate.enabled</code>. Without it, the migration is refused.</li>
+      <li><b>Licence service names.</b> The <b>NVIDIA License System</b> has two forms: <b>CLS</b> (Cloud License Service, hosted by NVIDIA) and <b>DLS</b> (Delegated License Service, on your own site). It replaced the older vGPU software license server, which does not work with current releases.</li>
+      <li><b>Debuggers and profilers.</b> Before vGPU 21 they had to be off to migrate. From vGPU 21, on vSphere and the Linux KVM hypervisors NVIDIA documents, the move is blocked only while such a tool is actively working.</li>
+      <li><b>Unified memory.</b> On vSphere it still disables migration. From vGPU 21 some Linux KVM setups allow it, if the hypervisor build and hardware support it and extra settings are on.</li>
+      <li><b>Several vGPUs in one VM.</b> Both hosts then need the same board type, profiles and NVLink layout.</li>
+    </ul>
+  </details>
+</section>
+
 <section id="lookalikes" data-nav="Look-alikes">
   <h2>Look-alikes: twelve sets of tools people commonly mix up <span class="tag">Added context</span></h2>
   <p>NVIDIA's software names overlap. Many share a prefix (CUDA, NeMo, NIM, Nemotron), sit in the same workflow step, or were renamed. Exam questions love these pairs, because a wrong answer that is <i>almost</i> right is the most tempting one. Pick a set to see each tool in plain words, a side-by-side comparison, why people confuse them, a rule of thumb and an example. One pair, <a href="#gpuop-bcm">GPU Operator vs Base Command Manager</a>, gets its own deep dive right after this section.</p>
@@ -949,6 +1181,7 @@ dt{font-weight:700;padding-right:14px}
   <div class="takes">
     <div class="take"><div><b>vGPU</b> virtualises a physical GPU so many VMs share it (or one VM uses several GPUs). Without it, VDI made the CPU do all graphics work and the user experience suffered.</div></div>
     <div class="take"><div>vGPU setup: GPU in the server → <b>vGPU Manager (VIB)</b> on the hypervisor → <b>vGPU profile</b> per VM → <b>NVIDIA driver in the guest OS</b>.</div></div>
+    <div class="take"><div><b>Live migration</b> keeps the VM's guest driver, licence and vGPU type. The <b>vGPU Manager and GPU stay behind</b>, so the new host needs the same GPU type, the same ECC setting and compatible vGPU software. <b>Passthrough</b> VMs cannot live migrate.</div></div>
     <div class="take"><div>vGPU editions: <b>vPC</b> and <b>vApps</b> for knowledge workers, <b>RTX vWS</b> for professional graphics; compute vGPU (formerly vCS) comes with <b>NVIDIA AI Enterprise</b>. Benefits go beyond sharing: <b>bare-metal performance</b>, <b>live migration</b>, monitoring, utilisation and data security.</div></div>
     <div class="take"><div>Tell look-alikes apart by their <b>job</b>: <b>TensorRT</b> optimises, <b>Dynamo-Triton</b> serves your own models, <b>NIM</b> serves prepackaged models; <b>NeMo</b> builds, <b>NIM</b> runs, <b>Nemotron</b> is the model; the <b>GPU Operator</b> installs the Container Toolkit and device plugin for you. <b>Base Command Manager</b> builds and runs the whole cluster (OS, Kubernetes or Slurm, monitoring); the <b>GPU Operator</b> only equips GPU nodes inside Kubernetes.</div></div>
     <div class="take"><div>The AI workflow has four steps: <b>data processing</b> (RAPIDS) → <b>training</b> (PyTorch, TAO, TensorFlow) → <b>optimisation</b> (TensorRT) → <b>inference</b> (Dynamo-Triton, formerly Triton).</div></div>
@@ -962,9 +1195,9 @@ dt{font-weight:700;padding-right:14px}
 
 <section id="quiz" data-nav="Quiz">
   <h2>Check your understanding</h2>
-  <p>Ten questions in the style of the exam. Pick an answer to see the explanation.</p>
+  <p>Thirteen questions in the style of the exam. Pick an answer to see the explanation.</p>
   <div id="quizBox"></div>
-  <div class="score"><span id="scoreTxt">0 of 10 answered</span><button class="btn" id="qReset">Reset</button></div>
+  <div class="score"><span id="scoreTxt">0 of 13 answered</span><button class="btn" id="qReset">Reset</button></div>
 </section>
 
 <section id="glossary" data-nav="Glossary">
@@ -989,9 +1222,13 @@ dt{font-weight:700;padding-right:14px}
     <li><a href="https://github.com/nvidia-holoscan">NVIDIA Holoscan on GitHub (Clara prefix dropped)</a></li>
     <li><a href="https://forums.developer.nvidia.com/t/nvidia-docker2-vs-nvidia-container-toolkit/309616">NVIDIA forum: nvidia-docker2 archived, replaced by the Container Toolkit</a> and <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/1.18.1/release-notes.html">Container Toolkit release notes (CRI-O config)</a></li>
     <li><a href="https://attic.apache.org/projects/mxnet.html">Apache Attic: Apache MXNet</a></li>
-    <li><a href="https://www.nvidia.com/en-us/design-visualization/technologies/virtual-gpu/">NVIDIA Virtual GPUs (vGPU 20, editions)</a> and <a href="https://docs.nvidia.com/vgpu/packaging-pricing-licensing-guide/latest">vGPU packaging and licensing guide</a></li>
+    <li><a href="https://www.nvidia.com/en-us/design-visualization/technologies/virtual-gpu/">NVIDIA Virtual GPUs (editions)</a> and <a href="https://docs.nvidia.com/vgpu/packaging-pricing-licensing-guide/latest">vGPU packaging and licensing guide</a></li>
     <li><a href="https://forums.developer.nvidia.com/t/does-nvidia-ai-enterprise-include-vws-vpc-or-vapps-licenses-or-only-vcs-vgpu-for-compute/346037">NVIDIA forum: AI Enterprise includes only the compute (C-series) vGPU profile</a></li>
     <li><a href="https://docs.nvidia.com/ai-enterprise/release-8/8.0/infra-software/vgpu/reference/index.html">NVIDIA AI Enterprise: vGPU types and modes (time-sliced, MIG-backed)</a></li>
+    <li>vGPU live migration: <a href="https://docs.nvidia.com/vgpu/support/knowledge-base/vgpu-features">requirements and what is copied</a>, <a href="https://docs.nvidia.com/vgpu/20.0/grid-vgpu-user-guide/modifying-vgpu-configuration.html">migrating a VM configured with vGPU</a>, <a href="https://docs.nvidia.com/vgpu/faq/latest/deployment.html">vGPU versus passthrough FAQ</a> and <a href="https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html">vGPU for Compute overview (stun time)</a></li>
+    <li>vGPU architecture and deployment modes: <a href="https://docs.nvidia.com/vgpu/latest/pdf/grid-vgpu-user-guide.pdf">vGPU user guide</a> and <a href="https://docs.nvidia.com/vgpu/21.0/grid-vgpu-user-guide/installing-configuring-grid-vgpu.html">installing the vGPU Manager and enabling vMotion</a></li>
+    <li>vGPU Manager and guest driver versions: <a href="https://docs.nvidia.com/vgpu/21.0/pdf/grid-vgpu-release-notes-vmware-vsphere.pdf">vGPU 21 release notes for vSphere</a>, <a href="https://docs.nvidia.com/vgpu/latest/pdf/grid-vgpu-release-notes-ubuntu.pdf">release notes for Ubuntu KVM (identical versions needed to migrate)</a> and <a href="https://docs.nvidia.com/vgpu/21.0/grid-vgpu-release-notes-vmware-vsphere/known-issues.html">vGPU 21 known issues</a></li>
+    <li>vGPU licensing: <a href="https://docs.nvidia.com/vgpu/latest/pdf/grid-licensing-user-guide.pdf">client licensing user guide</a>, <a href="https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/licensing.html">vGPU for Compute licensing</a>, <a href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/licensing.html">NVIDIA AI Enterprise per-GPU licensing</a> and <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/solutions/resources/documents1/Virtual-GPU-Packaging-and-Licensing-Guide.pdf">vGPU packaging and licensing guide (concurrent users)</a></li>
     <li><a href="https://docs.nvidia.com/ai-enterprise/latest/quick-start-guide/index.html">NVIDIA AI Enterprise quick start (application and infrastructure software)</a>, <a href="https://docs.nvidia.com/ai-enterprise/latest/user-guide/index.html">user guide</a>, <a href="https://docs.nvidia.com/ai-enterprise/latest/resource-scheduling.html">release branches</a> and <a href="https://docs.nvidia.com/ai-enterprise/sizing-guide/sg-overview.html">composable stack with Run:ai</a></li>
     <li><a href="https://developer.nvidia.com/nim">NVIDIA NIM for developers</a> and <a href="https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/">NIM microservices</a></li>
     <li><a href="https://docs.nvidia.com/nemo/">NVIDIA NeMo documentation</a> and <a href="https://www.nvidia.com/en-au/ai-data-science/products/nemo/get-started/">NeMo components</a></li>
@@ -1354,6 +1591,90 @@ $('#rfPlay').addEventListener('click',()=>{if(rfT){rfStop();return}if(hp===H.len
  rfT=setInterval(()=>{if(hp<H.length-1){hp++;rfShow()}else rfStop()},reduce?2600:1800)});
 rfShow();
 
+/* ---------- vGPU host anatomy ---------- */
+const LP={
+ app:['App and guest OS','moves','The software people use, and the operating system inside the VM.','The VM owner installs it, as on any computer.','It has no idea it is on a shared GPU. It simply sees an NVIDIA GPU.'],
+ drv:['NVIDIA guest driver','moves','The driver inside the VM. It lets the guest OS and apps talk to the vGPU.','Installed once in each VM.','It must be compatible with the vGPU Manager on whichever host the VM runs.'],
+ lic:['Licence held by the VM','moves','Permission to run the vGPU at full speed. The VM borrows it from the licence service.','Taken automatically at boot, using a client configuration token stored in the VM.','It is released at shutdown, not when the VM moves.'],
+ vgpu:['vGPU','moves','The slice of GPU the VM sees. Its type (profile) sets how much GPU memory it gets.','Assigned to the VM by the virtualisation team.','During migration the same vGPU type is created on the new host, then its memory and state are copied in.'],
+ hyp:['Hypervisor','stays','Software on the physical server that creates and runs VMs.','Installed once per host.','It drives the migration and copies memory to the other host.'],
+ mgr:['NVIDIA vGPU Manager','stays','The host half of vGPU. It lets one physical GPU appear as several vGPUs.','Installed once per host, in the hypervisor. On ESXi it is a VIB package.','It never travels. The destination host needs its own compatible copy before the move.'],
+ gpu:['Physical GPU','stays','The real card. Each vGPU gets a fixed piece of its memory, reserved until that vGPU is removed.','Fitted in the server.','The destination GPU must be the same type, with the same ECC setting.'],
+ nls:['Licence service (NVIDIA License System)','stays','A shared pool of licences. CLS runs in NVIDIA\'s cloud; DLS runs on your own site.','Set up once for the whole organisation, outside the GPU hosts.','Because it is outside both hosts, a VM can keep using it after it moves.']
+};
+const lpShow=k=>{const p=LP[k],m=p[1]==='moves';
+ document.querySelectorAll('.lman .lmp').forEach(b=>{const on=b.dataset.p===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('#lmDet').innerHTML=`<h4>${esc(p[0])}</h4><p><span class="lmpill${m?'':' stay'}">${m?'Moves with the VM':k==='nls'?'Outside the hosts':'Stays on its host'}</span></p><p>${esc(p[2])}</p><p><b>Set up:</b> ${esc(p[3])}</p><p><b>In a migration:</b> ${esc(p[4])}</p>`};
+document.querySelector('.lman').addEventListener('click',e=>{const b=e.target.closest('.lmp');if(b)lpShow(b.dataset.p)});
+lpShow('mgr');
+
+/* ---------- live migration player ---------- */
+// t caption title, d text, a/b VM card state, ga/gb GPU slices, pct copied, net label, feel
+const LM=[
+ {t:'Before the move.',d:'VM 1 runs on Host A. Its guest driver and licence are inside it. Host B runs another VM and has free GPU memory.',a:'on',b:'',ga:'vo',gb:'x',pct:0,net:'Idle',feel:'Working normally'},
+ {t:'Check the destination.',d:'Is the GPU the same type? Is the ECC setting the same? Is the vGPU software compatible? Is there room? If any answer is no, stop here: nothing has changed for the user.',a:'on',b:'',ga:'vo',gb:'x',pct:0,net:'Checking',feel:'Working normally'},
+ {t:'Reserve a matching vGPU.',d:'Host B\'s own vGPU Manager creates a vGPU of the same type. Its slice of GPU memory is now held for VM 1.',a:'on',b:'ghost',ga:'vo',gb:'xr',pct:0,net:'Ready',feel:'Working normally'},
+ {t:'Copy while the VM keeps running.',d:'System memory and vGPU memory flow to Host B. VM 1 is still working on Host A. Anything that changes in the meantime is sent again.',a:'on',b:'ghost',ga:'vo',gb:'xr',pct:85,net:'Copying',feel:'Working, perhaps a little slower'},
+ {t:'Pause briefly and copy the rest.',d:'The VM is frozen for a moment, called stun time. The last memory, the CPU state and the vGPU state are sent.',a:'hold',b:'ghost',ga:'vo',gb:'xr',pct:100,net:'Last part',feel:'A short freeze, usually seconds'},
+ {t:'Resume on Host B.',d:'VM 1 carries on where it stopped, with the same guest driver, the same licence and the same vGPU type. Host A\'s slice is free, so its maintenance can start once its other VMs have moved.',a:'',b:'on',ga:'-o',gb:'xv',pct:100,net:'Done',feel:'Working normally, now on Host B'}
+];
+const lmCard=s=>s?`<div class="lmcard ${s}"><b>VM 1</b><span>App + guest OS</span><span>Guest driver</span><span>${s==='ghost'?'Licence: not needed yet':'Licence held'}</span><span>${s==='hold'?'Paused':s==='ghost'?'Being prepared':'Running'}</span></div>`:'<div class="lmempty">Free space for a VM</div>';
+const lmMem=c=>[0,1,2,3].map(i=>{const x=c[i]||'-';return x==='v'?'<i class="v">VM 1</i>':x==='o'?'<i class="o">VM 2</i>':x==='x'?'<i class="o">VM 3</i>':x==='r'?'<i class="r">held</i>':'<i>free</i>'}).join('');
+let li=0,lmT=null;
+const lmShow=()=>{const s=LM[li];
+ $('#lmA').innerHTML=lmCard(s.a);$('#lmB').innerHTML=lmCard(s.b);$('#lmGA').innerHTML=lmMem(s.ga);$('#lmGB').innerHTML=lmMem(s.gb);
+ $('#lmBar').style.width=s.pct+'%';$('#lmPct').textContent=s.pct+'%';$('#lmNet').textContent=s.net;
+ $('#lmLease').textContent=li===5?'VM 1 holds the same licence as before. Nothing was returned or bought.':'VM 1 holds one licence from the pool';
+ $('#lmFeel').textContent=s.feel;
+ $('#lmUser').innerHTML=LM.map((_,i)=>`<i class="${i>li?'':i===4?'st':'up'}"></i>`).join('');
+ $('#lmCap').innerHTML=`<b>${esc(s.t)}</b> ${esc(s.d)}`;$('#lmCount').textContent=`Step ${li+1} of ${LM.length}`;
+ $('#lmNext').textContent=li===LM.length-1?'Start again':'Next step'};
+const lmStop=()=>{clearInterval(lmT);lmT=null;$('#lmPlay').textContent='Play all'};
+$('#lmNext').addEventListener('click',()=>{lmStop();li=(li+1)%LM.length;lmShow()});
+$('#lmReset').addEventListener('click',()=>{lmStop();li=0;lmShow()});
+$('#lmPlay').addEventListener('click',()=>{if(lmT){lmStop();return}if(li===LM.length-1)li=0;lmShow();$('#lmPlay').textContent='Pause';
+ lmT=setInterval(()=>{if(li<LM.length-1){li++;lmShow()}if(li===LM.length-1)lmStop()},3200)});
+li=3;lmShow();
+
+/* ---------- migration checker ---------- */
+const lmCheck=()=>{const v=id=>$(id).value,kvm=v('#lmHv')==='kvm',ver=v('#lmVer'),R=[];
+ const add=(k,t)=>R.push([k,t]);
+ v('#lmGpu')==='1'?add('ok','GPU type matches, so live GPU state can be copied.'):add('x','Different GPU model. Live migration needs the same type of physical GPU.');
+ v('#lmEcc')==='1'?add('ok','ECC setting matches. (ECC is memory error correction.)'):add('x','ECC is on at one host and off at the other. Set both the same.');
+ v('#lmCap2')==='1'?add('ok','Host B has room for a vGPU of the same type.'):add('x','No free slice for this vGPU type. Free some capacity or pick another host.');
+ if(ver==='same')add('ok','vGPU Manager versions are identical, the safest case.');
+ else if(kvm)add('x','On Linux KVM, NVIDIA does not support migration between different vGPU Manager versions, even within one release branch.');
+ else if(ver==='new')add('t','A newer vGPU Manager accepts the guest driver from the previous major release. Check NVIDIA\'s known issues and test one VM first.');
+ else add('x','The guest driver would be newer than Host B\'s vGPU Manager. That pair is incompatible, so the vGPU cannot load.');
+ if(v('#lmUvm')==='1')add('x',kvm?'Unified memory normally disables migration. From vGPU 21 some KVM setups allow it, if the hypervisor build, hardware and extra settings support it.':'On vSphere, migration is disabled for a VM that has unified memory enabled.');
+ else add('ok','No CUDA feature is blocking the move.');
+ const nls=v('#lmNls')==='1';
+ nls?add('ok','The VM can keep renewing its licence from Host B.'):add('t','The move itself can succeed, but the VM cannot renew its licence. When its licence runs out, performance drops. Open the network path first.');
+ const bad=R.some(r=>r[0]==='x'),warn=R.some(r=>r[0]==='t');
+ const drv=v('#lmGpu')==='0'?'Cannot move live. Check driver support for the new GPU before a cold move.':ver==='old'?'Do not move. Bring Host B\'s vGPU Manager up to Host A\'s version.':ver==='new'&&!kvm?'No, not on the day. Update the guest driver later.':'No. The one in the VM is used as is.';
+ const lic=nls?'No. The VM keeps the licence it holds.':'No, but it must reach the licence service to renew.';
+ $('#lmOut').innerHTML=`<span class="lmpill ${bad?'no':warn?'test':''}">${bad?'Blocked':warn?'Possible, fix or test first':'Works as is'}</span><h4>${bad?'This VM cannot live migrate to Host B yet':warn?'The VM can move, with one thing to handle first':'Move it: nothing inside the VM has to change'}</h4><div class="lmyes"><div><b>New guest driver?</b>${esc(drv)}</div><div><b>New licence?</b>${esc(lic)}</div></div><ul>${R.map(r=>`<li class="${r[0]}"><b aria-label="${r[0]==='ok'?'Pass':r[0]==='x'?'Blocked':'Caution'}">${r[0]==='ok'?'✓':r[0]==='x'?'✕':'!'}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`};
+$('#lmForm').addEventListener('change',lmCheck);lmCheck();
+
+/* ---------- migration scenarios ---------- */
+// n name, a/b host text, ok arrow, p pill [class,text], drv, lic, s steps, l lesson
+const SC=[
+ {n:'Planned maintenance',a:['Host A','Needs new firmware tonight'],b:['Host B','Same GPU, same vGPU Manager'],ok:1,p:['','Live migrate, as is'],drv:'Unchanged',lic:'Unchanged',
+  s:['Check that Host B has free capacity for every VM.','Live migrate the virtual desktops to Host B while people keep working.','Patch and reboot the empty Host A.','Move the VMs back, or leave them.'],l:'This is the textbook case. Matching hosts turn a night outage into a brief pause.'},
+ {n:'Rolling vGPU upgrade',a:['Host A','vGPU Manager 20.x (vSphere)'],b:['Host B','Being upgraded to 21.x'],ok:1,p:['test','Possible, in the right order'],drv:'Update last',lic:'Unchanged',
+  s:['Move Host B\'s VMs to Host A while both hosts run 20.x.','Upgrade the vGPU Manager on the empty Host B to 21.x.','Test: live migrate one VM from A to B. Its 20.x guest driver works under Manager 21.x.','Move the rest, then upgrade Host A.','Only when every host is on 21.x, update the guest drivers.'],l:'Hosts first, guests last. On Linux KVM, plan a shutdown instead, because both hosts need the identical vGPU Manager version to migrate.'},
+ {n:'Moving to a newer GPU',a:['Host A','NVIDIA L40S'],b:['Host C','NVIDIA RTX PRO 6000 Blackwell'],ok:0,p:['no','No live migration'],drv:'May need an update',lic:'Taken again at boot',
+  s:['Book a maintenance window and shut the VM down.','Assign a vGPU profile that exists on the new GPU.','Check that the guest driver release supports the new GPU.','Boot on Host C. The VM borrows a licence as usual.'],l:'This is a cold move: off, changed, on again. No licence edition change is needed if the workload stays the same, but the new GPU must be covered by the contract.'},
+ {n:'A passthrough VM',a:['Host A','An analyst\'s VM owns a whole GPU'],b:['Host B','Identical GPU, free'],ok:0,p:['no','No live migration'],drv:'Unchanged if hosts match',lic:'Taken again at boot',
+  s:['Save the analyst\'s work, with a checkpoint of any running job.','Shut the VM down and attach a passthrough GPU on Host B.','Boot, log in and resume the job from the checkpoint.','Next time, consider a vGPU profile that covers the whole GPU.'],l:'A full-size vGPU gives the VM the entire GPU and still allows live migration. Passthrough does not.'},
+ {n:'Host A fails suddenly',a:['Host A','Power lost, no warning'],b:['Host B','Matching and healthy'],ok:0,p:['no','Too late to migrate'],drv:'Unchanged if hosts match',lic:'Taken again at boot',
+  s:['Restart the VM on Host B from its disk on shared storage.','The VM boots with its own driver and borrows a licence.','People log in again. Unsaved work is lost, and long jobs resume from their last checkpoint.','Check the licence pool. A VM that was cut off could not return its licence, so it may stay checked out for a while.'],l:'Live migration is for planned work. Disaster recovery needs restart, checkpoints, spare GPU capacity and spare licences.'}
+];
+$('#lmPick').innerHTML=SC.map((s,i)=>`<button data-i="${i}">${esc(s.n)}</button>`).join('');
+const scShow=i=>{const s=SC[i];$('#lmPick').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
+ $('#lmScn').innerHTML=`<p><span class="lmpill ${s.p[0]}">${esc(s.p[1])}</span></p><div class="lmroute"><div><b>${esc(s.a[0])}</b>${esc(s.a[1])}</div><i class="${s.ok?'':'no'}" aria-label="${s.ok?'can move live to':'cannot move live to'}">${s.ok?'→':'✕'}</i><div><b>${esc(s.b[0])}</b>${esc(s.b[1])}</div></div><div class="lmyes"><div style="background:var(--bg)"><b>Guest driver</b>${esc(s.drv)}</div><div style="background:var(--bg)"><b>Licence</b>${esc(s.lic)}</div></div><ol>${s.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="lkbox rule"><b>Lesson</b>${esc(s.l)}</div>`};
+$('#lmPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)scShow(+b.dataset.i)});scShow(0);
+
 /* ---------- quiz ---------- */
 const Q=[
  ['Which NVIDIA software is installed on the hypervisor host so that several VMs can share one physical GPU?',['The NVIDIA graphics driver inside each guest OS','The NVIDIA vGPU Manager (delivered as a VIB on ESXi)','The NVIDIA Container Toolkit','NVIDIA TensorRT'],1,'The vGPU Manager runs on the host and lets you assign vGPU profiles to VMs. The guest driver is also needed, but it goes inside each VM, not on the hypervisor.'],
@@ -1365,7 +1686,10 @@ const Q=[
  ['Which component automatically installs the NVIDIA driver, Container Toolkit, device plugin and DCGM monitoring on every GPU node of a Kubernetes cluster?',['NVIDIA Container Toolkit','Kubernetes Device Plugin','NVIDIA Base Command Manager','NVIDIA GPU Operator'],3,'The GPU Operator manages the whole GPU software stack on each node. The Container Toolkit and device plugin are pieces it installs; Base Command Manager provisions and monitors the cluster itself.'],
  ['A company already runs large Spark ETL jobs and wants them faster on GPUs without rewriting code. What is this, and which tool fits?',['A workload; the RAPIDS Accelerator for Apache Spark','A workflow; an NVIDIA Blueprint','A workload; NVIDIA Riva','A workflow; NVIDIA TAO'],0,'A Spark job is a single workload the customer already runs. The RAPIDS Accelerator speeds up Spark SQL and DataFrame work on GPUs with no code change.'],
  ['Older study material refers to "Triton Inference Server". What is it called today?',['NVIDIA NIM','NVIDIA Dynamo-Triton','NVIDIA TensorRT-LLM','NVIDIA Riva'],1,'Since 18 March 2025 Triton is part of the NVIDIA Dynamo platform as Dynamo-Triton. NIM is a separate, prepackaged microservice approach.'],
- ['A service provider hosts several customers\' AI VMs on one GPU and must guarantee each one isolated, predictable performance. Which sharing mode fits best?',['Time-sliced vGPU','Running all VMs in one container','MIG-backed vGPU','Giving every VM the same time slice with no memory limits'],2,'MIG-backed vGPU splits the GPU into fixed hardware partitions, so tenants run in parallel with strong isolation. Time-sliced vGPU shares by taking turns, so neighbours affect performance.']
+ ['A service provider hosts several customers\' AI VMs on one GPU and must guarantee each one isolated, predictable performance. Which sharing mode fits best?',['Time-sliced vGPU','Running all VMs in one container','MIG-backed vGPU','Giving every VM the same time slice with no memory limits'],2,'MIG-backed vGPU splits the GPU into fixed hardware partitions, so tenants run in parallel with strong isolation. Time-sliced vGPU shares by taking turns, so neighbours affect performance.'],
+ ['A running vGPU VM is live migrated between two identical hosts. What must the team do about its guest driver and licence?',['Nothing: both stay with the VM','Reinstall the driver, because it belongs to the host','Buy a second licence for the destination host','Return the licence before the move and request a new one after it'],0,'The guest driver is installed in the VM, and the VM holds its licence from boot to shutdown, so both carry on. The vGPU Manager is the piece that belongs to the host. A second licence is not needed for the VM, and returning the licence only happens at shutdown.'],
+ ['A VM must use a GPU, be able to live migrate during maintenance, and share the GPU with other VMs. Which approach fits?',['Bare metal','GPU passthrough','GPU passthrough with two VMs on one GPU','NVIDIA vGPU'],3,'Only vGPU offers both sharing and live migration. Bare metal has no VM to move. Passthrough gives a whole GPU to one VM, so it cannot be shared between two, and it does not support live migration.'],
+ ['A team wants to live migrate a vGPU VM from a host with one GPU model to a host with a newer GPU model. What is the best answer?',['It works, because the vGPU hides the hardware','It works if the VM gets a new licence first','It is not possible live: shut the VM down, assign a profile for the new GPU and boot it there','It works if the vGPU Manager is copied into the VM'],2,'Live migration copies GPU state, so both hosts need the same type of physical GPU. A licence does not change that, and the vGPU Manager runs in the hypervisor, never in the VM.']
 ];
 let answered=0,right=0;const qb=$('#quizBox');
 qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><h4>${i+1}. ${esc(q[0])}</h4>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="why"></div></div>`).join('');
@@ -1487,6 +1811,19 @@ const G=[
  ['Isaac Sim','NVIDIA robotics simulation platform built on Omniverse for designing, testing and training robots.'],
  ['Vector database','A database that stores embeddings and finds the most similar ones quickly, used for RAG search.'],
  ['XGBoost','A popular gradient-boosted decision-tree library, widely used for tabular data such as fraud detection.']
+,
+ ['Bare metal','A server whose operating system runs directly on the hardware, with no hypervisor.'],
+ ['Host','A physical server that runs a hypervisor and its VMs.'],
+ ['ECC (error-correcting code) memory','Memory that detects and fixes small errors. Both hosts need the same ECC setting for vGPU live migration.'],
+ ['Frame buffer','The GPU\'s own memory. Each vGPU gets a fixed slice of it.'],
+ ['Guest driver','The NVIDIA driver installed inside a VM. It moves with the VM.'],
+ ['Client configuration token','A small file in the VM that tells it which licence service to use.'],
+ ['NVIDIA License System (NLS)','The service that lends vGPU licences to VMs. It replaced the older vGPU software license server.'],
+ ['CLS (Cloud License Service)','The NVIDIA License System hosted in NVIDIA\'s cloud.'],
+ ['DLS (Delegated License Service)','The NVIDIA License System running on your own site, useful when VMs have no internet access.'],
+ ['Stun time','The short pause at the end of a live migration, while the last state is copied.'],
+ ['Unified memory (CUDA)','A CUDA feature that gives the CPU and GPU one shared view of memory. It can block vGPU live migration.'],
+ ['vMotion','VMware\'s name for live migration.']
 ].sort((a,b)=>a[0].localeCompare(b[0]));
 const gl=$('#gl'),gq=$('#gq');
 const gdraw=()=>{const f=gq.value.trim().toLowerCase();const m=G.filter(g=>!f||g[0].toLowerCase().includes(f)||g[1].toLowerCase().includes(f));

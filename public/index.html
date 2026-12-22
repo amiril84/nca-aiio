@@ -193,7 +193,7 @@ tr.flash td{background:var(--gsoft)}
     <span class="small" id="covsum"></span>
   </div>
   <div class="scroll"><table id="cov"></table></div>
-  <div class="tip"><b>Study angle:</b> with L13.2 added, every objective is now taught in depth by at least one lesson; <a href="#obj-3-3">3.3, monitoring GPUs</a>, was the last thin one. Some are still taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1), <a href="#obj-3-3">3.3</a> (L13.2) and <a href="#obj-3-4">3.4</a> (L05.1). Re-read those pages close to exam day.</div>
+  <div class="tip"><b>Study angle:</b> with L13.2 added, every objective is now taught in depth by at least one lesson; <a href="#obj-3-3">3.3, monitoring GPUs</a>, was the last thin one. Some are still taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1) and <a href="#obj-3-3">3.3</a> (L13.2). <a href="#obj-3-4">3.4, virtualization</a>, is in L05.1 and L16.1. Re-read those pages close to exam day.</div>
 </section>
 </main>
 
@@ -254,8 +254,8 @@ const L=[
   {id:'L04-1',unit:4,part:'s1',title:'Accelerating AI with GPUs',min:20,
    sum:'GPU versus CPU architecture, how work is offloaded to the GPU, and NVIDIA server form factors and GPU families.',
    cov:{'1.8':2,'2.1':2,'2.2':1,'2.3':1,'1.6':1}},
-  {id:'L05-1',unit:5,part:'s1',title:'AI Software Ecosystem',min:30,
-   sum:'The NVIDIA software stack from vGPU and CUDA up through frameworks, NGC, NVIDIA AI Enterprise and AI workflows, plus GPU Operator vs Base Command Manager.',
+  {id:'L05-1',unit:5,part:'s1',title:'AI Software Ecosystem',min:42,
+   sum:'The NVIDIA software stack from vGPU and CUDA up through frameworks, NGC, NVIDIA AI Enterprise and AI workflows, plus GPU Operator vs Base Command Manager. Deep dive: how a vGPU VM live migrates to another host, and what happens to its driver and licence.',
    cov:{'1.1':2,'1.7':2,'1.6':2,'3.4':2,'3.3':1,'3.1':1,'3.2':1}},
   {id:'L06-1',unit:6,part:'s2',title:'Data Center and Cloud',min:20,
    sum:'The map of an AI data center: compute, networking, storage, power and cooling, the cloud option, and day-to-day operations.',
@@ -321,8 +321,8 @@ const L=[
    sum:'A 60-minute final review of all 22 objectives, ranked MUST / SHOULD / SKIM, with 11 decision flowcharts, a stack map, look-alikes, keyword cues and flashcards.',
    // review page: every objective marked as touched (1), so the coverage map still shows where each is taught in depth
    cov:{'1.1':1,'1.2':1,'1.3':1,'1.4':1,'1.5':1,'1.6':1,'1.7':1,'1.8':1,'2.1':1,'2.2':1,'2.3':1,'2.4':1,'2.5':1,'2.6':1,'2.7':1,'2.8':1,'2.9':1,'2.10':1,'3.1':1,'3.2':1,'3.3':1,'3.4':1}},
-  {id:'L16-1',unit:16,part:'s4',title:'Master Case Study: Bank Kenari AI Factory',min:55,
-   sum:'Capstone: a fictional Indonesian bank designs, builds and runs an on-prem NVIDIA AI factory for seven workloads (chatbot, copilot, fraud, credit, eKYC, recommendations, VDI) across five phases, with a sizing method, decision log, GPU-sharing choices, peak and drift runbooks.',
+  {id:'L16-1',unit:16,part:'s4',title:'Master Case Study: Bank Kenari AI Factory',min:80,
+   sum:'Capstone: a fictional Indonesian bank designs, builds and runs an on-prem NVIDIA AI factory for seven workloads (chatbot, copilot, fraud, credit, eKYC, recommendations, VDI) across five phases. Training runs on a Slurm cluster, services on Kubernetes with Run:ai, desktops on vGPU. Follow one model from a Slurm job to the live chatbot, with a sizing method, decision log, peak, maintenance and drift runbooks.',
    // from the page's Exam Angle: High, or Medium at Explain/Choose = in depth (2); Recognise or Low = touched (1)
    cov:{'2.1':2,'2.2':2,'2.3':2,'2.4':2,'2.5':2,'2.7':2,'2.8':2,'2.9':2,'2.10':2,'1.1':2,'1.2':2,'1.6':2,'1.7':2,'3.1':2,'3.2':2,'3.4':2,'2.6':1,'3.3':1,'1.5':1,'1.8':1}}
 ];

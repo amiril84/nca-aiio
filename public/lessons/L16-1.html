@@ -17,7 +17,7 @@
 <!-- pwa:end -->
 <meta name="description" content="NCA-AIIO capstone study page: a fictional Indonesian bank, Bank Kenari, designs, builds and runs an on-prem NVIDIA AI factory for seven AI initiatives, phase by phase, with sizing method, decisions, trade-offs, traps and a quiz.">
 <title>NCA-AIIO · L16.1 · Master Case Study: Bank Kenari AI Factory</title>
-<meta name="claude:search" content="An interactive capstone study page for the NVIDIA NCA-AIIO exam. A fictional Indonesian bank plans a full-stack NVIDIA AI factory for a chatbot, copilot, fraud detection, credit risk, eKYC, recommendations and GPU-accelerated VDI. Learners filter every table and diagram by workload, size GPU pools with a peak slider, and step through explore, design, build, deploy and operate phases, then review traps, a quiz and a glossary.">
+<meta name="claude:search" content="An interactive capstone study page for the NVIDIA NCA-AIIO exam. A fictional Indonesian bank plans a full-stack NVIDIA AI factory, with a Slurm training cluster and a Kubernetes inference cluster, for a chatbot, copilot, fraud detection, credit risk, eKYC, recommendations and GPU-accelerated VDI. Learners filter every table and diagram by workload, size GPU pools with a peak slider, and step through explore, design, build, deploy and operate phases, then review traps, a quiz and a glossary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -513,7 +513,7 @@ body.wf .wnote{display:block}
 .fl>div.go>b{color:var(--gt)}
 .fl>div.hv{border-color:var(--b);background:var(--bsoft)}
 /* swimlane */
-.swim{display:grid;grid-template-columns:minmax(6.5em,8em) repeat(7,minmax(0,1fr));gap:4px;margin:14px 0;font-size:13.5px}
+.swim{display:grid;grid-template-columns:minmax(6.5em,8em) repeat(8,minmax(0,1fr));gap:4px;margin:14px 0;font-size:13px}
 .swim .lh{font:700 13.5px "Inter Tight",sans-serif;color:var(--mute);display:flex;align-items:center}
 .swim .st{border-radius:10px;padding:7px 8px;background:var(--gsoft);border:1.5px solid var(--g);line-height:1.3}
 .swim .st b{display:block;font:800 13px "Inter Tight",sans-serif;color:var(--gt)}
@@ -688,6 +688,80 @@ details.deep>summary{color:var(--gt)}
  .dflow .dn{grid-template-columns:1fr}
  .dflow .yes{justify-content:flex-start;padding:4px 0 4px 18px;margin-left:22px;border-left:2px solid var(--g)}
 }
+/* 5.4 VDI host maintenance: fleet simulator */
+.mvt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.mvt button{font:600 14px/1.3 Inter,sans-serif;text-align:left;min-height:44px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mvt button b{display:block;font:800 18px/1.2 "Inter Tight",sans-serif;color:var(--b)}
+.mvt button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.mvt button.on{border-color:var(--b);background:var(--bsoft)}
+.mvt button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.fh{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);display:grid;gap:5px;align-content:start}
+.fh>b{font:700 14px/1.2 "Inter Tight",sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px}
+.fh>b span{font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
+.fh .cl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.fh .cl i{height:15px;border-radius:3px;background:transparent;border:1px solid var(--line)}
+.fh .cl i.u{background:var(--b);border-color:var(--b)}
+.fh .cl i.p{background:repeating-linear-gradient(45deg,var(--r) 0 4px,var(--bg) 4px 7px);border-color:var(--r)}
+.fh .cl i.f{background:var(--g);border-color:var(--g)}
+.fh>span{font-size:13px;line-height:1.3;color:var(--mute)}
+.fh.work{border-color:var(--ink)}.fh.work>span{color:var(--ink);font-weight:700}
+.fh.ok{border-color:var(--g)}.fh.ok>span{color:var(--gt);font-weight:700}
+.fh.bad{border-color:var(--r)}.fh.bad>span{color:var(--r);font-weight:700}
+.fh.res{border-style:dashed}
+.mvcap{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;min-height:5.6em}
+.mvcap b{color:var(--gt)}
+.mvres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.mvres div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.mvres b{display:block;font-size:13.5px;color:var(--mute)}
+.mvnext{border:1.5px dashed var(--g);border-radius:12px;padding:12px 16px;font-size:15px}
+.mvnext b{color:var(--gt)}
+@media(max-width:780px){.mvt{grid-template-columns:minmax(0,1fr)}.mvt button small{display:inline;margin-left:4px}.mvt button b{display:inline;margin-right:6px}.mvres{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.fleet{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fh{padding:6px}}
+/* Slurm cluster: manager comparison, job journey, preemption timeline */
+.cluster-ai{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cluster-k8s.one{grid-column:auto;grid-template-columns:minmax(0,1fr);align-content:start}
+.jmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.jcol{border:2px dashed var(--g);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start}
+.jcol.sh{border-color:var(--mute)}
+.jcol>b{font:700 14px/1.25 "Inter Tight",sans-serif;color:var(--gt)}
+.jcol.sh>b{color:var(--mute)}
+.jb{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:13.5px;line-height:1.35;transition:border-color .3s,background .3s}
+.jb b{display:block;font:700 14.5px/1.25 "Inter Tight",sans-serif}
+.jb.on{border-color:var(--g);background:var(--gsoft)}
+.jn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.jc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:6px}
+.jc i{height:15px;border-radius:3px;border:1px solid var(--line)}
+.jc i.r{background:var(--wc);border-color:var(--wc)}
+.jtl{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:0 0 12px}
+.jtl button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Inter Tight",sans-serif;cursor:pointer;padding:0}
+.jtl button.done{background:var(--gsoft)}
+.jtl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jtl button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.jcap{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.jcap h4{margin:0 0 4px;font-size:18px}
+.jcap p{margin:0}
+.jf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.jf div{background:var(--panel);border-radius:8px;padding:8px 10px;font-size:14px}
+.jf b{display:block;font-size:13px;color:var(--mute)}
+.gan{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px 10px;align-items:center;margin:16px 0 6px;font-size:14px}
+.gan>b{font-size:14px}
+.gt1{position:relative;height:38px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.gt1 i{position:absolute;top:0;bottom:0;background:var(--wc);color:var(--wt,#fff);font:700 13px/36px Inter,sans-serif;text-align:center;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.gax{position:relative;height:20px;font-size:13px;color:var(--mute)}
+.gax span{position:absolute}
+.gsub{position:relative;height:22px;font-size:13px;color:var(--r);font-weight:700}
+.gsub span{position:absolute;white-space:nowrap}
+.gres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.gres div{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.gres b{display:block;font:800 26px/1.15 "Inter Tight",sans-serif;color:var(--gt)}
+.gres b.bad{color:var(--r)}
+#wlTbl td:nth-child(3){white-space:nowrap}
+@media(max-width:900px){.cluster-ai{grid-column:auto;grid-template-columns:minmax(0,1fr)}.jmap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.jtl{grid-template-columns:repeat(6,minmax(0,1fr))}.jf{grid-template-columns:minmax(0,1fr)}.gan{grid-template-columns:minmax(0,1fr)}.gan>b:empty{display:none}#wlTbl td:nth-child(3){white-space:normal}}
+@media (prefers-reduced-motion:reduce){.jb{transition:none}}
+.tq .tqq{padding:10px 12px;border-radius:12px;font-size:14.5px}
+.cluster-hv{align-content:start}
 </style>
 </head>
 <body><nav class="hubback" aria-label="Study hub" style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(4vw,16px);border-bottom:1px solid var(--line,#dfe4e0);background:var(--panel,#f3f6f2);font:600 14px Inter,system-ui,sans-serif"><a href="../index.html#card-l16-1" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; Back to hub</a><span style="flex:1"></span><a href="L15-1.html" style="color:var(--gt,#3d6b00);text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px">&larr; L15.1</a></nav>
@@ -718,7 +792,7 @@ details.deep>summary{color:var(--gt)}
   <div class="meta">
     <span class="chip">Module: Unit 16 · Master case study</span>
     <span class="chip">Source: case brief + NVIDIA documentation (no course video)</span>
-    <span class="chip">Reading time: about 55 min + quiz</span>
+    <span class="chip">Reading time: about 80 min + quiz</span>
     <span class="chip g">AI Infrastructure · 40%</span>
     <span class="chip g">Essential AI Knowledge · 38%</span>
     <span class="chip g">AI Operations · 22%</span>
@@ -727,12 +801,13 @@ details.deep>summary{color:var(--gt)}
   <p class="small"><b>Objectives covered:</b> all ten AI Infrastructure objectives (hardware, scaling, power and cooling, on-prem vs cloud, cluster components, facility, networking requirements, protocols, high-speed options, DPU), all four AI Operations objectives, and six of eight Essential AI Knowledge objectives, four of them in depth (NVIDIA software stack, training vs inference, NVIDIA solutions, AI life-cycle software). <a href="#exam-angle">Full map in Exam Angle</a>.</p>
 
   <h3>At a glance</h3>
-  <p>Bank Kenari runs <b>seven initiatives</b>: a customer chatbot, an employee copilot, real-time fraud detection, credit risk, eKYC onboarding, product recommendations and GPU-accelerated virtual desktops. In <b>Phase 1</b> it tries models on NVIDIA-hosted endpoints with fake data only, then pilots downloadable containers on-prem. In <b>Phase 2</b> it sizes three GPU pools, picks GPUs, a Spectrum-X Ethernet fabric, storage tiers, power upgrades and security zones. <b>Phase 3</b> builds and tests the cluster in a fixed order. <b>Phase 4</b> shares GPUs between workloads and takes each model through its life cycle. <b>Phase 5</b> runs it: monitoring, priorities, holiday peaks, drift and a data flywheel.</p>
+  <p>Bank Kenari runs <b>seven initiatives</b>: a customer chatbot, an employee copilot, real-time fraud detection, credit risk, eKYC onboarding, product recommendations and GPU-accelerated virtual desktops. In <b>Phase 1</b> it tries models on NVIDIA-hosted endpoints with fake data only, then pilots downloadable containers on-prem. In <b>Phase 2</b> it sizes three GPU pools, splits them into a <b>Slurm</b> cluster for training, a <b>Kubernetes</b> cluster for services and a hypervisor cluster for desktops, then picks GPUs, a Spectrum-X Ethernet fabric, storage tiers, power upgrades and security zones. <b>Phase 3</b> builds and tests the clusters in a fixed order. <b>Phase 4</b> shares GPUs between workloads, takes each model through its life cycle, and follows one model from a Slurm job to the live chatbot. <b>Phase 5</b> runs it: monitoring, priorities, holiday peaks, maintenance without downtime, drift and a data flywheel.</p>
 
   <div class="def"><b>After this page you can answer…</b>
     <ul style="margin:4px 0 0;padding-left:20px">
       <li>A bank must keep customer data in-country. Where may it use hosted NVIDIA endpoints, and where must it run NIM on its own GPUs?</li>
       <li>How do you turn a workload's traffic, latency target and growth into a GPU count for training, inference and VDI pools?</li>
+      <li>Which work belongs on Slurm, which on Kubernetes with Run:ai, and how does a trained model cross from one to the other?</li>
       <li>Which way of sharing a GPU (whole GPU, MIG, time-slicing, vGPU, Run:ai fractions) fits fraud scoring, a chatbot, a notebook and a virtual desktop, and why?</li>
     </ul>
   </div>
@@ -778,6 +853,8 @@ details.deep>summary{color:var(--gt)}
       <tr data-w="recsys"><td>Recommendations</td><td>1,500 requests per second at the evening peak</td><td>Recommender replicas</td></tr>
       <tr data-w="fraud chat copilot ekyc recsys credit vdi"><td>Latency targets (SLAs)</td><td>Fraud ≤ 50 ms end to end (model ≤ 10 ms, p99) · chatbot first token ≤ 1.5 s (p95) · copilot ≤ 2 s · eKYC decision ≤ 5 s · recommendations ≤ 100 ms · online credit ≤ 2 s · VDI ≥ 30 frames/s, ≤ 50 ms round trip</td><td>GPU choice, sharing method, priorities</td></tr>
       <tr data-w="chat copilot fraud credit ekyc recsys vdi"><td>3-year growth</td><td>Generative AI demand +30% a year; transactions and other AI +15% a year; VDI users +25% in total</td><td>Growth reserve</td></tr>
+      <tr data-w="chat copilot"><td>Own language model: <b>KenariLM</b></td><td>A ~30-billion-parameter open model, trained further every month on masked bank text in Bahasa Indonesia; both training nodes for about 6 days</td><td>Training pool, Slurm cluster</td></tr>
+      <tr data-w="fraud"><td>Emergency fraud retrain</td><td>In an attack, retraining must start within 15 minutes and finish the same day</td><td>Slurm priorities and preemption</td></tr>
       <tr data-w="fraud chat copilot ekyc recsys credit vdi"><td>Recovery targets (RPO/RTO)</td><td>From zero data loss for fraud to a day for recommendations; full table in <a href="#security">2.8</a></td><td>DR design</td></tr>
     </tbody>
   </table></div>
@@ -858,6 +935,7 @@ details.deep>summary{color:var(--gt)}
     </tbody>
   </table></div>
   <p class="small"><span class="dd">Design decision (illustrative)</span> Thresholds are examples. Agree them with the business before the pilot, not after.</p>
+  <p>One pilot finding shapes everything that follows. The shortlisted models answer well in everyday Bahasa Indonesia but stumble over banking terms and the bank's own products. RAG fixes the facts, not the language. So the bank decides to train its own version, <b>KenariLM</b>, every month. That one decision creates a job that needs 16 GPUs for days, and it is why Phase 2 needs a real training cluster. <span class="cs">Case scenario (fictional)</span></p>
 </section>
 
 <!-- ================= PHASE 2 ================= -->
@@ -886,7 +964,7 @@ details.deep>summary{color:var(--gt)}
   <div class="vs">
     <div class="side c"><h4>Training pool is sized by…</h4><ul>
       <li><b>GPU-hours per month</b> of all jobs ÷ hours available × target utilisation</li>
-      <li>The <b>largest single job</b> (all of it must fit in memory: weights, gradients, optimiser state)</li>
+      <li>The <b>largest single job</b>: it must fit in memory (weights, gradients, optimiser state) and finish in time</li>
       <li>How many critical jobs must <b>run at the same time</b></li>
       <li>No traffic peak; usually no N+1 (restart from a checkpoint)</li></ul></div>
     <div class="side g2"><h4>Inference pool is sized by…</h4><ul>
@@ -904,7 +982,7 @@ details.deep>summary{color:var(--gt)}
     <div class="legend" style="margin-top:10px"><span><i style="background:var(--g)"></i>Base (normal daily peak)</span><span><i style="background:var(--b)"></i>Peak headroom</span><span><i style="background:var(--mute)"></i>Redundancy (N+1)</span><span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 4px,var(--bg) 4px 7px);border:1px solid var(--mute)"></i>Growth reserve (buy later)</span></div>
     <div class="ksum" id="ksum"></div>
   </div>
-  <p class="small"><span class="dd">Design decision (illustrative)</span> Numbers come from the assumptions table. Drag the slider: only the customer-facing parts of the inference pool move. Training doesn't move at all, and the VDI pool is driven by logged-in users, not holidays.</p>
+  <p class="small"><span class="dd">Design decision (illustrative)</span> Numbers come from the assumptions table. Drag the slider: only the customer-facing parts of the inference pool move. Training doesn't move at all: its size comes from the job queue and from KenariLM, the largest single job. The VDI pool is driven by logged-in users, not holidays.</p>
   <details class="deep"><summary>Go deeper: the worked math, line by line</summary>
     <div class="scroll"><table class="math stack" id="mathTbl"><thead><tr><th>Pool · item</th><th>Inputs (illustrative)</th><th>Calculation</th><th>GPUs</th></tr></thead><tbody></tbody></table></div>
     <p class="small"><b>Memory check for the chatbot model:</b> a ~30-billion-parameter model in FP8 (1 byte per parameter) needs about 30 GB for weights. On a 96 GB GPU that leaves roughly 55–60 GB for KV cache and runtime after overhead, enough for 40 requests at a 4,000-token context if each needs about 1 GB. Memory says 40 fit; the pilot must confirm latency at 40. Always take the <b>lower</b> of the memory limit and the measured latency limit. <span class="dd">Design decision (illustrative)</span></p>
@@ -913,50 +991,67 @@ details.deep>summary{color:var(--gt)}
   <div class="dec">
     <div class="o"><b>Options</b><ul><li>Size one big pool to the sum of every workload's peak</li><li>Size to the average and burst to the cloud</li><li>Separate pools, each sized by its own driver</li></ul></div>
     <div class="c"><b>Choice</b>Three pools, each with its own sizing rule; growth reserved, not bought</div>
-    <div class="w"><b>Why</b>Peaks don't all happen at once (VDI by day, training by night), cloud bursting breaks residency, and GPU generations change faster than three years.</div>
+    <div class="w"><b>Why</b>Each pool has a different driver: VDI follows logged-in users, inference follows traffic, training follows its job queue. Cloud bursting breaks residency, and GPU generations change faster than three years.</div>
     <div class="x"><b>Exam objective</b>Scale a GPU infrastructure for different use cases <small>(AI Infrastructure, 40%)</small>; Compare and contrast training and inference architecture requirements <small>(Essential, 38%)</small></div>
   </div>
 </section>
 
 <!-- ================= 2.2 LAYOUT ================= -->
 <section id="layout" data-nav="2.2 Cluster layout">
-  <h2>2.2 Cluster layout: one Kubernetes cluster for AI, a hypervisor for desktops</h2>
-  <p class="why"><b>Why this matters:</b> "should this share a cluster?" is a classic scenario question. The answer depends on how the workload is packaged (container or desktop), what it needs from the network, and who may interrupt whom.</p>
-  <div class="rcs"><a class="rc" data-lesson="L11-1">↺ <b>Recall</b> L11.1 reference architectures</a><a class="rc" data-lesson="L14-1">↺ <b>Recall</b> L14.1 Kubernetes and scheduling</a><a class="rc" data-lesson="L07-3">↺ <b>Recall</b> L07.3 multi-GPU systems</a></div>
+  <h2>2.2 Cluster layout: three clusters, each with the right manager</h2>
+  <p class="why"><b>Why this matters:</b> "Kubernetes or Slurm?" and "should this share a cluster?" are classic scenario questions. The answer depends on the <i>shape</i> of the work: a service that never stops, a big job that ends, or a desktop.</p>
+  <div class="rcs"><a class="rc" data-lesson="L14-1#slurm">↺ <b>Recall</b> L14.1 Slurm</a><a class="rc" data-lesson="L14-1#orch-vs-sched">↺ <b>Recall</b> L14.1 orchestration vs scheduling</a><a class="rc" data-lesson="L11-1">↺ <b>Recall</b> L11.1 reference architectures</a><a class="rc" data-lesson="L07-3">↺ <b>Recall</b> L07.3 multi-GPU systems</a></div>
   <h3>Decision tree</h3>
   <div class="tree">
-    <div class="tq"><p class="tqq">1. Does a person need a full Windows or Linux desktop with graphics?</p><div class="n"><b>Yes → hypervisor + NVIDIA vGPU</b>VDI pool. Desktops are virtual machines, not containers.</div><div class="y"><b>No → containers on Kubernetes</b>All six AI workloads.</div></div>
-    <div class="tq"><p class="tqq">2. Does it run long jobs that spread one model over many GPUs?</p><div class="y"><b>Yes → training pool</b>8-GPU HGX nodes with NVLink and a fast east-west fabric.</div><div class="n"><b>No → inference pool</b>PCIe GPU servers, many small replicas.</div></div>
-    <div class="tq"><p class="tqq">3. Should training and inference share one cluster?</p><div class="y"><b>Yes (chosen)</b>Two node pools in one cluster; Run:ai quotas and priorities; idle inference GPUs can be lent to training at night.</div><div class="n"><b>No</b>Two clusters: stronger separation, but nothing can be lent and you run two control planes.</div></div>
+    <div class="tq"><p class="tqq">1. Does a person need a full Windows or Linux desktop with graphics?</p><div class="n"><b>Yes → hypervisor + NVIDIA vGPU</b>VDI pool. Desktops are virtual machines, not containers.</div><div class="y"><b>No → bare metal</b>All six AI workloads.</div></div>
+    <div class="tq"><p class="tqq">2. Does the work ever finish?</p><div class="n"><b>No, it is a service → Kubernetes</b>Chatbot, fraud scoring, eKYC. Copies come and go with traffic.</div><div class="y"><b>Yes, it is a job → next question</b>Training, backtests, batch scoring.</div></div>
+    <div class="tq"><p class="tqq">3. Does the job need whole nodes, all at once, for hours or days?</p><div class="y"><b>Yes → Slurm cluster</b>HGX nodes with NVLink and a fast east-west fabric. Jobs queue and take turns.</div><div class="n"><b>No → Kubernetes + Run:ai</b>LoRA adapters, notebooks, evaluations. They fit on GPUs lent by the inference pool.</div></div>
     <div class="tq"><p class="tqq">4. Which reference architecture fits 16–32 training GPUs and ~90 inference GPUs?</p><div class="y"><b>Enterprise RAs (chosen)</b>HGX AI Factory (2-8-9-800) for training; RTX PRO AI Factory (2-8-5-200) for inference and VDI hosts.</div><div class="n"><b>Not SuperPOD / NVL72</b>Designed for far larger, dedicated training at rack scale.</div></div>
   </div>
   <p class="small"><span class="dd">Design decision (illustrative)</span> NVIDIA names Enterprise RA node designs C-G-N-B: CPU sockets, GPUs, network adapters and average east-west bandwidth per GPU. <a class="tag" href="https://docs.nvidia.com/enterprise-reference-architectures/white-paper/latest/design-tenets.html">Added context · RA design tenets</a></p>
 
-  <h3>The pools</h3>
-  <div class="pools" aria-label="Pool diagram">
-    <div class="cluster-k8s">
-      <b>One Kubernetes cluster (bare metal) · Base Command Manager provisions · NVIDIA Run:ai schedules</b>
-      <div class="pool" data-w="chat copilot fraud credit recsys ekyc"><b>Training / fine-tuning pool</b><small>HGX B300 8-GPU nodes · 2 now, 2 reserved</small>
-        <div class="nodes"><i title="node"></i><i title="node"></i><i class="sp" title="reserved"></i><i class="sp" title="reserved"></i></div>
-        <div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span><span class="wkx" data-k="ekyc" data-s="1"></span></div></div>
-      <div class="pool" data-w="chat copilot fraud credit ekyc recsys"><b>Real-time inference pool</b><small>RTX PRO Servers (8 GPUs each) · 6 now, 5 reserved</small>
-        <div class="nodes"><i></i><i></i><i></i><i></i><i></i><i></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
-        <div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="ekyc" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span></div></div>
+  <h3>The clusters</h3>
+  <div class="pools" aria-label="Cluster diagram">
+    <div class="cluster-ai">
+      <div class="cluster-k8s one"><b>Slurm cluster (bare metal) · jobs that finish</b>
+        <div class="pool" data-w="chat copilot fraud credit recsys"><b>Training pool</b><small>HGX B300 8-GPU nodes · 2 now, 2 reserved</small>
+          <div class="nodes"><i title="node"></i><i title="node"></i><i class="sp" title="reserved"></i><i class="sp" title="reserved"></i></div>
+          <div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span></div></div>
+      </div>
+      <div class="cluster-k8s one"><b>Kubernetes cluster (bare metal) + NVIDIA Run:ai · services that never stop</b>
+        <div class="pool" data-w="chat copilot fraud credit ekyc recsys"><b>Real-time inference pool</b><small>RTX PRO Servers (8 GPUs each) · 6 now, 5 reserved</small>
+          <div class="nodes"><i></i><i></i><i></i><i></i><i></i><i></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
+          <div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="ekyc" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span></div></div>
+      </div>
     </div>
     <div class="cluster-hv">
-      <b>Hypervisor cluster · NVIDIA vGPU</b>
+      <b>Hypervisor cluster · NVIDIA vGPU · desktops</b>
       <div class="pool vd" data-w="vdi"><b>VDI pool</b><small>RTX PRO Servers with vGPU · 10 now, 2 reserved</small>
         <div class="nodes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="sp"></i><i class="sp"></i></div>
         <div class="sw"><span class="wkx" data-k="vdi" data-s="1"></span></div></div>
     </div>
   </div>
-  <p class="small">Solid boxes = servers bought on day one; dashed = space, power and ports reserved for year 2–3. Not drawn: 2 Base Command Manager head nodes (high availability), Kubernetes control-plane nodes, CPU servers for the event stream, feature store and databases, and the vGPU licence server. <span class="dd">Design decision (illustrative)</span></p>
+  <p class="small"><b>NVIDIA Base Command Manager</b> provisions both bare-metal clusters. Its two head nodes also run <b>slurmctld</b>, Slurm's central manager: one active, one backup. Solid boxes = servers bought on day one; dashed = space, power and ports reserved for year 2–3. Not drawn: the Slurm login node, Kubernetes control-plane nodes, CPU servers for the event stream, feature store and databases, and the vGPU licence server. <span class="dd">Design decision (illustrative)</span></p>
+
+  <h3>Which job goes where?</h3>
+  <div class="scroll"><table class="stack" id="wlTbl">
+    <thead><tr><th>Work</th><th>Shape</th><th>Runs on</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr data-w="chat copilot"><td><b>KenariLM</b> monthly training</td><td>16 GPUs together, about 6 days</td><td><span class="tl ok">Slurm</span></td><td>One model across both nodes; must start on all 16 GPUs at once</td></tr>
+      <tr data-w="fraud"><td>Fraud model: weekly retrain and emergency retrain</td><td>8 or 16 GPUs, 5–12 hours</td><td><span class="tl ok">Slurm</span></td><td>In an attack it must jump the queue</td></tr>
+      <tr data-w="credit"><td>Credit stress tests and backtests</td><td>8 GPUs, up to 3 days</td><td><span class="tl ok">Slurm</span></td><td>Long batch work; auditors want a record of every run</td></tr>
+      <tr data-w="chat recsys credit ekyc"><td>LoRA adapters, nightly refreshes, evaluations, notebooks</td><td>Part of a GPU to a few GPUs, minutes to hours</td><td><span class="tl wt">Run:ai</span></td><td>Small and interruptible; fills GPUs that inference leaves idle</td></tr>
+      <tr data-w="chat copilot fraud credit ekyc recsys"><td>All live services</td><td>Always on, scale with traffic</td><td><span class="tl wt">Kubernetes</span></td><td>Needs restarts, rolling updates and load balancing</td></tr>
+    </tbody>
+  </table></div>
+  <div class="extra"><b>Added context: NVIDIA draws the same line</b>NVIDIA's software reference guide for cloud partners says Run:ai suits shared Kubernetes environments where several teams need GPUs, while Slurm suits single-tenant HPC and large-scale training. NVIDIA also offers <b>Slinky</b>, an open-source toolkit that runs Slurm on Kubernetes, so both kinds of work can share servers. <a class="tag" href="https://docs.nvidia.com/dsx/ncp/part-1-software-reference-guide/ai-platform-as-a-service">Added context · Run:ai or Slurm</a> <a class="tag" href="https://www.nvidia.com/en-us/software/slinky/">Added context · Slinky</a></div>
   <div class="dec">
-    <div class="o"><b>Options</b><ul><li>Everything on one hypervisor with vGPU for Compute</li><li>Separate training and inference clusters</li><li>One AI cluster + a separate VDI hypervisor cluster</li></ul></div>
-    <div class="c"><b>Choice</b>One bare-metal Kubernetes cluster for AI (two node pools); one hypervisor cluster for VDI</div>
-    <div class="w"><b>Why</b>AI services are containers (NIM, Dynamo-Triton) and gain from sharing idle GPUs; desktops are VMs that need vGPU licensing and a VDI broker. Mixing them adds a hypervisor layer to latency-critical fraud scoring.</div>
-    <div class="x"><b>Exam objective</b>Identify key components and considerations of a cluster of an accelerated infrastructure <small>(AI Infrastructure, 40%)</small>; Identify the key considerations for virtualizing accelerated infrastructure <small>(AI Operations, 22%)</small></div>
+    <div class="o"><b>Options</b><ul><li>Everything on Kubernetes with Run:ai</li><li>Everything on Slurm</li><li>Slurm on Kubernetes (Slinky)</li><li>Slurm for big jobs, Kubernetes for services, a hypervisor for desktops</li></ul></div>
+    <div class="c"><b>Choice</b>Slurm cluster for training, Kubernetes + Run:ai for services and small jobs, hypervisor cluster for VDI</div>
+    <div class="w"><b>Why</b>KenariLM takes the whole training pool for days, the risk team already writes batch jobs, and a separate training zone is easier to defend. Slurm alone would lack service features such as rolling updates. Slinky is a good year-2 candidate, once the team knows both systems.</div>
+    <div class="x"><b>Exam objective</b>Describe AI cluster orchestration and job scheduling essentials <small>(AI Operations, 22%)</small>; Identify key components and considerations of a cluster of an accelerated infrastructure <small>(AI Infrastructure, 40%)</small></div>
   </div>
+  <div class="tip"><b>What the bank gives up:</b> Run:ai cannot lend GPUs across the border, so an idle Slurm node cannot help the chatbot, and the team runs two schedulers. With only two training nodes this is a close call: <b>without KenariLM</b>, one Kubernetes cluster with Run:ai would be the simpler answer.</div>
 </section>
 
 <!-- ================= 2.3 GPUS ================= -->
@@ -967,7 +1062,7 @@ details.deep>summary{color:var(--gt)}
   <div class="scroll"><table class="stack" id="gpuFit">
     <thead><tr><th>Option</th><th>Training pool</th><th>Inference pool</th><th>VDI pool</th><th>One-line reason</th></tr></thead>
     <tbody>
-      <tr data-w="chat copilot fraud credit recsys ekyc"><td><b>HGX B300</b> (Blackwell Ultra, 8 GPUs, NVLink)</td><td><span class="tl ok">✓ Chosen</span></td><td><span class="tl wt">○ Overkill</span></td><td><span class="tl ac">✕</span></td><td>NVLink-connected 8-GPU node for fine-tuning and retraining; the HGX AI Factory RA uses it in a 2-8-9-800 design with ConnectX-8 SuperNICs. <a class="tag" href="https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory/latest/abstract.html">Added context · HGX AI Factory RA</a></td></tr>
+      <tr data-w="chat copilot fraud credit recsys ekyc"><td><b>HGX B300</b> (Blackwell Ultra, 8 GPUs, NVLink)</td><td><span class="tl ok">✓ Chosen</span></td><td><span class="tl wt">○ Overkill</span></td><td><span class="tl ac">✕</span></td><td>NVLink-connected 8-GPU node for KenariLM and large retrains; the HGX AI Factory RA uses it in a 2-8-9-800 design with ConnectX-8 SuperNICs. <a class="tag" href="https://docs.nvidia.com/enterprise-reference-architectures/hgx-ai-factory/latest/abstract.html">Added context · HGX AI Factory RA</a></td></tr>
       <tr data-w="chat copilot fraud credit ekyc recsys vdi"><td><b>RTX PRO 6000 Blackwell Server Edition</b> (96 GB GDDR7)</td><td><span class="tl wt">○ Small jobs</span></td><td><span class="tl ok">✓ Chosen</span></td><td><span class="tl ok">✓ Chosen</span></td><td>One "universal" GPU for AI inference and graphics: FP4 support, MIG with up to 4 instances, and MIG-backed vGPU for up to 48 VMs per GPU. <a class="tag" href="https://docs.nvidia.com/vgpu/knowledge-base/latest/vgpu-features.html">Added context · vGPU features</a></td></tr>
       <tr data-w="vdi"><td><b>RTX PRO 4500 Blackwell Server Edition</b></td><td><span class="tl ac">✕</span></td><td><span class="tl wt">○ Small models</span></td><td><span class="tl wt">○ Cheaper desktops</span></td><td>Lower-cost Blackwell option that also supports MIG-backed vGPU; worth a sizing test for knowledge-worker desktops. <a class="tag" href="https://docs.nvidia.com/vgpu/faq/latest/deployment.html">Added context · vGPU FAQ</a></td></tr>
       <tr data-w="vdi"><td><b>L40S</b> (Ada Lovelace)</td><td><span class="tl ac">✕</span></td><td><span class="tl wt">○ If owned</span></td><td><span class="tl wt">○ If owned</span></td><td>Previous generation, still on NVIDIA's vWS list; reuse it if the bank already has some, don't buy new.</td></tr>
@@ -980,7 +1075,7 @@ details.deep>summary{color:var(--gt)}
   <div class="dec">
     <div class="o"><b>Options</b><ul><li>HGX everywhere</li><li>RTX PRO everywhere</li><li>Mix: HGX for training, RTX PRO for inference and VDI</li></ul></div>
     <div class="c"><b>Choice</b>Mix: HGX B300 for training; RTX PRO 6000 Blackwell Server Edition for inference and VDI</div>
-    <div class="w"><b>Why</b>Fine-tuning needs NVLink inside the node; most inference here is ≤ 30B-parameter models, where cost per request matters more than scale-up; VDI needs graphics and vGPU.</div>
+    <div class="w"><b>Why</b>Training one model across GPUs needs NVLink inside the node; most inference here is ≤ 30B-parameter models, where cost per request matters more than scale-up; VDI needs graphics and vGPU.</div>
     <div class="x"><b>Exam objective</b>Identify hardware requirements for specific AI training task use cases <small>(AI Infrastructure, 40%)</small>; Compare and contrast GPU and CPU architectures <small>(Essential, 38%)</small></div>
   </div>
 </section>
@@ -994,16 +1089,16 @@ details.deep>summary{color:var(--gt)}
   <h3>The networks and what rides on each</h3>
   <div class="fab" aria-label="Fabric diagram">
     <div class="col">
-      <div class="n" data-w="chat copilot fraud credit recsys ekyc"><b>Training nodes</b>HGX B300 · 8 SuperNICs + BlueField-3</div>
+      <div class="n" data-w="chat copilot fraud credit recsys"><b>Slurm training nodes</b>HGX B300 · 8 SuperNICs + BlueField-3</div>
       <div class="n" data-w="chat copilot fraud credit ekyc recsys"><b>Inference servers</b>RTX PRO · SuperNICs + BlueField-3</div>
       <div class="n" data-w="vdi"><b>VDI hosts</b>RTX PRO + vGPU</div>
       <div class="n"><b>Storage systems</b>Partner file and object storage</div>
       <div class="n"><b>Management</b>BCM head nodes, BMCs, switches</div>
     </div>
     <div class="col">
-      <div class="net ew" data-w="chat copilot fraud credit recsys ekyc"><b>1 · Compute fabric (east-west)</b>GPU-to-GPU traffic between servers: fine-tuning, multi-GPU inference. Spectrum-X Ethernet with RoCE, lossless, adaptive routing, rail-optimised, non-blocking.</div>
+      <div class="net ew" data-w="chat copilot fraud credit recsys ekyc"><b>1 · Compute fabric (east-west)</b>GPU-to-GPU traffic between servers: KenariLM across both training nodes, multi-GPU inference. Spectrum-X Ethernet with RoCE, lossless, adaptive routing, rail-optimised, non-blocking.</div>
       <div class="net st" data-w="chat copilot fraud credit recsys ekyc vdi"><b>2 · Storage network</b>Datasets, checkpoints, vector index, VDI profiles. GPUDirect Storage over RDMA where supported.</div>
-      <div class="net st"><b>3 · In-band management</b>Kubernetes API, image pulls, monitoring, logs.</div>
+      <div class="net st"><b>3 · In-band management</b>Slurm control traffic, Kubernetes API, image pulls, monitoring, logs.</div>
       <div class="net oob"><b>4 · Out-of-band management</b>BMCs, switch consoles, power. Separate, low-speed, always reachable.</div>
       <div class="net ns" data-w="chat copilot fraud credit ekyc recsys vdi"><b>Front-end / north-south</b>Users, core banking, card switch, mobile app back end, VDI display traffic. BlueField-3 DPU on each server.</div>
       <div class="net dmz" data-w="chat"><b>DMZ</b>Internet-facing chatbot front end, web application firewall and API gateway. The LLM is never directly exposed.</div>
@@ -1074,7 +1169,7 @@ details.deep>summary{color:var(--gt)}
   <div class="scroll"><table class="stack">
     <thead><tr><th>Data</th><th>Tier</th><th>Why there</th></tr></thead>
     <tbody>
-      <tr data-w="chat copilot fraud recsys"><td>Checkpoints</td><td>1</td><td>Large, bursty writes; a slow write stalls every GPU in the job</td></tr>
+      <tr data-w="chat copilot fraud recsys"><td>Checkpoints</td><td>1</td><td>Large, bursty writes; a slow write stalls every GPU in the job. Slurm can only interrupt a job cheaply if checkpoints are recent (5.2)</td></tr>
       <tr data-w="chat copilot"><td>Vector database</td><td>1</td><td>Every chatbot answer starts with a search; NVIDIA cuVS speeds up index builds and search in Milvus and others <a class="tag" href="https://developer.nvidia.com/cuvs">Added context · cuVS</a></td></tr>
       <tr data-w="fraud credit recsys"><td>Feature store (online part) <span class="nn">Non-NVIDIA</span></td><td>1</td><td>Fraud needs a customer's recent behaviour in a millisecond</td></tr>
       <tr data-w="chat copilot fraud credit recsys ekyc"><td>Model registry <span class="nn">Non-NVIDIA</span></td><td>2</td><td>Versioned models and approvals; read rarely, must never be lost</td></tr>
@@ -1089,10 +1184,10 @@ details.deep>summary{color:var(--gt)}
 <section id="stack" data-nav="2.6 Software stack">
   <h2>2.6 Software stack: where each workload sits</h2>
   <p class="why"><b>Why this matters:</b> "which layer does this tool belong to?" is the most common NVIDIA software question. Here every layer has a job and a workload you can point to.</p>
-  <div class="rcs"><a class="rc" data-lesson="L05-1">↺ <b>Recall</b> L05.1 AI software ecosystem</a><a class="rc" data-lesson="L14-1">↺ <b>Recall</b> L14.1 orchestration</a></div>
+  <div class="rcs"><a class="rc" data-lesson="L05-1">↺ <b>Recall</b> L05.1 AI software ecosystem</a><a class="rc" data-lesson="L14-1#landscape">↺ <b>Recall</b> L14.1 where each tool sits</a></div>
   <div id="swStack"></div>
   <p class="small">Green rows = NVIDIA AI Enterprise and its infrastructure software; blue rows = the VDI side; dashed chips = <span class="nn">Non-NVIDIA</span>. Icons on the right show which workloads use the layer. NVIDIA AI Enterprise is licensed per GPU and includes the GPU Operator, Network Operator, NIM Operator and NVIDIA Run:ai (self-hosted or SaaS). vGPU desktops need vPC or vWS licences per concurrent user. <a class="tag" href="https://docs.nvidia.com/ai-enterprise/index.html">Added context · AI Enterprise</a> <a class="tag" href="https://docs.nvidia.com/vgpu/licensing-faq.html">Added context · vGPU licensing FAQ</a></p>
-  <div class="tip"><b>Don't mix these up:</b> <b>Base Command Manager</b> provisions and monitors the servers (OS images, firmware, health). <b>Kubernetes + Run:ai</b> decide which job runs on which GPU. <b>NIM / Dynamo-Triton</b> serve models. <b>NeMo</b> customises, evaluates and guards them. Four layers, four jobs.</div>
+  <div class="tip"><b>Don't mix these up:</b> <b>Base Command Manager</b> provisions and monitors the servers (OS images, firmware, health). <b>Slurm</b> decides on the training cluster and <b>Kubernetes + Run:ai</b> on the inference cluster: which work runs on which GPU, and when. <b>NIM / Dynamo-Triton</b> serve models. <b>NeMo</b> customises, evaluates and guards them. Four layers, four jobs.</div>
 </section>
 
 <!-- ================= 2.7 FACILITY ================= -->
@@ -1135,10 +1230,10 @@ details.deep>summary{color:var(--gt)}
     <div class="zn dmz" data-w="chat ekyc"><b>DMZ</b><small>Web application firewall, API gateway, chatbot front end, input guardrail</small><div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="ekyc" data-s="1"></span></div></div>
     <div class="zn" data-w="fraud credit recsys"><b>Channel and core zone</b><small>Mobile back end, core banking, card switch</small><div class="sw"><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span></div></div>
     <div class="zn ai" data-w="chat copilot fraud credit ekyc recsys"><b>AI inference zone</b><small>One namespace per workload; MIG for fraud and eKYC; network policies; DPU-enforced rules</small><div class="sw"><span class="wkx" data-k="chat" data-s="1"></span><span class="wkx" data-k="copilot" data-s="1"></span><span class="wkx" data-k="fraud" data-s="1"></span><span class="wkx" data-k="credit" data-s="1"></span><span class="wkx" data-k="ekyc" data-s="1"></span><span class="wkx" data-k="recsys" data-s="1"></span></div></div>
-    <div class="zn ai" data-w="chat copilot fraud credit recsys ekyc"><b>AI training zone</b><small>Approved, masked data only; no path from the DMZ</small></div>
+    <div class="zn ai" data-w="chat copilot fraud credit recsys"><b>AI training zone</b><small>The Slurm cluster. Approved, masked data only; named users enter through the login node; no path from the DMZ</small></div>
     <div class="zn dt" data-w="chat copilot fraud credit recsys ekyc"><b>Data zone</b><small>Feature store, vector DB, data lake, eKYC vault with keys in an in-country HSM</small></div>
     <div class="zn vz" data-w="vdi"><b>VDI zone</b><small>Hypervisor hosts; no copy-paste, USB or download to the client; data stays in the DC</small><div class="sw"><span class="wkx" data-k="vdi" data-s="1"></span></div></div>
-    <div class="zn mg wide"><b>Management zone</b><small>Base Command Manager head nodes, BMC network, vGPU licence server (DLS), registry mirror, monitoring. Egress proxy allows container-image pulls from NGC only; no calls to hosted AI APIs.</small></div>
+    <div class="zn mg wide"><b>Management zone</b><small>Base Command Manager head nodes (also Slurm's slurmctld), BMC network, vGPU licence server (DLS), registry mirror, monitoring. Egress proxy allows container-image pulls from NGC only; no calls to hosted AI APIs.</small></div>
   </div>
   <p class="small"><span class="dd">Design decision (illustrative)</span></p>
   <div class="two">
@@ -1163,7 +1258,7 @@ details.deep>summary{color:var(--gt)}
       <tr data-w="copilot"><td><span class="wkx" data-k="copilot"></span></td><td>4 h</td><td>8 h</td><td>Redeploy from the registry mirror and the model registry</td></tr>
       <tr data-w="vdi"><td><span class="wkx" data-k="vdi"></span></td><td>1 h (profiles)</td><td>4 h</td><td>Small DR desktop pool for critical staff (about 20%)</td></tr>
       <tr data-w="recsys"><td><span class="wkx" data-k="recsys"></span></td><td>24 h</td><td>8 h</td><td>Degrade to a "popular products" list</td></tr>
-      <tr data-w="chat copilot fraud credit recsys ekyc"><td>Training pool</td><td>24 h (checkpoints)</td><td>72 h</td><td>No DR compute; restart from the last checkpoint</td></tr>
+      <tr data-w="chat copilot fraud credit recsys"><td>Training (Slurm cluster)</td><td>24 h (nightly checkpoint copy)</td><td>72 h</td><td>No DR compute; submit the jobs again from the last checkpoint</td></tr>
     </tbody>
   </table></div>
   <p class="small"><span class="dd">Design decision (illustrative)</span> Active-active fraud adds about 4 GPUs at the DR site, on top of the primary-site sizing in 2.1.</p>
@@ -1188,9 +1283,9 @@ details.deep>summary{color:var(--gt)}
 <!-- ================= PHASE 3 ================= -->
 <section id="p3" data-nav="Phase 3 · Build and validate">
   <h2>Phase 3 · Build and validate: the order matters more than the speed</h2>
-  <p class="why"><b>Why this matters:</b> every layer depends on the one below. Installing Kubernetes before the fabric is proven just moves a cabling fault into an application ticket.</p>
+  <p class="why"><b>Why this matters:</b> every layer depends on the one below. Installing Slurm or Kubernetes before the fabric is proven just moves a cabling fault into an application ticket.</p>
   <div class="pcard" data-phase="p3"></div>
-  <div class="rcs"><a class="rc" data-lesson="L13-1">↺ <b>Recall</b> L13.1 data center management</a><a class="rc" data-lesson="L14-1">↺ <b>Recall</b> L14.1 Kubernetes and Run:ai</a><a class="rc" data-lesson="L11-1">↺ <b>Recall</b> L11.1 reference architectures</a></div>
+  <div class="rcs"><a class="rc" data-lesson="L13-1">↺ <b>Recall</b> L13.1 data center management</a><a class="rc" data-lesson="L14-1">↺ <b>Recall</b> L14.1 Slurm, Kubernetes and Run:ai</a><a class="rc" data-lesson="L11-1">↺ <b>Recall</b> L11.1 reference architectures</a></div>
 
   <h3>Project timeline</h3>
   <div class="timeline tml">
@@ -1199,7 +1294,7 @@ details.deep>summary{color:var(--gt)}
     <div class="ev"><b>Months 1–4</b>Facility work runs in parallel: UPS and PDU upgrade, rear-door heat exchangers</div>
     <div class="ev"><b>Month 4</b>Hardware delivered; bring-up starts (swimlane below)</div>
     <div class="ev"><b>Month 5</b>Validation ladder, bottom to top</div>
-    <div class="ev"><b>Month 6</b>Fraud model runs in <b>shadow mode</b> beside the rules engine; VDI pilot group</div>
+    <div class="ev"><b>Month 6</b>First full KenariLM run on the Slurm cluster; fraud model runs in <b>shadow mode</b> beside the rules engine; VDI pilot group</div>
     <div class="ev"><b>Month 7+</b>Go-live in waves: fraud → eKYC → chatbot → copilot → recommendations → credit; VDI by department</div>
   </div>
   <p class="small"><span class="dd">Design decision (illustrative)</span> Procurement appears only as one milestone on purpose: the exam doesn't test it, but a late licence order delays everything after it.</p>
@@ -1207,7 +1302,7 @@ details.deep>summary{color:var(--gt)}
   <h3>Bring-up sequence (swimlane)</h3>
   <div class="swim" id="swim" aria-label="Bring-up swimlane by team"></div>
   <p class="small">Read left to right. Each step starts only when the one before it is done. <span class="dd">Design decision (illustrative)</span></p>
-  <div class="extra"><b>Added context: what each platform step installs</b><b>Base Command Manager</b> handles cluster bring-up, network configuration, firmware upgrades, OS provisioning and deployment of Slurm or Kubernetes with Run:ai. The <b>GPU Operator</b> installs the GPU driver, container toolkit, device plugin, DCGM Exporter and MIG Manager on every GPU node. NIM's air-gap guide mirrors the NIM image and any platform images, such as the GPU Operator, into a registry the cluster can reach. <a class="tag" href="https://docs.nvidia.com/mission-control/docs/2.1.0/systems-administration-guide-b200/overview">Added context · BCM role</a> <a class="tag" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">Added context · GPU Operator</a> <a class="tag" href="https://docs.nvidia.com/nim/large-language-models/3.0.0/deployment/air-gap-deployment.html">Added context · NIM air gap</a></div>
+  <div class="extra"><b>Added context: what each platform step installs</b><b>Base Command Manager</b> handles cluster bring-up, network configuration, firmware upgrades, OS provisioning and deployment of Slurm or Kubernetes with Run:ai. The <b>GPU Operator</b> installs the GPU driver, container toolkit, device plugin, DCGM Exporter and MIG Manager on every <b>Kubernetes</b> GPU node. It is a Kubernetes tool, so it does nothing for the Slurm nodes: their GPU driver is part of the server image that Base Command Manager rolls out. NIM's air-gap guide mirrors the NIM image and any platform images, such as the GPU Operator, into a registry the cluster can reach. <a class="tag" href="https://docs.nvidia.com/mission-control/docs/2.1.0/systems-administration-guide-b200/overview">Added context · BCM role</a> <a class="tag" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html">Added context · GPU Operator</a> <a class="tag" href="https://docs.nvidia.com/nim/large-language-models/3.0.0/deployment/air-gap-deployment.html">Added context · NIM air gap</a></div>
 </section>
 
 <!-- ================= LADDER ================= -->
@@ -1216,14 +1311,14 @@ details.deep>summary{color:var(--gt)}
   <p class="why"><b>Why this matters:</b> a failed application test tells you nothing about <i>where</i> the fault is. Testing bottom-up turns "the chatbot is slow" into "link 14 is down".</p>
   <p class="small">Start at the bottom rung and climb. Each rung must pass before the one above is tested.</p>
   <div class="ladder" id="ladderBox"></div>
-  <p class="small">Tools are NVIDIA's (DCGM, NCCL tests, NetQ, GPUDirect Storage tools, Run:ai) except the load generators and DR runbooks. "Done when" thresholds are <span class="dd">Design decision (illustrative)</span>. <span class="rc">↺ <b>Recall</b> <a data-lesson="L13-2">L13.2 DCGM diagnostic levels</a></span></p>
+  <p class="small">Tools are NVIDIA's (DCGM, NCCL tests, NetQ, GPUDirect Storage tools, Slurm, Run:ai) except the load generators and DR runbooks. "Done when" thresholds are <span class="dd">Design decision (illustrative)</span>. <span class="rc">↺ <b>Recall</b> <a data-lesson="L13-2">L13.2 DCGM diagnostic levels</a></span></p>
   <div class="tip"><b>Exam angle:</b> questions like "which test first?" or "a job is slow on one node, where do you look?" reward the same bottom-up order: GPU health (DCGM) → node → fabric → storage → scheduler → application.</div>
 </section>
 
 <!-- ================= PHASE 4 ================= -->
 <section id="p4" data-nav="Phase 4 · Develop and deploy">
   <h2>Phase 4 · Develop and deploy: share GPUs wisely, then take each model through its life cycle</h2>
-  <p class="why"><b>Why this matters:</b> two AI Operations objectives (virtualisation, scheduling) and the Essential AI Knowledge life-cycle objective meet here.</p>
+  <p class="why"><b>Why this matters:</b> two AI Operations objectives (virtualisation, job scheduling) and the Essential AI Knowledge life-cycle objective meet here.</p>
   <div class="pcard" data-phase="p4"></div>
   <div class="rcs"><a class="rc" data-lesson="L05-1">↺ <b>Recall</b> L05.1 NIM and NeMo</a><a class="rc" data-lesson="L14-1">↺ <b>Recall</b> L14.1 MLOps</a><a class="rc" data-lesson="L07-2#hopper">↺ <b>Recall</b> L07.2 MIG</a><a class="rc" data-lesson="L05-1#vgpu-modes">↺ <b>Recall</b> L05.1 vGPU modes</a></div>
 </section>
@@ -1244,12 +1339,13 @@ details.deep>summary{color:var(--gt)}
       <tr data-w="fraud"><td><span class="wkx" data-k="fraud"></span></td><td><b>MIG</b> instances, reserved</td><td>Hardware (memory, compute, faults)</td><td>Strong</td><td>Medium</td><td>AI Enterprise per GPU</td><td>Milliseconds matter and no neighbour may slow it down</td></tr>
       <tr data-w="chat"><td><span class="wkx" data-k="chat"></span> LLM</td><td><b>Whole GPU</b> per replica; add replicas</td><td>Full</td><td>Strong</td><td>High at peak</td><td>AI Enterprise</td><td>The KV cache needs the whole 96 GB at 40 parallel requests</td></tr>
       <tr data-w="chat"><td><span class="wkx" data-k="chat"></span> helpers</td><td><b>MIG</b> (embed, rerank, guard models)</td><td>Hardware</td><td>Strong</td><td>High</td><td>AI Enterprise</td><td>Small models; four fit on one GPU without interfering</td></tr>
-      <tr data-w="copilot"><td><span class="wkx" data-k="copilot"></span></td><td><b>Whole GPU</b> by day; scaled down at night</td><td>Full</td><td>Good</td><td>High</td><td>AI Enterprise</td><td>Office-hours load; freed GPUs are lent to training</td></tr>
+      <tr data-w="copilot"><td><span class="wkx" data-k="copilot"></span></td><td><b>Whole GPU</b> by day; scaled down at night</td><td>Full</td><td>Good</td><td>High</td><td>AI Enterprise</td><td>Office-hours load; freed GPUs are lent to small jobs</td></tr>
       <tr data-w="ekyc"><td><span class="wkx" data-k="ekyc"></span></td><td><b>MIG</b></td><td>Hardware</td><td>Strong</td><td>Medium</td><td>AI Enterprise</td><td>Biometric data kept apart from other tenants</td></tr>
       <tr data-w="recsys"><td><span class="wkx" data-k="recsys"></span></td><td><b>Run:ai dynamic GPU fractions</b> (memory request + limit)</td><td>Software only</td><td>Best effort</td><td>Very high</td><td>Run:ai (in AI Enterprise)</td><td>Not critical; bursts into spare memory at the evening peak</td></tr>
       <tr data-w="credit"><td><span class="wkx" data-k="credit"></span></td><td>Online: <b>MIG</b>; batch: <b>preemptible jobs</b> on lent GPUs</td><td>Hardware / none</td><td>Online strong; batch none</td><td>High</td><td>AI Enterprise</td><td>Tiny online model; batch can wait</td></tr>
       <tr data-w="chat copilot fraud credit recsys ekyc"><td>Data-science notebooks</td><td><b>Run:ai dynamic fractions</b></td><td>Software only</td><td>None</td><td>Very high</td><td>Run:ai</td><td>NVIDIA recommends dynamic fractions for interactive notebook work</td></tr>
-      <tr data-w="chat copilot fraud credit recsys ekyc"><td>Training / fine-tuning</td><td><b>Whole 8-GPU node</b> (NVLink)</td><td>Full</td><td>n/a</td><td>High (borrows at night)</td><td>AI Enterprise</td><td>One model spread across 8 GPUs needs NVLink inside the node</td></tr>
+      <tr data-w="chat copilot fraud credit recsys"><td>Large training (KenariLM, fraud, credit, recommender)</td><td><b>Whole 8-GPU nodes</b>, given out by Slurm</td><td>Full</td><td>n/a</td><td>Depends on the queue</td><td>AI Enterprise</td><td>One model spread across 8 or 16 GPUs needs NVLink inside the node and nobody else on it</td></tr>
+      <tr data-w="chat recsys credit ekyc"><td>LoRA adapters and nightly refreshes</td><td><b>Preemptible jobs</b> on lent GPUs</td><td>Whole GPU while it runs</td><td>None</td><td>High (fills idle hours)</td><td>Run:ai</td><td>Small, short and easy to restart</td></tr>
       <tr data-w="vdi"><td><span class="wkx" data-k="vdi"></span> knowledge workers</td><td><b>Time-sliced vGPU</b>, vPC 3B profile, 32 per GPU</td><td>VM; GPU time-shared</td><td>Best effort</td><td>Very high density</td><td>vPC licence per concurrent user</td><td>Cheapest per desktop; office apps rarely saturate a GPU</td></tr>
       <tr data-w="vdi"><td><span class="wkx" data-k="vdi"></span> developers</td><td><b>MIG-backed vGPU</b>, vWS 12 GB profile</td><td>Hardware slice + VM</td><td>Good</td><td>High</td><td>vWS licence per concurrent user</td><td>Heavy graphics and notebooks; a noisy neighbour stays in its own slice</td></tr>
     </tbody>
@@ -1374,7 +1470,7 @@ details.deep>summary{color:var(--gt)}
     <div class="dno">No ↓</div>
     <div class="dn" data-w="chat"><div class="dq2">LLM: adapt tone, format or domain terms of a supported model, through an API?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Customizer</b>LoRA or full supervised fine-tuning as a microservice.</div></div>
     <div class="dno">No ↓</div>
-    <div class="dn" data-w="chat copilot"><div class="dq2">LLM: pretrain, continue pretraining on a new language, or train a very large model with custom parallelism?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Framework</b> (Megatron Core)Full control on the HGX training pool.</div></div>
+    <div class="dn" data-w="chat copilot"><div class="dq2">LLM: pretrain, continue pretraining on a new language, or train a very large model with custom parallelism?</div><div class="yes">Yes →</div><div class="to"><b>NeMo Framework</b> (Megatron Core)Full control, as a Slurm job on the HGX nodes.</div></div>
     <div class="dno">No ↓</div>
     <div class="dn" data-w="fraud credit"><div class="dq2">Tables or graphs (fraud, credit)?</div><div class="yes">Yes →</div><div class="to"><b>XGBoost on GPU · cuML · GNN</b>The fraud blueprint's training container combines a GNN with XGBoost.</div></div>
     <div class="dno">No ↓</div>
@@ -1387,9 +1483,9 @@ details.deep>summary{color:var(--gt)}
     <tbody>
       <tr data-w="copilot"><td><b>No training (RAG)</b></td><td>Knowledge changes often and answers must cite current documents</td><td>Copilot: policies change monthly; re-index, don't retrain</td><td>Changing tone, format or reasoning style</td></tr>
       <tr data-w="chat"><td><b>NeMo Customizer</b></td><td>Fine-tuning a supported LLM or embedding model with LoRA or full SFT, as a managed microservice on Kubernetes</td><td>Monthly LoRA adapter so the chatbot answers in the bank's tone and in Bahasa Indonesia banking terms</td><td>Pretraining from scratch</td></tr>
-      <tr data-w="chat copilot"><td><b>NeMo Framework</b></td><td>Pretraining or continued pretraining, SFT and PEFT with full control, Megatron Core parallelism for very large models</td><td>Not needed day one. Indonesia's Sahabat-AI models were built with NeMo; that is the kind of job it is for</td><td>A quick adapter on a supported model (use Customizer)</td></tr>
+      <tr data-w="chat copilot"><td><b>NeMo Framework</b></td><td>Pretraining or continued pretraining, SFT and PEFT with full control, Megatron Core parallelism for very large models</td><td><b>KenariLM</b>: monthly continued pretraining on masked bank text, as a Slurm job (<a href="#slurmjob">4.3</a>). Indonesia's Sahabat-AI models were also built with NeMo</td><td>A quick adapter on a supported model (use Customizer)</td></tr>
       <tr data-w="fraud credit"><td><b>XGBoost on GPU · cuML</b></td><td>Tabular models where explainability and fast retraining matter</td><td>Credit scorecard challengers, retrained and backtested weekly</td><td>Language or vision</td></tr>
-      <tr data-w="fraud"><td><b>GNN (fraud blueprint container)</b></td><td>Fraud hidden in relationships between accounts, merchants and devices</td><td>Weekly retrain: GNN embeddings feed the XGBoost fraud model</td><td>Simple single-table problems</td></tr>
+      <tr data-w="fraud"><td><b>GNN (fraud blueprint container)</b></td><td>Fraud hidden in relationships between accounts, merchants and devices</td><td>Weekly retrain as a Slurm job: GNN embeddings feed the XGBoost fraud model</td><td>Simple single-table problems</td></tr>
       <tr data-w="recsys"><td><b>Merlin HugeCTR · Transformers4Rec</b></td><td>Deep-learning recommenders, including session-based ones</td><td>Nightly retrain of next-best-product</td><td>Small catalogues (a tree model may do)</td></tr>
       <tr data-w="ekyc"><td><b>TAO</b></td><td>Adapting pretrained vision models to your images</td><td>Quarterly fine-tune for new KTP printing styles</td><td>LLMs</td></tr>
     </tbody>
@@ -1493,17 +1589,70 @@ details.deep>summary{color:var(--gt)}
   <div class="tip"><b>Exam cue:</b> "deploy a supported model quickly as a microservice" → <b>NIM</b>. "serve models from several frameworks, ensembles, dynamic batching" → <b>Dynamo-Triton</b> (Triton). "disaggregated prefill and decode across nodes" → <b>Dynamo</b>.</div>
 </section>
 
+<!-- ================= ONE JOB END TO END ================= -->
+<section id="slurmjob" data-nav="4.3 One model, end to end">
+  <h2>4.3 One model, end to end: from a Slurm job to a live chatbot</h2>
+  <p class="why"><b>Why this matters:</b> the exam asks about Slurm, Enroot, Pyxis, checkpoints and NIM one at a time. Here they work together on one model, so you can see who hands over to whom.</p>
+  <div class="rcs"><a class="rc" data-lesson="L14-1#slurm">↺ <b>Recall</b> L14.1 slurmctld and slurmd</a><a class="rc" data-lesson="L14-1#enroot-pyxis">↺ <b>Recall</b> L14.1 Enroot and Pyxis</a><a class="rc" href="#lifecycle">↺ <b>Recall</b> 4.2 lifecycle tools</a></div>
+  <p>It is time for this month's <b>KenariLM</b>. Rani leads the LLM team. She needs all 16 training GPUs for about six days, then the new model must reach the chatbot safely. Follow it through both clusters. <span class="cs">Case scenario (fictional)</span></p>
+  <div class="panel" id="jBox" data-w="chat copilot">
+    <div class="jtl" id="jT" role="group" aria-label="Steps of the job"></div>
+    <div class="jmap">
+      <div class="jcol"><b>Slurm cluster · training zone</b>
+        <div class="jb" data-j="login"><b>Login node</b>People sign in and submit jobs here. No GPUs.</div>
+        <div class="jb" data-j="ctl"><b>slurmctld</b>On the two head nodes. Holds the queue and decides.</div>
+        <div class="jn"><div class="jb" data-j="t1"><b>Node T1</b>slurmd · 8 GPUs<div class="jc" id="jc1" aria-hidden="true"></div></div><div class="jb" data-j="t2"><b>Node T2</b>slurmd · 8 GPUs<div class="jc" id="jc2" aria-hidden="true"></div></div></div>
+      </div>
+      <div class="jcol sh"><b>Shared by both clusters</b>
+        <div class="jb" data-j="reg"><b>Registry mirror</b>Approved container images</div>
+        <div class="jb" data-j="store"><b>All-flash storage</b>Training text and checkpoints</div>
+        <div class="jb" data-j="mreg"><b>Model registry</b>Versions and approvals</div>
+      </div>
+      <div class="jcol"><b>Kubernetes cluster · inference zone</b>
+        <div class="jb" data-j="runai"><b>Run:ai</b>Small jobs on lent GPUs</div>
+        <div class="jb" data-j="nim"><b>NIM</b>Chatbot and copilot, always on</div>
+        <div class="jb" data-j="user"><b>Customers and employees</b>Ask questions, give feedback</div>
+      </div>
+    </div>
+    <div class="jcap" id="jC" aria-live="polite"></div>
+    <div class="btns"><button class="btn" id="jN">Next step</button><button class="btn ghost" id="jP">Back</button><span class="small" id="jK"></span></div>
+  </div>
+  <p class="small">Conceptual view. Names, times and sizes are invented; how each tool behaves comes from the sources below. <span class="dd">Design decision (illustrative)</span></p>
+  <div class="extra"><b>Added context: what NVIDIA documents</b>
+    <ul>
+      <li><b>NeMo on Slurm:</b> NeMo's guides start multi-node training with Slurm batch jobs, and NeMo-Run has a Slurm launcher. <a class="tag" href="https://docs.nvidia.com/nemo/automodel/latest/job-launchers/slurm-cluster">Added context · NeMo on a cluster</a> <a class="tag" href="https://docs.nvidia.com/nemo/run/latest/guides/executors/slurm.html">Added context · NeMo-Run</a></li>
+      <li><b>Containers:</b> Pyxis adds container options to Slurm commands, and Enroot runs the image without root rights. <a class="tag" href="https://docs.nvidia.com/dgx-superpod/user-guide-dgx-superpod/latest/containers.html">Added context · containers on Slurm</a></li>
+      <li><b>Daemons and health checks:</b> with Base Command Manager, slurmctld runs on both head nodes, slurmd runs on the compute nodes, and health checks can run before each job. <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement">Added context · BCM and Slurm</a></li>
+    </ul>
+  </div>
+  <div class="tip"><b>Remember the hand-over:</b> Slurm's work ends when the model file is saved. It never answers a customer. Kubernetes and NIM take over from the model registry. <b>Train on Slurm, serve on Kubernetes</b> is this bank's pattern, not a law: each can do some of the other's work.</div>
+  <details class="deep"><summary>Go deeper: what Rani's job script looks like (low exam yield)</summary>
+    <pre style="background:var(--panel);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.5"><code>#!/bin/bash
+#SBATCH --job-name=kenarilm-monthly
+#SBATCH --partition=normal        # which queue
+#SBATCH --nodes=2                 # both HGX nodes, together
+#SBATCH --gres=gpu:8              # all 8 GPUs in each node
+#SBATCH --time=7-00:00:00         # stop after 7 days at most
+
+srun --container-image=/shared/images/nemo.sqsh \
+     --container-mounts=/shared/kenarilm:/work \
+     bash /work/train.sh          # resumes from the last checkpoint if there is one</code></pre>
+    <p class="small">You don't need to write this for the exam. Read it as a sentence: "give me two whole nodes, for up to seven days, and start this container on both". File names are invented. The image file (.sqsh) is an Enroot image. <a class="tag" href="https://docs.nvidia.com/nemo-framework/user-guide/24.07/cloudserviceproviders.html">Added context · Enroot images</a></p>
+  </details>
+</section>
+
 <!-- ================= ALLOCATION ================= -->
-<section id="alloc" data-nav="4.3 GPU allocation over 24 h">
-  <h2>4.3 GPU allocation over 24 hours: inference by day, training by night</h2>
-  <p class="why"><b>Why this matters:</b> utilisation is the business case. Lending idle GPUs is only possible because training and inference share one scheduler.</p>
+<section id="alloc" data-nav="4.4 GPU allocation over 24 h">
+  <h2>4.4 GPU allocation over 24 hours: services by day, small jobs by night</h2>
+  <p class="why"><b>Why this matters:</b> utilisation is the business case. Idle GPUs can be lent only inside one scheduler, so the borders between clusters decide what can be shared.</p>
   <figure><div class="fig" id="dayChart" style="min-height:340px" data-w="chat copilot fraud credit recsys ekyc"></div>
-  <figcaption>Shared Kubernetes cluster on day one (48 inference + 16 training GPUs). Above the dashed line, training runs on GPUs <b>lent</b> by idle inference. Fraud's reserved MIG capacity stays put even when idle. <span class="dd">Design decision (illustrative)</span></figcaption></figure>
+  <figcaption>Day one: 48 GPUs on Kubernetes and, above the dashed line, 16 on Slurm. The hatched area shows small jobs running on GPUs <b>lent</b> by idle inference. The Slurm nodes are set aside for their own queue, so nothing is lent across the line. Fraud's reserved MIG capacity stays put even when idle. <span class="dd">Design decision (illustrative)</span></figcaption></figure>
   <figure><div class="fig" id="vdiChart" style="min-height:220px" data-w="vdi"></div>
   <figcaption>VDI pool (80 GPUs on day one): busy 08:00–17:00, nearly empty at night. <span class="dd">Design decision (illustrative)</span></figcaption></figure>
-  <div class="two">
-    <div class="def"><b>Lending inside one cluster: easy</b>NVIDIA Run:ai lets preemptible workloads use GPUs beyond their project's quota when they are idle, and takes them back when the owner needs them. <a class="tag" href="https://docs.nvidia.com/run-ai/self-hosted/documentation/platform-management/runai-scheduler/scheduling/workload-priority-control">Added context · Run:ai priority and preemption</a></div>
-    <div class="def cpudef"><b>Lending across the hypervisor: hard</b>VDI GPUs belong to VMs under a different control plane. Options: leave them idle at night (simple), or run a night pool of compute VMs with NVIDIA vGPU for Compute for batch jobs (more moving parts). Bank Kenari starts simple.</div>
+  <div class="cols">
+    <div class="def" style="margin:0"><b>Lending inside Kubernetes: easy</b>NVIDIA Run:ai lets preemptible workloads use GPUs beyond their project's quota when they are idle, and takes them back when the owner needs them. <a class="tag" href="https://docs.nvidia.com/run-ai/self-hosted/documentation/platform-management/runai-scheduler/scheduling/workload-priority-control">Added context · Run:ai priority and preemption</a></div>
+    <div class="def cpudef" style="margin:0"><b>Lending to or from Slurm: not done</b>Slurm nodes do not appear in Kubernetes, so Run:ai cannot see them. A free training node stays free until the next job. This is the price of the split in <a href="#layout">2.2</a>. By the sizing in 2.1, jobs fill about 45% of all hours, which leaves room for urgent work.</div>
+    <div class="def cpudef" style="margin:0"><b>Lending across the hypervisor: hard</b>VDI GPUs belong to VMs under a different control plane. Options: leave them idle at night (simple), or run a night pool of compute VMs with NVIDIA vGPU for Compute for batch jobs (more moving parts). Bank Kenari starts simple. The same hypervisor brings one advantage, live migration: see <a href="#vdiops">5.4</a>.</div>
   </div>
 </section>
 
@@ -1528,10 +1677,30 @@ details.deep>summary{color:var(--gt)}
 
 <!-- ================= SCHEDULING ================= -->
 <section id="sched" data-nav="5.2 Priorities and preemption">
-  <h2>5.2 Orchestration: who may interrupt whom</h2>
-  <p class="why"><b>Why this matters:</b> when GPUs run short, the scheduler, not a human, decides what keeps running. Getting the classes wrong means fraud scoring waits behind a data scientist's experiment.</p>
+  <h2>5.2 Two schedulers: who may interrupt whom</h2>
+  <p class="why"><b>Why this matters:</b> when GPUs run short, the scheduler, not a human, decides what keeps running. Bank Kenari has two schedulers, so it writes down two sets of rules, and both must agree that fraud comes first.</p>
+  <h3>On Slurm: a fraud attack interrupts KenariLM</h3>
+  <p>Wednesday, 10:40. A new scam is spreading, and the fraud team must retrain on fresh data today. The job needs both training nodes for five hours. KenariLM has been running on them since Monday and needs four more days. A three-day credit stress test is already waiting. <span class="cs">Case scenario (fictional)</span></p>
+  <div class="panel" id="gBox" data-w="chat copilot fraud credit">
+    <div class="seg" id="gM" role="group" aria-label="Scheduling rule"></div>
+    <div class="gan"><b></b><div class="gsub"><span id="gSub">▼ urgent job arrives</span></div><b>Node T1</b><div class="gt1" id="g1"></div><b>Node T2</b><div class="gt1" id="g2"></div><b></b><div class="gax"><span style="left:0.00%">Mon</span><span style="left:21.05%">Wed</span><span style="left:42.11%">Fri</span><span style="left:63.16%">Sun</span><span style="left:84.21%">Tue</span></div></div>
+    <div class="gres"><div>Fraud retrain waits<b id="gW"></b></div><div>KenariLM finishes later by<b id="gL"></b></div></div>
+    <p id="gT" style="margin:12px 0 0"></p>
+  </div>
+  <p class="small">Two Slurm nodes over ten days. The time scale is real for this story; the story is invented. <span class="dd">Design decision (illustrative)</span></p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Slurm partition (queue)</th><th>Who may use it</th><th>Priority</th><th>Can be interrupted?</th></tr></thead>
+    <tbody>
+      <tr data-w="fraud"><td><b>urgent</b></td><td>Fraud team, with the duty manager's approval</td><td>Highest</td><td>No. It may interrupt <b>normal</b></td></tr>
+      <tr data-w="chat copilot fraud credit recsys"><td><b>normal</b></td><td>All training teams</td><td>Medium</td><td>Yes. The job goes back in the queue and resumes from its checkpoint</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Three things must be true together:</b> the urgent job has higher <b>priority</b> (it is first in line), <b>preemption</b> is allowed (it may stop running work), and the running job saves <b>checkpoints</b> (stopping it costs little). KenariLM saves one every two hours, so it loses 40 minutes of training here.</div>
+  <p class="small">In NVIDIA's Mission Control guide, a partition is a job queue with its own priority and time limits. Its example partition for low-priority work can be preempted, and those jobs requeue automatically. <a class="tag" href="https://docs.nvidia.com/mission-control/docs/systems-administration-guide/slurm-workload-management">Added context · Slurm partitions</a></p>
+
+  <h3>On Kubernetes: Run:ai priorities</h3>
   <div class="prio" id="prioBox"></div>
-  <div class="flowline" aria-label="Preemption direction"><span>P3 runs on idle GPUs beyond its quota</span><em>→</em><span>P0–P2 demand rises</span><em>→</em><span>Run:ai reclaims over-quota GPUs from P3</span><em>→</em><span>P3 resumes from its last checkpoint later</span></div>
+  <div class="flowline" aria-label="Preemption direction"><span>P3 runs on idle GPUs beyond its quota</span><em>→</em><span>P0–P2 demand rises</span><em>→</em><span>Run:ai reclaims over-quota GPUs from P3</span><em>→</em><span>P3 resumes later</span></div>
   <p class="small">NVIDIA Run:ai separates <b>priority</b> (place in the queue) from <b>preemptibility</b>. Non-preemptible workloads must stay inside their project's deserved quota and are never interrupted; preemptible workloads may use idle GPUs over quota and can be interrupted. Semi-preemptible workloads guarantee their minimum replicas and treat extra replicas as preemptible. Run:ai's default dictionary includes inference, build, interactive-preemptible and train. <a class="tag" href="https://docs.nvidia.com/run-ai/self-hosted/documentation/platform-management/runai-scheduler/scheduling/workload-priority-control">Added context · Run:ai priority</a> <a class="tag" href="https://run-ai-docs.nvidia.com/self-hosted/2.21/platform-management/runai-scheduler/scheduling/workload-priority-control">Added context · priority dictionary</a></p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Project (quota owner)</th><th>Deserved quota, day one</th><th>Notes</th></tr></thead>
@@ -1540,10 +1709,10 @@ details.deep>summary{color:var(--gt)}
       <tr data-w="chat"><td><span class="wkx" data-k="chat"></span></td><td>14 GPUs</td><td>Minimum 6 replicas always on</td></tr>
       <tr data-w="copilot"><td><span class="wkx" data-k="copilot"></span></td><td>9 GPUs</td><td>Minimum 2 replicas at night</td></tr>
       <tr data-w="ekyc recsys credit"><td>eKYC · recommendations · credit</td><td>2 · 3 · 1 GPUs</td><td>Recommendations may go over quota</td></tr>
-      <tr data-w="chat copilot fraud credit recsys ekyc"><td>Training and data science</td><td>16 GPUs (training nodes)</td><td>Everything beyond 16 is borrowed and preemptible</td></tr>
+      <tr data-w="chat copilot fraud credit recsys ekyc"><td>Small jobs and notebooks</td><td>4 GPUs</td><td>Everything beyond 4 is borrowed and preemptible. Large training is not here: it runs on Slurm</td></tr>
     </tbody>
   </table></div>
-  <p class="small"><span class="dd">Design decision (illustrative)</span> The remaining day-one GPUs are the N+1 spare server, which also lends to preemptible work.</p>
+  <p class="small"><span class="dd">Design decision (illustrative)</span> The remaining day-one GPUs are peak headroom and the N+1 spare server. Both lend to preemptible work until they are needed.</p>
 </section>
 
 <!-- ================= PEAKS ================= -->
@@ -1558,19 +1727,82 @@ details.deep>summary{color:var(--gt)}
   <figcaption>GPUs needed by customer-facing inference around 12.12, and the capacity actions that keep ahead of it. Letters match the runbook below. <span class="dd">Design decision (illustrative)</span></figcaption></figure>
   <h3>Runbook</h3>
   <div class="fl">
-    <div><b>A · Pre-scale (T−2 days)</b>Raise minimum replicas to the forecast; shrink training quotas; any MIG re-layout done on spare GPUs <i>before</i> the peak.</div>
+    <div><b>A · Pre-scale (T−2 days)</b>Raise minimum replicas to the forecast; pause small jobs on Run:ai; any MIG re-layout done on spare GPUs <i>before</i> the peak.</div>
     <div><b>B · Autoscale (live)</b>On custom metrics: fraud TPS and p99 latency; chatbot queue depth and first-token time (Dynamo Planner's SLA mode for LLMs).</div>
-    <div><b>C · Reclaim</b>Run:ai takes back over-quota GPUs from preemptible training and batch jobs.</div>
+    <div><b>C · Reclaim</b>Run:ai takes back over-quota GPUs from preemptible small jobs. The Slurm nodes cannot help here, so KenariLM is not scheduled around the peak. That keeps them free for an urgent fraud retrain.</div>
     <div class="gate"><b>D · Degrade gracefully</b>Fraud: lighter model + rules for low-risk payments. Chatbot: shorter answers, FAQ cache, hand-off. Recommendations: popular list.</div>
-    <div class="go"><b>E · Review</b>Compare forecast vs actual; update next year's multiplier.</div>
+    <div class="go"><b>E · Review</b>Compare forecast vs actual; update next year's multiplier. The change freeze ends, and <a href="#vdiops">postponed maintenance</a> starts.</div>
   </div>
   <p class="small">Dynamo Planner is an autoscaler that adjusts replica counts to meet latency targets such as time to first token; Kubernetes options like KEDA and HPA <span class="nn">Non-NVIDIA</span> also work. <a class="tag" href="https://docs.nvidia.com/dynamo/v1.2.1/components/planner">Added context · Dynamo Planner</a> <a class="tag" href="https://docs.nvidia.com/dynamo/v-0-9-0/kubernetes-deployment/deployment-guide/autoscaling">Added context · Dynamo autoscaling</a></p>
   <div class="extra"><b>Added context: why not burst to the cloud?</b>Cloud bursting is a normal answer to peaks, and NVIDIA's own platforms support hybrid designs. For Bank Kenari it fails the residency rule: customer transactions and chats would be processed outside Indonesia. Acceptable alternatives are the ones above, plus extra capacity in an <b>in-country</b> colocation site or cloud region, if the regulator approves it. <span class="rc">↺ <b>Recall</b> <a data-lesson="L12-4">L12.4 cloud considerations</a></span> <a class="tag" href="https://docs.nvidia.com/base-command-manager/index.html">Added context · BCM cloud features</a></div>
 </section>
 
+<!-- ================= VDI MAINTENANCE ================= -->
+<section id="vdiops" data-nav="5.4 Maintenance without downtime">
+  <h2>5.4 Maintenance without downtime: five moves in the VDI pool</h2>
+  <p class="why"><b>Why this matters:</b> servers need firmware, new drivers and repairs. Live migration lets the team do that work while people keep working, but only if the hosts match. This is what "considerations for virtualizing accelerated infrastructure" looks like on a normal working day.</p>
+  <div class="rcs"><a class="rc" data-lesson="L05-1#vgpu-migration">↺ <b>Recall</b> L05.1 vGPU live migration, step by step</a><a class="rc" href="#sharing">↺ <b>Recall</b> 4.1 vGPU profiles</a><a class="rc" href="#sizing">↺ <b>Recall</b> 2.1 the N+1 host</a></div>
+  <p>The holiday peak is over. Fraud scoring and the chatbot held, and the change freeze ends. Now the platform team opens the list of work it postponed, and the first item is firmware for every GPU server in the bank. <span class="cs">Case scenario (fictional)</span></p>
+
+  <h3>Three kinds of server, three ways to empty them</h3>
+  <p>The choice made in <a href="#layout">2.2 Cluster layout</a> decides how each server is maintained. AI services and training jobs run on <b>bare metal</b>, so there is no VM to move. Desktops are <b>VMs</b> on a <b>hypervisor</b>, so they can move while running.</p>
+  <div class="cols c3">
+    <div class="card gc" data-w="chat copilot fraud credit ekyc recsys"><h4>Kubernetes: restart elsewhere</h4><ul><li>New copies start on other servers, then the old ones stop</li><li>Fraud already has copies on two servers and in a second site</li><li>Users notice nothing</li></ul></div>
+    <div class="card gc" data-w="chat copilot fraud credit recsys"><h4>Slurm: drain the node</h4><ul><li>A <b>drained</b> node gets no new jobs, while the running job may finish</li><li>If it cannot wait, stop the job after a checkpoint</li><li>While one of two nodes is out, KenariLM cannot run: patch between monthly runs</li></ul></div>
+    <div class="card bc" data-w="vdi"><h4>VDI: live migrate</h4><ul><li>The desktop moves to another host and keeps running, with a freeze of seconds</li><li>Guest driver and vPC or vWS licence move with it</li><li>The vGPU Manager stays on each host</li></ul></div>
+  </div>
+  <p class="small"><span class="dd">Design decision (illustrative)</span> <a class="tag" href="https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html">Added context · live migration and stun time</a> <a class="tag" href="https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement">Added context · draining a node</a></p>
+
+  <h3>Is there room to empty a host?</h3>
+  <p>Yes, thanks to the N+1 host from <a href="#sizing">2.1 Sizing</a>. The pool has 10 hosts with 8 GPUs each. On a normal day desktops need 58 GPUs, and on the busiest day 69. With one host empty, 72 remain. So the rule is simple: <b>one host at a time</b>.</p>
+
+  <h3>One year in the VDI pool</h3>
+  <p>Follow the team through five moves. Each one leads to the next. The case assumes VMware vSphere <span class="nn">Non-NVIDIA</span> as the hypervisor, because the version rules differ per hypervisor.</p>
+  <div class="panel" id="mvBox" data-w="vdi">
+    <div class="mvt" id="mvTabs" role="group" aria-label="Pick a move"></div>
+    <h4 id="mvT"></h4>
+    <p id="mvS" style="margin:0"></p>
+    <div class="fleet" id="mvF" role="img"></div>
+    <div class="legend"><span><i style="background:var(--b)"></i>GPU serving desktops</span><span><i style="background:repeating-linear-gradient(45deg,var(--r) 0 3px,var(--bg) 3px 5px)"></i>GPU held by passthrough</span><span><i style="background:var(--g)"></i>Full-GPU vGPU</span><span><i style="border:1px solid var(--mute)"></i>Free GPU</span></div>
+    <div class="mvcap" id="mvC" aria-live="polite"></div>
+    <div class="btns"><button class="btn" id="mvN">Next step</button><button class="btn ghost" id="mvP">Back</button><span class="small" id="mvK"></span></div>
+    <div class="mvres" id="mvR"></div>
+    <div class="mvnext" id="mvL"></div>
+  </div>
+  <p class="small">Each small square is one GPU. Loads follow the sizing in 2.1; names, dates and events are invented. <span class="dd">Design decision (illustrative)</span></p>
+
+  <h3>The five moves on one screen</h3>
+  <div class="scroll"><table class="stack" id="mvTbl">
+    <thead><tr><th>Move</th><th>Live?</th><th>Guest driver</th><th>Licence</th><th>What decided it</th></tr></thead>
+    <tbody>
+      <tr data-w="vdi"><td><b>1. Firmware round</b></td><td><span class="tl ok">✓ Yes</span></td><td>Unchanged</td><td>Unchanged</td><td>Hosts are identical and N+1 leaves room</td></tr>
+      <tr data-w="vdi"><td><b>2. The VM that would not move</b></td><td><span class="tl ac">✕ No</span></td><td>Unchanged</td><td>Taken again at boot</td><td>Passthrough does not support live migration</td></tr>
+      <tr data-w="vdi"><td><b>3. vGPU software upgrade</b></td><td><span class="tl wt">○ In order</span></td><td>Updated last</td><td>Unchanged by the move</td><td>The host may be newer than the guest driver, never older</td></tr>
+      <tr data-w="vdi"><td><b>4. A host with another GPU</b></td><td><span class="tl ac">✕ No</span></td><td>Check it supports the new GPU</td><td>Taken again at boot</td><td>Live migration needs the same GPU type</td></tr>
+      <tr data-w="vdi"><td><b>5. A host dies</b></td><td><span class="tl ac">✕ Too late</span></td><td>Unchanged</td><td>Taken again at boot</td><td>Live migration needs a running source</td></tr>
+    </tbody>
+  </table></div>
+  <div class="extra"><b>Added context: the rules behind the five moves</b>
+    <ul>
+      <li><b>Hosts must match:</b> same type of GPU, same ECC setting (memory error correction) and same GPU topology, plus room for the vGPU. <a class="tag" href="https://docs.nvidia.com/vgpu/20.0/grid-vgpu-user-guide/modifying-vgpu-configuration.html">Added context · migrating a vGPU VM</a></li>
+      <li><b>Versions:</b> a vGPU Manager works with guest drivers from its own or the previous major release, not from a later one. <a class="tag" href="https://docs.nvidia.com/vgpu/21.0/pdf/grid-vgpu-release-notes-vmware-vsphere.pdf">Added context · vGPU 21 on vSphere</a></li>
+      <li><b>On Linux KVM</b> both hosts need the identical vGPU Manager version, so move 3 would need planned restarts. <a class="tag" href="https://docs.nvidia.com/vgpu/latest/pdf/grid-vgpu-release-notes-ubuntu.pdf">Added context · Ubuntu KVM</a></li>
+      <li><b>Licence:</b> by default a VM borrows it at boot and returns it at shutdown. That a live move needs no new licence follows from this rule; NVIDIA does not state it in one sentence. <a class="tag" href="https://docs.nvidia.com/vgpu/latest/pdf/grid-licensing-user-guide.pdf">Added context · client licensing</a></li>
+    </ul>
+  </div>
+  <div class="dec" data-w="vdi">
+    <div class="o"><b>Options</b><ul><li>Patch only when every user has logged off</li><li>Shut all desktops down in a weekend window</li><li>Live migrate, one host at a time</li></ul></div>
+    <div class="c"><b>Choice</b>Live migrate, one host at a time, with all VDI hosts kept identical</div>
+    <div class="w"><b>Why</b>Analysts leave long jobs running overnight, so the pool is never truly empty. The N+1 host is already paid for. Identical hosts mean any desktop can move to any host.</div>
+    <div class="x"><b>Exam objective</b>Identify the key considerations for virtualizing accelerated infrastructure <small>(AI Operations, 22%)</small>; Describe AI data center management and monitoring essentials <small>(AI Operations, 22%)</small></div>
+  </div>
+  <div class="tip"><b>Remember:</b> live migration handles <b>planned</b> work. N+1 handles <b>one</b> failed host. The DR site from <a href="#security">2.8</a> handles the loss of the <b>whole</b> data center. Three tools, three sizes of problem.</div>
+  <p>The hosts are now healthy and up to date. That still says nothing about whether the models give good answers, which is the next question.</p>
+</section>
+
 <!-- ================= MODEL METRICS ================= -->
-<section id="modelm" data-nav="5.4 Model metrics">
-  <h2>5.4 Model metrics: the scorecard</h2>
+<section id="modelm" data-nav="5.5 Model metrics">
+  <h2>5.5 Model metrics: the scorecard</h2>
   <p class="why"><b>Why this matters:</b> a GPU can be perfectly healthy while the model gives wrong answers. Infrastructure metrics and model metrics answer different questions.</p>
   <div class="scroll"><table class="stack" id="scoreTbl">
     <thead><tr><th>Workload</th><th>Metric 1</th><th>Metric 2</th><th>Metric 3</th></tr></thead>
@@ -1588,8 +1820,8 @@ details.deep>summary{color:var(--gt)}
 </section>
 
 <!-- ================= DRIFT ================= -->
-<section id="drift" data-nav="5.5 Drift">
-  <h2>5.5 Drift: when the world changes under a model</h2>
+<section id="drift" data-nav="5.6 Drift">
+  <h2>5.6 Drift: when the world changes under a model</h2>
   <p class="why"><b>Why this matters:</b> fraud and credit models decay silently. The bank's own data makes it harder: the "right answer" for fraud (a chargeback) or credit (a default) can arrive months later.</p>
   <div class="vs">
     <div class="side c"><h4>Data drift</h4><p style="margin:0;font-size:15px">The <b>inputs</b> change; the rule linking inputs to the outcome may not.</p><ul>
@@ -1617,7 +1849,7 @@ details.deep>summary{color:var(--gt)}
   <div class="fl">
     <div><b>Alert</b>A drift or proxy metric crosses its threshold</div>
     <div><b>Triage</b>Seasonal data drift, data pipeline bug, or real concept drift?</div>
-    <div><b>Retrain</b>Fresh labelled window; for LLMs, fine-tune through the flywheel</div>
+    <div><b>Retrain</b>Fresh labelled window, as a Slurm job (partition "urgent" in an attack); for LLMs, through the flywheel</div>
     <div><b>Validate</b>Offline metrics, fairness, model-risk sign-off</div>
     <div><b>Shadow / canary</b>Score live traffic without acting, then a small share for real</div>
     <div class="go"><b>Promote or roll back</b>Registry keeps the previous version one click away</div>
@@ -1626,15 +1858,15 @@ details.deep>summary{color:var(--gt)}
 </section>
 
 <!-- ================= FLYWHEEL ================= -->
-<section id="flywheel" data-nav="5.6 Data flywheel">
-  <h2>5.6 Data flywheel: production feedback becomes the next, better model</h2>
+<section id="flywheel" data-nav="5.7 Data flywheel">
+  <h2>5.7 Data flywheel: production feedback becomes the next, better model</h2>
   <p class="why"><b>Why this matters:</b> the factory's real output is improvement over time. In a bank, the flywheel only spins if consent, PII masking and residency are built into it.</p>
   <div class="cyc">
     <div><b>Serve</b>NIM and Dynamo-Triton answer live traffic</div>
     <div><b>Log feedback</b>Interactions and outcomes, with consent recorded</div>
     <div class="gov"><b>Govern</b>Mask PII (NeMo Safe Synthesizer PII replacement or NeMo Anonymizer); keep in Indonesia; apply retention</div>
     <div><b>Curate</b>Clean, de-duplicate, label (NeMo Curator; RAPIDS for tabular)</div>
-    <div><b>Customise</b>NeMo Customizer (LoRA) for LLMs; retrain trees and GNNs on the training pool</div>
+    <div><b>Customise</b>KenariLM, trees and GNNs retrain on Slurm; LoRA adapters with NeMo Customizer on Kubernetes</div>
     <div><b>Evaluate</b>NeMo Evaluator; backtests; fairness checks</div>
     <div><b>Promote</b>Shadow → canary → production through the registry</div>
     <div><b>Measure</b>Scorecard and drift metrics close the loop</div>
@@ -1647,7 +1879,7 @@ details.deep>summary{color:var(--gt)}
 
 <!-- ================= NAMING ================= -->
 <section id="naming" data-nav="Naming Watch">
-  <h2>Naming Watch: nine names that moved</h2>
+  <h2>Naming Watch: ten names that moved</h2>
   <p class="why"><b>Why this matters:</b> exam items lag product renames. Recognise both names. There is no course video for this part, so the first column shows the older or commonly used name.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Older or common name</th><th>Current name / status</th><th>What changed and when</th><th>Exam note</th></tr></thead>
@@ -1657,6 +1889,7 @@ details.deep>summary{color:var(--gt)}
       <tr><td>NeMo Retriever model names (e.g. llama-3.2-nv-embedqa-1b-v2, nemoretriever-ocr-v1)</td><td>Nemotron brand: <b>llama-nemotron-embed-1b-v2</b>, <b>nemotron-ocr-v1</b>, Nemotron rerank models</td><td>Renamed in NIM release notes; NVIDIA's developer page now calls the collection "Nemotron Retriever (formerly Nemotron RAG)" while docs still say NeMo Retriever. Umbrella name: could not verify a settled name. <a class="tag" href="https://docs.nvidia.com/nim/nemo-retriever/text-embedding/1.13.0/release-notes.html">source</a> <a class="tag" href="https://developer.nvidia.com/nemo-retriever">source</a></td><td>Recognise "NeMo Retriever" = retrieval (embed, rerank, extract)</td></tr>
       <tr><td>NIM Agent Blueprints</td><td><b>NVIDIA Blueprints</b> / NVIDIA AI Blueprints</td><td>Launched as NIM Agent Blueprints in 2024; NVIDIA now uses "NVIDIA Blueprints". Exact rename date: could not verify. <a class="tag" href="https://nvidianews.nvidia.com/news/nvidia-and-global-partners-launch-nim-agent-blueprints-for-enterprises-to-make-their-own-ai">source</a> <a class="tag" href="https://www.nvidia.com/en-us/ai-data-science/ai-workflows.md/">source</a></td><td>Either name = reference workflow with code and Helm chart</td></tr>
       <tr><td>Bright Cluster Manager</td><td><b>NVIDIA Base Command Manager</b> (BCM 11); also included in <b>NVIDIA Mission Control</b></td><td>BCM 11 release notes: BCM is now also included in Mission Control, with advanced features for Blackwell. <a class="tag" href="https://docs.nvidia.com/base-command-manager/bcm-11-release-notes/overview.html">source</a></td><td>BCM = provisioning and cluster management; Mission Control bundles BCM + Run:ai for large systems</td></tr>
+      <tr><td>Slurm (by SchedMD)</td><td><b>Slurm</b>, name unchanged; its developer SchedMD is now part of NVIDIA</td><td>Announced on 15 December 2025. NVIDIA says Slurm stays open source and vendor-neutral. <a class="tag" href="https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/">source</a></td><td>Slurm = the job scheduler; questions use the name Slurm</td></tr>
       <tr><td>Run:ai</td><td><b>NVIDIA Run:ai</b></td><td>Documentation now under NVIDIA; included in NVIDIA AI Enterprise infrastructure software. <a class="tag" href="https://docs.nvidia.com/ai-enterprise/index.html">source</a></td><td>Both names</td></tr>
       <tr><td>NVIDIA Virtual Compute Server (vCS)</td><td>Not in the current vGPU licensed-product list (vWS, vPC, vApps); compute VMs use <b>NVIDIA vGPU for Compute</b> in NVIDIA AI Enterprise</td><td>vGPU 14 listed vCS; vGPU 20 lists vWS, vPC, vApps. Exact change date: could not verify. <a class="tag" href="https://docs.nvidia.com/vgpu/20.0/grid-licensing-user-guide/intro-to-grid-licensing.html">source</a> <a class="tag" href="https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html">source</a></td><td>Older questions may say vCS for AI in VMs; for VDI think vPC / vWS</td></tr>
       <tr><td>TensorRT Model Optimizer</td><td><b>NVIDIA Model Optimizer</b> (both names appear on NVIDIA pages)</td><td>Could not verify a formal rename. <a class="tag" href="https://developer.nvidia.com/tensorrt">source</a> <a class="tag" href="https://build.nvidia.com/playbooks/nvfp4-quantization">source</a></td><td>Low exam yield; know "quantisation tool"</td></tr>
@@ -1674,7 +1907,10 @@ details.deep>summary{color:var(--gt)}
     <div class="take"><div><b>Training</b> is sized by GPU-hours, the largest job and how many jobs must run at once. <b>Inference</b> is sized by concurrency at the latency target, plus peak headroom and N+1.</div></div>
     <div class="take"><div><b>InfiniBand</b> suits large, dedicated training clusters. <b>Spectrum-X Ethernet</b> suits multi-tenant enterprise AI run by an Ethernet team. Off-the-shelf Ethernet is neither.</div></div>
     <div class="take"><div>GPU sharing: <b>MIG</b> = hardware isolation for containers; <b>vGPU</b> = GPUs for virtual machines and desktops (vPC/vWS licences); <b>time-slicing</b> = turns with no isolation; <b>Run:ai fractions</b> = flexible sharing for non-critical work.</div></div>
-    <div class="take"><div>Layers and jobs: <b>Base Command Manager</b> provisions, <b>Kubernetes + Run:ai</b> schedule (priority and preemption), <b>NIM / Dynamo-Triton</b> serve, <b>NeMo</b> customises, evaluates and guards, <b>DCGM</b> monitors GPUs.</div></div>
+    <div class="take"><div>Layers and jobs: <b>Base Command Manager</b> provisions, <b>Slurm</b> or <b>Kubernetes + Run:ai</b> schedule (priority and preemption), <b>NIM / Dynamo-Triton</b> serve, <b>NeMo</b> customises, evaluates and guards, <b>DCGM</b> monitors GPUs.</div></div>
+    <div class="take"><div><b>Slurm</b> runs jobs that finish: whole nodes, all at once, from a queue. <b>Kubernetes</b> runs services that never stop. <b>Run:ai</b> adds queues, quotas and GPU sharing to Kubernetes. A trained model crosses over through the model registry.</div></div>
+    <div class="take"><div>On Slurm, <b>slurmctld</b> decides and <b>slurmd</b> runs the job on each node. <b>Pyxis</b> connects Slurm to <b>Enroot</b>, which runs containers without root. An urgent job needs <b>priority, preemption and checkpoints</b>.</div></div>
+    <div class="take"><div><b>vGPU live migration</b> moves a running VM with its guest driver and licence. The <b>vGPU Manager stays on the host</b>, and both hosts need the same GPU type. <b>Passthrough</b> VMs cannot live migrate, and a crashed host needs a restart, not a migration.</div></div>
     <div class="take"><div><b>Data drift</b> = the inputs shift. <b>Concept drift</b> = the input–outcome relationship changes. When labels arrive late (chargebacks, defaults), watch <b>proxies</b>.</div></div>
   </div>
   <h3>For a real project</h3>
@@ -1707,11 +1943,11 @@ details.deep>summary{color:var(--gt)}
       <tr><td>Describe the NVIDIA software stack used in an AI environment. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#stack">2.6 Stack</a></td><td>Explain</td><td><b>High</b></td></tr>
       <tr><td>Compare and contrast training and inference architecture requirements and considerations. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#sizing">2.1</a>, <a href="#layout">2.2</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
       <tr><td>Explain the purpose and use case of various NVIDIA solutions. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#p1">Shortlist</a>, <a href="#lifecycle">4.2 Lifecycle</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
-      <tr><td>Describe the software components related to the life cycle of AI development and deployment. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#lifecycle">4.2</a>, <a href="#flywheel">5.6</a></td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Describe the software components related to the life cycle of AI development and deployment. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#lifecycle">4.2</a>, <a href="#flywheel">5.7</a></td><td>Explain</td><td><b>High</b></td></tr>
       <tr><td>Explain the key AI use cases and industries. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#case">The case</a></td><td>Recognise</td><td>Low</td></tr>
       <tr><td>Compare and contrast GPU and CPU architectures. <span class="small">(Essential AI Knowledge, 38%)</span></td><td><a href="#gpus">CPU-only row</a></td><td>Recognise</td><td>Low</td></tr>
-      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. <span class="small">(AI Operations, 22%)</span></td><td><a href="#sharing">4.1 Sharing</a>, <a href="#layout">VDI pool</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
-      <tr><td>Describe AI cluster orchestration and job scheduling essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#sched">5.2</a>, <a href="#peaks">5.3</a>, <a href="#alloc">4.3</a></td><td>Explain</td><td><b>High</b></td></tr>
+      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. <span class="small">(AI Operations, 22%)</span></td><td><a href="#sharing">4.1 Sharing</a>, <a href="#layout">VDI pool</a>, <a href="#vdiops">5.4 Maintenance</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Describe AI cluster orchestration and job scheduling essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#layout">2.2 Slurm or Kubernetes</a>, <a href="#slurmjob">4.3 One job end to end</a>, <a href="#sched">5.2 Two schedulers</a>, <a href="#peaks">5.3</a>, <a href="#alloc">4.4</a></td><td>Explain</td><td><b>High</b></td></tr>
       <tr><td>Describe AI data center management and monitoring essentials. <span class="small">(AI Operations, 22%)</span></td><td><a href="#monitor">5.1</a>, <a href="#ladder">Validation</a></td><td>Explain</td><td>Medium</td></tr>
       <tr><td>Articulate the key measures and criteria related to monitoring GPUs. <span class="small">(AI Operations, 22%)</span></td><td><a href="#monitor">5.1 infrastructure rows</a></td><td>Recognise</td><td>Medium</td></tr>
     </tbody>
@@ -1733,7 +1969,11 @@ details.deep>summary{color:var(--gt)}
       <tr><td>"data must not leave the country", "regulated", "air-gapped"</td><td>Self-hosted NIM on-prem; registry mirror; on-prem licensing</td></tr>
       <tr><td>"try models quickly", "prototype", "no GPUs yet"</td><td>NVIDIA API Catalog (build.nvidia.com), with non-sensitive data</td></tr>
       <tr><td>"virtual desktops", "VDI", "knowledge workers with GPU"</td><td>NVIDIA vGPU with vPC; vWS for professional graphics</td></tr>
+      <tr><td>"patch the host without stopping users", "move a running VM"</td><td>vGPU live migration between matching hosts; passthrough cannot do it</td></tr>
       <tr><td>"guaranteed latency", "isolation between inference services"</td><td>MIG</td></tr>
+      <tr><td>"multi-node training", "batch jobs", "HPC team", "partition", "job queue"</td><td>Slurm</td></tr>
+      <tr><td>"containers on Slurm", "without root"</td><td>Enroot (runs them) + Pyxis (connects it to Slurm)</td></tr>
+      <tr><td>"always-on service", "rolling update", "scale with traffic"</td><td>Kubernetes</td></tr>
       <tr><td>"share GPUs for notebooks", "fractional GPU", "over-quota"</td><td>NVIDIA Run:ai (fractions, quotas, preemption)</td></tr>
       <tr><td>"multi-tenant", "existing Ethernet team", "enterprise AI factory"</td><td>Spectrum-X Ethernet</td></tr>
       <tr><td>"largest training cluster", "every GPU acts as one"</td><td>Quantum InfiniBand</td></tr>
@@ -1757,7 +1997,7 @@ details.deep>summary{color:var(--gt)}
     <li><b>Scenario-choice:</b> "A bank in a country with strict residency rules wants an LLM chatbot. Which deployment is most appropriate?"</li>
     <li><b>Which component is responsible:</b> "Which software decides that a training job is interrupted so fraud scoring can scale?"</li>
     <li><b>Compare/contrast:</b> "How does MIG differ from vGPU time-slicing for virtual desktops?"</li>
-    <li><b>Order the steps:</b> "Put in order: fabric bring-up, BMC and firmware, Kubernetes and GPU Operator, cluster provisioning."</li>
+    <li><b>Order the steps:</b> "Put in order: fabric bring-up, BMC and firmware, Slurm and Kubernetes, cluster provisioning."</li>
     <li><b>Best practice:</b> "What is the BEST way to handle a predictable holiday traffic peak?"</li>
   </ul>
 
@@ -1766,15 +2006,19 @@ details.deep>summary{color:var(--gt)}
       <li>API Catalog = trial; NIM self-hosted = production</li>
       <li>MIG / vGPU / time-slicing / Run:ai fractions: one line each</li>
       <li>InfiniBand vs Spectrum-X: who each is for</li>
-      <li>BCM vs Run:ai vs NIM vs NeMo vs DCGM layers</li>
+      <li>BCM vs Slurm vs Run:ai vs NIM vs NeMo vs DCGM layers</li>
+      <li>slurmctld = decides; slurmd = runs; Pyxis + Enroot = containers</li>
       <li>vPC vs vWS; DLS = on-prem licence service</li>
+      <li>vGPU Manager = host; guest driver + licence = VM</li>
       <li>Dynamo-Triton = formerly Triton Inference Server</li>
     </ul></div>
     <div class="side g2"><h4>Understand</h4><ul>
       <li>Why training and inference are sized differently</li>
       <li>Why peaks belong to customer-facing work only</li>
-      <li>Why sharing one scheduler enables lending</li>
+      <li>Why GPUs can be lent only inside one scheduler</li>
+      <li>Why priority without preemption still means waiting</li>
       <li>Why residency rules out offshore bursting</li>
+      <li>Why hosts must match before a VM can live migrate</li>
       <li>Why delayed labels make concept drift hard</li>
       <li>Why facility gaps delay projects more than GPUs</li>
     </ul></div>
@@ -1787,18 +2031,18 @@ details.deep>summary{color:var(--gt)}
 <!-- ================= TRAPS ================= -->
 <section id="traps" data-nav="Exam Traps">
   <h2>Exam Traps: wrong answers that look right</h2>
-  <p class="small">Eight traps, each from a decision on this page. Try each quick check before you reveal it.</p>
+  <p class="small">Eleven traps, each from a decision on this page. Try each quick check before you reveal it.</p>
   <div id="trapBox"></div>
 </section>
 
 <!-- ================= QUIZ ================= -->
 <section id="quiz" data-nav="Quiz">
   <h2>Check your understanding</h2>
-  <p>Seventeen exam-style questions, mostly Bank Kenari scenarios, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
+  <p>Twenty-three exam-style questions, mostly Bank Kenari scenarios, one best answer each. Pick an answer to see why it is right and why each other option is wrong. Use Shuffle for a fresh order.</p>
   <div class="btns"><button class="btn ghost" id="qShuf">Shuffle questions and options</button></div>
   <div id="quizBox"></div>
   <div class="panel final" id="final" aria-live="polite"></div>
-  <div class="score"><span id="scoreTxt">0 of 17 answered</span><button class="btn" id="qReset">Retry</button></div>
+  <div class="score"><span id="scoreTxt">0 of 23 answered</span><button class="btn" id="qReset">Retry</button></div>
 </section>
 
 <!-- ================= GLOSSARY ================= -->
@@ -1814,7 +2058,7 @@ details.deep>summary{color:var(--gt)}
 <!-- ================= SOURCES ================= -->
 <section id="sources" data-nav="Sources">
   <h2>Sources</h2>
-  <p class="small">This lesson part has no course video. It was built from the case brief (fictional) and from NVIDIA's own sites only, checked on 15 Dec 2026. Exam objectives match the project's NCA-AIIO Exam Topics file.</p>
+  <p class="small">This lesson part has no course video. It was built from the case brief (fictional) and from NVIDIA's own sites only, checked on 15 Dec 2026 (Slurm content and section 5.4 on 22 Dec 2026). Exam objectives match the project's NCA-AIIO Exam Topics file.</p>
   <ol class="src-list" id="srcList"></ol>
 </section>
 
@@ -1891,11 +2135,11 @@ $('#heat tbody').innerHTML=H.map(r=>`<tr data-w="${r[0]}"><td>${wkChip(r[0],true
 const AL=[
  {id:'apps',ph:'p4',also:'p1',n:'Applications',sub:'the seven services',apps:true},
  {id:'ai',ph:'p4',also:'p1',n:'AI software and models',sub:'serve · customise · guard',c:[
-   ['NIM (LLM, embed, rerank, OCR)','nv',['chat','copilot','ekyc']],['NeMo Customizer · Evaluator · Guardrails','nv',['chat','copilot']],['Dynamo-Triton','nv',['fraud','credit','recsys','ekyc']],['RAPIDS + XGBoost','nv',['fraud','credit']],['Merlin','nv',['recsys']],['TAO · TensorRT','nv',['ekyc','fraud','recsys']],['Milvus + cuVS','xn',['chat','copilot']],['Face match + liveness (vendor)','xn',['ekyc']],['Desktop apps + vGPU guest driver','hv',['vdi']]]},
+   ['NIM (LLM, embed, rerank, OCR)','nv',['chat','copilot','ekyc']],['NeMo Framework (KenariLM)','nv',['chat','copilot']],['NeMo Customizer · Evaluator · Guardrails','nv',['chat','copilot']],['Dynamo-Triton','nv',['fraud','credit','recsys','ekyc']],['RAPIDS + XGBoost','nv',['fraud','credit']],['Merlin','nv',['recsys']],['TAO · TensorRT','nv',['ekyc','fraud','recsys']],['Milvus + cuVS','xn',['chat','copilot']],['Face match + liveness (vendor)','xn',['ekyc']],['Desktop apps + vGPU guest driver','hv',['vdi']]]},
  {id:'platform',ph:'p3',n:'Platform',sub:'provision · orchestrate',c:[
-   ['Base Command Manager','nv',AI6],['Kubernetes','xn',AI6],['GPU · Network · NIM Operators','nv',AI6],['NVIDIA Run:ai (self-hosted)','nv',AI6],['NVIDIA AI Enterprise','nv',AI6],['Registry mirror','xn',AI6],['Hypervisor + VDI broker','hv xn',['vdi']],['vGPU Manager + DLS licences','hv',['vdi']]]},
+   ['Base Command Manager','nv',AI6],['Slurm + Pyxis + Enroot','nv',['chat','copilot','fraud','credit','recsys']],['Kubernetes','xn',AI6],['GPU · Network · NIM Operators','nv',AI6],['NVIDIA Run:ai (self-hosted)','nv',AI6],['NVIDIA AI Enterprise','nv',AI6],['Registry mirror','xn',AI6],['Hypervisor + VDI broker','hv xn',['vdi']],['vGPU Manager + DLS licences','hv',['vdi']]]},
  {id:'compute',ph:'p2',n:'Compute pools',sub:'GPUs and servers',c:[
-   ['Training: HGX B300 × 2 (+2)','nv',AI6],['Inference: RTX PRO × 6 (+5)','nv',AI6],['VDI: RTX PRO + vGPU × 10 (+2)','hv',['vdi']],['CPU services: event stream, feature store, DBs','',['fraud','credit','recsys']]]},
+   ['Training: HGX B300 × 2 (+2)','nv',['chat','copilot','fraud','credit','recsys']],['Inference: RTX PRO × 6 (+5)','nv',AI6],['VDI: RTX PRO + vGPU × 10 (+2)','hv',['vdi']],['CPU services: event stream, feature store, DBs','',['fraud','credit','recsys']]]},
  {id:'network',ph:'p2',n:'Network',sub:'fabrics and DPUs',c:[
    ['Spectrum-X compute fabric','nv',AI6],['ConnectX-8 SuperNICs','nv',AI6],['BlueField-3 DPUs','nv',ALL],['Storage + in-band (converged)','',ALL],['Out-of-band management','',[]],['DMZ + web firewall','xn',['chat','ekyc']]]},
  {id:'storage',ph:'p2',n:'Storage',sub:'tiers 0–3',c:[
@@ -1904,7 +2148,7 @@ const AL=[
    ['Primary DC, upgraded UPS','',ALL],['Rear-door heat exchangers','',AI6],['DR site in Indonesia','',['fraud','chat','ekyc','credit','vdi']],['Colocation for growth','',AI6]]}
 ];
 const SIDE=[
- {id:'ops',ph:'p5',n:'Operate (wraps everything)',c:[['DCGM + Exporter',ALL],['Run:ai priorities',AI6],['Dynamo Planner',['chat','copilot']],['Drift monitors',['fraud','credit','recsys','chat']],['Data flywheel',['chat','copilot']],['VDI user experience',['vdi']]]},
+ {id:'ops',ph:'p5',n:'Operate (wraps everything)',c:[['DCGM + Exporter',ALL],['Slurm partitions',['chat','copilot','fraud','credit','recsys']],['Run:ai priorities',AI6],['Dynamo Planner',['chat','copilot']],['Drift monitors',['fraud','credit','recsys','chat']],['Data flywheel',['chat','copilot']],['VDI user experience',['vdi']],['VDI live migration',['vdi']]]},
  {id:'sec',ph:'p2',n:'Security and residency',c:[['Zones + DMZ',ALL],['MIG isolation',['fraud','ekyc']],['Egress deny',ALL],['On-prem licensing',['vdi']],['Keys in-country',ALL]]}
 ];
 const dots=w=>w.length&&w.length<7?`<span class="dots">${w.map(k=>`<i data-wk="${k}"></i>`).join('')}</span>`:'';
@@ -1927,10 +2171,10 @@ $('#heroPst').addEventListener('click',e=>{const b=e.target.closest('button');if
 /* ---------- phase cards ---------- */
 const PC={
  p1:{n:'Explore (proof of value)',g:'Show each initiative works on bank-like data, fast, without breaking the residency rule.',d:['Which models to shortlist','What data may touch a hosted endpoint (none real)','Which NVIDIA Blueprints to start from','Go/no-go KPIs per initiative'],o:['Model shortlist','Pilot results on one on-prem server','Measured throughput per GPU (sizing input)','Go/no-go per initiative'],ob:[['Explain the purpose and use case of various NVIDIA solutions','Essential AI Knowledge, 38%'],['Articulate the key advantages, challenges, and considerations related to on-prem vs cloud infrastructures','AI Infrastructure, 40%'],['Explain the key AI use cases and industries','Essential AI Knowledge, 38%']],lay:'Adds: a first, pilot-sized version of the AI software and applications layers'},
- p2:{n:'Solution design',g:'Turn the workload profile into a buildable, approvable design.',d:['GPU count per pool','Shared vs separate clusters; reference architecture','GPU per pool','InfiniBand vs Spectrum-X','Storage tiers','Facility upgrades','Zones, residency controls, DR'],o:['Sized pools','Network and storage specification','Facility plan','Security and DR design','Decision Log'],ob:[['Scale a GPU infrastructure for different use cases','AI Infrastructure, 40%'],['Identify hardware requirements for specific AI training task use cases','AI Infrastructure, 40%'],['Determine networking requirements for AI workloads','AI Infrastructure, 40%'],['Identify key concepts and high-level specifications related to power and cooling requirements within a data center','AI Infrastructure, 40%'],['Compare and contrast training and inference architecture requirements and considerations','Essential AI Knowledge, 38%']],lay:'Adds: facility, storage, network and compute layers, plus security and residency'},
- p3:{n:'Build and validate',g:'Stand up the platform in the right order and prove every layer works.',d:['Bring-up order and owners','Test tools and pass criteria per rung','When to start shadow mode'],o:['Running, validated cluster','Test evidence for risk and audit','Go-live plan in waves'],ob:[['Identify key components and considerations of a cluster of an accelerated infrastructure','AI Infrastructure, 40%'],['Describe AI data center management and monitoring essentials','AI Operations, 22%'],['Identify the key considerations for virtualizing accelerated infrastructure','AI Operations, 22%']],lay:'Adds: the platform layer (provisioning, Kubernetes, operators, Run:ai, hypervisor and vGPU)'},
- p4:{n:'Develop and deploy',g:'Run every workload on the right slice of GPU and take each model from data to service.',d:['GPU-sharing method per workload','Tool per life-cycle stage','Guardrails and quantisation','How capacity is lent between pools'],o:['Partition plan','Models in production behind SLAs','Lending rules for idle GPUs'],ob:[['Identify the key considerations for virtualizing accelerated infrastructure','AI Operations, 22%'],['Describe the software components related to the life cycle of AI development and deployment','Essential AI Knowledge, 38%'],['Describe the NVIDIA software stack used in an AI environment','Essential AI Knowledge, 38%']],lay:'Adds: the production AI software and applications layers'},
- p5:{n:'Operate',g:'Keep every service fast, correct, fair and affordable, through holidays and drift.',d:['Critical metrics and thresholds per layer','Priority classes, quotas and preemption','Peak runbook','Model scorecard and drift playbook','Data flywheel with governance'],o:['Dashboards and alerts','Scheduler policy','Peak and drift runbooks','A model that improves over time'],ob:[['Describe AI data center management and monitoring essentials','AI Operations, 22%'],['Describe AI cluster orchestration and job scheduling essentials','AI Operations, 22%'],['Articulate the key measures and criteria related to monitoring GPUs','AI Operations, 22%']],lay:'Adds: the operate layer that wraps the whole stack'}
+ p2:{n:'Solution design',g:'Turn the workload profile into a buildable, approvable design.',d:['GPU count per pool','Slurm, Kubernetes or hypervisor per workload; reference architecture','GPU per pool','InfiniBand vs Spectrum-X','Storage tiers','Facility upgrades','Zones, residency controls, DR'],o:['Sized pools','Network and storage specification','Facility plan','Security and DR design','Decision Log'],ob:[['Scale a GPU infrastructure for different use cases','AI Infrastructure, 40%'],['Identify hardware requirements for specific AI training task use cases','AI Infrastructure, 40%'],['Determine networking requirements for AI workloads','AI Infrastructure, 40%'],['Identify key concepts and high-level specifications related to power and cooling requirements within a data center','AI Infrastructure, 40%'],['Compare and contrast training and inference architecture requirements and considerations','Essential AI Knowledge, 38%']],lay:'Adds: facility, storage, network and compute layers, plus security and residency'},
+ p3:{n:'Build and validate',g:'Stand up the platform in the right order and prove every layer works.',d:['Bring-up order and owners','Test tools and pass criteria per rung','When to start shadow mode'],o:['Running, validated clusters','Test evidence for risk and audit','Go-live plan in waves'],ob:[['Identify key components and considerations of a cluster of an accelerated infrastructure','AI Infrastructure, 40%'],['Describe AI data center management and monitoring essentials','AI Operations, 22%'],['Identify the key considerations for virtualizing accelerated infrastructure','AI Operations, 22%']],lay:'Adds: the platform layer (provisioning, Slurm, Kubernetes, operators, Run:ai, hypervisor and vGPU)'},
+ p4:{n:'Develop and deploy',g:'Run every workload on the right slice of GPU and take each model from data to service.',d:['GPU-sharing method per workload','Tool per life-cycle stage','Guardrails and quantisation','How a trained model crosses from Slurm to Kubernetes','How idle GPUs are lent'],o:['Partition plan','Models in production behind SLAs','Lending rules for idle GPUs'],ob:[['Identify the key considerations for virtualizing accelerated infrastructure','AI Operations, 22%'],['Describe the software components related to the life cycle of AI development and deployment','Essential AI Knowledge, 38%'],['Describe the NVIDIA software stack used in an AI environment','Essential AI Knowledge, 38%']],lay:'Adds: the production AI software and applications layers'},
+ p5:{n:'Operate',g:'Keep every service fast, correct, fair and affordable, through holidays and drift.',d:['Critical metrics and thresholds per layer','Slurm partitions and Run:ai priorities; who may interrupt whom','Peak runbook','How to maintain hosts without downtime','Model scorecard and drift playbook','Data flywheel with governance'],o:['Dashboards and alerts','Policy for both schedulers','Peak and drift runbooks','A model that improves over time'],ob:[['Describe AI data center management and monitoring essentials','AI Operations, 22%'],['Describe AI cluster orchestration and job scheduling essentials','AI Operations, 22%'],['Articulate the key measures and criteria related to monitoring GPUs','AI Operations, 22%'],['Identify the key considerations for virtualizing accelerated infrastructure','AI Operations, 22%']],lay:'Adds: the operate layer that wraps the whole stack'}
 };
 $$('.pcard').forEach(el=>{const k=el.dataset.phase,p=PC[k];
   el.innerHTML=`<div class="ph"><b>Phase ${k.slice(1)}</b><span>${esc(p.n)}</span></div>
@@ -1949,8 +2193,12 @@ const INF=[
  {k:'recsys',n:'Recommendations',in:'1,500 requests/s; 1,000 per GPU',b:()=>2,p:m=>ce(1500*m/1000)-2,g:1.15,f:m=>`⌈1,500 ÷ 1,000⌉ = 2; peak ⌈1,500 × ${m.toFixed(1)} ÷ 1,000⌉ − 2`},
  {k:'credit',n:'Credit (online)',in:'Small model on MIG instances; batch borrows idle GPUs at night',b:()=>1,p:()=>0,g:1.15,f:()=>`1; no peak`}
 ];
-const TRJ=[['chat copilot','LLM fine-tuning (chatbot + copilot, LoRA, monthly)',2*8*24],['fraud','Fraud GNN + XGBoost retrain (weekly)',Math.round(4.3*8*4)],['recsys','Recommender retrain (nightly, 2 GPUs × 2 h)',30*2*2],['credit','Credit model refresh and backtests (weekly)',Math.round(4.3*4*6)],['ekyc','eKYC vision fine-tune (quarterly, monthly share)',64],['chat copilot fraud credit recsys ekyc','Evaluations, experiments, re-indexing',1200]];
-const trH=TRJ.reduce((a,j)=>a+j[2],0), nodeH=Math.round(8*730*0.6);
+const TRW=['chat','copilot','fraud','credit','recsys'];
+// Slurm jobs: [workloads, label, inputs, GPU-hours per month]
+const TRJ=[['chat copilot','KenariLM domain training','monthly; 2 nodes × 6 days',2304],['chat copilot','KenariLM trial runs','recipe and scaling tests; 2 nodes × 2 days',768],['fraud','Fraud GNN + XGBoost full retrain','weekly; 1 node × 12 h',Math.round(4.3*8*12)],['fraud','Fraud challenger studies','weekly; 1 node × 24 h',Math.round(4.3*8*24)],['credit','Credit stress tests and backtests','monthly; 1 node × 72 h',576],['recsys','Recommender full retrain','weekly; 1 node × 12 h',Math.round(4.3*8*12)]];
+// small jobs on Kubernetes + Run:ai, on lent inference GPUs
+const RJ=[['chat copilot','LoRA adapters',384],['recsys','Nightly recommender refresh',120],['credit','Weekly scorecard refresh',Math.round(4.3*4*6)],['ekyc','eKYC vision fine-tune (monthly share)',64],['chat copilot fraud credit recsys ekyc','Evaluations, experiments, notebooks',1200]];
+const trH=TRJ.reduce((a,j)=>a+j[3],0), nodeH=Math.round(8*730*0.6);
 const sizing=m=>{
   const inf=INF.map(it=>{const b=it.b(),p=Math.max(0,it.p(m));return {...it,bv:b,pv:p,gv:(b+p)*(Math.pow(it.g,3)-1)}});
   const ib=inf.reduce((a,x)=>a+x.bv,0),ip=inf.reduce((a,x)=>a+x.pv,0),ir=8,ig=ce(inf.reduce((a,x)=>a+x.gv,0));
@@ -1959,7 +2207,7 @@ const sizing=m=>{
   const vb=vws(.8)+vpc(.8),vp=vws(.95)+vpc(.95)-vb,vr=8,vg=ce((vb+vp)*.25);
   return {inf,pools:[
     {n:'Inference',s:'RTX PRO, 8 GPUs/server',w:AI6.join(' '),seg:[ib,ip,ir,ig]},
-    {n:'Training / fine-tuning',s:'HGX B300, 8 GPUs/node',w:AI6.join(' '),seg:[tb,tp,tr,tg]},
+    {n:'Training (Slurm)',s:'HGX B300, 8 GPUs/node',w:TRW.join(' '),seg:[tb,tp,tr,tg]},
     {n:'VDI',s:'RTX PRO + vGPU, 8 GPUs/host',w:'vdi',seg:[vb,vp,vr,vg]}],vb,vp,vws,vpc};
 };
 const S8=x=>ce(x/8)*8;
@@ -1975,8 +2223,9 @@ const drawSizing=()=>{
   const rows=[];
   R.inf.forEach(x=>rows.push(`<tr data-w="${x.k}"><td>Inference · ${esc(x.n)}</td><td>${esc(x.in)}</td><td>${esc(x.f(m))}; growth (base+peak) × (${x.g}³ − 1)</td><td class="n">${x.bv} + ${x.pv} (+${x.gv.toFixed(1)})</td></tr>`));
   rows.push(`<tr data-w="${AI6.join(' ')}"><td>Inference · N+1</td><td>One spare server</td><td>1 × 8</td><td class="n">8</td></tr>`);
-  TRJ.forEach(j=>rows.push(`<tr data-w="${j[0]}"><td>Training · ${esc(j[1])}</td><td>GPU-hours per month</td><td>—</td><td class="n">${j[2].toLocaleString('en-US')} GPU-h</td></tr>`));
-  rows.push(`<tr data-w="${AI6.join(' ')}"><td>Training · capacity check</td><td>${trH.toLocaleString('en-US')} GPU-h ÷ (8 GPUs × 730 h × 60% target) = ${(trH/nodeH).toFixed(2)} nodes</td><td>but 2 critical jobs must run at once → 2 nodes; N+1 skipped (restart from checkpoint); growth 2× in 3 years</td><td class="n">16 (+16)</td></tr>`);
+  TRJ.forEach(j=>rows.push(`<tr data-w="${j[0]}"><td>Training (Slurm) · ${esc(j[1])}</td><td>${esc(j[2])}</td><td>GPU-hours per month</td><td class="n">${j[3].toLocaleString('en-US')} GPU-h</td></tr>`));
+  rows.push(`<tr data-w="${TRW.join(' ')}"><td>Training (Slurm) · capacity check</td><td>${trH.toLocaleString('en-US')} GPU-h ÷ (8 GPUs × 730 h × 60% target) = ${(trH/nodeH).toFixed(2)} nodes</td><td>→ 2 nodes, and KenariLM needs 2 at once to finish in 6 days; N+1 skipped (restart from checkpoint); growth 2× in 3 years</td><td class="n">16 (+16)</td></tr>`);
+  rows.push(`<tr data-w="${AI6.join(' ')}"><td>Small jobs (Run:ai) · all</td><td>${RJ.map(j=>esc(j[1])).join('; ')}</td><td>${RJ.reduce((a,j)=>a+j[2],0).toLocaleString('en-US')} GPU-h a month; idle inference GPUs offer about 20,000 (see 4.4)</td><td class="n">0 (borrowed)</td></tr>`);
   rows.push(`<tr data-w="vdi"><td>VDI · workstations (vWS 12 GB)</td><td>200 users × 80% logged in; 8 per GPU (96 GB ÷ 12 GB)</td><td>⌈160 ÷ 8⌉; peak at 95%: ⌈190 ÷ 8⌉</td><td class="n">${R.vws(.8)} + ${R.vws(.95)-R.vws(.8)}</td></tr>`);
   rows.push(`<tr data-w="vdi"><td>VDI · desktops (vPC 3 GB)</td><td>1,500 users × 80%; 32 per GPU (96 GB ÷ 3 GB)</td><td>⌈1,200 ÷ 32⌉; peak at 95%: ⌈1,425 ÷ 32⌉</td><td class="n">${R.vpc(.8)} + ${R.vpc(.95)-R.vpc(.8)}</td></tr>`);
   rows.push(`<tr data-w="vdi"><td>VDI · N+1 and growth</td><td>One spare host; +25% users in 3 years</td><td>8; ⌈(base + peak) × 0.25⌉</td><td class="n">8 (+${R.pools[2].seg[3]})</td></tr>`);
@@ -1991,6 +2240,7 @@ const SW=[
  {n:'Serving',cls:'',ch:[['NIM','nv'],['Dynamo-Triton','nv'],['Dynamo (multi-node LLM serving, later)','nv']],w:AI6},
  {n:'Frameworks and libraries',cls:'',ch:[['NeMo (Curator, Customizer, Evaluator, Guardrails)','nv'],['RAPIDS + XGBoost','nv'],['Merlin','nv'],['TAO','nv'],['TensorRT / TensorRT-LLM','nv'],['cuVS','nv']],w:AI6},
  {n:'Orchestration',cls:'',ch:[['NVIDIA Run:ai','nv'],['Kubernetes','xn'],['GPU · Network · NIM Operators','nv']],w:AI6},
+ {n:'Job scheduling',cls:'',ch:[['Slurm (open source)','nv'],['Pyxis + Enroot','nv']],w:TRW},
  {n:'Cluster management',cls:'',ch:[['Base Command Manager','nv']],w:AI6},
  {n:'VDI virtualisation',cls:'vd',ch:[['Hypervisor','hv xn'],['VDI broker','hv xn'],['NVIDIA vGPU Manager','hv'],['vPC / vWS licences via DLS','hv']],w:['vdi']},
  {n:'Drivers and runtime',cls:'',ch:[['GPU driver + CUDA','nv'],['DOCA (BlueField)','nv'],['vGPU guest driver','hv']],w:ALL},
@@ -2013,7 +2263,8 @@ $('#gapBars').innerHTML=GAP.map(g=>{const mx=Math.max(g[1],g[2],g[3])*1.08;
 const DL=[
  ['Where to test models first','Hosted endpoints with synthetic, masked or public data only; real data only on-prem','Speed without a residency breach','On-prem vs cloud (Infra)'],
  ['How to size','Three pools, each with its own rule; growth reserved, not bought','Peaks don\'t coincide; GPUs change faster than 3 years','Scale a GPU infrastructure (Infra)'],
- ['Cluster layout','One Kubernetes cluster (training + inference node pools) + a hypervisor cluster for VDI','Containers share and lend GPUs; desktops need VMs and vGPU','Cluster components (Infra); Virtualizing (Ops)'],
+ ['Cluster layout','Slurm cluster for training, Kubernetes cluster for services, hypervisor cluster for VDI','Match the manager to the shape of the work: job, service or desktop','Cluster components (Infra); Virtualizing (Ops)'],
+ ['Schedulers','Slurm for whole-node jobs; Run:ai for small jobs on lent GPUs','KenariLM needs 16 GPUs at once for days; small jobs fill idle inference GPUs','Orchestration and job scheduling (Ops)'],
  ['Reference architecture','Enterprise RAs: HGX AI Factory for training, RTX PRO AI Factory for inference and VDI','Validated designs at 16–128 GPUs','Cluster components (Infra)'],
  ['GPUs','HGX B300 for training; RTX PRO 6000 Blackwell SE for inference and VDI','NVLink for fine-tuning; universal GPU for AI + graphics','Hardware requirements (Infra)'],
  ['Compute fabric','Spectrum-X Ethernet','Small training cluster, many tenants, Ethernet skills','High-speed network options (Infra)'],
@@ -2029,16 +2280,16 @@ renderArch($('#archFinal'),'',false);
 
 /* ---------- swimlane ---------- */
 const SWL=['Facilities','Network','Platform','VDI'];
-const STEPS=[[0,'Rack and cable','Racks, PDUs, rear-door coolers, cabling to the RA plan','f'],[2,'BMC and firmware','BMCs on the out-of-band network; BIOS, GPU and NIC firmware to validated versions',''],[1,'Fabric bring-up','Spectrum-X switches, RoCE settings; NetQ checks every link',''],[2,'Cluster manager provisioning','Two Base Command Manager head nodes (HA); node images with GPU driver',''],[2,'Kubernetes + operators + Run:ai','GPU Operator, Network Operator, NIM Operator; Run:ai projects and quotas',''],[3,'Hypervisor + vGPU + licences','vGPU Manager on hosts; DLS licence server; VDI broker','v'],[2,'Registry mirror','NIM, NeMo and Dynamo-Triton images and models mirrored from NGC','']];
+const STEPS=[[0,'Rack and cable','Racks, PDUs, rear-door coolers, cabling to the RA plan','f'],[2,'BMC and firmware','BMCs on the out-of-band network; BIOS, GPU and NIC firmware to validated versions',''],[1,'Fabric bring-up','Spectrum-X switches, RoCE settings; NetQ checks every link',''],[2,'Cluster manager provisioning','Two Base Command Manager head nodes (HA); node images with GPU driver',''],[2,'Slurm for training nodes','slurmctld on both head nodes, slurmd on the HGX nodes; login node; Pyxis + Enroot; two partitions',''],[2,'Kubernetes + operators + Run:ai','GPU Operator, Network Operator, NIM Operator; Run:ai projects and quotas',''],[3,'Hypervisor + vGPU + licences','vGPU Manager on hosts; DLS licence server; VDI broker','v'],[2,'Registry mirror','NIM, NeMo and Dynamo-Triton images and models mirrored from NGC','']];
 $('#swim').innerHTML=`<div></div>${STEPS.map((s,i)=>`<div class="hd">Step ${i+1}</div>`).join('')}`+SWL.map((l,li)=>`<div class="lh">${esc(l)}</div>${STEPS.map((s,i)=>s[0]===li?`<div class="st ${s[3]}" data-w="${li===3?'vdi':li===0?ALL.join(' '):AI6.join(' ')}"><b>${i+1} · ${esc(s[1])}</b>${esc(s[2])}</div>`:'<div class="e" aria-hidden="true"></div>').join('')}`).join('');
 
 /* ---------- validation ladder ---------- */
 const LAD=[
  ['GPU','DCGM diagnostics (long level) and health checks','Every GPU passes; no uncorrectable ECC or Xid errors; clocks steady under stress'],
  ['Node','24–48 h burn-in; NCCL tests inside the node','NVLink (HGX) and PCIe bandwidth at the expected value; no throttling'],
- ['Fabric','NCCL all-reduce across nodes; NetQ validation','Bus bandwidth ≥ 90% of target; zero RoCE drops; every link at rated speed'],
+ ['Fabric','NCCL all-reduce across both training nodes, launched as a Slurm job; NetQ validation','Bus bandwidth ≥ 90% of target; zero RoCE drops; every link at rated speed'],
  ['Storage','GPUDirect Storage benchmark (gdsio) and file-system tests','Read throughput per GPU meets the data loader need; a checkpoint writes in under 5 minutes'],
- ['Cluster','Run:ai test jobs; MIG and vGPU profiles; head-node failover','A P0 job gets GPUs from P3 within 60 s; MIG layout correct; BCM fails over'],
+ ['Cluster','Slurm: a 2-node test job, then an urgent job that interrupts it. Kubernetes: Run:ai test jobs, MIG and vGPU profiles. Head-node failover','The urgent job starts within 15 min and the first job resumes from its checkpoint; P0 gets GPUs from P3 within 60 s; the queue survives a head-node failure'],
  ['Application','Load tests at peak × 2.5 on every service; VDI login storm','Fraud p99 ≤ 10 ms at 30,000 TPS; chatbot first token ≤ 1.5 s; 1,200 logins in 30 min'],
  ['DR failover','Planned switchover; pull the plug on one fraud site','RPO and RTO met per workload; evidence filed for the regulator']
 ];
@@ -2048,14 +2299,14 @@ $('#ladderBox').innerHTML=LAD.map((r,i)=>`<div class="rung" style="--i:${i}"><b>
 const NODES=[
  {n:'Inference server A',s:'RTX PRO, 8 GPUs',g:[{w:['chat']},{w:['chat']},{w:['chat']},{w:['chat']},{w:['copilot']},{w:['copilot']},{w:['fraud','fraud','fraud','fraud']},{w:['ekyc','ekyc','credit','credit']}],note:['GPU 0–3: one chatbot replica per GPU','GPU 4–5: copilot','GPU 6: 4 MIG instances for fraud','GPU 7: MIG instances for eKYC and online credit']},
  {n:'Inference server B',s:'RTX PRO, 8 GPUs',g:[{w:['chat']},{w:['chat']},{w:['copilot']},{w:['copilot']},{w:['chat','chat','chat','chat']},{w:['recsys','recsys'],ts:1},{w:['fraud','fraud','fraud','fraud']},{free:1}],note:['GPU 4: MIG for embed, rerank and two guard models','GPU 5: Run:ai fractions for recommendations','GPU 6: second fraud copy, on a different server','GPU 7: spare (lent to preemptible jobs)']},
- {n:'Training node',s:'HGX B300, 8 GPUs, NVLink',g:Array.from({length:8},()=>({w:['chat']})),note:['All 8 GPUs: one chatbot LoRA fine-tuning job across NVLink']},
+ {n:'Slurm training node 1 of 2',s:'HGX B300, 8 GPUs, NVLink',g:Array.from({length:8},()=>({w:['chat']})),note:['All 8 GPUs: half of the KenariLM job; the other half runs on node 2','Slurm hands out whole nodes here: no slicing']},
  {n:'VDI host (2 of its 8 GPUs)',s:'RTX PRO + vGPU',g:[{w:['vdi','vdi','vdi','vdi']},{w:['vdi'],ts:1}],note:['GPU 0: MIG-backed vGPU, 4 slices × 2 developer workstations (vWS)','GPU 1: time-sliced vGPU, 32 knowledge-worker desktops (vPC 3B)']}
 ];
 $('#partBox').innerHTML=NODES.map(nd=>`<div class="node"><b>${esc(nd.n)} <small>· ${esc(nd.s)}</small></b><div class="gpus" style="${nd.g.length<4?'grid-template-columns:repeat(2,minmax(0,1fr))':''}">${nd.g.map(g=>g.free?`<div class="gpu free" aria-label="spare GPU"><div class="sl" style="flex:1">spare</div></div>`:`<div class="gpu${g.ts?' ts':''}">${g.w.map(k=>`<div class="sl" data-wk="${k}" data-w="${k}" title="${esc(WK[k].s)}" style="min-height:${g.w.length===1?44:10}px">${g.w.length===1?ico(k).replace('<svg','<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2"'):''}</div>`).join('')}</div>`).join('')}</div><ul class="gl2">${nd.note.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 
 /* ---------- lifecycle matrix ---------- */
 const LC=[
- ['chat',['NeMo Curator + NeMo Retriever','Clean FAQs and policies; extract, chunk and embed them'],['NeMo Customizer','LoRA adapter for bank tone and Bahasa Indonesia'],['NeMo Guardrails + Evaluator','Topic, jailbreak and PII rails; LLM-as-judge on 500 questions'],['Model Optimizer → TensorRT-LLM','FP8 now, NVFP4 if evaluation passes'],['NIM (LLM, embed, rerank)','Deployed by the NIM Operator; scaled by replicas']],
+ ['chat',['NeMo Curator + NeMo Retriever','Clean FAQs and policies; extract, chunk and embed them'],['NeMo Framework + Customizer','KenariLM on Slurm; then a LoRA adapter for the bank\'s tone'],['NeMo Guardrails + Evaluator','Topic, jailbreak and PII rails; LLM-as-judge on 500 questions'],['Model Optimizer → TensorRT-LLM','FP8 now, NVFP4 if evaluation passes'],['NIM (LLM, embed, rerank)','Deployed by the NIM Operator; scaled by replicas']],
  ['copilot',['NeMo Retriever','Ingest intranet documents with their access rights'],['Usually none','RAG first; NeMo Customizer only if retrieval isn\'t enough'],['NeMo Guardrails + Evaluator','No HR or salary leaks; citation checks'],['Model Optimizer','FP8 or NVFP4'],['NIM','Same models as the chatbot, separate namespace']],
  ['fraud',['RAPIDS (cuDF, cuGraph)','Build the customer–merchant transaction graph'],['Fraud training container','GNN embeddings feed an XGBoost model (fraud blueprint)'],['Backtests + Shapley values','Champion vs challenger; reasons for each alert'],['TensorRT + FIL','GNN engine; Forest Inference Library for trees'],['Dynamo-Triton','FIL backend; MIG-isolated replicas in two sites']],
  ['credit',['RAPIDS cuDF','Feature engineering on loan history'],['XGBoost on GPU / cuML','Fast retraining and backtesting'],['SHAP via cuML TreeExplainer','GPU Shapley values; model-risk and fairness review (Non-NVIDIA process)'],['Forest Inference Library','Tree models compiled for fast scoring'],['Dynamo-Triton','Online decisions; nightly batch on lent GPUs']],
@@ -2065,9 +2316,9 @@ const LC=[
 ];
 $('#mxTbl tbody').innerHTML=LC.map(r=>`<tr data-w="${r[0]}"><td>${wkChip(r[0],true)}</td>${r.slice(1).map(c=>`<td><b>${esc(c[0])}</b>${esc(c[1])}</td>`).join('')}</tr>`).join('');
 const LCD={
- chat:'The chatbot is RAG first: most quality comes from good retrieval, not from training. Fine-tuning (LoRA through NeMo Customizer) is for tone, Bahasa Indonesia phrasing and banking terms. Every release passes NeMo Evaluator on a fixed test set of real, anonymised questions before NIM serves it. Guardrails run on every request, so their small models get their own MIG instances.',
+ chat:'The chatbot is RAG first: most quality comes from good retrieval, not from training. Training comes in two sizes. KenariLM (NeMo Framework, on Slurm) teaches the model banking language once a month. A LoRA adapter (NeMo Customizer, on Kubernetes) sets the tone. Every release passes NeMo Evaluator on a fixed test set of real, anonymised questions before NIM serves it. Guardrails run on every request, so their small models get their own MIG instances.',
  copilot:'The copilot reuses the chatbot\'s serving stack but must respect who may see what. Retrieval filters documents by the user\'s access rights before the LLM sees them (an application control, Non-NVIDIA). Output rails block salary, HR case and credit-file details. Fine-tuning is rarely needed.',
- fraud:'The NVIDIA fraud blueprint builds a graph of customers, merchants and devices with RAPIDS, trains a graph neural network to create embeddings, and feeds them with normal features into XGBoost. Dynamo-Triton serves the result with Shapley values that tell analysts why a payment was flagged. Retraining is weekly; a new model runs in shadow mode first.',
+ fraud:'The NVIDIA fraud blueprint builds a graph of customers, merchants and devices with RAPIDS, trains a graph neural network to create embeddings, and feeds them with normal features into XGBoost. Dynamo-Triton serves the result with Shapley values that tell analysts why a payment was flagged. Retraining is weekly, as a Slurm job, or at once in an attack (5.2). A new model runs in shadow mode first.',
  credit:'Credit models are regulated: every decision needs reasons a customer can be given. GPU XGBoost and cuML\'s TreeExplainer (GPUTreeShap) make retraining and explanations fast enough to test many challenger models. The model-risk team, not the GPU, decides what ships.',
  ekyc:'Nemotron OCR reads the KTP; vendor models (Non-NVIDIA) match the selfie to the card photo and detect spoofs. TAO fine-tunes vision models on the bank\'s own labelled images. All images stay encrypted in the eKYC vault and the inference zone; error rates are checked across groups before release.',
  recsys:'Merlin covers the recommender pipeline: NVTabular for features, HugeCTR or Transformers4Rec for training, Dynamo-Triton for serving. cuVS speeds the first step, finding candidate products near a customer\'s embedding. An A/B test decides releases.',
@@ -2106,7 +2357,7 @@ const SH=[
   why:'Notebooks sit idle while people think and then burst briefly. Fractions let 6 to 10 data scientists share one GPU, and Run:ai can preempt them when production needs capacity.',
   rej:[['Whole GPU each','Mostly idle, very expensive.'],['MIG','Fixed slices cannot follow bursty use and change only by draining the GPU.']]},
  {id:'train',w:'',n:'Training and fine-tuning',pick:'Whole 8-GPU node',path:['Container','Spans several GPUs'],
-  why:'Training splits one model across GPUs that exchange data constantly, so it needs whole GPUs joined by NVLink inside a node and RDMA networking between nodes.',
+  why:'Training splits one model across GPUs that exchange data constantly, so it needs whole GPUs joined by NVLink inside a node and RDMA networking between nodes. At Bank Kenari, Slurm hands out these nodes, one job at a time.',
   rej:[['Any sharing','Slices cannot talk over NVLink as one model, and sharing would slow every step.']]},
  {id:'vdik',w:'vdi',n:'VDI: knowledge workers',pick:'Time-sliced vGPU (vPC)',path:['VM / desktop','Light graphics'],
   why:'Office apps and video calls need a little GPU now and then. Time-sliced vPC packs up to 32 Windows desktops per GPU; light, staggered use means users rarely notice the sharing.',
@@ -2130,6 +2381,8 @@ const MON=[
  ['Fabric','RoCE drops and pause frames (east-west)','Zero drops','Pause frames rising','Any drops','NetQ',AI6],
  ['Fabric','Link state','All links up at rated speed','One flap a day','Link down or at lower speed','NetQ',AI6],
  ['Storage','Read throughput per GPU while training','At or above target','70–100% of target','Below 70% (GPUs wait; SM activity drops)','Storage tools + DCGM',AI6],
+ ['Slurm','Wait time of an urgent job','< 5 min','5–15 min','> 15 min: check preemption and drained nodes','Slurm queue data',['fraud']],
+ ['Slurm','Training nodes available','2 of 2','1 drained, planned','1 down, unplanned: KenariLM cannot run','Slurm + Base Command Manager',TRW],
  ['Inference','Fraud model latency (p99)','≤ 10 ms','10–20 ms','> 20 ms or timeouts (rules fallback engaged)','Dynamo-Triton metrics → Prometheus',['fraud']],
  ['Inference','Chatbot first token (p95); queue depth','≤ 1.5 s; short queue','1.5–3 s','> 3 s or queue growing for 5 min','NIM metrics; Dynamo Planner',['chat','copilot']],
  ['Inference','eKYC end-to-end decision','≤ 5 s','5–8 s','> 8 s or error rate > 1%','Service metrics',['ekyc']],
@@ -2145,9 +2398,9 @@ const PRI=[
  ['p0','P0',['fraud'],'Run:ai "inference" class · non-preemptible · reserved MIG','Never interrupted; never over quota; capacity reserved even when idle'],
  ['p1','P1',['chat','ekyc'],'Inference · semi-preemptible','Minimum replicas guaranteed; extra replicas at peak may be reclaimed last'],
  ['p2','P2',['copilot','recsys','credit'],'Inference / build · semi-preemptible','Minimum guaranteed; recommendations may run over quota'],
- ['p3','P3',['chat','copilot','fraud','credit','recsys','ekyc'],'"train" and "interactive-preemptible" · preemptible','Training, batch scoring, experiments, notebooks; may use idle GPUs; checkpoint often']
+ ['p3','P3',['chat','copilot','fraud','credit','recsys','ekyc'],'"train" and "interactive-preemptible" · preemptible','LoRA adapters, batch scoring, experiments, notebooks; may use idle GPUs; checkpoint often']
 ];
-$('#prioBox').innerHTML=PRI.map(p=>`<div class="pr ${p[0]}" data-w="${p[2].join(' ')}"><b>${p[1]}</b><span>${p[0]==='p3'?'<span class="tag2">Training and experiments for all workloads</span>':p[2].map(k=>wkChip(k,true)).join(' ')}</span><span class="small">${esc(p[3])}</span><span>${esc(p[4])}</span></div>`).join('');
+$('#prioBox').innerHTML=PRI.map(p=>`<div class="pr ${p[0]}" data-w="${p[2].join(' ')}"><b>${p[1]}</b><span>${p[0]==='p3'?'<span class="tag2">Small jobs and experiments for all workloads</span>':p[2].map(k=>wkChip(k,true)).join(' ')}</span><span class="small">${esc(p[3])}</span><span>${esc(p[4])}</span></div>`).join('');
 
 /* ---------- feedback sources ---------- */
 const FB=[['chat','Thumbs up/down, hand-offs to agents, agents\' corrected answers'],['copilot','Accepted vs edited answers; "wrong document" reports'],['fraud','Analyst decisions on alerts; chargebacks (weeks later)'],['credit','Repayment outcomes; early delinquency'],['ekyc','Manual-review overrides; confirmed spoof attempts'],['recsys','Clicks, conversions, dismissals'],['vdi','Help-desk tickets and user-experience scores (tunes profiles, not a model)']];
@@ -2196,12 +2449,12 @@ const drawDay=(s,Wd,Hd)=>{const narrow=Wd<520,m={l:40,r:narrow?12:150,t:26,b:40}
   out+=`<rect x="${xs(0)}" y="${ys(64)}" width="${xs(24)-xs(0)}" height="${ys(48)-ys(64)}" style="fill:var(--mute)" opacity=".55" data-w="${AI6.join(' ')}"/>`;
   out+=`<line x1="${xs(0)}" x2="${xs(24)}" y1="${ys(48)}" y2="${ys(48)}" style="stroke:var(--ink);stroke-dasharray:5 4;stroke-width:1.5"/>`;
   if(!narrow){const lab=(y,t)=>`<text x="${W-m.r+8}" y="${y+4}">${esc(t)}</text>`;
-    out+=lab(ys(56),'Training nodes (16)')+lab(ys(45),'Training on lent')+lab(ys(41),'inference GPUs')+lab(ys(12),'Inference services')+`<text x="${W-m.r+8}" y="${ys(48)-4}" class="m">inference pool = 48</text>`;}
+    out+=lab(ys(56),'Slurm training (16)')+lab(ys(45),'Small jobs on lent')+lab(ys(41),'inference GPUs')+lab(ys(12),'Inference services')+`<text x="${W-m.r+8}" y="${ys(48)-4}" class="m">inference pool = 48</text>`;}
   else out+=`<text x="${xs(24)-4}" y="${ys(48)-6}" text-anchor="end" class="m">48 inference GPUs</text>`;
   s.innerHTML=out};
-const dayEl=$('#dayChart');const daySvg=mkSvg(dayEl,'Stacked area chart of GPUs used per hour: inference services peak at lunch and evening; training uses lent inference GPUs, most at night.');
+const dayEl=$('#dayChart');const daySvg=mkSvg(dayEl,'Stacked area chart of GPUs used per hour: inference services peak at lunch and evening; small jobs use lent inference GPUs, most at night; 16 Slurm training GPUs are separate.');
 const dayRO=new ResizeObserver(()=>{drawDay(daySvg,dayEl.clientWidth,dayEl.clientHeight);applyFilter()});dayRO.observe(dayEl);
-dayEl.insertAdjacentHTML('afterend',`<div class="legend">${DK.map(k=>`<span class="sw2">${wkChip(k,true)}</span>`).join('')}<span class="sw2"><i style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,var(--bg) 2px 5px)"></i>Training on lent inference GPUs</span><span class="sw2"><i style="background:var(--mute);opacity:.55"></i>Training nodes</span></div>`);
+dayEl.insertAdjacentHTML('afterend',`<div class="legend">${DK.map(k=>`<span class="sw2">${wkChip(k,true)}</span>`).join('')}<span class="sw2"><i style="background:repeating-linear-gradient(45deg,var(--mute) 0 2px,var(--bg) 2px 5px)"></i>Small jobs on lent inference GPUs (Run:ai)</span><span class="sw2"><i style="background:var(--mute);opacity:.55"></i>Slurm training nodes</span></div>`);
 
 /* VDI */
 const VP=[.02,.02,.02,.02,.02,.02,.05,.3,.7,.8,.8,.8,.65,.8,.8,.8,.75,.5,.2,.08,.05,.04,.03,.02];
@@ -2260,9 +2513,122 @@ const TR=[
  ["Data drift vs concept drift","\"Input distributions look unchanged, so the fraud model can't be drifting.\"","Most drift dashboards only compare input distributions.","Concept drift changes the link between inputs and outcome (a new scam) while inputs look normal. Labels such as chargebacks arrive late, so watch proxies like analyst-confirmed alerts.","Inputs moved = data drift. Outcomes moved, inputs same = concept drift.","Defaults rise after a rate change; applicant features look normal. Which drift?","Concept drift."],
  ["Wrong layer","\"Base Command Manager will preempt training so fraud can scale\" or \"DCGM will detect model drift.\"","Both are real NVIDIA tools that appear in every ops diagram.","BCM provisions and monitors servers. Run:ai (on Kubernetes) handles priority and preemption. DCGM monitors GPUs, not model quality; drift needs model monitoring.","Provision = BCM · schedule = Run:ai · serve = NIM/Dynamo-Triton · customise/guard = NeMo · GPU health = DCGM.","Which layer reclaims GPUs from a preemptible job?","The scheduler: NVIDIA Run:ai."],
  ["Cloud bursting for peaks","\"For Lebaran, burst the chatbot and fraud scoring to a cloud region in Singapore.\"","Bursting is the textbook answer to peaks, and NVIDIA platforms support hybrid cloud.","Under a residency rule, offshore bursting moves customer data out of the country. Pre-scale, reclaim from preemptible jobs, degrade gracefully, or add in-country capacity.","Peak + residency rule → in-country answers only.","Which peak action breaks Bank Kenari's rule: pre-scaling, preempting training, or offshore bursting?","Offshore bursting."],
- ["Look-alike registries","\"Keep the bank's fine-tuned models in NGC Private Registry; that's our on-prem mirror.\"","Both are 'private' and both hold containers and models.","NGC Private Registry is a hosted space on NVIDIA's NGC service. For air-gapped or residency-bound sites, NVIDIA's NIM guide mirrors images into a registry inside your network; the bank's own models stay in its on-prem registry.","Hosted on NGC = NGC Private Registry. Inside your data center = your registry mirror.","Where do Bank Kenari's LoRA-tuned chatbot weights live?","In its on-prem model registry, not on NGC."]
+ ["Look-alike registries","\"Keep the bank's fine-tuned models in NGC Private Registry; that's our on-prem mirror.\"","Both are 'private' and both hold containers and models.","NGC Private Registry is a hosted space on NVIDIA's NGC service. For air-gapped or residency-bound sites, NVIDIA's NIM guide mirrors images into a registry inside your network; the bank's own models stay in its on-prem registry.","Hosted on NGC = NGC Private Registry. Inside your data center = your registry mirror.","Where do Bank Kenari's LoRA-tuned chatbot weights live?","In its on-prem model registry, not on NGC."],
+ ["Live migration vs high availability","\"The VDI hosts support live migration, so users won't notice if a host fails.\"","Both end with the desktop running on another host.","Live migration copies from a running source, so it only helps with planned work. After a crash the VM restarts on another host: sessions are lost, and spare capacity (N+1) decides whether everyone fits.","Host still running → live migrate. Host already dead → restart on spare capacity. Whole site gone → DR.","VDI-04 loses power at 10:00. Which design choice gets its users working again: live migration, N+1 or the DR site?","N+1: the desktops restart on the other nine hosts."],
+ ["Slurm vs Kubernetes","\"Slurm has priorities and preemption, so run the chatbot on it too\" or \"Kubernetes runs containers, so it is always the modern choice for training.\"","Both decide what runs on which GPU, and both can do part of the other's work.","Slurm is built for jobs that queue, take whole nodes and end. Kubernetes is built for services that stay up, scale and update. Plain Kubernetes needs an extra scheduler such as Run:ai to handle queues and jobs that must start all at once.","Does the work finish? Job with whole nodes → Slurm. Never finishes → Kubernetes. Small and interruptible → Run:ai.","KenariLM trains for six days, then answers customers all year. Which manager for each part?","Slurm for the training, Kubernetes (with NIM) for the answers."],
+ ["GPU Operator on Slurm nodes","\"Install the GPU Operator on the Slurm nodes so jobs can see the GPUs.\"","It is the best-known way to install GPU drivers across a cluster.","The GPU Operator runs inside Kubernetes. Slurm nodes have no Kubernetes, so their driver comes in the server image, here from Base Command Manager. Containers on Slurm use Pyxis and Enroot.","Kubernetes node → GPU Operator. Slurm node → server image, plus Pyxis and Enroot.","A new HGX node joins the Slurm cluster. What gives it the GPU driver?","The Base Command Manager server image."]
 ];
 $('#trapBox').innerHTML=TR.map((t,i)=>`<div class="trap"><h4>${i+1}. ${esc(t[0])}</h4><div class="row bad"><b>The trap</b><span>${esc(t[1])}</span></div><div class="row"><b>Why it's tempting</b><span>${esc(t[2])}</span></div><div class="row"><b>Correct thinking</b><span>${esc(t[3])}</span></div><div class="row"><b>Tell them apart</b><span>${esc(t[4])}</span></div><details><summary>Quick check: ${esc(t[5])}</summary>${esc(t[6])}</details></div>`).join('');
+
+/* ---------- 5.4 VDI maintenance: five moves ---------- */
+// step: c caption title, d text, t GPUs serving desktops, off hosts with no desktops (0-9), s {host:[label,class]}, x special GPU: [host,'p'|'f'], v {host:version}, vd default version, ex extra tiles
+const MV=[
+ {n:'Firmware round',w:'Week 1 after the freeze',t:'Move 1 · Firmware for ten hosts',
+  s:'Every VDI host needs new firmware. The team starts on a normal working morning, with engineers at their desks, and never touches a host that still has desktops on it.',
+  st:[
+   {c:'Start.',d:'All ten hosts are in use. Desktops need 58 GPUs. Look at VDI-07: one of its GPUs is marked differently. Nobody has noticed it yet.',t:58,x:[6,'p']},
+   {c:'Empty VDI-01.',d:'Its desktops live migrate to the other nine hosts. Those hosts are identical, so no driver or licence changes. Users see a short freeze at most.',t:58,off:[0],s:{0:['Empty','work']},x:[6,'p']},
+   {c:'Patch and prove.',d:'New firmware, a reboot, then the DCGM checks from the validation ladder. Only a host that passes gets desktops again.',t:58,off:[0],s:{0:['Patching','work']},x:[6,'p']},
+   {c:'Repeat, host by host.',d:'VDI-01 to VDI-06 are done. The rhythm is always the same: empty, patch, test, refill.',t:58,s:{0:['Done','ok'],1:['Done','ok'],2:['Done','ok'],3:['Done','ok'],4:['Done','ok'],5:['Done','ok']},x:[6,'p']},
+   {c:'VDI-07 refuses to empty.',d:'All its ordinary desktops have left, but one VM will not go. The firmware round stops here.',t:58,off:[6],s:{0:['Done','ok'],1:['Done','ok'],2:['Done','ok'],3:['Done','ok'],4:['Done','ok'],5:['Done','ok'],6:['1 VM stuck','bad']},x:[6,'p']}],
+  r:['Yes, as is','Unchanged','Unchanged','A freeze of seconds'],l:'Matching hosts plus one spare host turn a night shift into a daytime routine. Now: what is that one VM?'},
+ {n:'The VM that would not move',w:'Same week',t:'Move 2 · A leftover from the pilot',
+  s:'The stuck VM belongs to a fraud analyst. During the pilot she got a whole GPU through passthrough for graph experiments. It was meant to be temporary, and nobody changed it back.',
+  st:[
+   {c:'Why it is stuck.',d:'Passthrough hands the physical GPU straight to one VM and bypasses the vGPU Manager. NVIDIA does not support live migration in this mode.',t:58,off:[6],s:{6:['1 VM stuck','bad']},x:[6,'p']},
+   {c:'Agree on a stop.',d:'The analyst saves her work and a checkpoint, and the VM is shut down. Its vWS licence goes back to the DLS server. VDI-07 is finally empty and can be patched.',t:58,off:[6],s:{6:['Patching','work']}},
+   {c:'Change the design, not just the date.',d:'Her VM starts again with a vGPU profile that covers the whole GPU. She keeps a full GPU, and the VM can now live migrate like every other desktop.',t:58,x:[6,'f'],s:{6:['Done','ok']}},
+   {c:'Finish the round.',d:'VDI-08, 09 and 10 follow. All ten hosts now have the same firmware, and any host can be emptied at any time.',t:58,x:[6,'f'],s:Object.fromEntries([0,1,2,3,4,5,6,7,8,9].map(i=>[i,['Done','ok']]))}],
+  r:['No, one planned stop','Unchanged','Returned, then taken again at boot','One agreed restart'],l:'New rule: no passthrough in the VDI pool. If someone needs a full GPU, use a full-GPU vGPU. That rule is what makes the next move possible.'},
+ {n:'vGPU software upgrade',w:'Two months later',t:'Move 3 · From vGPU 20 to vGPU 21',
+  s:'The hosts run vGPU Manager 20.x and the desktops run the matching guest driver. The team wants release 21 without a weekend outage. Order is everything.',
+  st:[
+   {c:'Start.',d:'Everything is on 20.x: ten vGPU Managers on the hosts, and one guest driver in the golden image that all desktops come from.',t:58,x:[6,'f'],vd:'20.x'},
+   {c:'Upgrade an empty host.',d:'VDI-10 is emptied while all hosts still match, so this is as safe as move 1. Its vGPU Manager is upgraded to 21.x.',t:58,off:[9],x:[6,'f'],vd:'20.x',v:{9:'21.x'},s:{9:['Upgrading','work']}},
+   {c:'Test with one volunteer.',d:'One desktop moves from VDI-09 to VDI-10. Its 20.x guest driver runs under the newer 21.x vGPU Manager. The team checks NVIDIA\'s known issues before moving the rest.',t:58,off:[9],x:[6,'f'],vd:'20.x',v:{9:'21.x'},s:{9:['1 test desktop','work']}},
+   {c:'Roll through the pool.',d:'Desktops move onto upgraded hosts, and the next host is emptied. The team treats this as one way: nothing goes back to a 20.x host.',t:58,off:[4],x:[6,'f'],vd:'20.x',v:{4:'21.x',5:'21.x',6:'21.x',7:'21.x',8:'21.x',9:'21.x'},s:{4:['Upgrading','work']}},
+   {c:'Guest drivers last.',d:'All hosts are on 21.x, so the golden image can get the 21.x guest driver. Each desktop picks it up at its next restart.',t:58,x:[6,'f'],vd:'21.x',s:Object.fromEntries([0,1,2,3,4,5,6,7,8,9].map(i=>[i,['Upgraded','ok']]))}],
+  r:['Yes, in the right order','Updated last, through the golden image','Unchanged by the move','A freeze, later a normal restart'],l:'Hosts first, guests last. The reverse order would put a 21.x guest driver on a 20.x host, where the vGPU does not load.'},
+ {n:'A host with another GPU',w:'Year 2',t:'Move 4 · Testing a cheaper GPU for light desktops',
+  s:'The bank is growing, and the two reserved VDI slots will soon be filled. In 2.3 the RTX PRO 4500 looked like a cheaper option for office desktops. The team borrows one host to find out.',
+  st:[
+   {c:'Try the easy way.',d:'Trial host T1 has a different GPU model. A live migration from VDI-01 is refused, because live GPU state cannot be moved to another type of GPU.',t:58,x:[6,'f'],vd:'21.x',ex:[['T1','RTX PRO 4500','Refused','bad']]},
+   {c:'Do a cold move.',d:'Forty volunteers log off for the evening. Their desktops are shut down, get a vGPU profile made for the new GPU, and start on T1. Each one borrows its vPC licence again at boot.',t:58,x:[6,'f'],vd:'21.x',ex:[['T1','RTX PRO 4500','40 desktops','ok']]},
+   {c:'Decide.',d:'The desktops run well, but T1 is an island: its desktops cannot live migrate to the other hosts, and it would need its own spare host. The bank buys the same GPU as before for VDI-11 and VDI-12.',t:58,x:[6,'f'],vd:'21.x',ex:[['VDI-11','RTX PRO 6000','On order','res'],['VDI-12','RTX PRO 6000','On order','res']]}],
+  r:['No, a cold move','Must support the new GPU','Taken again at boot','One evening restart'],l:'A cheaper GPU can cost you flexibility. Twelve identical hosts form one group with one spare. Two kinds of host form two groups, each needing its own spare.'},
+ {n:'A host dies',w:'A busy Monday, 10:00',t:'Move 5 · VDI-04 loses power',
+  s:'95% of users are logged in, the worst case from the sizing. Then a power fault takes VDI-04 down without warning. To keep the picture simple, only the original ten hosts are shown.',
+  st:[
+   {c:'One minute before.',d:'Desktops and the analyst\'s full-GPU VM use 70 of 80 GPUs. About 160 people are working on each host.',t:69,x:[6,'f'],vd:'21.x'},
+   {c:'VDI-04 goes dark.',d:'There is nothing left to copy from, so live migration cannot help. About 160 sessions end, and unsaved work in memory is lost.',t:69,frz:3,x:[6,'f'],vd:'21.x',s:{3:['No power','bad']}},
+   {c:'Restart on the others.',d:'The desktops boot again on the nine remaining hosts, from shared storage, with their own guest driver. 70 GPUs of work fit on 72. This is the moment the N+1 host pays for itself.',t:69,off:[3],x:[6,'f'],vd:'21.x',s:{3:['No power','bad']}},
+   {c:'Watch the licences.',d:'VMs that were cut off could not return their licences, so some may stay checked out for a while. The team watches the "Licences in use on DLS" line from 5.1.',t:69,off:[3],x:[6,'f'],vd:'21.x',s:{3:['In repair','work']}},
+   {c:'Back to normal.',d:'VDI-04 is repaired and passes its DCGM checks. Now live migration is useful again: desktops move back quietly to spread the load.',t:69,x:[6,'f'],vd:'21.x',s:{3:['Back','ok']}}],
+  r:['Too late: a restart','Unchanged','Taken again at boot','Session lost, log in again'],l:'If the whole data center were lost, N+1 would not help either. Then the small DR desktop pool in 2.8 takes over for critical staff, within its 4-hour target.'}
+];
+const mvSpread=(t,off,x)=>{const live=[0,1,2,3,4,5,6,7,8,9].filter(i=>!off.includes(i)),r=Array(10).fill(0);let sp=x&&live.includes(x[0])?x[0]:-1;
+ for(let k=0;k<t;k++){let b=live[0];for(const i of live)if(r[i]+(i===sp?1:0)<r[b]+(b===sp?1:0))b=i;r[b]++}return r};
+let mi=0,ms=0;
+const mvShow=()=>{const m=MV[mi],s=m.st[ms],off=s.off||[],u=mvSpread(s.t,off,s.x);
+ $$('#mvTabs button').forEach((b,i)=>{b.classList.toggle('on',i===mi);b.setAttribute('aria-pressed',i===mi)});
+ $('#mvT').textContent=m.t;$('#mvS').textContent=m.s;
+ $('#mvF').innerHTML=u.map((n,i)=>{const st=(s.s||{})[i],sp=s.x&&s.x[0]===i?1:0,ver=(s.v||{})[i]||s.vd||'',dark=s.frz===i;const nn=dark?0:n,tot=nn+sp;
+  return `<div class="fh ${st?st[1]:''}"><b>VDI-${String(i+1).padStart(2,'0')}<span>${esc(ver)}</span></b><div class="cl">${Array.from({length:8},(_,k)=>`<i class="${sp&&k===0?s.x[1]:k<tot?'u':''}"></i>`).join('')}</div><span>${esc(st?st[0]:`${tot} of 8 GPUs`)}</span></div>`}).join('')+(s.ex||[]).map(e=>`<div class="fh ${e[3]}"><b>${esc(e[0])}</b><span style="font-weight:400;color:var(--mute)">${esc(e[1])}</span><span>${esc(e[2])}</span></div>`).join('');
+ $('#mvF').setAttribute('aria-label',`Ten VDI hosts. ${s.c} ${s.d}`);
+ $('#mvC').innerHTML=`<b>${esc(s.c)}</b> ${esc(s.d)}`;$('#mvK').textContent=`Step ${ms+1} of ${m.st.length}`;
+ $('#mvN').textContent=ms<m.st.length-1?'Next step':mi<MV.length-1?`Go to move ${mi+2}`:'Start again';$('#mvP').disabled=!mi&&!ms;$('#mvP').style.opacity=!mi&&!ms?.45:1;
+ $('#mvR').innerHTML=['Live move?','Guest driver','Licence','What people notice'].map((h,i)=>`<div><b>${h}</b>${esc(m.r[i])}</div>`).join('');
+ $('#mvL').style.display=ms===m.st.length-1?'':'none';$('#mvL').innerHTML=`<b>What the bank learned:</b> ${esc(m.l)}`};
+$('#mvTabs').innerHTML=MV.map((m,i)=>`<button data-i="${i}"><b>${i+1}</b>${esc(m.n)}<small>${esc(m.w)}</small></button>`).join('');
+$('#mvTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;ms=0;mvShow()}});
+$('#mvN').addEventListener('click',()=>{if(ms<MV[mi].st.length-1)ms++;else{mi=(mi+1)%MV.length;ms=0}mvShow()});
+$('#mvP').addEventListener('click',()=>{if(ms)ms--;else if(mi){mi--;ms=MV[mi].st.length-1}mvShow()});
+ms=1;mvShow();
+
+/* ---------- 4.3 one model, end to end ---------- */
+// t title, d text, on boxes, c1/c2 workload running on node T1/T2, w who decides, l tool, f if it goes wrong
+const JS=[
+ {t:'Prepare the training text',d:'NeMo Curator cleans and de-duplicates two years of masked bank text in Bahasa Indonesia. This is many small jobs, so it runs at night on Kubernetes, on GPUs the inference pool is not using.',on:['runai','store'],w:'Run:ai',l:'NeMo Curator',f:'A lent GPU is taken back: the small job restarts later'},
+ {t:'Bring in the software',d:'The NeMo Framework container comes from the on-prem registry mirror. It is saved once as an Enroot image on shared storage, so both nodes start exactly the same software.',on:['reg','store'],w:'Platform team approves images',l:'Registry mirror, Enroot',f:'An unapproved image is not in the mirror, so it cannot run'},
+ {t:'Submit the job',d:'Rani signs in to the login node and submits the job: two nodes, eight GPUs each, seven days at most, partition "normal". Nothing trains here. The login node only takes the order.',on:['login'],w:'Rani',l:'sbatch',f:'She asks for more than the partition allows: the job is refused or never starts'},
+ {t:'Wait in the queue',d:'slurmctld sees that a recommender retrain is still using node T2. KenariLM needs both nodes at the same time, so it waits. Slurm does not start half of it.',on:['login','ctl'],c2:'recsys',w:'slurmctld',l:'Partition and priority',f:'The queue shows the reason a job is waiting'},
+ {t:'Start on both nodes at once',d:'Both nodes are free. A health check runs first, so a sick GPU is caught before the job starts. Then slurmd on each node starts the container: Pyxis passes the request on, and Enroot runs it without root rights.',on:['ctl','t1','t2'],w:'slurmctld decides, slurmd acts',l:'Pyxis + Enroot',f:'A node fails the check: it gets no job until it is repaired'},
+ {t:'Train one model on 16 GPUs',d:'Inside each node the GPUs talk over NVLink. Between the nodes they talk over the Spectrum-X fabric with RDMA. Text streams in from the all-flash storage.',on:['t1','t2','store'],c1:'chat',c2:'chat',w:'NeMo Framework',l:'NVLink, Spectrum-X, NCCL',f:'One slow GPU slows all 16: check DCGM first (5.1)'},
+ {t:'Save a checkpoint every two hours',d:'All GPUs write a snapshot of the model to the all-flash storage. A copy goes to the DR site every night. That is where the 24-hour RPO in 2.8 comes from.',on:['t1','t2','store'],c1:'chat',c2:'chat',w:'The training code',l:'GPUDirect Storage',f:'A node dies: start again from the last checkpoint, not from day one'},
+ {t:'Day 3: interrupted',d:'A fraud attack starts, and an urgent retrain takes both nodes for five hours. KenariLM goes back in the queue and later resumes from its checkpoint. Section 5.2 plays this out hour by hour.',on:['ctl','t1','t2'],c1:'fraud',c2:'fraud',w:'slurmctld',l:'Partition "urgent" with preemption',f:'Without checkpoints, more than two days of training would be lost'},
+ {t:'Finish and free the nodes',d:'Training ends. Slurm frees both nodes for the next job in line and records who used how many GPU-hours. The new model goes into the model registry as a candidate, not yet approved.',on:['ctl','mreg'],w:'slurmctld',l:'slurmdbd (accounting)',f:'The records show auditors which run produced which model'},
+ {t:'Cross over to Kubernetes',d:'Slurm\'s part is over. On Kubernetes, Model Optimizer shrinks the model to FP8, NeMo Customizer adds the tone adapter, and NeMo Evaluator compares it with the current model on 500 fixed questions.',on:['mreg','runai'],w:'Run:ai places the jobs; the risk team approves',l:'Model Optimizer, Customizer, Evaluator',f:'It scores lower: the current model stays live'},
+ {t:'Go live, carefully',d:'NIM serves the new model to 5% of chats first. If the scorecard in 5.5 holds, it takes over the rest, copy by copy. Customer feedback then becomes next month\'s training text.',on:['nim','user','mreg'],w:'Kubernetes, with the chatbot team',l:'NIM, NeMo Guardrails',f:'Roll back to the previous version in the registry'}
+];
+let ji=5;
+const jCells=(id,k)=>{$(id).innerHTML=Array.from({length:8},()=>`<i ${k?`class="r" data-wk="${k}"`:''}></i>`).join('')};
+const jShow=()=>{const s=JS[ji];
+ $$('#jT button').forEach((b,i)=>{b.classList.toggle('on',i===ji);b.classList.toggle('done',i<ji);b.setAttribute('aria-pressed',i===ji)});
+ $$('#jBox .jb').forEach(b=>b.classList.toggle('on',s.on.includes(b.dataset.j)));
+ jCells('#jc1',s.c1);jCells('#jc2',s.c2);
+ $('#jC').innerHTML=`<h4>${ji+1}. ${esc(s.t)}</h4><p>${esc(s.d)}</p><div class="jf"><div><b>Who decides</b>${esc(s.w)}</div><div><b>Tool</b>${esc(s.l)}</div><div><b>If it goes wrong</b>${esc(s.f)}</div></div>`;
+ $('#jK').textContent=`Step ${ji+1} of ${JS.length}`;$('#jN').textContent=ji===JS.length-1?'Start again':'Next step';$('#jP').disabled=!ji;$('#jP').style.opacity=ji?1:.45};
+$('#jT').innerHTML=JS.map((s,i)=>`<button data-i="${i}" aria-label="Step ${i+1}: ${esc(s.t)}">${i+1}</button>`).join('');
+$('#jT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ji=+b.dataset.i;jShow()}});
+$('#jN').addEventListener('click',()=>{ji=(ji+1)%JS.length;jShow()});
+$('#jP').addEventListener('click',()=>{if(ji)ji--;jShow()});
+jShow();
+
+/* ---------- 5.2 Slurm preemption timeline (hours from Monday 08:00) ---------- */
+const GH=228,GA=50.7;
+const GM=[
+ {n:'First come, first served',a:[['chat',0,144,'KenariLM'],['credit',144,216,'Credit'],['fraud',216,221,'']],b:[['chat',0,144,'KenariLM'],['fraud',216,221,'']],w:'About 7 days',bad:1,l:'0 hours',t:'The urgent job stands behind KenariLM and the credit test. Node T2 even sits idle for three days, because the fraud job needs both nodes. The scam runs for a week.'},
+ {n:'Priority only',a:[['chat',0,144,'KenariLM'],['fraud',144,149,''],['credit',149,221,'Credit']],b:[['chat',0,144,'KenariLM'],['fraud',144,149,'']],w:'About 4 days',bad:1,l:'0 hours',t:'The urgent job is now first in line, ahead of the credit test. But priority does not stop work that is already running, so it still waits for KenariLM to end.'},
+ {n:'Priority + preemption (chosen)',a:[['chat',0,50.7,'KenariLM'],['fraud',50.7,55.8,''],['chat',55.8,149.8,'KenariLM resumes'],['credit',149.8,221.8,'Credit']],b:[['chat',0,50.7,'KenariLM'],['fraud',50.7,55.8,''],['chat',55.8,149.8,'KenariLM resumes']],w:'A few minutes',l:'About 6 hours',t:'KenariLM is stopped and put back in the queue. The fraud job runs from 10:45 to 15:45. Then KenariLM resumes from its 10:00 checkpoint: five hours of waiting plus 40 minutes of work to repeat.'}
+];
+const gBars=r=>r.map(x=>`<i data-wk="${x[0]}" title="${esc(WK[x[0]].s)}" style="left:${x[1]/GH*100}%;width:${(x[2]-x[1])/GH*100}%">${esc(x[3])}</i>`).join('');
+const gShow=i=>{const m=GM[i];$$('#gM button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
+ $('#g1').innerHTML=gBars(m.a);$('#g2').innerHTML=gBars(m.b);$('#gW').textContent=m.w;$('#gW').classList.toggle('bad',!!m.bad);$('#gL').textContent=m.l;$('#gT').textContent=m.t};
+$('#gM').innerHTML=GM.map((m,i)=>`<button data-i="${i}">${esc(m.n)}</button>`).join('');
+$('#gM').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gShow(+b.dataset.i)});
+$('#gSub').style.left=`calc(${GA/GH*100}% - 6px)`;
+$('#gBox .gan').insertAdjacentHTML('afterend',`<div class="legend"><span class="sw2">${wkChip('fraud',true)} urgent retrain</span><span class="sw2">${wkChip('chat',true)} KenariLM</span><span class="sw2">${wkChip('credit',true)} stress test</span></div>`);
+gShow(2);
 
 /* ---------- quiz ---------- */
 const Q=[
@@ -2270,7 +2636,7 @@ const Q=[
  {q:"Which pilot result does Phase 2 sizing depend on most?",o:["How many requests one GPU serves while meeting the latency target","The model's parameter count alone","How many hosted API calls were made","The rack's power density"],a:0,w:["Right: capacity per GPU at the SLA turns demand into a GPU count.","Parameter count only tells you how many GPUs one copy of the model needs.","API call counts say nothing about on-prem throughput.","Power density matters for facility design, not for the GPU count."],s:'sizing',t:'Essential AI Knowledge · training vs inference',k:'Recall'},
  {q:"The chatbot has 300 requests in flight at its daily peak, and one GPU serves 40 within the SLA. For a 2.0× holiday peak, how many GPUs does the chatbot LLM need, before N+1 and growth?",o:["8","10","12","15"],a:3,w:["8 covers the normal daily peak only.","10 is neither the normal nor the holiday figure.","12 would cover a 1.6× peak.","Right: 300 × 2.0 = 600 requests; 600 ÷ 40 = 15 GPUs."],s:'sizing',t:'AI Infrastructure · scale a GPU infrastructure',k:'Apply'},
  {q:"Which inputs size Bank Kenari's training pool?",o:["Peak transactions per second and the holiday multiplier","Monthly GPU-hours of all jobs, the largest single job, and how many critical jobs must run at once","The number of VDI users logged in at 10:00","The chatbot's first-token latency"],a:1,w:["Those drive inference pools that serve live traffic.","Right: training is sized by work to do and job shape, not by live traffic.","That sizes the VDI pool.","That is an inference SLA."],s:'sizing',t:'Essential AI Knowledge · training vs inference',k:'Compare'},
- {q:"Bank Kenari has 16–32 training GPUs, seven workloads sharing one cluster, an Ethernet-skilled network team and firewall-based segmentation. Which compute fabric fits BEST?",o:["NVIDIA Quantum InfiniBand, because AI clusters always need InfiniBand","The bank's existing off-the-shelf Ethernet","NVIDIA Spectrum-X Ethernet","PCIe switches between servers"],a:2,w:["'Always' is the trap: InfiniBand fits large, dedicated training clusters.","Off-the-shelf Ethernet lacks Spectrum-X's congestion control and adaptive routing for RoCE.","Right: multi-tenant, Ethernet operations, a validated Enterprise RA.","PCIe connects devices inside a server, not servers to each other."],s:'network',t:'AI Infrastructure · high-speed network options',k:'Trap'},
+ {q:"Bank Kenari has 16–32 training GPUs, seven workloads sharing one network, an Ethernet-skilled network team and firewall-based segmentation. Which compute fabric fits BEST?",o:["NVIDIA Quantum InfiniBand, because AI clusters always need InfiniBand","The bank's existing off-the-shelf Ethernet","NVIDIA Spectrum-X Ethernet","PCIe switches between servers"],a:2,w:["'Always' is the trap: InfiniBand fits large, dedicated training clusters.","Off-the-shelf Ethernet lacks Spectrum-X's congestion control and adaptive routing for RoCE.","Right: multi-tenant, Ethernet operations, a validated Enterprise RA.","PCIe connects devices inside a server, not servers to each other."],s:'network',t:'AI Infrastructure · high-speed network options',k:'Trap'},
  {q:"1,500 knowledge workers need GPU-accelerated Windows desktops at the lowest cost per user. Which approach fits?",o:["NVIDIA vGPU with time-sliced vPC profiles on the VDI hosts","MIG instances assigned straight to each VM, without vGPU","Kubernetes time-slicing of GPUs between desktop pods","A whole GPU per desktop through passthrough"],a:0,w:["Right: vPC profiles pack many light desktops per GPU; each concurrent user needs a vPC licence.","Sharing MIG slices among several VMs needs vGPU on top.","Desktops are virtual machines, not Kubernetes pods.","One GPU per office worker is the most expensive option."],s:'sharing',t:'AI Operations · virtualizing accelerated infrastructure',k:'Trap'},
  {q:"Fraud scoring must meet a 10 ms p99 and must not be slowed by other models on the same GPU. Which sharing method fits?",o:["Kubernetes time-slicing","Run:ai dynamic GPU fractions","vGPU time-slicing in virtual machines","MIG instances reserved for fraud"],a:3,w:["No memory or fault isolation: a neighbour can slow it down.","Fractions share memory flexibly but don't isolate compute.","Adds a hypervisor and still time-shares the GPU.","Right: MIG gives hardware-isolated memory and compute, so latency stays predictable."],s:'sharing',t:'AI Operations · virtualizing accelerated infrastructure',k:'Scenario'},
  {q:"Lebaran is three weeks away. Which plan is BEST for Bank Kenari?",o:["Rely on autoscaling alone during the peak","Pre-scale before the peak, let the scheduler reclaim GPUs from preemptible training, and keep graceful-degradation modes ready","Burst the chatbot and fraud scoring to a cloud region outside Indonesia","Change MIG layouts on busy GPUs when latency rises"],a:1,w:["Autoscaling reacts in minutes; a midnight flash sale spikes in seconds.","Right: predictable peaks are prepared for, not reacted to.","That moves customer data out of the country.","MIG changes need the GPU drained: do them before the peak, on spare GPUs."],s:'peaks',t:'AI Operations · orchestration and job scheduling',k:'Best practice'},
@@ -2282,13 +2648,19 @@ const Q=[
  {q:"In what order does a request flow through Bank Kenari's guardrailed RAG chatbot?",o:["LLM → retrieval → input rail → output rail","Input rail → retrieval → LLM → output rail","Retrieval → LLM → input rail → output rail","Output rail → LLM → retrieval → input rail"],a:1,w:["The LLM would answer before it has the policy passages.","Right: check the question, fetch passages, generate, then check the answer.","An input rail after the LLM can't stop a jailbreak.","Reversed: rails wrap the pipeline on both ends."],s:'lifecycle',t:'Essential AI Knowledge · AI life-cycle software',k:'Order'},
  {q:"Bank Kenari's credit team has a GPU-trained XGBoost scorecard and needs it served with low latency, dynamic batching and Prometheus metrics. There is no NIM for this custom model. Which option fits best?",o:["NVIDIA NIM from the API Catalog","Dynamo-Triton with the Forest Inference Library (FIL) backend","NeMo Guardrails in front of the model","NVIDIA Dynamo with disaggregated prefill and decode"],a:1,w:["NIM packages supported models; a bank's own scorecard is not one of them.","Right: Dynamo-Triton serves custom models from many frameworks, and FIL runs tree models fast on GPUs.","Guardrails control LLM conversations; they don't serve a tabular model.","Prefill and decode are LLM concepts; a tree model has neither."],s:'lc-serve',t:'Essential AI Knowledge · AI life-cycle software',k:'Scenario'},
  {q:"Before a LoRA fine-tune, the chatbot team must clean and de-duplicate two years of anonymised chat transcripts. Separately, product PDFs must be made searchable for RAG. Which pairing is right?",o:["NeMo Curator for the transcripts; NeMo Retriever extraction for the PDFs","RAPIDS cuDF for both","NeMo Retriever extraction for the transcripts; NeMo Curator for the PDFs","TAO Data Services for the PDFs; Merlin NVTabular for the transcripts"],a:0,w:["Right: Curator prepares text you train on; Retriever extraction prepares documents you look up at answer time.","cuDF is for rows and columns, not free text de-duplication or PDF parsing.","Swapped: train-on data goes to Curator, look-up data goes to Retriever.","TAO is for images and NVTabular for recommender features: wrong lanes."],s:'lc-prep',t:'Essential AI Knowledge · AI life-cycle software',k:'Trap'},
- {q:"An architect proposes putting the chatbot's ~30B-parameter LLM (FP8) on MIG slices to raise GPU utilisation. Why does the design keep whole GPUs for it?",o:["MIG is not supported on Blackwell GPUs","MIG slices can't run containers","The weights plus KV cache need most of a GPU's memory, so no MIG slice can hold them","Whole GPUs avoid the need for an NVIDIA AI Enterprise licence"],a:2,w:["RTX PRO 6000 Blackwell Server Edition supports MIG.","MIG instances are used by containers through the GPU Operator.","Right: roughly 30 GB of weights plus the KV cache fills most of the GPU; MIG suits small models.","Licensing doesn't change with the sharing method here."],s:'sharing',t:'AI Operations · virtualizing accelerated infrastructure',k:'Scenario'}
+ {q:"An architect proposes putting the chatbot's ~30B-parameter LLM (FP8) on MIG slices to raise GPU utilisation. Why does the design keep whole GPUs for it?",o:["MIG is not supported on Blackwell GPUs","MIG slices can't run containers","The weights plus KV cache need most of a GPU's memory, so no MIG slice can hold them","Whole GPUs avoid the need for an NVIDIA AI Enterprise licence"],a:2,w:["RTX PRO 6000 Blackwell Server Edition supports MIG.","MIG instances are used by containers through the GPU Operator.","Right: roughly 30 GB of weights plus the KV cache fills most of the GPU; MIG suits small models.","Licensing doesn't change with the sharing method here."],s:'sharing',t:'AI Operations · virtualizing accelerated infrastructure',k:'Scenario'},
+ {q:"Bank Kenari empties a VDI host by live migration. Every desktop moves except one, and the target hosts are identical and have free GPUs. What is the most likely reason?",o:["Its vWS licence is tied to the old host","Its guest driver was not copied to the new host","It uses GPU passthrough instead of vGPU","It is a Windows VM"],a:2,w:["The VM holds its licence from boot to shutdown, whichever host it runs on.","The guest driver is inside the VM, so it moves with it.","Right: passthrough gives the VM a physical GPU directly and does not support live migration.","Windows desktops with vGPU can live migrate; the other desktops just did."],s:'vdiops',t:'AI Operations · virtualizing accelerated infrastructure',k:'Scenario'},
+ {q:"What is the BEST order for upgrading vGPU software across the VDI pool while people keep working?",o:["Update the guest driver in the golden image first, then the hosts","Empty and upgrade one host at a time, move desktops onto it, and update guest drivers last","Upgrade the vGPU Manager on all ten hosts at the same moment","Install the new vGPU Manager inside each desktop"],a:1,w:["A newer guest driver on an older vGPU Manager is an incompatible pair, so the vGPU would not load.","Right: a newer vGPU Manager accepts the previous release's guest driver, so hosts go first and guests last.","That leaves nowhere for the desktops to run during the upgrade.","The vGPU Manager belongs in the hypervisor on the host, never in a VM."],s:'vdiops',t:'AI Operations · virtualizing accelerated infrastructure',k:'Order'},
+ {q:"Bank Kenari trains KenariLM every month. The job needs 16 GPUs across two nodes at the same time for about six days, then ends. Which manager fits this job best?",o:["NVIDIA NIM Operator","Slurm","A hypervisor with NVIDIA vGPU","Kubernetes with GPU time-slicing"],a:1,w:["It deploys and manages NIM services; it doesn't run training jobs.","Right: a queued job that takes whole nodes, starts everywhere at once and then ends is what Slurm is built for.","That is for virtual machines and desktops.","Time-slicing shares a single GPU between pods; this job needs 16 whole GPUs."],s:'layout',t:'AI Operations · orchestration and job scheduling',k:'Scenario'},
+ {q:"An urgent fraud retrain must start within minutes, although KenariLM is using every training node. What does the Slurm setup need?",o:["A high-priority partition that may preempt, plus regular checkpoints for KenariLM","A high-priority partition only","A second login node","A larger chatbot replica count"],a:0,w:["Right: priority puts the job first, preemption lets it stop running work, and checkpoints make the stop cheap.","Priority alone moves it to the front of the line, but it still waits for running work to end.","The login node only accepts jobs; it doesn't free GPUs.","That changes the inference cluster, not the training queue."],s:'sched',t:'AI Operations · orchestration and job scheduling',k:'Trap'},
+ {q:"In what order does Rani's containerised job start on the Slurm cluster?",o:["slurmd → login node → Enroot → slurmctld","Login node → slurmd → slurmctld → NIM","Login node → slurmctld → slurmd → Pyxis and Enroot start the container","GPU Operator → slurmctld → login node → slurmd"],a:2,w:["slurmd acts only after slurmctld has decided.","slurmctld decides before slurmd runs anything, and NIM serves models later, on Kubernetes.","Right: submit, decide, run on each node, open the container without root.","The GPU Operator belongs to Kubernetes, not to Slurm."],s:'slurmjob',t:'AI Operations · orchestration and job scheduling',k:'Order'},
+ {q:"KenariLM has finished training on Slurm. What is the BEST next step towards the live chatbot?",o:["Keep the Slurm job running so it can answer customers","Copy the last checkpoint straight into production","Point the chatbot at the login node","Register the model, evaluate it on Kubernetes, then roll it out gradually with NIM"],a:3,w:["Slurm jobs end; an always-on service belongs on Kubernetes.","That skips evaluation and approval, and leaves no version to roll back to.","The login node only accepts jobs and has no GPUs.","Right: the registry is the hand-over point, evaluation is the gate, and a small first share limits the damage if it is worse."],s:'slurmjob',t:'AI Operations · orchestration and job scheduling',k:'Best practice'}
 ];
 const N=Q.length;
 let order=Q.map((_,i)=>i),optOrd=Q.map(q=>q.o.map((_,j)=>j)),answered=0,right=0;
 const qb=$('#quizBox');const LT='ABCD';
 const upd=()=>{$('#scoreTxt').textContent=answered<N?`${answered} of ${N} answered · ${right} correct`:`Done: ${right} of ${N} correct`;
-  const f=$('#final');if(answered===N){f.classList.add('show');f.innerHTML=`<h4>Your score: ${right} of ${N}</h4><p style="margin:0">${right>=12?'Strong. Re-read any trap you missed, then try a full mock in the hub.':right>=8?'Good base. Review the Decision Log and the traps, then retry with Shuffle.':'Worth another pass: start with the Phase 2 decisions and 4.1 GPU sharing, then retry.'}</p>`}else{f.classList.remove('show');f.innerHTML=''}};
+  const f=$('#final');if(answered===N){f.classList.add('show');f.innerHTML=`<h4>Your score: ${right} of ${N}</h4><p style="margin:0">${right>=17?'Strong. Re-read any trap you missed, then try a full mock in the hub.':right>=11?'Good base. Review the Decision Log and the traps, then retry with Shuffle.':'Worth another pass: start with 2.2 Cluster layout and 4.1 GPU sharing, then retry.'}</p>`}else{f.classList.remove('show');f.innerHTML=''}};
 const render=()=>{qb.innerHTML=order.map((qi,pos)=>{const q=Q[qi];return `<div class="q" id="q${qi}"><h4>${pos+1}. ${esc(q.q)}</h4><div class="qt">${esc(q.k)} · ${esc(q.t)}</div>${optOrd[qi].map((oj,k)=>`<button class="opt" data-q="${qi}" data-o="${oj}">${LT[k]}. ${esc(q.o[oj])}</button>`).join('')}<div class="ans"></div></div>`}).join('');answered=0;right=0;upd()};
 qb.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,box=$('#q'+i);
   if(box.classList.contains('done'))return;box.classList.add('done');answered++;const q=Q[i],ok=o===q.a;if(ok)right++;
@@ -2342,6 +2714,11 @@ const G=[
  ["Feature store","A system that stores model input features for training and serves them with low latency for inference.","Industry concept","storage"],
  ["Forest Inference Library (FIL)","GPU-accelerated inference for tree models such as XGBoost; a Dynamo-Triton backend.","NVIDIA product","lifecycle"],
  ["GNN (graph neural network)","A neural network that learns from relationships in a graph, such as customers, merchants and devices.","Industry concept","lifecycle"],
+ ["Guest driver","The NVIDIA driver installed inside a VM. It moves with the VM and must be compatible with the host's vGPU Manager.","NVIDIA product","vdiops"],
+ ["Live migration (vMotion)","Moving a running VM to another host with only a brief pause. vMotion is VMware's name for it.","Industry concept","vdiops"],
+ ["Cold move","Shutting a VM down, changing what is needed, and starting it on another host.","Industry concept","vdiops"],
+ ["Stun time","The short freeze at the end of a live migration, while the last state is copied.","Industry concept","vdiops"],
+ ["ECC memory","Memory that detects and corrects small errors. Both hosts need the same ECC setting for vGPU live migration.","Hardware","vdiops"],
  ["Golden image","The master virtual-desktop image that all desktops are cloned from.","Industry concept","lifecycle"],
  ["Graceful degradation","Keeping a reduced service running under overload or failure instead of failing outright.","Industry concept","peaks"],
  ["Growth reserve","Space, power and switch ports kept for future GPUs that are not bought yet.","Industry concept","sizing"],
@@ -2370,11 +2747,25 @@ const G=[
  ["RTO (recovery time objective)","How long a service may be down after a failure.","Industry concept","case"],
  ["Run:ai dynamic GPU fractions","Sharing a GPU's memory with a guaranteed request and a higher burstable limit.","NVIDIA product","sharing"],
  ["Sahabat-AI","A family of Indonesian-language LLMs; one is published as a NIM by GoTo.","Industry concept","p1"],
+ ["Slurm","Open-source job scheduler for clusters: it queues jobs, reserves whole nodes, runs each job to the end and records it.","NVIDIA product","layout"],
+ ["slurmctld","Slurm's central manager. It holds the queue and decides which job runs where.","NVIDIA product","slurmjob"],
+ ["slurmd","The Slurm program on each training node. It starts and watches the jobs it is given.","NVIDIA product","slurmjob"],
+ ["slurmdbd","Slurm's optional accounting service, which records who used what.","NVIDIA product","slurmjob"],
+ ["Login node","The server where users sign in to submit Slurm jobs. It has no part in the training itself.","Industry concept","slurmjob"],
+ ["Partition (Slurm)","A job queue with its own nodes, priority and limits, such as normal or urgent.","Industry concept","sched"],
+ ["Preemption","Stopping lower-priority work so that more important work can start.","Industry concept","sched"],
+ ["Checkpoint","A saved snapshot of a training run, so it can resume instead of starting again.","Industry concept","slurmjob"],
+ ["Drain (a node)","Telling the scheduler to give a node no new jobs, while the running job may finish.","Industry concept","vdiops"],
+ ["Enroot","NVIDIA tool that runs containers without root rights, as an isolated sandbox.","NVIDIA product","slurmjob"],
+ ["Pyxis","NVIDIA plugin that lets Slurm commands start a job inside a container, using Enroot.","NVIDIA product","slurmjob"],
+ ["Slinky","Open-source toolkit that runs Slurm on Kubernetes, so both can share servers.","NVIDIA product","layout"],
+ ["Continued pretraining","Training an existing language model further on new text, for example in one language or industry.","Industry concept","slurmjob"],
  ["Shadow mode","Running a new model on live traffic without acting on its output, to compare it safely.","Industry concept","drift"],
  ["Shapley values (SHAP)","A method that shows how much each input contributed to a prediction.","Industry concept","lifecycle"],
  ["Synthetic data","Generated records with no one-to-one link to real people.","Industry concept","p1"],
  ["TAO","NVIDIA toolkit for fine-tuning and optimising vision AI models.","NVIDIA product","lifecycle"],
  ["Time to first token (TTFT)","Delay between sending a prompt and receiving the first word of the answer.","Industry concept","sizing"],
+ ["vGPU Manager","The host half of NVIDIA vGPU, installed in the hypervisor. It shares physical GPUs between VMs and never moves with them.","NVIDIA product","vdiops"],
  ["vGPU profile","The size of the virtual GPU a VM receives, e.g. a 3 GB vPC or 12 GB vWS profile.","NVIDIA product","sharing"],
  ["vPC (NVIDIA Virtual PC)","vGPU licence for business desktops and office apps.","NVIDIA product","sharing"],
  ["vWS (NVIDIA RTX Virtual Workstation)","vGPU licence for professional graphics and workstation users; includes vPC use.","NVIDIA product","sharing"],
@@ -2468,7 +2859,21 @@ const S=[
  ["Introduction to NVIDIA vGPU Software Licensing (vGPU 20)","https://docs.nvidia.com/vgpu/20.0/grid-licensing-user-guide/intro-to-grid-licensing.html"],
  ["NVIDIA AI Enterprise 8: vGPU for Compute overview","https://docs.nvidia.com/ai-enterprise/release-8/latest/infra-software/vgpu/overview.html"],
  ["NVIDIA TensorRT (Model Optimizer)","https://developer.nvidia.com/tensorrt"],
- ["Quantize Models to NVFP4 with NVIDIA Model Optimizer (playbook)","https://build.nvidia.com/playbooks/nvfp4-quantization"]
+ ["Quantize Models to NVFP4 with NVIDIA Model Optimizer (playbook)","https://build.nvidia.com/playbooks/nvfp4-quantization"],
+ ["NVIDIA software reference guide: Run:ai, Slurm and other AI platforms","https://docs.nvidia.com/dsx/ncp/part-1-software-reference-guide/ai-platform-as-a-service"],
+ ["NVIDIA Slinky (Slurm on Kubernetes)","https://www.nvidia.com/en-us/software/slinky/"],
+ ["NVIDIA acquires SchedMD, the developer of Slurm","https://blogs.nvidia.com/blog/nvidia-acquires-schedmd/"],
+ ["Base Command Manager: workload management with Slurm","https://docs.nvidia.com/base-command-manager/product-manuals/admin/workloadmanagement"],
+ ["Mission Control: Slurm workload management (partitions, draining)","https://docs.nvidia.com/mission-control/docs/systems-administration-guide/slurm-workload-management"],
+ ["DGX SuperPOD user guide: using containers (Pyxis and Enroot)","https://docs.nvidia.com/dgx-superpod/user-guide-dgx-superpod/latest/containers.html"],
+ ["NeMo AutoModel: run on a Slurm cluster","https://docs.nvidia.com/nemo/automodel/latest/job-launchers/slurm-cluster"],
+ ["NeMo-Run: SlurmExecutor","https://docs.nvidia.com/nemo/run/latest/guides/executors/slurm.html"],
+ ["NeMo Framework: Enroot images on Slurm","https://docs.nvidia.com/nemo-framework/user-guide/24.07/cloudserviceproviders.html"],
+ ["vGPU user guide: migrating a VM configured with vGPU","https://docs.nvidia.com/vgpu/20.0/grid-vgpu-user-guide/modifying-vgpu-configuration.html"],
+ ["vGPU 21 release notes for VMware vSphere (version compatibility)","https://docs.nvidia.com/vgpu/21.0/pdf/grid-vgpu-release-notes-vmware-vsphere.pdf"],
+ ["vGPU 21 known issues on vSphere (migration, licences after a forced power-off)","https://docs.nvidia.com/vgpu/21.0/grid-vgpu-release-notes-vmware-vsphere/known-issues.html"],
+ ["vGPU release notes for Ubuntu KVM (identical versions to migrate)","https://docs.nvidia.com/vgpu/latest/pdf/grid-vgpu-release-notes-ubuntu.pdf"],
+ ["vGPU client licensing user guide (when a VM takes and returns a licence)","https://docs.nvidia.com/vgpu/latest/pdf/grid-licensing-user-guide.pdf"]
 ];
 $('#srcList').innerHTML=S.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
 
@@ -2477,7 +2882,7 @@ const secs=$$('section[data-nav]');
 const groups={case:'The case',p1:'Phases',naming:'Review'};
 $('#rail').insertAdjacentHTML('beforeend',secs.map(s=>(groups[s.id]?`<div class="grp">${groups[s.id]}</div>`:'')+`<a href="#${s.id}" data-id="${s.id}">${esc(s.dataset.nav)}</a>`).join(''));
 $('#toprow').innerHTML=secs.map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
-const PMAP={overview:'glance',case:'case',p1:'p1',p2:'p2',sizing:'p2',layout:'p2',gpus:'p2',network:'p2',storage:'p2',stack:'p2',facility:'p2',security:'p2',decisions:'p2',p3:'p3',ladder:'p3',p4:'p4',sharing:'p4',lifecycle:'p4',alloc:'p4',p5:'p5',monitor:'p5',sched:'p5',peaks:'p5',modelm:'p5',drift:'p5',flywheel:'p5'};
+const PMAP={overview:'glance',case:'case',p1:'p1',p2:'p2',sizing:'p2',layout:'p2',gpus:'p2',network:'p2',storage:'p2',stack:'p2',facility:'p2',security:'p2',decisions:'p2',p3:'p3',ladder:'p3',p4:'p4',sharing:'p4',lifecycle:'p4',slurmjob:'p4',alloc:'p4',p5:'p5',monitor:'p5',sched:'p5',peaks:'p5',vdiops:'p5',modelm:'p5',drift:'p5',flywheel:'p5'};
 const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id,ph=PMAP[id]||'review';
   $$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
   $$('#phaseNav a').forEach(a=>{const on=a.dataset.p===ph;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}},{rootMargin:'-30% 0px -60% 0px'});
