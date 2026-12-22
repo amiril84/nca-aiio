@@ -44,14 +44,14 @@ At associate level the exam tests concepts, what each component does, and choosi
 
 ## What's inside
 
-**27 lesson pages across all 14 course units, plus a final review**, grouped into the course's three sections:
+**28 lesson pages across all 14 course units, plus a final review**, grouped into the course's three sections:
 
 | Section | Lessons |
 |---|---|
 | **1 · Introduction to AI** (Units 1–5) | L01.1 AI Transformation Across Industries · L02.1 Introduction to Artificial Intelligence · L03.1 Generative AI Overview · L04.1 Accelerating AI with GPUs · L05.1 AI Software Ecosystem |
 | **2 · AI Infrastructure** (Units 6–12) | L06.1 Data Center and Cloud · L07.1 Compute Platform for AI · L07.2 GPUs and CPUs for AI · L07.3 Multi-GPU Systems · L07.4 Introduction to DPUs · L08.1 Networking for AI · L08.2 InfiniBand and Ethernet · L08.3 NVIDIA Networking Portfolio · L09.1 Storage for AI · L10.1 Energy Efficient Computing · L11.1 Reference Architectures · L12.1 AI in the Cloud Unit Overview · L12.2 Introduction to AI in the Cloud · L12.3 AI Use Cases in the Cloud · L12.4 AI in the Cloud Considerations · L12.5 Supported CSPs and Consumption Models · L12.6 NVIDIA Solutions in the Cloud |
 | **3 · AI Operations** (Units 13–14) | L13.1 AI Data Center Management and Monitoring · L13.2 GPU Monitoring Metrics and Criteria · L14.1 Orchestration, MLOps, and Job Scheduling |
-| **Final review** (Lessons 15–16, no video) | L15.1 Exam Cheat Sheet · L16.1 Master Case Study: Bank Kenari AI Factory (capstone: one fictional bank's AI factory, phase by phase) |
+| **Final review** (Lessons 15–17, no video) | L15.1 Exam Cheat Sheet · L16.1 Master Case Study: Bank Kenari AI Factory (capstone: one fictional bank's AI factory, phase by phase) · L17.1 Common Failure Scenarios and Troubleshooting (14 failures: symptom, investigation, root cause, fix) |
 
 **Practice exams**
 
@@ -220,7 +220,7 @@ On Android or desktop Chrome/Edge, use **Install app** from the browser menu.
 │   ├── pwa.js                 # Registers the service worker; iPhone/iPad install hint
 │   ├── icons/                 # App icons (Home Screen, favicon)
 │   ├── lessons/
-│   │   ├── L01-1.html … L16-1.html   # One page per lesson part
+│   │   ├── L01-1.html … L17-1.html   # One page per lesson part
 │   │   └── img/               # Images used by lesson pages
 │   └── quizzes/
 │       ├── quiz.html          # Practice exam engine (study mode)

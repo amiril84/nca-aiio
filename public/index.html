@@ -152,7 +152,7 @@ tr.flash td{background:var(--gsoft)}
   <div class="herogrid">
     <div>
       <h1>NCA-AIIO master study hub</h1>
-      <p class="lead">All 14 course units plus a final exam cheat sheet in one place: every lesson page, mapped against all 22 exam objectives. Open any lesson from here; each one has a link back to this hub.</p>
+      <p class="lead">All 14 course units plus a final review (cheat sheet, case study and troubleshooting) in one place: every lesson page, mapped against all 22 exam objectives. Open any lesson from here; each one has a link back to this hub.</p>
       <div class="stats" id="stats"></div>
       <p class="small" style="margin-top:12px">Last updated <span id="upd"></span>. Share this hub once and every lesson page inside it comes along.</p>
       <p style="margin:10px 0 0"><a class="btn ghost" href="#practice">Practice exams →</a></p>
@@ -193,7 +193,7 @@ tr.flash td{background:var(--gsoft)}
     <span class="small" id="covsum"></span>
   </div>
   <div class="scroll"><table id="cov"></table></div>
-  <div class="tip"><b>Study angle:</b> with L13.2 added, every objective is now taught in depth by at least one lesson; <a href="#obj-3-3">3.3, monitoring GPUs</a>, was the last thin one. Some are still taught in depth by only one lesson: <a href="#obj-1-3">1.3</a> (L02.1), <a href="#obj-2-6">2.6</a> (L10.1) and <a href="#obj-3-3">3.3</a> (L13.2). <a href="#obj-3-4">3.4, virtualization</a>, is in L05.1 and L16.1. Re-read those pages close to exam day.</div>
+  <div class="tip"><b>Study angle:</b> every objective is taught in depth by at least one lesson. Two are still taught in depth by only one: <a href="#obj-1-3">1.3</a> (L02.1) and <a href="#obj-2-6">2.6</a> (L10.1). <a href="#obj-3-3">3.3, monitoring GPUs</a>, is in L13.2 and L17.1, and <a href="#obj-3-4">3.4, virtualization</a>, is in L05.1 and L16.1. Re-read those pages close to exam day.</div>
 </section>
 </main>
 
@@ -237,9 +237,9 @@ const PARTS=[
   {k:'s1',name:'Section 1 · Introduction to AI',sub:'Units 1–5'},
   {k:'s2',name:'Section 2 · AI Infrastructure',sub:'Units 6–12'},
   {k:'s3',name:'Section 3 · AI Operations',sub:'Units 13–14'},
-  {k:'s4',name:'Final review',sub:'Lessons 15–16 · no video'}
+  {k:'s4',name:'Final review',sub:'Lessons 15–17 · no video'}
 ];
-const UNITS={1:'AI Transformation',2:'Introduction to AI',3:'Generative AI',4:'Accelerating AI with GPUs',5:'AI Software Ecosystem',6:'Data Center and Cloud',7:'Compute Platforms for AI',8:'AI Networking',9:'Storage for AI',10:'Energy Efficient Computing',11:'Reference Architectures',12:'AI in the Cloud',13:'Infrastructure Monitoring and Management',14:'Orchestration and Scheduling',15:'Final Review',16:'Master Case Study'};
+const UNITS={1:'AI Transformation',2:'Introduction to AI',3:'Generative AI',4:'Accelerating AI with GPUs',5:'AI Software Ecosystem',6:'Data Center and Cloud',7:'Compute Platforms for AI',8:'AI Networking',9:'Storage for AI',10:'Energy Efficient Computing',11:'Reference Architectures',12:'AI in the Cloud',13:'Infrastructure Monitoring and Management',14:'Orchestration and Scheduling',15:'Final Review',16:'Master Case Study',17:'Troubleshooting'};
 // cov: 2 = taught in depth, 1 = touched (from each lesson's Exam Angle objective map: High priority, or Medium at Explain/Choose depth = in depth)
 const L=[
   {id:'L01-1',unit:1,part:'s1',title:'AI Transformation Across Industries',min:20,
@@ -324,7 +324,11 @@ const L=[
   {id:'L16-1',unit:16,part:'s4',title:'Master Case Study: Bank Kenari AI Factory',min:80,
    sum:'Capstone: a fictional Indonesian bank designs, builds and runs an on-prem NVIDIA AI factory for seven workloads (chatbot, copilot, fraud, credit, eKYC, recommendations, VDI) across five phases. Training runs on a Slurm cluster, services on Kubernetes with Run:ai, desktops on vGPU. Follow one model from a Slurm job to the live chatbot, with a sizing method, decision log, peak, maintenance and drift runbooks.',
    // from the page's Exam Angle: High, or Medium at Explain/Choose = in depth (2); Recognise or Low = touched (1)
-   cov:{'2.1':2,'2.2':2,'2.3':2,'2.4':2,'2.5':2,'2.7':2,'2.8':2,'2.9':2,'2.10':2,'1.1':2,'1.2':2,'1.6':2,'1.7':2,'3.1':2,'3.2':2,'3.4':2,'2.6':1,'3.3':1,'1.5':1,'1.8':1}}
+   cov:{'2.1':2,'2.2':2,'2.3':2,'2.4':2,'2.5':2,'2.7':2,'2.8':2,'2.9':2,'2.10':2,'1.1':2,'1.2':2,'1.6':2,'1.7':2,'3.1':2,'3.2':2,'3.4':2,'2.6':1,'3.3':1,'1.5':1,'1.8':1}},
+  {id:'L17-1',unit:17,part:'s4',title:'Common Failure Scenarios and Troubleshooting',min:50,
+   sum:'14 common failures in an AI data center, each with a healthy vs faulty picture, symptoms, how to investigate, root cause and fix: GPU core, memory, CPU, storage, NVLink and compute fabric bottlenecks, thermal and power throttling, a dirty CDU, coolant leaks, hardware errors, slow servers and driver mismatches.',
+   // from the page's Exam Angle: High, or Medium at Explain/Choose = in depth (2); Recognise = touched (1)
+   cov:{'2.3':2,'3.3':2,'3.1':2,'2.7':2,'2.1':2,'1.2':2,'1.6':2,'2.9':1}}
 ];
 
 const lab=id=>id.replace('-','.');
@@ -345,7 +349,7 @@ $('#upd').textContent=UPDATED;
 const units=new Set(L.map(l=>l.unit)).size;
 $('#stats').innerHTML=[
   [L.length,'lesson pages in the hub'],
-  [`${units} of ${Object.keys(UNITS).length}`,'units covered (14 course units + final review + case study)'],
+  [`${units} of ${Object.keys(UNITS).length}`,'units covered (14 course units + final review, case study, troubleshooting)'],
   [`${counts.ok} of ${OBJ.length}`,'objectives covered in depth'],
   [counts.gap?counts.gap:counts.thin,counts.gap?'objectives with no lesson yet':counts.thin===0?'objectives still thin':counts.thin===1?'objective only touched so far':'objectives only touched so far']
 ].map(s=>`<div class="stat"><div class="big">${esc(s[0])}</div><div>${esc(s[1])}</div></div>`).join('');
