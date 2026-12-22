@@ -16,6 +16,7 @@
 <script src="/pwa.js" defer></script>
 <!-- pwa:end -->
 <title>NCA-AIIO · L07.4 · Introduction to DPUs</title>
+<meta name="claude:search" content="Interactive study page for NCA-AIIO lesson 7.4 on DPUs: what a data processing unit does, NVIDIA BlueField and DOCA, NVIDIA-Certified Systems, and how a DPU isolates tenants on shared infrastructure compared with designs without one. Includes simulators, diagrams, exam traps, a quiz and a glossary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -241,6 +242,29 @@ input[type=range]{width:100%;accent-color:var(--g);height:32px}
 .nsew h4{margin:0 0 6px;font-size:17px}
 .nsew .ns h4{color:var(--b)}.nsew .ew h4{color:var(--gt)}
 .nsew ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+/* multi-tenant isolation */
+.mtbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mtbtns button{font:600 15px/1.3 Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.mtbtns button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mtbtns button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.mtpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mtbox{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.mtbox h4{margin:0;font-size:17px}
+.mtbox>.small{margin:0 0 8px}
+.mtfig{height:372px}
+.mtfig svg{display:block;width:100%;height:100%}
+.mtfig text{font:600 13px Inter,sans-serif;fill:var(--ink)}
+.mtfig text.m{font-weight:400;fill:var(--mute)}
+.mtout{font-size:15px;margin-top:10px}
+.mtout b{display:block}
+.locks{display:grid;gap:8px;margin:14px 0}
+.locks>div{background:var(--gsoft);border-radius:12px;padding:14px 16px}
+.locks b{color:var(--ink)}
+.locks>div>b{font:700 17px/1.2 "Inter Tight",Inter,sans-serif}
+.locks p{font-size:15px;margin:4px 0 8px}
+.locks span{font-size:14px;font-weight:600;color:var(--gt)}
+.vs ol{font-size:15px;margin:6px 0 0;padding-left:20px}
+.vs ol li{margin-bottom:6px}
 /* takeaways */
 .takes{counter-reset:t;display:grid;gap:10px;margin:16px 0}
 .take{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:12px;padding:14px}
@@ -295,7 +319,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 }
 @media(max-width:640px){
   body{font-size:16px}
-  .vs,.layer,.trap .row,.iso,.nsew,.mem2,.die .row2{grid-template-columns:minmax(0,1fr)}
+  .vs,.layer,.trap .row,.iso,.mtpair,.nsew,.mem2,.die .row2{grid-template-columns:minmax(0,1fr)}
   .ucg,.cmap{grid-template-columns:minmax(0,1fr)}
   table{font-size:13px}
   dl.gl{grid-template-columns:minmax(0,1fr)}
@@ -323,13 +347,13 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="meta">
     <span class="chip">Module: Unit 7 · Compute Platforms for AI</span>
     <span class="chip">Video: "Introducing DPUs", 8 min 0 s</span>
-    <span class="chip">Reading time: about 25 min</span>
+    <span class="chip">Reading time: about 33 min</span>
   </div>
   <div class="meta">
     <span class="chip g">AI Infrastructure · 40%</span>
     <span class="chip g">Essential AI Knowledge · 38%</span>
     <span class="chip">AI Operations · 22% (light touch)</span>
-    <span class="chip">Names verified on 3 Dec 2026</span>
+    <span class="chip">Names verified on 3 Dec 2026 (tenant isolation: 22 Dec)</span>
   </div>
 
   <h3>Try it: where do a server's CPU cores go?</h3>
@@ -428,7 +452,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     </div>
   </div>
   <div class="btns"><button class="btn" id="hackBtn">Simulate a host compromise</button><button class="btn ghost" id="hackReset">Reset</button></div>
-  <p class="small" style="margin-top:8px">Conceptual illustration of the video's isolation point.</p>
+  <p class="small" style="margin-top:8px">Conceptual illustration of the video's isolation point. Next step: <a href="#multi-tenant">how this keeps several tenants apart</a>, with a scenario and a comparison without a DPU.</p>
 
   <div class="tip"><b>Don't mix these up:</b> <b>offload</b> = moved off the CPU; <b>accelerate</b> = done faster in dedicated hardware; <b>isolate</b> = put in a separate trust domain. A question about "protecting functions if the host is compromised" is about isolation, not offload.</div>
   <div class="extra"><b>Added context: the "three pillars" in NVIDIA's own words</b><p>NVIDIA's explainer describes the split as: the CPU for general-purpose computing, the GPU for accelerated computing, and the DPU for moving and processing data around the data center. <a href="#src-13">Source 13</a></p></div>
@@ -613,6 +637,99 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="tip"><b>Exam angle:</b> associate-level questions focus on the DPU's purpose, not product generations. Learn "BlueField = NVIDIA's DPU" first; keep BlueField-3 vs BlueField-4 and DPU vs SuperNIC as "recognise if seen".</div>
 </section>
 
+<!-- ================= BEYOND: MULTI-TENANT ISOLATION ================= -->
+<section id="multi-tenant" data-nav="Isolating tenants">
+  <h2>A DPU keeps tenants apart by holding the rules where no tenant can reach them <a class="tag" href="#src-23">Added context</a></h2>
+  <p class="wm"><b>Why this matters:</b> the video says a DPU "isolates". This section shows what that means when several customers share one AI data center, and what goes wrong without it.</p>
+  <div class="def"><b>Definition: tenant and multi-tenancy</b>A <b>tenant</b> is a customer, department or team that uses part of a shared data center. <b>Multi-tenancy</b> means several tenants share the same network, storage and server pool, and none of them should see, reach or slow down another.</div>
+  <p>Isolation comes down to one question: <b>who can change the rules?</b> In a <b>bare-metal</b> cloud, the tenant rents the whole server and has <b>root</b> (full administrator rights) on it. Any rule stored on that server is a rule the tenant, or a hacker who breaks in, can delete. A DPU sits in the same server but runs its own operating system on its own Arm cores, so the provider's rules live outside the tenant's reach.</p>
+  <p><b>Analogy:</b> in an apartment building, don't give each tenant the master key panel and ask them not to touch it. Put the panel in a locked staff room, and make every lift stop only at the tenant's own floor.</p>
+
+  <h3>Try it: one attack, two designs</h3>
+  <p class="small">A bank (Tenant A) and a game studio (Tenant B) rent servers from the same provider. Pick an event and compare where the traffic ends up.</p>
+  <div class="panel" id="mtPanel">
+    <div class="mtbtns" id="mtSeg" role="group" aria-label="Event"></div>
+    <div class="mtpair">
+      <div class="mtbox"><h4 style="color:var(--b)">Without a DPU</h4><p class="small">Rules run as software on the host</p><div class="mtfig" id="mtF0" aria-hidden="true"></div><div class="mtout" id="mtT0" aria-live="polite"></div></div>
+      <div class="mtbox"><h4 style="color:var(--gt)">With a BlueField DPU</h4><p class="small">Rules run on the DPU, in zero-trust mode</p><div class="mtfig" id="mtF1" aria-hidden="true"></div><div class="mtout" id="mtT1" aria-live="polite"></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Allowed, or stopped safely (×)</span><span><i style="background:var(--r)"></i>Attack traffic, or a compromised host</span><span><i style="background:var(--b)"></i>Tenant's own host</span></div>
+  </div>
+  <p class="small">Conceptual illustration, not a real product screen. VNI = the ID number of a tenant's virtual network.</p>
+
+  <h3>How the DPU does it: five locks</h3>
+  <div class="locks">
+    <div><b>1. A separate computer</b><p>The DPU has its own cores, memory and operating system. In <b>zero-trust mode</b> the host administrator can't manage it: for example, the host can't flash its firmware. The provider manages it from its own side. <a href="#src-22">Source 22</a></p><span>Stops: a tenant switching the rules off</span></div>
+    <div><b>2. A private network per tenant</b><p><b>DOCA HBN</b> (Host-Based Networking) or the <b>DOCA VPC OVN</b> service gives each tenant its own virtual network on the shared cables, using <b>VXLAN</b> tunnels and <b>EVPN</b> routing. <a href="#src-24">Source 24</a> · <a href="#src-26">Source 26</a></p><span>Stops: one tenant finding another on the network</span></div>
+    <div><b>3. A checkpoint at the server's door</b><p>Access rules (ACLs) are applied in the DPU as each packet leaves or enters the server, before it reaches the shared network. <a href="#src-24">Source 24</a></p><span>Stops: forbidden traffic, at the source</span></div>
+    <div><b>4. Storage handed over as "your own drive"</b><p><b>DOCA SNAP</b> presents networked storage to the host as if it were a local drive. The host never sees that a storage network sits behind it. <a href="#src-25">Source 25</a></p><span>Stops: a tenant browsing the storage network</span></div>
+    <div><b>5. A guard watching from outside</b><p><b>DOCA Argus</b> detects threats while the server runs. It works outside the host operating system, so software on the host can't turn it off. <a href="#src-27">Source 27</a></p><span>Stops: an attacker blinding the monitoring</span></div>
+  </div>
+  <div class="extra"><b>Careful: zero-trust mode is a choice, not the default</b><p>BlueField DPUs ship in ordinary <b>DPU mode</b>, where the host is still trusted and its administrator can manage the card. For tenants with root access, the provider has to turn on zero-trust mode. <a href="#src-22">Source 22</a></p></div>
+
+  <h3>Follow one packet from the bank's server</h3>
+  <div class="flow" aria-label="Path of a packet between two servers of the same tenant">
+    <div class="nd b">1. Bank's app sends a packet<small>it knows nothing about tunnels</small></div><span class="ar" aria-hidden="true">→</span>
+    <div class="nd g">2. DPU checks the rules<small>is this allowed for Tenant A?</small></div><span class="ar" aria-hidden="true">→</span>
+    <div class="nd g">3. DPU wraps and labels it<small>VXLAN, VNI 100</small></div><span class="ar" aria-hidden="true">→</span>
+    <div class="nd">4. Shared network carries it<small>next to everyone else's traffic</small></div><span class="ar" aria-hidden="true">→</span>
+    <div class="nd g">5. Receiving DPU unwraps it<small>only for a server in VNI 100</small></div>
+  </div>
+  <p>The label is added in step 3, <b>after</b> the packet has left the tenant's operating system. That is why a tenant can't forge it: a fake label written on the host is just more data inside the real envelope.</p>
+
+  <h3>Scenario: a stolen password at a GPU cloud</h3>
+  <p><b>Rimba GPU Cloud</b> (a fictional provider) rents bare-metal GPU servers. The bank trains a fraud model on server 12. The game studio trains a character model on server 13. One night an attacker uses a stolen password and gets root on the <b>studio's</b> server.</p>
+  <div class="vs">
+    <div class="side c"><h4>Without a DPU</h4><ol>
+      <li>The attacker lists the firewall rules on server 13 and deletes them.</li>
+      <li>They scan the shared network and find the bank's server 12.</li>
+      <li>They try the storage network, because server 13 connects to it directly.</li>
+      <li>They stop the monitoring agent, so the provider sees nothing.</li>
+      <li><b>Outcome:</b> one stolen password puts <b>every tenant</b> at risk. The provider must investigate all servers.</li></ol></div>
+    <div class="side g2"><h4>With a DPU</h4><ol>
+      <li>The attacker looks for the rules. They aren't on server 13, and the host can't manage the DPU.</li>
+      <li>The scan finds only the studio's own virtual network. Server 12 has no address there.</li>
+      <li>Storage shows up as the studio's own drive and nothing else.</li>
+      <li>Monitoring on the DPU keeps running. The provider cuts server 13 off from outside the host.</li>
+      <li><b>Outcome:</b> the damage stays inside <b>one tenant</b>. The studio still has a problem; the bank doesn't.</li></ol></div>
+  </div>
+  <p>Note what the DPU did <b>not</b> do: it didn't prevent the stolen password or save the studio's own data. It limited the <b>blast radius</b> (how far the damage can spread).</p>
+
+  <h3>Can you isolate tenants without a DPU?</h3>
+  <p>Yes. Clouds did it for years, and each method still works. The difference is where the rules sit and what they cost.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Question</th><th>Software on the host (hypervisor, virtual switch)</th><th>Rules in the network switch</th><th>DPU in each server</th></tr></thead>
+    <tbody>
+      <tr><td><b>Where do the rules run?</b></td><td>On the server's CPU</td><td>In the rack switch, outside the server</td><td>In the server, on a separate computer</td></tr>
+      <tr><td><b>Tenant has root on bare metal?</b></td><td>Weak: no provider hypervisor is left to hold the rules</td><td>Works: the tenant can't log in to the switch</td><td>Works in zero-trust mode</td></tr>
+      <tr><td><b>Host is hacked?</b></td><td>Rules can fall with it</td><td>Rules survive</td><td>Rules survive</td></tr>
+      <tr><td><b>How fine is the control?</b></td><td>Per VM or container</td><td>Mostly per port; two VMs on one server can talk without passing the switch</td><td>Per VM or container, at the server's door</td></tr>
+      <tr><td><b>Covers storage too?</b></td><td>Yes, in software</td><td>Only the network path</td><td>Yes, drives presented per tenant</td></tr>
+      <tr><td><b>Cost to the CPU?</b></td><td>Uses host cores and adds latency</td><td>None</td><td>None: offloaded to the DPU</td></tr>
+      <tr><td><b>Main drawback</b></td><td>Shares the tenant's fate</td><td>Can't see inside the server</td><td>Extra hardware, power and skills (DOCA)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">NVIDIA's cloud partner guide supports the CPU and latency row and the DPU's role as a hardware-rooted security boundary (<a href="#src-23">Source 23</a>). The switch column is general networking reasoning; we found no NVIDIA page that compares all three.</p>
+
+  <h3>Where the DPU's job stops</h3>
+  <p>A shared AI cluster has more than one thing to divide. The DPU guards the server's connection to the outside. Other tools divide the rest.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>What tenants share</th><th>What keeps them apart</th></tr></thead>
+    <tbody>
+      <tr><td>North-south network and storage access</td><td><b>BlueField DPU</b> (HBN or VPC OVN, SNAP)</td></tr>
+      <tr><td>One physical GPU</td><td><b>MIG</b> (Multi-Instance GPU): separate GPU slices</td></tr>
+      <tr><td>GPUs joined by NVLink in a rack</td><td><b>NVLink partitions</b> <a href="#src-23">Source 23</a></td></tr>
+      <tr><td>East-west InfiniBand fabric</td><td><b>Partition keys (P_Keys)</b>, set through NVIDIA UFM <a href="#src-23">Source 23</a></td></tr>
+      <tr><td>A server handed from one tenant to the next</td><td><b>Sanitization</b>: cleaning the server between tenants, a separate step <a href="#src-23">Source 23</a></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>Go deeper: what changes with BlueField-4 and Vera Rubin</summary><p>In earlier designs, software on the host configured the east-west SuperNICs. With <b>NVIDIA BlueField Astra</b>, on the Vera Rubin NVL72, each ConnectX-9 SuperNIC connects to the BlueField-4 DPU, which controls it without the host. The same "rules out of reach" idea then covers GPU-to-GPU traffic too. Low exam yield. <a href="#src-28">Source 28</a></p></details>
+
+  <div class="tip"><b>Exam angle:</b> "tenants", "bare metal" or "host compromised" together with <b>network, storage or security policy</b> → <b>DPU isolation</b>. "Several users share <b>one GPU</b>" → <b>MIG</b>, not a DPU.</div>
+  <details><summary>Quick check: a provider rents bare-metal servers and needs network rules that a tenant with root can't remove. What should it use?</summary>A BlueField DPU in zero-trust mode. A firewall on the host fails because root can delete it. MIG only divides a GPU.</details>
+  <details><summary>Quick check: two teams must share a single GPU without affecting each other. Is a DPU the answer?</summary>No. That is GPU partitioning, so think MIG. The DPU separates their network and storage access, not the GPU itself.</details>
+</section>
+
 <!-- ================= NAMING WATCH ================= -->
 <section id="naming" data-nav="Naming Watch">
   <h2>Naming Watch: four names to handle with care</h2>
@@ -637,6 +754,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
     <div class="take"><div>The DPU's mission is to <b>offload, accelerate and isolate</b> infrastructure workloads.</div></div>
     <div class="take"><div>Running networking, storage, security and management on the host CPU <b>steals cores</b> from applications; a DPU gives them back.</div></div>
     <div class="take"><div><b>Isolation</b> puts data plane and control plane functions in a separate domain on the DPU, so they stay protected if the host CPU or its software is compromised. This enables <b>zero-trust</b> security at every server.</div></div>
+    <div class="take"><div>In a <b>multi-tenant</b> data center, the DPU holds each tenant's network, storage and security rules <b>outside the host</b>, so even a tenant with root can't remove them. It divides network and storage access; <b>MIG</b> divides a GPU.</div></div>
     <div class="take"><div>A DPU combines <b>Arm CPU cores</b>, a <b>high-speed network interface</b> and <b>accelerators</b> for networking, security and storage, often doing that work with less power than CPU cores.</div></div>
     <div class="take"><div><b>NVIDIA BlueField-3</b> connects at <b>400 Gb/s Ethernet or NDR InfiniBand</b> and has 16 Arm A78 cores plus 16 hyperthreaded datapath accelerator cores. <b>BlueField-4</b> (800 Gb/s) is the newer generation.</div></div>
     <div class="take"><div>BlueField use cases: <b>cloud</b> (bare metal, virtualised, Kubernetes), <b>cybersecurity</b> (NGFW, micro-segmentation), <b>HPC and AI</b>, <b>telco and edge</b>, <b>storage</b> (NVMe-oF, GPUDirect Storage) and <b>media streaming</b>.</div></div>
@@ -653,14 +771,14 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
   <div class="scroll"><table class="stack">
     <thead><tr><th>Exam objective (domain · weight)</th><th>Where on this page</th><th>Depth</th><th>Priority</th></tr></thead>
     <tbody>
-      <tr><td>Explain the purpose and benefits of a DPU in a data center. (AI Infrastructure · 40%)</td><td><a href="#mission">Mission</a>, <a href="#infra-chip">Infra on a chip</a>, <a href="#use-cases">Use cases</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
+      <tr><td>Explain the purpose and benefits of a DPU in a data center. (AI Infrastructure · 40%)</td><td><a href="#mission">Mission</a>, <a href="#infra-chip">Infra on a chip</a>, <a href="#use-cases">Use cases</a>, <a href="#multi-tenant">Isolating tenants</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
       <tr><td>Explain the purpose and use case of various NVIDIA solutions. (Essential AI Knowledge · 38%)</td><td><a href="#bluefield">BlueField-3</a>, <a href="#doca">DOCA</a>, <a href="#certified">Certified Systems</a></td><td>Choose for a scenario</td><td><b>High</b></td></tr>
       <tr><td>Identify key components and considerations of a cluster of an accelerated infrastructure. (AI Infrastructure · 40%)</td><td><a href="#certified">Certified Systems</a>, <a href="#supernic">DPU vs SuperNIC</a></td><td>Explain</td><td>Medium</td></tr>
       <tr><td>Describe the NVIDIA software stack used in an AI environment. (Essential AI Knowledge · 38%)</td><td><a href="#doca">DOCA</a></td><td>Recognise</td><td>Medium</td></tr>
       <tr><td>Identify high-speed data center network options and their use cases. (AI Infrastructure · 40%)</td><td><a href="#bluefield">BlueField-3</a> (400G Ethernet / InfiniBand), <a href="#supernic">SuperNIC</a></td><td>Recognise</td><td>Medium</td></tr>
       <tr><td>Determine networking requirements for AI workloads. (AI Infrastructure · 40%)</td><td><a href="#supernic">North-south vs east-west</a></td><td>Recognise</td><td>Low</td></tr>
       <tr><td>Compare and contrast GPU and CPU architectures. (Essential AI Knowledge · 38%)</td><td><a href="#mission">Three pillars</a></td><td>Recognise</td><td>Low</td></tr>
-      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. (AI Operations · 22%)</td><td><a href="#use-cases">Cloud use case</a> (bare metal, VMs, Kubernetes)</td><td>Recognise</td><td>Low</td></tr>
+      <tr><td>Identify the key considerations for virtualizing accelerated infrastructure. (AI Operations · 22%)</td><td><a href="#use-cases">Cloud use case</a> (bare metal, VMs, Kubernetes), <a href="#multi-tenant">Isolating tenants</a></td><td>Recognise</td><td>Low</td></tr>
     </tbody>
   </table></div>
 
@@ -680,6 +798,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
       <tr><td>Offload / accelerate / isolate infrastructure</td><td>DPU (BlueField)</td></tr>
       <tr><td>CPU cores consumed by virtual switching, encryption, storage protocols</td><td>Add a DPU to free the CPU</td></tr>
       <tr><td>Security that survives a compromised host; zero trust at every server</td><td>DPU isolation (separate domain)</td></tr>
+      <tr><td>Bare-metal tenants with root; keep tenants' network and storage apart</td><td>BlueField DPU in zero-trust mode (one shared GPU → MIG)</td></tr>
       <tr><td>Next-generation firewall, micro-segmentation, distributed security</td><td>BlueField in cybersecurity</td></tr>
       <tr><td>Remote storage with near-local performance; NVMe-oF</td><td>BlueField storage offload (+ GPUDirect Storage)</td></tr>
       <tr><td>SDK / framework for programming DPUs</td><td>NVIDIA DOCA</td></tr>
@@ -739,7 +858,7 @@ nav.rail .grp{font-size:13px;color:var(--mute);margin:14px 10px 4px;font-weight:
 <!-- ================= SOURCES ================= -->
 <section id="sources" data-nav="Sources">
   <h2>Sources</h2>
-  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 7, video "Introducing DPUs" (transcript to 5:51; slides to 8:00). All added context comes from NVIDIA websites, checked on 3 Dec 2026.</p>
+  <p class="small">Course content: NVIDIA "AI Infrastructure and Operations Fundamentals" on Coursera, Unit 7, video "Introducing DPUs" (transcript to 5:51; slides to 8:00). All added context comes from NVIDIA websites, checked on 3 Dec 2026; sources 22 to 28 (tenant isolation) on 22 Dec 2026.</p>
   <ol class="src-list" id="srcList"></ol>
 </section>
 
@@ -862,6 +981,51 @@ const drawCF=i=>{const t=CF[i];$('#cfOut').innerHTML=`<h4>${esc(t[0])}</h4><p st
 $('#cfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#cfSeg button').forEach(x=>x.classList.toggle('on',x===b));drawCF(+b.dataset.i)});
 drawCF(0);
 
+/* ---------- multi-tenant isolation ---------- */
+// each event: label, [without: end, verdict, ok, text], [with: end, verdict, ok, text]
+// end = where Tenant B's traffic finishes: host | dpu | lane | server | vol | own
+const MT=[
+ ['Normal day',['own','Both tenants work normally',1,'Each server reaches its own storage. Nothing looks wrong, which is why weak isolation is easy to miss.'],['own','Both tenants work normally',1,'Same result for the tenants. The traffic now travels in a separate virtual network for each one.']],
+ ['B tries to reach A',['host','Stopped, for now',1,'A rule on B\'s own host blocks it. This works only while nobody changes that host.'],['dpu','Stopped at the DPU',1,'In B\'s virtual network, A\'s server doesn\'t exist. The packet has nowhere to go.']],
+ ['B gets root and deletes the rules',['server','Tenant A is exposed',0,'The rules were on the host, so root removes them. Traffic now reaches the bank\'s server.'],['dpu','Tenant A is still safe',1,'B\'s host is compromised, but the rules are on the DPU, and the host can\'t manage it.']],
+ ['B fakes A\'s network ID',['server','Tenant A is exposed',0,'Host software writes the ID, so root can write A\'s ID instead. A network that trusts the host lets it in.'],['lane','Tenant A is still safe',1,'The DPU adds the real ID after the packet leaves the host. The fake one stays inside B\'s own network.']],
+ ['B looks for A\'s storage',['vol','Tenant A is at risk',0,'B\'s host sits on the storage network and can probe A\'s volume. The storage system\'s own access list is the last lock.'],['dpu','Tenant A is still safe',1,'B\'s host sees one local-looking drive: its own. It has no path to the storage network.']]
+];
+let mtI=2,mtRaf=0;
+const mtDraw=(k,t)=>{const el=$('#mtF'+k),W=el.clientWidth,H=372;if(!W)return;
+  const e=MT[mtI],end=e[k+1][0],ok=e[k+1][2],m=W/2,bw=m-6,root=mtI>=2,del=root&&!k;
+  const box=(x,y,w,h,f,s)=>`<rect x="${x+1}" y="${y}" width="${w-2}" height="${h}" rx="10" style="fill:${f};stroke:${s};stroke-width:1.5"/>`;
+  const tx=(x,y,s,c)=>`<text x="${x}" y="${y}" class="${c||''}">${esc(s)}</text>`;
+  const chip=(x,y,s,f,c,w=W<340?70:100)=>`<rect x="${x}" y="${y}" width="${w}" height="24" rx="7" style="fill:${f}"/><text x="${x+w/2}" y="${y+16.5}" text-anchor="middle" style="fill:${c}">${esc(s)}</text>`;
+  const bx=m+6,ax=m-22,px=W-14;let s='';
+  ['A: bank','B: studio'].forEach((n,i)=>{const x=i?bx:0,bad=i&&root;
+    s+=box(x,2,bw,88,bad?'var(--rsoft)':'var(--bsoft)',bad?'var(--r)':'transparent')+tx(x+10,22,'Tenant '+n)+tx(x+10,40,bad?'Attacker is root':'Host server','m');
+    if(!k)s+=i&&del?chip(x+9,54,W<340?'No rules':'Rules deleted','var(--r)','light-dark(#fff,#2c1515)'):chip(x+9,54,W<340?'Rules':'Network rules','var(--b)','light-dark(#fff,#0c1a2c)');
+    s+=box(x,108,bw,68,k?'var(--gsoft)':'var(--panel)',k?'var(--g)':'var(--line)')+tx(x+10,k?128:138,k?'DPU':'Plain NIC')+(k?chip(x+9,140,W<340?'Rules':'Network rules','var(--g)','#0b1400'):tx(x+10,156,'passes traffic','m'));
+    s+=box(x,300,bw,56,'var(--panel)','var(--line)')+tx(x+10,324,i?'Volume B':'Volume A')+tx(x+10,342,'storage','m')});
+  s+=box(0,206,W,66,'var(--panel)','var(--line)');
+  s+=k?tx(10,226,'Network A')+tx(10,243,'VNI 100','m')+tx(bx+10,226,'Network B')+tx(bx+10,243,'VNI 200','m')+`<path d="M${m} 206V272" style="stroke:var(--g);stroke-width:4;fill:none"/>`:tx(10,226,'One network')+tx(10,243,'open to all','m');
+  const P={own:[[px,76],[px,316]],host:[[px,34],[px,66]],dpu:[[px,76],[px,142]],lane:[[px,76],[px,260],[m+16,260]],server:[[px,76],[px,260],[ax,260],[ax,70]],vol:[[px,76],[px,260],[ax,260],[ax,316]]}[end];
+  const line=(p,c)=>`<path d="M${p.map(q=>q.join(' ')).join('L')}" style="fill:none;stroke:${c};stroke-width:3;stroke-linejoin:round"/>`;
+  const good=end==='own',col=good?'var(--g)':'var(--r)';
+  if(good)s+=line([[ax,76],[ax,316]],col);
+  s+=line(P,col);
+  const mark=(q,c,g,f)=>`<circle cx="${q[0]}" cy="${q[1]}" r="11" style="fill:${c};stroke:var(--bg);stroke-width:2"/><text x="${q[0]}" y="${q[1]+5}" text-anchor="middle" style="fill:${f};font-weight:700;font-size:15px">${g}</text>`;
+  const L=P[P.length-1];
+  s+=good?mark([ax,316],'var(--g)','✓','#0b1400')+mark(L,'var(--g)','✓','#0b1400'):ok?mark(L,'var(--g)','×','#0b1400'):mark(L,'var(--r)','!','light-dark(#fff,#2c1515)');
+  if(t<1){const seg=P.slice(1).map((q,i)=>Math.hypot(q[0]-P[i][0],q[1]-P[i][1]));let d=t*seg.reduce((a,b)=>a+b,0),i=0;while(i<seg.length-1&&d>seg[i])d-=seg[i++];const f=d/seg[i],a=P[i],b=P[i+1];
+    s+=`<circle cx="${a[0]+(b[0]-a[0])*f}" cy="${a[1]+(b[1]-a[1])*f}" r="7" style="fill:var(--ink);stroke:var(--bg);stroke-width:2"/>`}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`};
+const mtShow=anim=>{cancelAnimationFrame(mtRaf);
+  document.querySelectorAll('#mtSeg button').forEach((b,i)=>{b.classList.toggle('on',i===mtI);b.setAttribute('aria-pressed',i===mtI)});
+  if(anim)[0,1].forEach(k=>{const r=MT[mtI][k+1];$('#mtT'+k).innerHTML=`<b style="color:var(${r[2]?'--gt':'--r'})">${esc(r[1])}</b>${esc(r[3])}`});
+  if(anim!==2||reduce){mtDraw(0,1);mtDraw(1,1);return}
+  let t0=0;const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/1400);mtDraw(0,p);mtDraw(1,p);if(p<1)mtRaf=requestAnimationFrame(step)};mtRaf=requestAnimationFrame(step)};
+$('#mtSeg').innerHTML=MT.map((e,i)=>`<button data-i="${i}">${esc(e[0])}</button>`).join('');
+$('#mtSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mtI=+b.dataset.i;mtShow(2)});
+mtShow(1);
+const mtRO=new ResizeObserver(()=>mtShow(0));mtRO.observe($('#mtPanel'));
+
 /* ---------- traps ---------- */
 const TR=[
  ['DPU vs GPU vs CPU','"Add GPUs" when the CPU is overloaded by networking and encryption.','GPUs are NVIDIA\'s headline accelerator, so they feel like the answer to any slowdown.','Match the work to the pillar: model maths → GPU; application logic → CPU; networking, storage, security, management → DPU.','If the overloaded work is about moving or protecting data, the answer is the DPU.','A server spends 25% of its cores on a virtual switch and TLS encryption. GPU or DPU?','DPU. Both tasks are infrastructure work that BlueField offloads and accelerates.'],
@@ -908,8 +1072,10 @@ renderQ();
 
 /* ---------- glossary ---------- */
 const G=[
+ ['ACL (access control list)','Industry concept','A list of rules saying which traffic is allowed or blocked.','multi-tenant'],
  ['Arm cores','Hardware','Energy-efficient CPU cores based on Arm designs. BlueField-3 has 16 Arm A78 cores that run the DPU\'s own Linux and infrastructure software.','bluefield'],
  ['Bare-metal cloud','Industry concept','A cloud offering where a tenant rents a whole physical server with no provider hypervisor on it. A DPU lets the provider keep control of networking and security.','use-cases'],
+ ['Blast radius','Industry concept','How far the damage from one failure or attack can spread.','multi-tenant'],
  ['BlueField-3','NVIDIA product','NVIDIA\'s third-generation DPU (and SuperNIC): up to 400 Gb/s Ethernet or InfiniBand, 16 Arm cores, programmable with DOCA.','bluefield'],
  ['BlueField-4','NVIDIA product','NVIDIA\'s next-generation DPU (announced October 2025): up to 800 Gb/s, Grace CPU plus ConnectX-9, part of the Vera Rubin platform.','supernic'],
  ['CDN (content delivery network)','Industry concept','A network of servers placed close to viewers to deliver video and web content quickly.','use-cases'],
@@ -921,28 +1087,41 @@ const G=[
  ['Deduplication','Industry concept','Storing identical blocks of data only once to save space.','use-cases'],
  ['DLRM (deep learning recommendation model)','Industry concept','A type of AI model used for recommendations (products, videos, ads); heavy on data movement.','use-cases'],
  ['DOCA','NVIDIA product','NVIDIA\'s SDK and software framework for programming BlueField DPUs (and ConnectX SuperNICs), with libraries, drivers and services. The DPU counterpart of CUDA.','doca'],
+ ['DOCA Argus','NVIDIA product','A DOCA service that detects threats on a running server from the DPU, outside the host operating system.','multi-tenant'],
+ ['DOCA HBN (Host-Based Networking)','NVIDIA product','A DOCA service that runs network routing on the DPU and gives tenants separate virtual networks.','multi-tenant'],
+ ['DOCA SNAP','NVIDIA product','DOCA services that present networked storage to the host as if it were a local drive or file system.','multi-tenant'],
+ ['DOCA VPC OVN','NVIDIA product','A DOCA service that provides a VPC (virtual private cloud) network for each tenant, built on Open Virtual Network.','multi-tenant'],
  ['DPA (datapath accelerator)','Hardware','Programmable, hyperthreaded cores inside BlueField-3 (16 of them) for custom high-speed packet processing.','bluefield'],
  ['DPU (data processing unit)','Hardware','A data center infrastructure-on-a-chip that offloads, accelerates and isolates networking, storage, security and management from the host CPU.','infra-chip'],
  ['East-west traffic','Industry concept','Traffic between servers inside the data center, such as GPU-to-GPU training traffic.','supernic'],
+ ['EVPN (Ethernet VPN)','Standard-protocol','A routing method that tells network devices which tenant addresses sit behind which tunnel; usually paired with VXLAN.','multi-tenant'],
  ['Far edge','Industry concept','Computing sites at the outer edge of a network, such as cell towers or factory floors, with tight space and power.','infra-chip'],
  ['GPUDirect Storage (GDS)','NVIDIA product','Part of NVIDIA Magnum IO: a direct path between storage and GPU memory that skips the copy through CPU memory. Written "GPU direct storage" in the video.','use-cases'],
  ['HCI (hyperconverged infrastructure)','Industry concept','Servers that combine compute and storage, managed as one pool by software.','use-cases'],
+ ['Hypervisor','Industry concept','Software that splits one physical server into several virtual machines.','multi-tenant'],
  ['InfiniBand (NDR)','Standard-protocol','A high-speed, low-latency network technology common in HPC and AI. NDR is the 400 Gb/s generation.','bluefield'],
  ['Isolation','Industry concept','Running functions in a separate domain so a compromised host can\'t reach them; one of the DPU\'s three jobs.','mission'],
  ['Kubernetes','Industry concept','Open-source software that schedules and manages containers across a cluster of servers.','use-cases'],
  ['Micro-segmentation','Industry concept','Splitting a network into many small zones with their own security rules, down to individual workloads.','use-cases'],
  ['MIG (Multi-Instance GPU)','NVIDIA product','A feature that splits one GPU into several isolated GPU instances; listed under "scale" in certified servers.','certified'],
+ ['Multi-tenancy','Industry concept','Several customers or teams sharing the same infrastructure while staying separated from each other.','multi-tenant'],
  ['NGFW (next-generation firewall)','Industry concept','A firewall that also inspects applications and content, not only ports and addresses.','use-cases'],
  ['NIC (network interface card)','Hardware','The card that connects a server to the network. A traditional NIC mostly moves packets; a DPU also runs infrastructure software.','infra-chip'],
  ['North-south traffic','Industry concept','Traffic entering or leaving the data center or cluster: users, internet, storage, management.','supernic'],
  ['NVIDIA-Certified Systems','NVIDIA product','Partner servers, workstations and edge systems with NVIDIA GPUs and networking, tested by NVIDIA for performance, manageability, scalability and security.','certified'],
  ['NVMe-oF (NVMe over Fabrics)','Standard-protocol','A protocol for reaching NVMe flash drives over a network as if they were attached locally.','use-cases'],
  ['Offload','Industry concept','Moving work from the host CPU to another device, here the DPU.','mission'],
+ ['P_Key (partition key)','Standard-protocol','An InfiniBand label that divides one fabric into separate groups of servers.','multi-tenant'],
  ['RDMA / RoCE','Standard-protocol','Remote direct memory access: moving data between machines\' memory without their CPUs. RoCE runs RDMA over Ethernet.','bluefield'],
+ ['Root','Industry concept','The administrator account with full rights on an operating system.','multi-tenant'],
  ['SDN (software-defined networking)','Industry concept','Controlling the network with software instead of configuring each physical device.','infra-chip'],
  ['Secure boot','Industry concept','A start-up check that lets only trusted, signed firmware and software run.','certified'],
  ['SmartNIC','Hardware','An industry term for a network card with extra offload features. NVIDIA\'s current AI network cards are called SuperNICs.','certified'],
  ['SuperNIC','NVIDIA product','A BlueField-3 or ConnectX network accelerator built for east-west AI traffic, around 400 Gb/s per GPU; ships in NIC mode by default.','supernic'],
+ ['Tenant','Industry concept','A customer, department or team that uses part of a shared data center.','multi-tenant'],
+ ['UFM (Unified Fabric Manager)','NVIDIA product','NVIDIA software that manages and monitors an InfiniBand network.','multi-tenant'],
+ ['VNI (VXLAN network identifier)','Standard-protocol','The ID number that marks which virtual network a VXLAN packet belongs to.','multi-tenant'],
+ ['VXLAN','Standard-protocol','A tunnelling method that wraps packets in an outer envelope, so many virtual networks can share one physical network.','multi-tenant'],
  ['Zero trust','Industry concept','A security model that trusts no connection by default and checks everything, at every server, not just at the perimeter.','mission']
 ];
 const glEl=$('#gl');
@@ -973,7 +1152,14 @@ const S=[
  ['NVIDIA Certification Technology (NVIDIA Docs)','https://docs.nvidia.com/certification-technology'],
  ['BlueField-3 Networking Platform User Guide: introduction','https://networking-docs.nvidia.com/bf3dpu/introduction'],
  ['Ushering In a New Era of HPC and Supercomputing Performance with DPUs (developer blog)','https://developer.nvidia.com/blog/ushering-in-a-new-era-of-hpc-and-supercomputing-performance-with-dpus/'],
- ['Inside the NVIDIA Vera Rubin Platform: Six New Chips (developer blog)','https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/']
+ ['Inside the NVIDIA Vera Rubin Platform: Six New Chips (developer blog)','https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/'],
+ ['BlueField Modes of Operation Configuration (NVIDIA Networking Docs)','https://networking-docs.nvidia.com/bluefieldbmc/26.07/bluefield-modes-of-operation-configuration'],
+ ['NVIDIA Software for Infrastructure as a Service, cloud partner guide (NVIDIA Docs)','https://docs.nvidia.com/dsx/ncp/part-2-software-components/nvidia-software-for-infrastructure-as-a-service'],
+ ['NVIDIA DOCA HBN Service Guide (PDF)','https://docs.nvidia.com/doca/sdk/nvidia-doca-hbn-service-guide.pdf'],
+ ['NVIDIA DOCA SNAP Services (PDF)','https://docs.nvidia.com/doca/archive/2-9-0-cx8/nvidia-doca-snap-services.pdf'],
+ ['Reference deployment: DPF Zero Trust with VPC OVN service (NVIDIA Networking Docs)','https://networking-docs.nvidia.com/sol/rdg-for-dpf-zero-trust-dpf-zt-with-vpc-ovn-service-v26_4'],
+ ['BlueField-4 Powers New Scale-In Network Infrastructure (developer blog)','https://developer.nvidia.com/blog/nvidia-bluefield-4-powers-new-scale-in-network-infrastructure-for-agentic-ai-factories/'],
+ ['Redefining Secure AI Infrastructure with BlueField Astra (developer blog)','https://developer.nvidia.com/blog/redefining-secure-ai-infrastructure-with-nvidia-bluefield-astra-for-nvidia-vera-rubin-nvl72/']
 ];
 $('#srcList').innerHTML=S.map((s,i)=>`<li id="src-${i+1}"><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
 

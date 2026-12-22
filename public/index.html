@@ -202,7 +202,7 @@ tr.flash td{background:var(--gsoft)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const UPDATED='17 December 2026';
+const UPDATED='22 December 2026';
 
 const DOM=[
   {k:'ek',name:'Essential AI Knowledge',w:38},
@@ -269,8 +269,8 @@ const L=[
   {id:'L07-3',unit:7,part:'s2',title:'Multi-GPU Systems',min:25,
    sum:'Scale up vs scale out, why PCIe became the bottleneck, and how NVLink, NVSwitch and the DGX H100 let GPUs work as one.',
    cov:{'2.2':2,'2.5':2,'2.9':2,'2.1':2,'2.7':2,'1.6':1,'2.3':1,'2.6':1,'1.1':1}},
-  {id:'L07-4',unit:7,part:'s2',title:'Introduction to DPUs',min:25,
-   sum:'The DPU as the third pillar: BlueField-3 offloads, accelerates and isolates infrastructure work, plus DOCA and NVIDIA-Certified Systems.',
+  {id:'L07-4',unit:7,part:'s2',title:'Introduction to DPUs',min:33,
+   sum:'The DPU as the third pillar: BlueField-3 offloads, accelerates and isolates infrastructure work, plus DOCA and NVIDIA-Certified Systems. Deep dive: how a DPU isolates tenants on shared infrastructure, with an attack simulator, a GPU cloud scenario and a comparison without a DPU.',
    cov:{'2.10':2,'1.6':2,'2.5':2,'1.1':1,'2.9':1,'2.7':1,'1.8':1,'3.4':1}},
   {id:'L08-1',unit:8,part:'s2',title:'Networking for AI',min:35,
    sum:'The four networks in an AI data center, what AI traffic demands, why AI factories and AI clouds are wired differently, and a DGX SuperPOD’s five fabrics with training and inference traffic flows.',
